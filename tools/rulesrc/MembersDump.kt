@@ -1,4 +1,5 @@
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.impl.PsiFileFactoryImpl
@@ -507,6 +508,11 @@ object MembersDump {
                 m["else"] = ref(el.`else`)
             }
 
+            // KtWhileExpressionBase (while, do-while)
+            if (el is KtWhileExpressionBase) {
+                m["condition"] = ref(el.condition)
+            }
+
             // KtWhenExpression
             if (el is KtWhenExpression) {
                 m["subjectExpression"] = ref(el.subjectExpression)
@@ -609,6 +615,12 @@ object MembersDump {
         val text = el.text
         m["textMatches"] = listOf(el.textMatches(text), el.textMatches(text.dropLast(1)), el.textMatches(text + "x")).joinToString(",")
         m["textContains"] = listOf(el.textContains('\n'), el.textContains('a')).joinToString(",")
+        // TextRange.contains(Int) and contains(TextRange) (e3 run-time stops), on the element's range.
+        val r = el.textRange
+        m["textRange.contains"] = listOf(r.startOffset - 1, r.startOffset, r.endOffset - 1, r.endOffset).joinToString(",") { r.contains(it).toString() }
+        val pr = if (el is KtFile) r else el.parent.textRange
+        val ranges = listOf(r, pr, TextRange(r.startOffset, r.startOffset), TextRange(r.endOffset, r.endOffset + 1), TextRange(minOf(r.startOffset + 1, r.endOffset), r.endOffset))
+        m["textRange.containsRange"] = ranges.joinToString(",") { r.contains(it).toString() } + ";" + pr.contains(r)
         el.getCalleeExpressionIfAny()?.let { m["getCalleeExpressionIfAny"] = ref(it) }
         if (el is KtExpression) {
             el.referenceExpression()?.let { m["referenceExpression()"] = ref(it) }

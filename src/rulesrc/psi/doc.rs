@@ -50,7 +50,10 @@ pub(super) fn tree(src: &[u8], start: u32, end: u32, gen: ApiGen) -> Option<Vec<
         return None;
     }
     let mut toks: Vec<Token> = if gen == ApiGen::V1 { kdoc::tokens_v1(src, start, end, |t| t.to_vec()) } else { kdoc::tokens(src, start, end, |t| t.to_vec()) };
-    if toks.iter().any(|t| t.kind == KT::Bad) {
+    // 2.x: a bad character (a line of a code span without a leading asterisk) is a
+    // `BAD_CHARACTER` leaf of the section, and the compiler accepts the file
+    // (`walk/v1_kdoc_fences`'s 2.x golden). 1.x: not modelled.
+    if gen == ApiGen::V1 && toks.iter().any(|t| t.kind == KT::Bad) {
         return None;
     }
     if gen == ApiGen::V1 {
@@ -226,7 +229,7 @@ impl Parser<'_> {
             KT::RPar => "KDOC_RPAR",
             KT::WhiteSpace => return Sub::leaf(kt("WHITE_SPACE"), t.start, t.end),
             KT::Link => return self.link(t.start, t.end),
-            KT::Bad => return Sub::leaf(ElementType::UNKNOWN, t.start, t.end),
+            KT::Bad => return Sub::leaf(tokens::by_field(Holder::TokenType, "BAD_CHARACTER").unwrap_or(ElementType::UNKNOWN), t.start, t.end),
         };
         Sub::leaf(kd(field), t.start, t.end)
     }

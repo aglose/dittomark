@@ -30,6 +30,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=0
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #1 KtPackageDirective 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -51,6 +53,8 @@
   textContains=false,false
   textMatches=true,true,false
   textOffset=0
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #2 KtImportList 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -64,6 +68,8 @@
   textContains=false,false
   textMatches=true,true,false
   textOffset=0
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
 #3 KtNamedFunction 0..169 parent=#0 children=[#4,#5] hash=f9c007ed896a8424 text="// Issue 45: a short template and a named argument hold a name reference.\nfun f(..."
   KtPsiUtil.isLocal=false
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[#15,#30]
@@ -108,6 +114,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=78
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=null
   valueParameterList=#4
   valueParameters=[]
@@ -126,6 +134,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=79
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #5 KtBlockExpression 82..169 parent=#3 children=[#6,#30] hash=ea6e30a5cec087c9 text="{\n    try {} catch (e: Exception) { println(\"failed: $e $this ${e}\") }\n    foo(e..."
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[#15,#30]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -150,6 +160,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=82
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #6 KtTryExpression 88..152 parent=#5 children=[#7,#8] hash=c615078e9506518d text="try {} catch (e: Exception) { println(\"failed: $e $this ${e}\") }"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[#15]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -165,6 +177,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=88
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   tryBlock=#7
 #7 KtBlockExpression 92..94 parent=#6 children=[] hash=08f44b07b5901a25 text="{}"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -190,6 +204,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=92
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #8 KtCatchClause 95..152 parent=#6 children=[#9,#14] hash=a6972035eddea6a0 text="catch (e: Exception) { println(\"failed: $e $this ${e}\") }"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[#15]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -205,6 +221,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=95
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #9 KtParameterList 101..115 parent=#8 children=[#10] hash=33ced9549e06e27c text="(e: Exception)"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -219,6 +237,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=101
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #10 KtParameter 102..114 parent=#9 children=[#11] hash=24fe4e9a52ec3683 text="e: Exception"
   KtPsiUtil.isLocal=true
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -256,6 +276,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=102
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=#11
   valueParameterList=null
   valueParameters=[]
@@ -281,6 +303,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=105
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeElement=#12
   visibilityModifierType=null
 #12 KtUserType 105..114 parent=#11 children=[#13] hash=a6905be242387f36 text="Exception"
@@ -298,6 +322,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=105
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
   typeArguments=[]
   typeArgumentsAsTypes=[]
 #13 KtNameReferenceExpression 105..114 parent=#12 children=[] hash=a6905be242387f36 text="Exception"
@@ -316,6 +342,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=105
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #14 KtBlockExpression 116..152 parent=#8 children=[#15] hash=61dec4b9b0acfd9a text="{ println(\"failed: $e $this ${e}\") }"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[#15]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -340,6 +368,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=116
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #15 KtCallExpression 118..150 parent=#14 children=[#16,#17] hash=62b769f974903da6 text="println(\"failed: $e $this ${e}\")"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -358,6 +388,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=118
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeArguments=[]
   valueArgumentList=#17
   valueArguments=[#18]
@@ -377,6 +409,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=118
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #17 KtValueArgumentList 125..150 parent=#15 children=[#18] hash=853efe4ab4d313ff text="(\"failed: $e $this ${e}\")"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -390,6 +424,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=125
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #18 KtValueArgument 126..149 parent=#17 children=[#19] hash=3cffc2aa88192886 text="\"failed: $e $this ${e}\""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -410,6 +446,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=126
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #19 KtStringTemplateExpression 126..149 parent=#18 children=[#20,#21,#23,#24,#27,#28] hash=3cffc2aa88192886 text="\"failed: $e $this ${e}\""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -425,6 +463,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=126
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #20 KtLiteralStringTemplateEntry 127..135 parent=#19 children=[] hash=283c4a559041b55e text="failed: "
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -438,6 +478,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=127
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #21 KtSimpleNameStringTemplateEntry 135..137 parent=#19 children=[#22] hash=07b85307b483b9a2 text="$e"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -451,6 +493,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=135
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #22 KtNameReferenceExpression 136..137 parent=#21 children=[] hash=af63d84c8601e5c0 text="e"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -467,6 +511,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=136
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #23 KtLiteralStringTemplateEntry 137..138 parent=#19 children=[] hash=af639d4c8601817f text=" "
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -480,6 +526,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=137
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #24 KtSimpleNameStringTemplateEntry 138..143 parent=#19 children=[#25] hash=f5dfdf87062af72b text="$this"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -493,6 +541,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=138
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #25 KtThisExpression 139..143 parent=#24 children=[#26] hash=2587bcef32493841 text="this"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -506,6 +556,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=139
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #26 KtNameReferenceExpression 139..143 parent=#25 children=[] hash=2587bcef32493841 text="this"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -522,6 +574,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=139
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #27 KtLiteralStringTemplateEntry 143..144 parent=#19 children=[] hash=af639d4c8601817f text=" "
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -535,6 +589,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=143
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #28 KtBlockStringTemplateEntry 144..148 parent=#19 children=[#29] hash=8370cd53e4f9d4ee text="${e}"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -548,6 +604,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=144
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #29 KtNameReferenceExpression 146..147 parent=#28 children=[] hash=af63d84c8601e5c0 text="e"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -564,6 +622,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=146
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #30 KtCallExpression 157..167 parent=#5 children=[#31,#32] hash=b46b6d4d67ae1817 text="foo(e = 1)"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -582,6 +642,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=157
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeArguments=[]
   valueArgumentList=#32
   valueArguments=[#33]
@@ -601,6 +663,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=157
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #32 KtValueArgumentList 160..167 parent=#30 children=[#33] hash=d67c7cce563a5a01 text="(e = 1)"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -614,6 +678,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=160
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #33 KtValueArgument 161..166 parent=#32 children=[#34,#36] hash=20f4445f14e86cdc text="e = 1"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -634,6 +700,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=161
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #34 KtValueArgumentName 161..162 parent=#33 children=[#35] hash=af63d84c8601e5c0 text="e"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -649,6 +717,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=161
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #35 KtNameReferenceExpression 161..162 parent=#34 children=[] hash=af63d84c8601e5c0 text="e"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -665,6 +735,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=161
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #36 KtConstantExpression 165..166 parent=#33 children=[] hash=af63ac4c86019afc text="1"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -678,3 +750,5 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=165
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true

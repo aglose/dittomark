@@ -135,6 +135,35 @@ fn range_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     })
 }
 
+/// IntelliJ's `TextRange.contains(offset)`: `start <= offset < end` (the member dump's
+/// `textRange.contains`).
+pub fn range_contains_offset(start: u32, end: u32, offset: i64) -> bool {
+    start as i64 <= offset && offset < end as i64
+}
+
+/// IntelliJ's `TextRange.contains(range)`: `start <= range.start && range.end <= end` (the member
+/// dump's `textRange.containsRange`).
+pub fn range_contains_range(start: u32, end: u32, s: u32, e: u32) -> bool {
+    start <= s && e <= end
+}
+
+/// `TextRange.contains(Int)` and `contains(TextRange)` (`offset in range`).
+fn range_contains(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let r = match a.recv.as_ref() {
+        Some(Value::Host(v)) => v.as_any().downcast_ref::<TextRangeValue>(),
+        _ => None,
+    };
+    let Some(r) = r else { return Err(bad(h, "TextRange.contains")) };
+    match a.get(0) {
+        Some(Value::Int(off)) => Ok(Value::Bool(range_contains_offset(r.start, r.end, *off as i64))),
+        Some(Value::Host(v)) => match v.as_any().downcast_ref::<TextRangeValue>() {
+            Some(o) => Ok(Value::Bool(range_contains_range(r.start, r.end, o.start, o.end))),
+            None => Err(bad(h, "TextRange.contains of an argument")),
+        },
+        _ => Err(bad(h, "TextRange.contains of an argument")),
+    }
+}
+
 pub fn fq(s: String) -> Value {
     Value::Host(Rc::new(NameValue { fq: true, s }))
 }
@@ -276,4 +305,6 @@ pub fn register(t: &mut Table) {
     t.add(row(HostClass::TextRange, "endOffset", Property, range_member, 1, true, "UTF-16"));
     t.add(row(HostClass::TextRange, "length", Property, range_member, 2, true, "UTF-16 units"));
     t.add(row(HostClass::TextRange, "isEmpty", Method, range_member, 3, true, "start == end (TextRange.isEmpty: !(start < end), the platform's bytecode)"));
+    // The dump's `textRange.contains` / `textRange.containsRange` on every element.
+    t.add(Row { arity: Arity::exactly(1), ..row(HostClass::TextRange, "contains", Method, range_contains, 0, true, "contains(Int): start <= offset < end; contains(TextRange): start <= range.start && range.end <= end") });
 }

@@ -35,7 +35,9 @@
 //! conformance program runs it through the real lowering against the real Kotlin runtime's
 //! output (`lang_conformance.rs`), `Unverified` otherwise.
 //! Admission does not gate on these rows (a construct outside them is refused by lowering, at
-//! its place); they are what `--source-subset` lists.
+//! its place); they are what `--source-subset` lists. Evaluation does: an expression whose
+//! construct (`construct_of`) has a row that is not `Verified` is an `Unsupported` stop where it
+//! runs, so a row set back to pending stops every rule that reaches it.
 
 #![allow(dead_code)]
 
@@ -58,30 +60,31 @@ macro_rules! lang {
 /// The language subset lowering accepts, for `--source-subset`: one row per construct.
 /// `verified` (`Verified`, evidence `Conformance`): a conformance program that uses it runs
 /// through the real lowering and the evaluator and prints what the JVM printed
-/// (`lang_conformance.rs`, `tests/rulesrc/conformance/lang`); `pending`: no such program yet
-/// (`tests/fixtures/rulesrc/lang/*` shows each lowered, and the end-to-end cases run many).
+/// (`lang_conformance.rs`, `tests/rulesrc/conformance/lang`; `declarations.kt` for the
+/// declaration forms, imports, receivers, class literals, raw strings and infix calls,
+/// `stops.kt` for `throw`); `pending`: no such program yet (the evaluator stops on it).
 pub static LANGUAGE: &[LangRow] = lang![
-    pending "package / no package, imports with aliases, star imports",
-    pending "class, abstract class, open class, sealed class",
+    verified "package / no package, imports with aliases, star imports",
+    verified "class, abstract class, open class, sealed class",
     verified "interface with default methods",
     verified "object declaration, companion object",
     verified "enum class (entries without bodies), entry arguments",
     verified "data class",
-    pending "nested class",
+    verified "nested class (a nested object read as `Outer.Obj` is refused)",
     verified "primary constructor, val / var parameters, default values",
     verified "property initializer, lateinit, init block",
     verified "custom getter / setter, backing field",
-    pending "delegated property (by lazy, by config)",
+    verified "delegated property (by lazy; by config is the detekt row `config`)",
     verified "member function, override, super call",
-    pending "top-level function, top-level property, const val",
-    pending "extension function, extension property",
-    pending "member extension (also imported from an object or companion)",
+    verified "top-level function, top-level property, const val",
+    verified "extension function, extension property",
+    verified "member extension (also imported from an object or companion)",
     verified "local val / var, local function (captured vars written)",
     verified "destructuring declaration (val (a, b) = …, lambda and for parameters)",
     verified "lambda, it, labeled lambda, return@label",
-    pending "lambda with receiver (apply, run, with, buildString, buildList)",
+    verified "lambda with receiver (apply, run, with, buildString, buildList)",
     verified "callable reference (::f, ::Class, x::f, Type::member)",
-    pending "class literal (X::class, X::class.java)",
+    verified "class literal (X::class, X::class.java)",
     verified "if / else (statement and expression)",
     verified "when with subject, when (val x = …), is / !is / in / !in conditions",
     verified "when without subject, guards",
@@ -89,8 +92,8 @@ pub static LANGUAGE: &[LangRow] = lang![
     verified "while, do-while",
     verified "break, continue, labeled and non-local (from inline lambdas)",
     verified "return, labeled return",
-    pending "throw",
-    pending "string template, raw string, escapes",
+    verified "throw (no exception constructor has a row in the global table yet)",
+    verified "string template, raw string, escapes",
     verified "Int, Long, Double, Char, Boolean, String, null literals",
     verified "arithmetic, comparison, equality, identity operators",
     verified "&&, ||, !",
@@ -100,8 +103,148 @@ pub static LANGUAGE: &[LangRow] = lang![
     verified "assignment, compound assignment, ++ / --",
     verified "index access and assignment",
     verified "named and default arguments, trailing lambda",
-    pending "infix call (to, project infix functions)",
+    verified "infix call (to, project infix functions)",
 ];
+
+/// A `LANGUAGE` construct the IR tells apart, for the evaluator's run-time check
+/// (`construct_of`, `construct_verified`): evaluation never runs a construct whose row is not
+/// `Verified`, whatever admission decided. Constructs the IR does not keep apart (imports, an
+/// infix call, named arguments, a member function, an initialiser) are proven by the
+/// conformance programs alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Construct {
+    Class,
+    Object,
+    Enum,
+    Data,
+    Nested,
+    Delegated,
+    TopLevel,
+    Extension,
+    MemberExtension,
+    Local,
+    Destructuring,
+    Lambda,
+    LambdaWithReceiver,
+    CallableRef,
+    ClassLiteral,
+    If,
+    WhenSubject,
+    WhenNoSubject,
+    For,
+    While,
+    BreakContinue,
+    Return,
+    Throw,
+    Template,
+    Literal,
+    Operators,
+    Logic,
+    Ranges,
+    IsAs,
+    SafeCall,
+    Assignment,
+    Index,
+}
+
+/// Each `Construct` and the start of its `LANGUAGE` row's text, in declaration order.
+pub const CONSTRUCTS: &[(Construct, &str)] = &[
+    (Construct::Class, "class, abstract class"),
+    (Construct::Object, "object declaration"),
+    (Construct::Enum, "enum class"),
+    (Construct::Data, "data class"),
+    (Construct::Nested, "nested class"),
+    (Construct::Delegated, "delegated property"),
+    (Construct::TopLevel, "top-level function"),
+    (Construct::Extension, "extension function"),
+    (Construct::MemberExtension, "member extension"),
+    (Construct::Local, "local val / var"),
+    (Construct::Destructuring, "destructuring declaration"),
+    (Construct::Lambda, "lambda, it"),
+    (Construct::LambdaWithReceiver, "lambda with receiver"),
+    (Construct::CallableRef, "callable reference"),
+    (Construct::ClassLiteral, "class literal"),
+    (Construct::If, "if / else"),
+    (Construct::WhenSubject, "when with subject"),
+    (Construct::WhenNoSubject, "when without subject"),
+    (Construct::For, "for over an iterable"),
+    (Construct::While, "while, do-while"),
+    (Construct::BreakContinue, "break, continue"),
+    (Construct::Return, "return, labeled return"),
+    (Construct::Throw, "throw"),
+    (Construct::Template, "string template"),
+    (Construct::Literal, "Int, Long, Double"),
+    (Construct::Operators, "arithmetic, comparison"),
+    (Construct::Logic, "&&, ||, !"),
+    (Construct::Ranges, "ranges:"),
+    (Construct::IsAs, "is, as, as?"),
+    (Construct::SafeCall, "safe call ?."),
+    (Construct::Assignment, "assignment, compound"),
+    (Construct::Index, "index access"),
+];
+
+/// Whether a construct's `LANGUAGE` row is `Verified` (a construct with no row is not).
+pub fn construct_verified(c: Construct) -> bool {
+    static OK: std::sync::OnceLock<Vec<bool>> = std::sync::OnceLock::new();
+    let ok = OK.get_or_init(|| CONSTRUCTS.iter().map(|(_, start)| LANGUAGE.iter().find(|r| r.construct.starts_with(start)).is_some_and(|r| r.status == RowStatus::Verified)).collect());
+    ok[c as usize]
+}
+
+/// The construct an expression is, where the IR tells it apart.
+pub fn construct_of(p: &Program, e: &Expr) -> Option<Construct> {
+    use Construct as C;
+    let fun_construct = |f: FunId| {
+        let fm = &p.funs[f as usize];
+        match (fm.receiver.is_some(), fm.owner.is_some()) {
+            (true, true) => Some(C::MemberExtension),
+            (true, false) => Some(C::Extension),
+            (false, false) if fm.kind == FunKind::TopLevel => Some(C::TopLevel),
+            _ => None,
+        }
+    };
+    Some(match e {
+        Expr::Lit(_) => C::Literal,
+        Expr::Template(_) => C::Template,
+        Expr::Let { delegated: true, .. } | Expr::DelegatedLocal(_) => C::Delegated,
+        Expr::Let { .. } | Expr::LocalFun { .. } => C::Local,
+        Expr::Destructure { .. } => C::Destructuring,
+        Expr::Assign { .. } | Expr::AugAssign { .. } | Expr::IncDec { .. } => C::Assignment,
+        Expr::Global(_) => C::TopLevel,
+        Expr::Object(_) => C::Object,
+        Expr::EnumEntry { .. } => C::Enum,
+        Expr::Call { callee: Callee::Fun(f), .. } => return fun_construct(*f),
+        Expr::Call { callee: Callee::Ext(cands), .. } => return cands.first().and_then(|&f| fun_construct(f)).or(Some(C::Extension)),
+        Expr::Call { callee: Callee::Ctor(c), .. } => {
+            let cl = &p.classes[*c as usize];
+            if cl.outer.is_some() {
+                C::Nested
+            } else if cl.data {
+                C::Data
+            } else {
+                C::Class
+            }
+        }
+        Expr::Lambda(f) if p.funs[*f as usize].receiver.is_some() => C::LambdaWithReceiver,
+        Expr::Lambda(_) => C::Lambda,
+        Expr::CallableRef(RefTarget::Class(_)) => C::ClassLiteral,
+        Expr::CallableRef(_) => C::CallableRef,
+        Expr::If { .. } => C::If,
+        Expr::When(w) if w.subject.is_some() => C::WhenSubject,
+        Expr::When(_) => C::WhenNoSubject,
+        Expr::For { .. } => C::For,
+        Expr::While { .. } => C::While,
+        Expr::Break(_) | Expr::Continue(_) => C::BreakContinue,
+        Expr::Return { .. } => C::Return,
+        Expr::Throw(_) => C::Throw,
+        Expr::Binary { op: BinOp::RangeTo | BinOp::RangeUntil | BinOp::In | BinOp::NotIn, .. } => C::Ranges,
+        Expr::Binary { .. } | Expr::Unary { op: UnOp::Neg | UnOp::Plus, .. } => C::Operators,
+        Expr::Logic { .. } | Expr::Unary { op: UnOp::Not, .. } => C::Logic,
+        Expr::Is { .. } | Expr::As { .. } => C::IsAs,
+        Expr::Elvis { .. } | Expr::NotNull(_) => C::SafeCall,
+        Expr::Index { .. } => C::Index,
+        _ => return None,
+    })
+}
 
 /// A root of the call graph.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1528,6 +1671,48 @@ mod tests {
         let Admission::Refused(_) = admit_src(&rule("        val e: PsiElement = function\n        if (e is KtNamedFunction) e.text\n        e.text"), &t, "a.R") else { panic!("admitted") };
     }
 
+    /// `rule(body)` with more declarations after the class.
+    fn rule_with(body: &str, decls: &str) -> String {
+        format!("{}\n{decls}\n", rule(body))
+    }
+
+    #[test]
+    fn extension_overloads_on_related_receivers_run_where_the_receiver_class_is_proven() {
+        let t = typed_table();
+        let decls = "fun KtModifierListOwner.named(): Boolean = true\n\nfun KtTypeReference.named(): Boolean = false\n";
+        // `function` is a `KtNamedFunction`: never a `KtTypeReference`; Kotlin and the evaluator
+        // both take the `KtModifierListOwner` one.
+        assert_eq!(admit_src(&rule_with("        val b = function.named()", decls), &t, "a.R"), Admission::Admitted);
+        // A `PsiElement` could be either: Kotlin picks by the static type, the evaluator would not.
+        let Admission::Refused(r) = admit_src(&rule_with("        val e: PsiElement = function\n        val b = e.named()", decls), &t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::StaticDispatch);
+        // A `KtModifierListOwner` could be a `KtTypeReference`, which Kotlin would not pick.
+        let Admission::Refused(r) = admit_src(&rule_with("        val e: KtModifierListOwner = function\n        val b = e.named()", decls), &t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::StaticDispatch);
+    }
+
+    #[test]
+    fn analyze_is_the_analysis_api_unless_the_module_declares_its_own() {
+        let t = typed_table();
+        let own = "class Analyzer {\n    fun analyze(f: KtNamedFunction): Boolean = true\n}\n";
+        assert_eq!(admit_src(&rule_with("        val b = Analyzer().analyze(function)", own), &t, "a.R"), Admission::Admitted);
+        // No `analyze` of the module's own: the Analysis API's.
+        let Admission::Refused(r) = admit_src(&rule("        analyze(function) { }"), &t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::Typed);
+        // The Analysis API's imported beside the module's own: refused (conservative; the member would win).
+        let src = rule_with("        val b = Analyzer().analyze(function)", own).replace("import dev.detekt.api.*\n", "import dev.detekt.api.*\nimport org.jetbrains.kotlin.analysis.api.analyze\n");
+        let Admission::Refused(r) = admit_src(&src, &t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::Typed);
+    }
+
+    #[test]
+    fn a_member_extension_of_an_implicit_receiver_of_unknown_class_is_static_dispatch() {
+        let t = Table::global();
+        let decls = "object Ext {\n    fun KtNamedFunction.twice(): Int = 2\n}\n";
+        let Admission::Refused(r) = admit_src(&rule_with("        with(Ext) { function.twice() }", decls), t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::StaticDispatch);
+    }
+
     #[test]
     fn a_psi_mutation_behind_auto_correct_is_a_run_time_stop() {
         let t = typed_table();
@@ -1559,5 +1744,13 @@ mod tests {
         assert_eq!(known_refusal("nextSibling"), Some(RefusalKind::CommentNavigation));
         assert_eq!(known_refusal("replace"), None);
         assert!(LANGUAGE.iter().all(|r| (r.status == RowStatus::Verified) == (r.evidence == Evidence::Conformance)));
+    }
+
+    #[test]
+    fn every_construct_the_evaluator_checks_has_its_language_row() {
+        for (i, (c, start)) in CONSTRUCTS.iter().enumerate() {
+            assert_eq!(*c as usize, i, "{c:?} out of order");
+            assert_eq!(LANGUAGE.iter().filter(|r| r.construct.starts_with(start)).count(), 1, "{c:?}: no single row starting {start:?}");
+        }
     }
 }

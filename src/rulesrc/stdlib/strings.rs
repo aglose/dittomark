@@ -707,6 +707,13 @@ fn get(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     Err(exc(h, "StringIndexOutOfBoundsException", format!("index {i}, length {}", k.len())))
 }
 
+/// `CharSequence.getOrNull(index)`: the UTF-16 unit, or null outside the indices.
+fn get_or_null(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let k = recv_str(h, &a, "getOrNull")?;
+    let i = int(h, need(h, &a, 0, "getOrNull")?, "getOrNull")?;
+    Ok(if i >= 0 { k.unit_at(i as u32).map_or(Value::Null, Value::Char) } else { Value::Null })
+}
+
 fn is_empty(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     bool_v(recv_str(h, &a, "isEmpty")?.is_empty())
 }
@@ -841,6 +848,7 @@ pub fn register(t: &mut Table) {
     eprop(any_cs, "lastIndex", last_index).add(t);
     eprop(any_cs, "indices", indices).add(t);
     mem(any_cs, "get", 1, 1, get).d("StringIndexOutOfBoundsException").add(t);
+    ext(any_cs, "getOrNull", 1, 1, get_or_null).d("UTF-16 units; null outside the indices").add(t);
     ext(any_cs, "isEmpty", 0, 0, is_empty).add(t);
     ext(any_cs, "isNotEmpty", 0, 0, is_not_empty).add(t);
     ext(any_cs, "isBlank", 0, 0, is_blank).d("every unit is Char.isWhitespace").add(t);

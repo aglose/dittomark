@@ -11,6 +11,13 @@ get.oob: !StringIndexOutOfBoundsException
 get.neg: !StringIndexOutOfBoundsException
 get.lone.surrogate: '\uD83D'
 get.after.pair: '\uDE00'
+getOrNull.1: 'b'
+getOrNull.last: 'c'
+getOrNull.oob: null
+getOrNull.neg: null
+getOrNull.empty: null
+getOrNull.lone.surrogate: '\uD83D'
+getOrNull.after.pair: null
 isEmpty.1: true
 isEmpty.2: false
 isNotEmpty.1: true

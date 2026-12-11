@@ -279,6 +279,16 @@ pub fn dump_extra(cx: &FileCx<'_>, n: PsiId, put: &mut dyn FnMut(&str, super::du
     put("textMatches", Printed::Raw(format!("{},{},{}", true, text == dropped, false)));
     let has = |c: u16| text.encode_utf16().any(|u| u == c);
     put("textContains", Printed::Raw(format!("{},{}", has(b'\n' as u16), has(b'a' as u16))));
+    {
+        use super::names::{range_contains_offset as co, range_contains_range as cr};
+        let (s, e) = v.text_range(n);
+        let p = if n == v.root() { (s, e) } else { v.parent(n).map_or((s, e), |p| v.text_range(p)) };
+        let offs = [s as i64 - 1, s as i64, e as i64 - 1, e as i64];
+        put("textRange.contains", Printed::Raw(offs.iter().map(|&o| co(s, e, o).to_string()).collect::<Vec<_>>().join(",")));
+        let ranges = [(s, e), p, (s, s), (e, e + 1), ((s + 1).min(e), e)];
+        let within = ranges.iter().map(|&(a, b)| cr(s, e, a, b).to_string()).collect::<Vec<_>>().join(",");
+        put("textRange.containsRange", Printed::Raw(format!("{within};{}", cr(p.0, p.1, s, e))));
+    }
     for (key, c) in [("PsiTreeUtil.findChildrenOfType.KtCallExpression", "KtCallExpression"), ("PsiTreeUtil.findChildrenOfType.KtNamedFunction", "KtNamedFunction")] {
         let xs: Vec<PsiId> = q.descendants_pre(n, super::query::cls(c)).into_iter().filter(|&x| x != n).collect();
         put(key, Printed::Refs(xs));

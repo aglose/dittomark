@@ -30,6 +30,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=0
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #1 KtPackageDirective 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -51,6 +53,8 @@
   textContains=false,false
   textMatches=true,true,false
   textOffset=0
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #2 KtImportList 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -64,6 +68,8 @@
   textContains=false,false
   textMatches=true,true,false
   textOffset=0
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
 #3 KtClass 0..93 parent=#0 children=[#4] hash=5f17db1386ddae4a text="// Issue 17: `companion { }` blocks (a Kotlin 2.3 preview).\nclass B {\n    compan..."
   KtPsiUtil.isLocal=false
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -120,6 +126,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=66
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #4 KtClassBody 68..93 parent=#3 children=[#5] hash=9b1a6ab5db3c8203 text="{\n    companion {\n    }\n}"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -139,6 +147,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=68
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #5 KtCompanionBlock 74..91 parent=#4 children=[#6,#7] hash=610114595fff334d text="companion {\n    }"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -156,6 +166,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=74
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #6 KtDeclarationModifierList 74..83 parent=#5 children=[] hash=138ca7e0c49bcf55 text="companion"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -172,6 +184,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=74
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #7 KtClassBody 84..91 parent=#5 children=[] hash=73d7153eb1415637 text="{\n    }"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -190,3 +204,5 @@
   textContains=true,false
   textMatches=true,false,false
   textOffset=84
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true

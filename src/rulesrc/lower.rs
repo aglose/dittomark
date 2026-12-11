@@ -2428,7 +2428,7 @@ impl Lw<'_> {
                 return Ok(self.emit(cx, n, Expr::Field { this: ThisRef { depth: d as u16, slot: RecvSlot::Dispatch }, field }));
             }
         }
-        if let Some(k) = self.typed_name(name) {
+        if let Some(k) = self.typed_name(cx.file, name) {
             return self.refuse(cx, n, k, name);
         }
         if name == "Unit" && self.type_name(cx.file, &[name.to_string()], cx.class(), &cx.tparams()) == TyRes::Class(ClassRef::Builtin(BuiltinClass::Unit)) {
@@ -2555,12 +2555,28 @@ impl Lw<'_> {
         f.tree.children(body).filter(|&m| f.tree.k(m) == K::EnumEntry).position(|m| f.name(m) == Some(name.as_bytes())).map(|p| p as u32)
     }
 
-    /// Names that are type resolution wherever they appear.
-    fn typed_name(&self, name: &str) -> Option<RefusalKind> {
+    /// Names that are type resolution wherever they appear. `analyze` is the Analysis API's
+    /// `analyze(element) { … }` unless the module declares an `analyze` of its own and the file
+    /// imports no `analyze` from elsewhere (nor the Analysis API's package with a star): then
+    /// the name resolves like any other (`analyzer.analyze(function)` on a project class), and
+    /// one that reaches nothing of the project is still refused `typed` (`known_refusal`).
+    fn typed_name(&self, file: u32, name: &str) -> Option<RefusalKind> {
         match name {
-            "bindingContext" | "compilerResources" | "analyze" | "BindingContext" => Some(RefusalKind::Typed),
+            "bindingContext" | "compilerResources" | "BindingContext" => Some(RefusalKind::Typed),
+            "analyze" if !self.project_declares(name) || self.imports_foreign(file, name, "org.jetbrains.kotlin.analysis") => Some(RefusalKind::Typed),
             _ => None,
         }
+    }
+
+    /// Whether a file imports `name` from outside the module (an explicit import of a
+    /// declaration the module does not have), or star-imports a package under `lib`.
+    fn imports_foreign(&self, file: u32, name: &str, lib: &str) -> bool {
+        let project = |path: &str| {
+            let Some((pkg, simple)) = path.rsplit_once('.') else { return false };
+            let in_pkg = |f: u32| self.idx.file(f).package == pkg;
+            self.tops.iter().any(|t| t.name == simple && in_pkg(t.file)) || self.top_props.iter().any(|t| t.name == simple && in_pkg(t.file))
+        };
+        self.idx.file(file).imports.iter().any(|i| if i.star { i.path == lib || i.path.starts_with(&format!("{lib}.")) } else { i.local_name() == name && !project(&i.path) })
     }
 
     /// Whether a library class has a member of a name (a row; with `Rows::assumed`, any lower-case
@@ -2663,7 +2679,7 @@ impl Lw<'_> {
             let e = self.expr(cx, callee)?;
             (Target::Invoke(e), String::new())
         };
-        if let Some(k) = self.typed_name(&name) {
+        if let Some(k) = self.typed_name(cx.file, &name) {
             return self.refuse(cx, callee, k, name);
         }
         // Lambdas with a receiver.
@@ -2806,7 +2822,7 @@ impl Lw<'_> {
                 return Ok(Target::Invoke(e));
             }
         }
-        if let Some(k) = self.typed_name(name) {
+        if let Some(k) = self.typed_name(cx.file, name) {
             return self.refuse(cx, n, k, name);
         }
         let recvs = self.receivers(cx);
@@ -2954,7 +2970,7 @@ impl Lw<'_> {
     /// A project extension called without a receiver: on the innermost implicit receiver its
     /// receiver type fits. A receiver of unknown class before one that fits is `static-dispatch`.
     fn implicit_ext(&mut self, cx: &mut Cx, n: u32, name: &str, exts: Vec<FunId>, recvs: &[(ThisRef, RecvV)]) -> R<Target> {
-        let exts = self.order_exts(cx, n, name, exts)?;
+        let exts = self.order_exts(cx, n, name, exts, None)?;
         for (t, r) in recvs {
             let fits = exts.iter().map(|&f| self.p.funs[f as usize].receiver.map(|rt| rt.class)).any(|rt| match (r.ty, rt) {
                 (_, None) => false,
@@ -2977,9 +2993,35 @@ impl Lw<'_> {
 
     /// Extension candidates, most specific receiver first; two on overlapping receiver types
     /// neither of which is more specific, or equal ones, are `static-dispatch`.
-    fn order_exts(&self, cx: &Cx, n: u32, name: &str, mut exts: Vec<FunId>) -> R<Vec<FunId>> {
+    ///
+    /// With `recv`, the receiver's static class where lowering proves it (a PSI or project
+    /// class: every value is null or an instance of a subclass), Kotlin's choice is made among
+    /// the candidates whose receiver type is a supertype of it, and the evaluator's among those
+    /// the run-time value is an instance of. A candidate on a class no subclass of `recv` can
+    /// be is chosen by neither and is dropped. The rest must all be supertypes of `recv` (one on
+    /// a subtype could be picked at run time where Kotlin would not), on non-null receivers and
+    /// in a chain: Kotlin then picks the most specific, and the evaluator, trying the most
+    /// specific first, picks it too (the value is an instance of every one).
+    fn order_exts(&self, cx: &Cx, n: u32, name: &str, mut exts: Vec<FunId>, recv: Option<ClassRef>) -> R<Vec<FunId>> {
         exts.dedup();
         let rt = |f: FunId| self.p.funs[f as usize].receiver.map(|r| r.class).unwrap_or(ClassRef::Builtin(BuiltinClass::Any));
+        if let Some(s @ (ClassRef::Psi(_) | ClassRef::Project(_))) = recv {
+            if exts.len() > 1 {
+                let unknown = |f: FunId| matches!(rt(f), ClassRef::Builtin(BuiltinClass::Nothing));
+                if exts.iter().any(|&f| unknown(f)) {
+                    return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+                }
+                exts.retain(|&f| self.may_overlap(s, rt(f)));
+                let nullable = |f: FunId| self.p.funs[f as usize].receiver.map_or(true, |r| r.nullable);
+                let fits = exts.iter().all(|&f| self.is_sub(s, rt(f)) && (exts.len() == 1 || !nullable(f)));
+                let chain = exts.iter().enumerate().all(|(i, &a)| exts[i + 1..].iter().all(|&b| rt(a) != rt(b) && (self.is_sub(rt(a), rt(b)) || self.is_sub(rt(b), rt(a)))));
+                if exts.is_empty() || !fits || !chain {
+                    return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+                }
+                exts.sort_by(|&x, &y| if self.is_sub(rt(x), rt(y)) { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater });
+                return Ok(exts);
+            }
+        }
         for i in 0..exts.len() {
             for j in i + 1..exts.len() {
                 let (a, b) = (rt(exts[i]), rt(exts[j]));
@@ -3005,6 +3047,12 @@ impl Lw<'_> {
         Ok(exts)
     }
 
+    /// Whether an implicit receiver here is of unknown class and some project class declares a
+    /// member extension (function or property) of `name`.
+    fn member_ext_of_unknown_receiver(&self, cx: &Cx, name: &str) -> bool {
+        self.receivers(cx).iter().any(|(_, r)| matches!(r.ty, STy::Unknown)) && self.cm.iter().any(|m| m.funs.iter().any(|(fname, f)| fname == name && self.p.funs[*f as usize].receiver.is_some()))
+    }
+
     /// `x.f(args)`.
     fn member_call_target(&mut self, cx: &mut Cx, n: u32, recv: Recv, sty: STy, name: &str, argc: usize) -> R<Target> {
         // A project class's own member.
@@ -3016,6 +3064,12 @@ impl Lw<'_> {
             if self.class_prop(c, name).is_some() {
                 return Ok(Target::PropInvoke { recv, name: name.to_string() });
             }
+        }
+        // A member extension of an implicit receiver of unknown class (`with(obj) { x.f() }`)
+        // beats a top-level extension or a library member Kotlin would otherwise take: where a
+        // project class declares one of the name, it could be that receiver's.
+        if self.member_ext_of_unknown_receiver(cx, name) {
+            return self.refuse(cx, n, RefusalKind::StaticDispatch, format!(".{name}(…)"));
         }
         let exts = self.exts_in_scope(cx, name, argc, false);
         if !exts.is_empty() {
@@ -3032,7 +3086,7 @@ impl Lw<'_> {
             if member_rows || member_project {
                 return self.refuse(cx, n, RefusalKind::StaticDispatch, format!(".{name}(…)"));
             }
-            let exts = self.order_exts(cx, n, name, exts)?;
+            let exts = self.order_exts(cx, n, name, exts, match sty { STy::Class(c) => Some(c), STy::Unknown => None })?;
             return Ok(Target::Ext { funs: exts, recv });
         }
         Ok(Target::Method { recv, name: name.to_string() })
@@ -3108,8 +3162,11 @@ impl Lw<'_> {
         match tree.k(sel) {
             K::NameRef => {
                 let name = f.text_str(sel).trim_matches('`').to_string();
-                if let Some(k) = self.typed_name(&name) {
+                if let Some(k) = self.typed_name(cx.file, &name) {
                     return self.refuse(cx, sel, k, format!(".{name}"));
+                }
+                if self.member_ext_of_unknown_receiver(cx, &name) {
+                    return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
                 }
                 // A project extension property, unless a member of the same name could win.
                 let exts = self.exts_in_scope(cx, &name, 0, true);
@@ -3121,7 +3178,7 @@ impl Lw<'_> {
                     if member {
                         return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
                     }
-                    let exts = self.order_exts(cx, sel, &name, exts)?;
+                    let exts = self.order_exts(cx, sel, &name, exts, match sty { STy::Class(c) => Some(c), STy::Unknown => None })?;
                     return Ok(self.emit(cx, sel, Expr::Call { callee: Callee::Ext(exts.into_boxed_slice()), recv, safe, args: Box::new([]), type_args: Box::new([]) }));
                 }
                 let s = self.sym(&name);

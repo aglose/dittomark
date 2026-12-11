@@ -359,6 +359,7 @@ pub fn table() -> &'static Table {
         t.add(Row { source: Source::Psi, data: 42, ..row(Owner::Class(ClassRef::Host(HostClass::KtTokens)), "ANSWER", Constant, Arity::exactly(0), constant) });
         t.add(Row { source: Source::Psi, ..row(Owner::Class(ClassRef::Host(HostClass::KtPsiUtil)), "twice", Static, Arity::exactly(1), ident) });
         t.add(Row { status: RowStatus::Refused(crate::rulesrc::spec::RefusalKind::CommentNavigation), ..row(cls(B::Any), "refusedThing", Method, Arity::exactly(0), pre_visit) });
+        t.add(Row { status: RowStatus::Unverified, evidence: Evidence::None, ..row(cls(B::Any), "pendingThing", Method, Arity::exactly(0), pre_visit) });
         t
     })
 }

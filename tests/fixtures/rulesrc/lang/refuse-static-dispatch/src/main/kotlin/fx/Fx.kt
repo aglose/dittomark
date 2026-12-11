@@ -17,7 +17,8 @@ class FxProvider : RuleSetProvider {
 class FxRule(config: Config) : Rule(config, "fixture") {
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
-        if (function.describe() == "x") report(Finding(Entity.from(function), "x"))
+        val element: KtElement = function
+        if (element.describe() == "x") report(Finding(Entity.from(function), "x"))
 
     }
 }

@@ -830,6 +830,10 @@ fn host_base_virtual_dispatch_super_and_rows_of_the_base() {
     // A refused row reached at run time stops.
     let e = i.call_member(&inst, "refusedThing", &[]);
     assert_eq!(e.err().map(|u| Interp::into_stop(u).kind), Some(StopKind::Unsupported));
+    // So does a pending one: only a verified row runs, whatever admission decided.
+    let e = i.call_member(&inst, "pendingThing", &[]).err().map(Interp::into_stop).expect("a stop");
+    assert_eq!(e.kind, StopKind::Unsupported);
+    assert!(e.message().contains("Any.pendingThing is not verified"), "{}", e.message());
 }
 
 #[test]

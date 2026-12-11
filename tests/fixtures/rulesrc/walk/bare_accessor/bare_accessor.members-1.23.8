@@ -30,6 +30,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=0
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #1 KtPackageDirective 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
   PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
@@ -51,6 +53,8 @@
   textContains=false,false
   textMatches=true,true,false
   textOffset=0
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #2 KtImportList 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -64,6 +68,8 @@
   textContains=false,false
   textMatches=true,true,false
   textOffset=0
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
 #3 KtProperty 0..88 parent=#0 children=[#4,#5] hash=162e606cc4712ab1 text="// Issue 68: a bare `get` on the next line is the property's accessor.\nval a = 1..."
   KtPsiUtil.isLocal=false
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -112,6 +118,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=75
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=null
   valueParameterList=null
   valueParameters=[]
@@ -127,6 +135,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=79
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #5 KtPropertyAccessor 85..88 parent=#3 children=[] hash=d4e26318faaa79f7 text="get"
   KtPsiUtil.isLocal=true
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -155,6 +165,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=85
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #6 KtProperty 89..98 parent=#0 children=[#7] hash=8a346f78dfa9b046 text="val b = 1"
   KtPsiUtil.isLocal=false
@@ -204,6 +216,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=93
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=null
   valueParameterList=null
   valueParameters=[]
@@ -219,6 +233,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=97
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #8 KtProperty 99..124 parent=#0 children=[#9,#10] hash=0ae5e9691137ba77 text="var c = 2\n    private set"
   KtPsiUtil.isLocal=false
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -267,6 +283,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=103
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=null
   valueParameterList=null
   valueParameters=[]
@@ -282,6 +300,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=107
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #10 KtPropertyAccessor 113..124 parent=#8 children=[#11] hash=7a03e103ed9a056c text="private set"
   KtPsiUtil.isLocal=true
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -310,6 +330,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=121
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=private
 #11 KtDeclarationModifierList 113..120 parent=#10 children=[] hash=c5a11c2dd9ab8cec text="private"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -322,6 +344,8 @@
   textContains=false,true
   textMatches=true,false,false
   textOffset=113
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #12 KtClass 125..169 parent=#0 children=[#13] hash=a975701ff144a6ba text="class X {\n    val d: Int\n        get() = 1\n}"
   KtPsiUtil.isLocal=false
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -378,6 +402,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=131
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #13 KtClassBody 133..169 parent=#12 children=[#14] hash=d8654b89483d07c2 text="{\n    val d: Int\n        get() = 1\n}"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -397,6 +423,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=133
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #14 KtProperty 139..167 parent=#13 children=[#15,#18] hash=8bee028b8a17230e text="val d: Int\n        get() = 1"
   KtPsiUtil.isLocal=false
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -450,6 +478,8 @@
   textContains=true,true
   textMatches=true,false,false
   textOffset=143
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=#15
   valueParameterList=null
   valueParameters=[]
@@ -478,6 +508,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=146
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeElement=#16
   visibilityModifierType=null
 #16 KtUserType 146..149 parent=#15 children=[#17] hash=41a91f19c98dd49e text="Int"
@@ -498,6 +530,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=146
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
   typeArguments=[]
   typeArgumentsAsTypes=[]
 #17 KtNameReferenceExpression 146..149 parent=#16 children=[] hash=41a91f19c98dd49e text="Int"
@@ -519,6 +553,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=146
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #18 KtPropertyAccessor 158..167 parent=#14 children=[#19] hash=46089e8b918a9350 text="get() = 1"
   KtPsiUtil.isLocal=true
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -552,6 +588,8 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=158
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #19 KtConstantExpression 166..167 parent=#18 children=[] hash=af63ac4c86019afc text="1"
   PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
@@ -569,3 +607,5 @@
   textContains=false,false
   textMatches=true,false,false
   textOffset=166
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true

@@ -59,7 +59,8 @@
 
 #![allow(dead_code)]
 
-use super::allow::{Args, BuiltinClass, Host, HostClass, MemberKind, Owner, RowId, RowStatus, Table};
+use super::admit;
+use super::allow::{Args, BuiltinClass, Host, HostClass, MemberKind, Owner, Row, RowId, RowStatus, Table};
 use super::ir::{
     Arg, AugMode, BinOp, Binding, Body, Callee, ClassId, ClassKind, ClassRef, Expr, ExprId, Factory, FunId, FunKind, GlobalId, InitStep, LValue, Lit, LoopRef, Param, Pos, Program, Recv, RecvSlot, RefTarget, ReturnTarget, RuleEntry, SuperRef, Sym, TemplatePart, ThisRef, Ty, UnOp, When, WhenCond,
 };
@@ -76,6 +77,14 @@ const UNINIT: Value = Value::Class(ClassRef::Builtin(BuiltinClass::Nothing));
 
 fn is_uninit(v: &Value) -> bool {
     matches!(v, Value::Class(ClassRef::Builtin(BuiltinClass::Nothing)))
+}
+
+/// `Owner.name` of a row, for a stop.
+fn row_owner_name(row: &Row) -> String {
+    match row.owner {
+        Owner::Class(c) => format!("{}.{}", admit::class_name(c), row.name),
+        Owner::TopLevel(_) => row.name.to_string(),
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1003,8 +1012,12 @@ impl<'a> Interp<'a> {
     fn call_row(&mut self, id: RowId, recv: Option<Value>, args: CallArgs, type_args: &[Ty]) -> Res<Value> {
         let t = self.table;
         let row = t.row(id);
-        if let RowStatus::Refused(k) = &row.status {
-            return Err(self.stop(Stop::unsupported(format!("{} is refused ({})", row.name, k.id()))));
+        // Only a proven row runs, whatever admission decided: a receiver class lowering inferred
+        // too narrowly must never reach a row that is pending or refused.
+        match &row.status {
+            RowStatus::Verified => {}
+            RowStatus::Unverified => return Err(self.stop(Stop::unsupported(format!("{} is not verified (pending)", row_owner_name(row))))),
+            RowStatus::Refused(k) => return Err(self.stop(Stop::unsupported(format!("{} is refused ({})", row_owner_name(row), k.id())))),
         }
         let mut placed: Vec<Option<Value>> = Vec::with_capacity(args.len().max(row.params.len()));
         let mut next = 0;
@@ -1363,6 +1376,11 @@ impl<'a> Interp<'a> {
         self.pos = node.pos;
         if self.steps > self.budgets.steps {
             return Err(self.stop(Stop::new(StopKind::Budget(Budget::Steps), "")));
+        }
+        if let Some(c) = admit::construct_of(p, &node.expr) {
+            if !admit::construct_verified(c) {
+                return Err(self.stop(Stop::unsupported(format!("{c:?} is not a verified language construct"))));
+            }
         }
         match &node.expr {
             Expr::Lit(l) => Ok(match l {

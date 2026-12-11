@@ -6,19 +6,22 @@
 //! runs the same programs from hand-built IR; this is what proves `admit::LANGUAGE`'s rows
 //! (`language_rows_are_verified_by_the_conformance_programs`).
 //!
-//! The table is the global one with one test row added: `println` (refused in rules, `io-env`)
+//! The table is the global one with test rows added: `println` (refused in rules, `io-env`)
 //! appends to a buffer. `stops.kt`'s harness function `report` uses `try` / `catch`, which the
 //! subset refuses; it is replaced here by a row that runs the function and prints the name of
 //! the exception the evaluator stopped with: the functions under test are lowered unchanged.
+//! `stops.kt` throws `IllegalStateException("boom")`, whose constructor has no row in the global
+//! table (so no rule reaches a `throw` today): a test constructor row makes one, so that the
+//! `throw` construct itself runs through the real lowering and is proven.
 
 use super::admit::{TableRows, LANGUAGE};
-use super::allow::{Args, Arity, Evidence, Gens, Host, MemberKind, Owner, Row, RowStatus, Source, Table};
+use super::allow::{Args, Arity, BuiltinClass, Evidence, Gens, Host, MemberKind, Owner, Row, RowStatus, Source, Table};
 use super::eval::Interp;
 use super::index::ModuleIndex;
-use super::ir::{Body, FunKind, Program};
+use super::ir::{Body, ClassRef, FunKind, Program};
 use super::lower;
 use super::spec::{ApiGen, StopKind};
-use super::value::{Unwind, Value};
+use super::value::{KStr, ThrowableVal, Unwind, Value};
 use std::cell::RefCell;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -57,6 +60,15 @@ fn report(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     Ok(Value::Unit)
 }
 
+/// `stops.kt`'s `IllegalStateException(message)` (the only exception it constructs).
+fn illegal_state(_: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let message: Option<KStr> = match a.get(0) {
+        Some(Value::Str(s)) => Some(s.clone()),
+        _ => None,
+    };
+    Ok(Value::Host(std::rc::Rc::new(ThrowableVal { name: "IllegalStateException", message })))
+}
+
 fn test_row(name: &'static str, arity: Arity, f: super::allow::BuiltinFn) -> Row {
     Row { source: Source::Stdlib, owner: Owner::TopLevel("kotlin.io"), name, kind: MemberKind::Function, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f, data: 0, doc: "test row" }
 }
@@ -73,6 +85,8 @@ fn table() -> &'static Table {
         }
         t.add(test_row("println", Arity::range(0, 1), println));
         t.add(test_row("reportStop", Arity::exactly(1), report));
+        let ise = test_row("IllegalStateException", Arity::range(0, 1), illegal_state);
+        t.add(Row { owner: Owner::Class(ClassRef::Builtin(BuiltinClass::Throwable)), kind: MemberKind::Constructor, ..ise });
         t
     })
 }
@@ -112,7 +126,7 @@ fn run(p: &Program) -> Result<String, String> {
     }
 }
 
-const CASES: &[&str] = &["basics", "classes", "classes_subset", "collections", "control", "equality", "equality_subset", "functions", "functions_subset", "nullsafety", "stops", "stops_subset"];
+const CASES: &[&str] = &["basics", "classes", "classes_subset", "collections", "control", "declarations", "equality", "equality_subset", "functions", "functions_subset", "nullsafety", "stops", "stops_subset"];
 
 /// The programs that use a construct outside the subset: lowering refuses it at its place (so a
 /// rule using it is refused, never run), and the program, whose `main` reaches it, is not run.
@@ -125,8 +139,6 @@ const OUTSIDE: &[(&str, &[&str])] = &[
     ("equality", &["main: `\\uDE00` (syntax:string escape) at src/main/kotlin/equality.kt:54:30"]),
     // An anonymous function (`fun(x: Int): Int { … }`) is not lowered.
     ("functions", &["main: `fun(x: Int): Int { return x * x }` (syntax:anonymous function) at src/main/kotlin/functions.kt:81:14"]),
-    // No exception constructor rows yet (`throw` of one is refused where it is written).
-    ("stops", &["thrown: `IllegalStateException(…)` (unknown-member:IllegalStateException()) at src/main/kotlin/stops.kt:26:31"]),
 ];
 
 fn refusals(p: &Program) -> Vec<String> {

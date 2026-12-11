@@ -70,6 +70,13 @@ fun main() {
     t("get.neg") { "abc"[-1] }
     t("get.lone.surrogate") { "a😀"[1] }
     t("get.after.pair") { "a😀"[2] }
+    t("getOrNull.1") { "abc".getOrNull(1) }
+    t("getOrNull.last") { "abc".getOrNull(2) }
+    t("getOrNull.oob") { "abc".getOrNull(3) }
+    t("getOrNull.neg") { "abc".getOrNull(-1) }
+    t("getOrNull.empty") { "".getOrNull(0) }
+    t("getOrNull.lone.surrogate") { "a😀".getOrNull(1) }
+    t("getOrNull.after.pair") { "a😀".getOrNull(3) }
     t("isEmpty.1") { "".isEmpty() }
     t("isEmpty.2") { " ".isEmpty() }
     t("isNotEmpty.1") { "a".isNotEmpty() }
