@@ -17,6 +17,8 @@ no `greenlight.toml` and no detekt configuration. Run on 2026-12-10.
 | 1.x literal = class name / minus `Rule` / unrelated | 20 / 71 / 5 | 20 / 72 / 4 |
 | 2.x id: class name / `ruleName` / provider map key | most / 2 / (11 providers) | 118 / 2 / 27 |
 | ids not read | | 0 |
+| provider with no services file entry and no `@AutoService` | 1 sparse checkout | 1 (airbnb/viaduct) |
+| provider listed only in the other generation's services file | | 1 (aws/aws-toolkit-jetbrains: a 2.x provider in `io.gitlab.arturbosch.detekt.api.RuleSetProvider`, which alpha.7 does not load, `PROBE-FINDINGS.md` section 10) |
 | needs type resolution | 65 (25 `@RequiresTypeResolution`, 39 `RequiresAnalysisApi`, 1 `bindingContext` only) | 64 blocked (24, 39, 1) |
 
 The differences, each accounted for:

@@ -14,7 +14,7 @@ fn module_with(files: &[(&str, &str)], services: &[&str]) -> SourceModule {
     let mut problems = Vec::new();
     let idx = ModuleIndex::from_sources(files.iter().map(|(p, s)| (p.to_string(), s.as_bytes().to_vec())).collect(), &mut problems);
     assert!(problems.is_empty(), "{problems:?}");
-    let services: Vec<String> = services.iter().map(|s| s.to_string()).collect();
+    let services: Vec<(String, String)> = services.iter().map(|s| { let (file, class) = s.split_once(':').unwrap(); (file.to_string(), class.to_string()) }).collect();
     inventory_of("rules", &idx, &services)
 }
 
@@ -85,8 +85,11 @@ fn v2_ids_come_from_the_class_name_or_rule_name() {
 
 #[test]
 fn a_services_file_or_auto_service_registers_the_provider() {
-    let m = module_with(&[("rules/P.kt", V2_PROVIDER), ("rules/R.kt", V2_RULES)], &["io.element.android.detektrules.ElementRuleSetProvider"]);
+    let m = module_with(&[("rules/P.kt", V2_PROVIDER), ("rules/R.kt", V2_RULES)], &["dev.detekt.api.RuleSetProvider:io.element.android.detektrules.ElementRuleSetProvider"]);
     assert_eq!(m.rule_sets[0].registration, Registration::Services);
+    // Measured on alpha.7 (`PROBE-FINDINGS.md` section 10): a 2.x provider in 1.x's file is not loaded.
+    let m = module_with(&[("rules/P.kt", V2_PROVIDER), ("rules/R.kt", V2_RULES)], &["io.gitlab.arturbosch.detekt.api.RuleSetProvider:io.element.android.detektrules.ElementRuleSetProvider"]);
+    assert_eq!(m.rule_sets[0].registration, Registration::OtherApi);
     let auto = V2_PROVIDER.replace("class ElementRuleSetProvider", "@AutoService(RuleSetProvider::class)\nclass ElementRuleSetProvider");
     let m = module(&[("rules/P.kt", &auto), ("rules/R.kt", V2_RULES)]);
     assert_eq!(m.rule_sets[0].registration, Registration::AutoService);

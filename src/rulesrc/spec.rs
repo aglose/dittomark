@@ -190,6 +190,10 @@ pub enum Registration {
     /// Neither was found in the source tree (a generated file, or a provider detekt never
     /// loads): the inventory lists its rules all the same.
     NotFound,
+    /// Listed only in the other API generation's services file (a 2.x provider in
+    /// `META-INF/services/io.gitlab.arturbosch.detekt.api.RuleSetProvider`): detekt 2.0.0-alpha.7
+    /// does not load it (`tools/rulesrc/PROBE-FINDINGS.md`, section 10). Listed all the same.
+    OtherApi,
 }
 
 /// One `RuleSetProvider` and the rules it registers, in the provider's order.

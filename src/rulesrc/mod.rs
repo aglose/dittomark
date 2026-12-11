@@ -354,6 +354,19 @@ pub fn render_text(s: &RuleSources, not_running: bool) -> String {
             out.push_str(&format!("note: rule class {class} ({loc}) is registered by no provider: detekt does not run it\n"));
         }
         for set in &m.rule_sets {
+            match set.registration {
+                Registration::OtherApi => out.push_str(&format!(
+                    "note: provider {} ({}) is listed only in the services file of the other detekt API generation, from which detekt {} does not load it\n",
+                    set.provider,
+                    set.loc,
+                    set.api.name()
+                )),
+                Registration::NotFound => out.push_str(&format!(
+                    "note: provider {} ({}) is in no META-INF/services file and has no @AutoService: detekt loads it only if the build registers it\n",
+                    set.provider, set.loc
+                )),
+                Registration::Services | Registration::AutoService => {}
+            }
             if let Some(p) = &set.id_problem {
                 out.push_str(&format!("note: rule set of {} ({}): id not read: {p}\n", set.provider, set.loc));
             }

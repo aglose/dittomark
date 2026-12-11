@@ -1,0 +1,4 @@
+MyRuleSet  MyRule    1.x  not run: source execution arrives in v0.3.0  -
+1 rule in 1 rule set from 1 rule source: 0 run, 1 on and not run, 0 off
+No source rule runs in this release: source execution arrives in v0.3.0. Keep these rules in the detekt run and import its report;
+`greenlight rules --sources --not-running --format detekt-yml` writes the configuration for that run.

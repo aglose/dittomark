@@ -200,3 +200,18 @@ fn a_custom_rule_reads_severity_aliases_ignore_annotated_and_excludes() {
     assert!(custom[1].contains("\"rule\":\"NoPrint\",\"origin\":\"custom\",\"file\":\"A.kt\",\"line\":11,\"col\":11,\"severity\":\"error\""), "{out}");
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// Real rule modules (Apache-2.0, each with its `ORIGIN.md` and `LICENSE`), inventoried as
+/// committed in `expected-inventory.txt`: detekt's 1.x template, and a 2.x module keyed by
+/// `RuleName(…)` with a typed rule and a services file of the other generation.
+#[test]
+fn real_rule_modules_are_inventoried_as_committed() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rulesrc");
+    for (name, module) in [("detekt-custom-rule-template", "."), ("aws-toolkit-jetbrains", "detekt-rules")] {
+        let dir = base.join(name);
+        let o = run(&["rules", "--sources", "--rule-sources", module, s(&dir)]);
+        assert_eq!(code(&o), 0, "{name}: {}", stderr(&o));
+        let want = std::fs::read_to_string(dir.join("expected-inventory.txt")).unwrap();
+        assert_eq!(stdout(&o), want, "{name}");
+    }
+}

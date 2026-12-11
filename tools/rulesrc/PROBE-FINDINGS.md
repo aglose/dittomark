@@ -155,3 +155,13 @@ Not measured: `--all-rules` on a rule the configuration names with `active: fals
 1.23.8 and alpha.5 write the checkstyle report's errors file by file, not sorted by position
 (within a file, in the order the rules ran and reported). alpha.7 sorts them by file, then line,
 column, rule id and message (inferred: every line of the three alpha.7 reports fits that key).
+
+## 10. A provider listed in the other generation's services file
+
+A copy of `probe/config2` (2.x API) whose services file is renamed to
+`META-INF/services/io.gitlab.arturbosch.detekt.api.RuleSetProvider`, run by alpha.7 with
+`config2.yml`: detekt does not load the provider, and the run fails on configuration validation
+(`Property 'CfgSet' is misspelled or does not exist`). Not kept as a probe output; to repeat it,
+copy `probe/config2`, rename the file and run `oracle.sh --version 2.0.0-alpha.7 --rules COPY
+--src probe/config-src --config probe/config2.yml --out-xml OUT --no-baseline probe`. The other
+direction (a 1.x provider in `dev.detekt.api.RuleSetProvider`, run by 1.23.8) was not measured.

@@ -63,11 +63,12 @@ pub fn discover_module(root: &Path, dir: &str) -> SourceModule {
     }
     let idx = ModuleIndex::read(root, dir, &mut module.problems);
     let resources = resource_files(root, dir);
-    let services: Vec<String> = resources
+    // (the services file's name, a provider class it lists)
+    let services: Vec<(String, String)> = resources
         .iter()
         .filter(|(rel, _)| rel.contains("META-INF/services/") && rel.ends_with(".RuleSetProvider"))
-        .filter_map(|(_, path)| std::fs::read_to_string(path).ok())
-        .flat_map(|text| text.lines().map(|l| l.split('#').next().unwrap_or("").trim().to_string()).filter(|l| !l.is_empty()).collect::<Vec<_>>())
+        .filter_map(|(rel, path)| Some((rel.rsplit('/').next()?.to_string(), std::fs::read_to_string(path).ok()?)))
+        .flat_map(|(name, text)| text.lines().map(|l| l.split('#').next().unwrap_or("").trim().to_string()).filter(|l| !l.is_empty()).map(|l| (name.clone(), l)).collect::<Vec<_>>())
         .collect();
     let config_yml = resources.iter().find(|(rel, _)| rel.ends_with("resources/config/config.yml")).and_then(|(rel, path)| {
         let text = std::fs::read_to_string(path).ok()?;
@@ -107,9 +108,10 @@ fn resource_files(root: &Path, dir: &str) -> Vec<(String, std::path::PathBuf)> {
     out
 }
 
-/// The inventory of an indexed module. `services` are the provider class names its
-/// `META-INF/services` files list.
-pub fn inventory_of(dir: &str, idx: &ModuleIndex, services: &[String]) -> SourceModule {
+/// The inventory of an indexed module. `services` are the provider classes its
+/// `META-INF/services` files list, each with the file's name
+/// (`dev.detekt.api.RuleSetProvider`).
+pub fn inventory_of(dir: &str, idx: &ModuleIndex, services: &[(String, String)]) -> SourceModule {
     let d = Discovery::new(idx);
     let mut module = SourceModule { dir: dir.to_string(), files: idx.files.len(), ..SourceModule::default() };
     let mut registered: Vec<u32> = Vec::new();
@@ -123,10 +125,14 @@ pub fn inventory_of(dir: &str, idx: &ModuleIndex, services: &[String]) -> Source
         let f = idx.file(c.file).kt();
         let registration = if f.has_annotation(c.node, &[b"AutoService"]) {
             Registration::AutoService
-        } else if services.iter().any(|s| *s == idx.fq_name(ci)) {
-            Registration::Services
         } else {
-            Registration::NotFound
+            let own = format!("{}.RuleSetProvider", if api == ApiGen::V1 { API_V1 } else { API_V2 });
+            let fq = idx.fq_name(ci);
+            match services.iter().filter(|(_, class)| *class == fq).map(|(file, _)| file).next() {
+                Some(_) if services.iter().any(|(file, class)| *class == fq && *file == own) => Registration::Services,
+                Some(_) => Registration::OtherApi,
+                None => Registration::NotFound,
+            }
         };
         let mut rules = Vec::new();
         for (rule_class, key) in d.provider_rules(ci) {
