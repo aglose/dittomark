@@ -439,13 +439,19 @@ pub fn same_message(id: &str, new: &str, old: &str) -> bool {
 }
 
 /// `LintBaseline.sameMessage`, issue by issue. The last case's `Detector.sameMessage` (a
-/// detector's own say) is left out.
+/// detector's own say) is left out: no detector of lint-checks overrides it (32.3.2's classes
+/// do not name it), only a third-party one could.
 fn lint_same_message(id: &str, new: &str, old: &str) -> bool {
     let (n, o): (Vec<char>, Vec<char>) = (new.chars().collect(), old.chars().collect());
-    let equivalent = |a: &str, b: &str| strings_equivalent(&a.chars().collect::<Vec<_>>(), &b.chars().collect::<Vec<_>>());
-    let same_suffix_from = |target: &str| match (new.find(target), old.find(target)) {
-        (Some(i1), Some(i2)) => equivalent(&new[i1 + target.len()..], &old[i2 + target.len()..]),
-        _ => false,
+    let equivalent = |a: &str, b: &str| strings_equivalent(&a.chars().collect::<Vec<_>>(), &b.chars().collect::<Vec<_>>(), 0, 0);
+    // `sameSuffixFrom(target, new, old)`: `stringsEquivalent(new, old, i1 + target.length, i2 + ...)`.
+    let same_suffix_from = |target: &str| {
+        let t: Vec<char> = target.chars().collect();
+        let find = |s: &[char]| (0..=s.len().saturating_sub(t.len())).find(|&i| s[i..].starts_with(&t));
+        match (find(&n), find(&o)) {
+            (Some(i1), Some(i2)) => strings_equivalent(&n, &o, i1 + t.len(), i2 + t.len()),
+            _ => false,
+        }
     };
     match id {
         "InvalidPackage" => same_suffix_from("not included in"),
@@ -496,10 +502,10 @@ fn lint_same_message(id: &str, new: &str, old: &str) -> bool {
 
 /// `LintBaseline.stringsEquivalent(s1, s2)`: the same but for backticks, white space, what
 /// follows where one of them ends, the rest of a URL and the slash of a path.
-fn strings_equivalent(s1: &[char], s2: &[char]) -> bool {
-    let (mut i1, mut i2) = (0, 0);
+fn strings_equivalent(s1: &[char], s2: &[char], start1: usize, start2: usize) -> bool {
+    let (mut i1, mut i2) = (start1, start2);
     let (n1, n2) = (s1.len(), s2.len());
-    if n1 == 0 || n2 == 0 {
+    if start1 >= n1 || start2 >= n2 {
         return true;
     }
     let last_index_of = |s: &[char], pat: &[char], from: usize| -> Option<usize> { (0..=from.min(s.len().saturating_sub(pat.len()))).rev().find(|&i| s[i..].starts_with(pat)) };
