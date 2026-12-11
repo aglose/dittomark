@@ -215,3 +215,35 @@ fn real_rule_modules_are_inventoried_as_committed() {
         assert_eq!(stdout(&o), want, "{name}");
     }
 }
+
+/// `init` finds the rule module a convention plugin adds to `detektPlugins` (Element X's form) and
+/// writes `rule-sources`; a project it cannot find a directory for is named in a comment.
+#[test]
+fn init_writes_rule_sources_from_a_convention_plugin() {
+    let root = std::env::temp_dir().join(format!("greenlight-rule-sources-init-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    write(&root, "settings.gradle.kts", "pluginManagement { includeBuild(\"build-logic\") }\ninclude(\":app\", \":tests:detekt-rules\")\n");
+    write(&root, "build-logic/settings.gradle.kts", "rootProject.name = \"build-logic\"\n");
+    write(&root, "build-logic/build.gradle.kts", "plugins { `kotlin-dsl` }\n");
+    write(
+        &root,
+        "build-logic/src/main/kotlin/Conventions.kt",
+        "fun Project.setupDetekt() {\n    dependencies.add(\"detektPlugins\", dependencies.project(mapOf(\"path\" to \":tests:detekt-rules\")))\n    dependencies.add(\"detektPlugins\", project(\":gone\"))\n}\n",
+    );
+    write(&root, "app/build.gradle.kts", "plugins { id(\"conventions\") }\n");
+    write(&root, "tests/detekt-rules/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "tests/detekt-rules/src/main/kotlin/com/example/rules/Provider.kt", PROVIDER);
+    write(&root, "tests/detekt-rules/src/main/kotlin/com/example/rules/Rules.kt", RULES);
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("#   tests/detekt-rules (by build-logic/src/main/kotlin/Conventions.kt)\n"), "{toml}");
+    assert!(toml.contains("\nrule-sources = [\"tests/detekt-rules\"]\n"), "{toml}");
+    assert!(toml.contains("adds the project :gone to detektPlugins, whose directory init did not find"), "{toml}");
+    let cfg = greenlight::config::Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert_eq!(cfg.rule_sources, ["tests/detekt-rules"]);
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stdout(&o).contains("ExampleRules  NoRunCatching"), "{}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
