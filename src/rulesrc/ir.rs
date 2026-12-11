@@ -74,7 +74,7 @@ pub struct RuleEntry {
     pub class: ClassId,
     /// Each overridden `visit*` method and the function that is its body. The walker calls the
     /// override where the visitor table dispatches to that method; a body calls
-    /// [`Expr::SuperVisit`] to go on (omitting it prunes the subtree, as in detekt).
+    /// [`ExprKind::SuperVisit`] to go on (omitting it prunes the subtree, as in detekt).
     pub visits: Vec<(VisitMethod, FunId)>,
     /// The constructor: makes the instance from the rule's configuration.
     pub init: FunId,

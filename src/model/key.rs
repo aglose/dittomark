@@ -11,7 +11,7 @@
 //! - the sources of build logic: `buildSrc` and the builds `pluginManagement` includes, where
 //!   convention plugins say what each module depends on.
 //!
-//! What each says ([`hash_text`]), not its bytes: a Kotlin script or source is its tokens
+//! What each says (`hash_text`), not its bytes: a Kotlin script or source is its tokens
 //! (comments and layout do not count), a version catalog its entries in any order,
 //! `gradle.properties` its entries without those that only tune the daemon (`-Xmx`, parallelism,
 //! caches, the console), the wrapper's file its `distributionUrl`. Anything else (Groovy, Java,
@@ -56,7 +56,7 @@ pub struct Snapshot {
     /// relative to the root.
     pub logic: Vec<String>,
     /// The module build scripts that, as they read now, configure projects other than their
-    /// own and those under them ([`configures_others`]): a change to one is not confined.
+    /// own and those under them (`configures_others`): a change to one is not confined.
     pub cross: BTreeSet<String>,
 }
 
