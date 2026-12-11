@@ -23,6 +23,11 @@
 //! does, only an operation on two primitives or strings is known. A library operator is taken as
 //! not composable without reading its annotations.
 //!
+//! `missed.txt`: six cases of the fixture need what the resolver does not give: the type a
+//! `compositionLocalOf { "name" }` infers from its lambda's result (to type `x.current`, and so
+//! resolve what is called on it or the operator applied to it), and the members `kotlin.Any`
+//! gives every type (`toString()` on a `CharSequence`).
+//!
 //! compose-rules 0.6.8 has the same rule (its sources differ only in formatting): the fixture's
 //! report is the same with both.
 

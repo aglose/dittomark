@@ -21,9 +21,14 @@
 //!
 //! What the resolver cannot answer is unknown and the declaration is not reported: a call it
 //! cannot resolve, a library function whose annotations cannot be read, a name it cannot resolve,
-//! a lambda whose eagerness it cannot tell. Quirks kept: a composable operator (`a + b`) or
-//! indexing operator is no call to the original, so it does not count; `state.value += 1` is a
-//! read, `state.value = 1` is not.
+//! a lambda whose eagerness it cannot tell. Quirks kept (measured with the oracle): a composable
+//! operator (`a + b`) or indexing operator is no call to the original, so it does not count;
+//! `state.value += 1` is a read, `state.value = 1` is not; `content.invoke()` written out is no
+//! composable call even for a composable `content` (`content()` is); a value smart cast to a
+//! `State` is not a state to it (here: unknown); `@get:Composable` makes the getter composable.
+//!
+//! `missed.txt`: one case of the fixture (`f()` for `val f = fun() { … }`) needs the type of an
+//! anonymous function, which the resolver does not give.
 //!
 //! compose-rules 0.6.8 has the same rule (its sources differ only in formatting): the fixture's
 //! report is the same with both.
