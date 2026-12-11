@@ -144,6 +144,12 @@ pub struct Timings {
     pub rule_us: Vec<u64>,
     /// Each `[[detekt.sets]]` run: its `include`, and its wall time.
     pub sets: Vec<(String, u64)>,
+    /// `conclude`, wall (the second pass is part of it).
+    pub conclude_us: u64,
+    /// Opening the classpath and the library cache of the second pass, wall.
+    pub classpath_open_us: u64,
+    /// Each project check: its first issue's number (the run's numbering) and its time.
+    pub check_us: Vec<(usize, u64)>,
 }
 
 /// A piece of work: a directory to list, or a few files to check.
@@ -1615,7 +1621,12 @@ impl Engine {
         if self.timing {
             self.timings.lock().unwrap().pass_one_us = t_one.elapsed().as_micros() as u64;
         }
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden, parsed)
+        let t_conclude = self.timing.then(std::time::Instant::now);
+        let run = self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden, parsed);
+        if let Some(t) = t_conclude {
+            self.timings.lock().unwrap().conclude_us = t.elapsed().as_micros() as u64;
+        }
+        run
     }
 
     fn threads(&self) -> usize {
@@ -1756,6 +1767,9 @@ impl Engine {
         }
         let cp = crate::classpath::Classpath::open_cached(&self.cfg.classpath, self.cfg.lib_cache.as_deref());
         let t_open = t0.elapsed();
+        if self.timing {
+            self.timings.lock().unwrap().classpath_open_us = t_open.as_micros() as u64;
+        }
         let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
         stats.sem_world_us = t0.elapsed().as_micros() as u64;
         // `GREENLIGHT_TIMING=1`: where the time before the second pass went.
@@ -2008,7 +2022,10 @@ impl Engine {
             };
             check.finish(&project, &mut sink);
             if let Some(t) = t {
-                self.timings.lock().unwrap().rule_us[self.issue_base[ci as usize] as usize] += t.elapsed().as_micros() as u64;
+                let us = t.elapsed().as_micros() as u64;
+                let mut tm = self.timings.lock().unwrap();
+                tm.rule_us[self.issue_base[ci as usize] as usize] += us;
+                tm.check_us.push((self.issue_base[ci as usize] as usize, us));
             }
             for f in sink.findings {
                 if self.states[f.rule as usize].active && file_in_scope(f.rule, f.file) {
@@ -2045,7 +2062,25 @@ fn merge_run(main: &mut Run, sub: Run) {
     let metas = &main.metas;
     main.findings.sort_by(|a, b| (a.file, a.line, a.col, metas[a.rule as usize].id, &a.msg).cmp(&(b.file, b.line, b.col, metas[b.rule as usize].id, &b.msg)));
     main.files = files.into_iter().map(|(rel, kind)| SourceFile { rel, kind }).collect();
-    main.stats.sem_files += sub.stats.sem_files;
+    // What a set's own run measured joins the main run's (the file counts do not: the set's
+    // files are the main run's too).
+    let (m, s) = (&mut main.stats, &sub.stats);
+    m.sem_files += s.sem_files;
+    m.sem_world_us += s.sem_world_us;
+    m.sem_pass_us += s.sem_pass_us;
+    m.sem_parse_us += s.sem_parse_us;
+    m.sem_stub_us += s.sem_stub_us;
+    m.sem_rules_us += s.sem_rules_us;
+    m.lib_classes += s.lib_classes;
+    m.lib_packages += s.lib_packages;
+    m.lib_inflated += s.lib_inflated;
+    m.lib_us += s.lib_us;
+    m.lib_cached += s.lib_cached;
+    m.lib_kept += s.lib_kept;
+    m.lib_opened |= s.lib_opened;
+    m.lib_saved |= s.lib_saved;
+    m.lib_save_us += s.lib_save_us;
+    m.sem.add(&s.sem);
 }
 
 /// Derive auxiliary-file (`Asset`, `Dir`, `Text`, `Blob`) include globs from `cfg.include`.

@@ -646,6 +646,19 @@ fn default_cache_dir() -> Option<PathBuf> {
     Some(base.join("greenlight"))
 }
 
+/// `--stats`: the time `build_config` spent loading plugins and rule packs.
+static PACKS_US: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// `--stats`: the parts of the time before the run, in microseconds.
+#[derive(Default, Clone, Copy)]
+struct SetupParts {
+    config: u64,
+    packs: u64,
+    model_read: u64,
+    engine_new: u64,
+    model_apply: u64,
+}
+
 fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     let root = crate::paths::canonical(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let toml = a.config.clone().or_else(|| {
@@ -731,12 +744,14 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     cfg.rule_sources.extend(a.rule_sources.iter().cloned());
     cfg.rule_packs.extend(a.rule_packs.iter().cloned());
     cfg.plugins.extend(a.plugins.iter().cloned());
+    let t_packs = Instant::now();
     for p in &cfg.plugins {
         crate::plugin::load(p)?;
     }
     for p in &cfg.rule_packs {
         crate::custom::load(p)?;
     }
+    PACKS_US.store(t_packs.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
     cfg.import_lint.extend(a.import_lint.iter().cloned());
     cfg.import_detekt.extend(a.import_detekt.iter().cloned());
     cfg.import_ktlint.extend(a.import_ktlint.iter().cloned());
@@ -780,7 +795,7 @@ fn split_globs(s: &str) -> Vec<String> {
     out
 }
 
-fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration) {
+fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration, parts: SetupParts) {
     let s = run.stats;
     eprintln!(
         "greenlight: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
@@ -794,6 +809,17 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         engine.states.iter().filter(|st| st.active).count(),
         run.findings.len(),
     );
+    {
+        let ms = |us: u64| us as f64 / 1e3;
+        eprintln!(
+            "greenlight: setup: config and YAML {:.1} ms, plugins and rule packs {:.1} ms, model read {:.1} ms, Engine::new {:.1} ms, model and classpath {:.1} ms",
+            ms(parts.config),
+            ms(parts.packs),
+            ms(parts.model_read),
+            ms(parts.engine_new),
+            ms(parts.model_apply),
+        );
+    }
     if !engine.cfg.types_enabled {
         eprintln!("greenlight: type rules: off (--no-types or [types] enabled = false): no second pass, no libraries read");
     }
@@ -853,17 +879,29 @@ fn print_timings(t: &crate::engine::Timings, engine: &Engine, second_us: u64) {
     if second_us > 0 {
         parts.push(format!("second pass {:.1} ms", ms(second_us)));
     }
+    if t.conclude_us > 0 {
+        parts.push(format!("conclude {:.1} ms (second pass included)", ms(t.conclude_us)));
+    }
     if t.project_us > 0 {
         parts.push(format!("project checks {:.1} ms", ms(t.project_us)));
+    }
+    if t.classpath_open_us > 0 {
+        parts.push(format!("classpath and library cache open {:.1} ms", ms(t.classpath_open_us)));
     }
     for (include, us) in &t.sets {
         parts.push(format!("[[detekt.sets]] {include}: {:.1} ms", ms(*us)));
     }
     eprintln!("greenlight: time: {}", parts.join(", "));
+    let mut checks: Vec<(usize, u64)> = t.check_us.iter().copied().filter(|&(_, us)| us >= 1000).collect();
+    checks.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    if !checks.is_empty() {
+        let top: Vec<String> = checks.iter().take(10).map(|&(r, us)| format!("{} {:.1} ms", engine.timed_rule_name(r), ms(us))).collect();
+        eprintln!("greenlight: slowest project checks: {}", top.join(", "));
+    }
     let mut rules: Vec<(usize, u64)> = t.rule_us.iter().copied().enumerate().filter(|&(_, us)| us >= 1000).collect();
     rules.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
     if !rules.is_empty() {
-        let top: Vec<String> = rules.iter().take(10).map(|&(r, us)| format!("{} {:.1} ms", engine.timed_rule_name(r), ms(us))).collect();
+        let top: Vec<String> = rules.iter().take(15).map(|&(r, us)| format!("{} {:.1} ms", engine.timed_rule_name(r), ms(us))).collect();
         eprintln!("greenlight: slowest rules (their second-pass and project parts, summed over the threads): {}", top.join(", "));
     }
 }
@@ -917,6 +955,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         return nothing_to_check(a);
     }
     let mut cfg = build_config(a, &scope.root)?;
+    let t_cfg = Instant::now();
     cfg.targets = targets.clone().map(std::sync::Arc::new);
     cfg.last_run = std::env::var_os("GREENLIGHT_SEM_REPEAT").is_none();
     if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
@@ -934,7 +973,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             cfg.model = Some(m.clone());
         }
     }
+    let t_model = Instant::now();
     let mut engine = Engine::new(cfg);
+    let t_engine = Instant::now();
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
         for e in &engine.config_errors {
@@ -969,7 +1010,16 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let mut run = engine.run();
     let t2 = Instant::now();
     if a.stats {
-        print_stats(&run, &engine, t1 - t0, t2 - t0);
+        let packs = PACKS_US.load(std::sync::atomic::Ordering::Relaxed);
+        let us = |d: std::time::Duration| d.as_micros() as u64;
+        let parts = SetupParts {
+            config: us(t_cfg - t0).saturating_sub(packs),
+            packs,
+            model_read: us(t_model - t_cfg),
+            engine_new: us(t_engine - t_model),
+            model_apply: us(t1 - t_engine),
+        };
+        print_stats(&run, &engine, t1 - t0, t2 - t0, parts);
         if let Some(t) = &targets {
             let n = run.files.iter().filter(|f| t.contains(&f.rel)).count();
             if engine.narrows() {
