@@ -1003,8 +1003,7 @@ impl ApiDb {
             .get_or_init(|| {
                 let Some(dir) = &self.cache_dir else { return Open::new(Bytes::Mem(self.compile_now(b"")?), b"", &self.read) };
                 // The file is for this XML as it is now, and this build of the program.
-                let exe = std::env::current_exe().ok().and_then(|e| stamp(&e)).unwrap_or_default();
-                let key = format!("greenlight {} {}\n{}\0{}\n", env!("CARGO_PKG_VERSION"), exe, self.xml.display(), stamp(&self.xml)?).into_bytes();
+                let key = format!("{}\n{}\0{}\n", super::cached::build_id(), self.xml.display(), stamp(&self.xml)?).into_bytes();
                 let path = dir.join(format!("api-{:016x}.bin", hash(self.xml.as_os_str().as_encoded_bytes())));
                 if let Some(open) = File::open(&path).ok().and_then(|f| Open::new(Bytes::File(Mutex::new(f)), &key, &self.read)) {
                     return Some(open);

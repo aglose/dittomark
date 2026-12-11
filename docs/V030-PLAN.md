@@ -52,7 +52,7 @@ code; **inferred** means neither.
 | Lint baseline entries barely match | Open. An app baseline made with `checkDependencies` names dependency-module files relative to that module; greenlight matches none of them (HomeSafe: 162 of 170 entries) | Batch 1 |
 | Root `build.gradle.kts` checked under the main config | Fixed only when `greenlight.toml` has no `[[detekt.sets]]`; still reported with one (measured) | Batch 1 |
 | `fix` vs `ktlint -F`, all rules on | Near parity. Element X: 6 of 4,769 files differ, 52 findings left vs 48. The v0.2.2 headline rules leave nothing. Two unseen corpora: 9 of 761 and 46 of 1,289 files differ | Batch 3 |
-| `--changed-since` saves no time | Open. Any typed rule or lint project check forces a full read; there is no per-file cache | Batch 2 (small part), follow-up (cache) |
+| `--changed-since` saves no time | Open. Any typed rule or lint project check forces a full read (`Engine::files_independent`): untargeted files already skip pass-one rules (`quiet`), but their stubs and trees feed cross-file resolution and the project checks, so skipping the read is exact only with a per-file cache of stubs and pass-one facts; there is no such cache | Batch 2 (small part), follow-up (cache) |
 | Warm typed check 10-21 s | Open. Only library answers are cached; everything else is recomputed | Batch 2 |
 | `init` misses convention-plugin `lint.disable`; `RtlCompat` without `min-sdk` | Fixed on v0.2.3 (read, and measured on a synthetic composite). Per-module scoping without a model is still missing | Batch 4 |
 | GitHub Action 55 s cold | Open, small | Batch 4 |
@@ -161,8 +161,9 @@ reports 11 new findings, 6 of them over-reports.
   dominate (`NullCheckOnMutableProperty`, `UnrememberedState`); reuse `Sem` allocations.
 - [ ] **Per-module detekt excludes are matched linearly** (`src/engine.rs:520-634`): key them by
   module.
-- [ ] **Library cache keyed per archive**, not on the whole set plus the executable's mtime.
-- [ ] **`--changed-since`**: pass the root as the git pathspec; `--no-untracked` in CI.
+- [x] **Library cache key**: version, commit, a hash of the sources (`build.rs`) and a store-format
+  constant, not the executable's mtime. Still open: keyed per archive.
+- [x] **`--changed-since`**: pass the root as the git pathspec; `--no-untracked` in CI.
 
 Follow-up, not in this milestone (XL): a per-file cache of stubs and pass-one facts so targeted runs
 skip unchanged files.

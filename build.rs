@@ -18,6 +18,14 @@ fn main() {
     // the branch it points at moved. Without these lines Cargo would rerun this script whenever
     // any file of the package changed; with them, and no `.git`, it never reruns it.
     println!("cargo:rerun-if-changed=build.rs");
+
+    // What the program is made of, for the files it keeps between runs (the library and API
+    // caches): a hash of its sources, so that a rebuild or reinstall of the same code keeps them
+    // and an edit (committed or not) replaces them.
+    println!("cargo:rustc-env=GREENLIGHT_SRC_HASH={:016x}", source_hash());
+    for p in ["src", "Cargo.toml", "Cargo.lock"] {
+        println!("cargo:rerun-if-changed={p}");
+    }
     if let Some(git_dir) = git_dir() {
         let head = git_dir.join("HEAD");
         println!("cargo:rerun-if-changed={}", head.display());
@@ -88,4 +96,37 @@ fn common_dir(git_dir: &Path) -> PathBuf {
         }
         Err(_) => git_dir.to_path_buf(),
     }
+}
+
+/// FNV-1a over the names and bytes of `src/` (in path order), `Cargo.toml`, `Cargo.lock` and
+/// `build.rs`.
+fn source_hash() -> u64 {
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else {
+                out.push(p);
+            }
+        }
+    }
+    let mut files = Vec::new();
+    walk(Path::new("src"), &mut files);
+    files.extend(["Cargo.toml", "Cargo.lock", "build.rs"].map(PathBuf::from));
+    files.sort();
+    let mut h: u64 = 0xcbf29ce484222325;
+    let mut feed = |bytes: &[u8]| {
+        for &b in bytes {
+            h = (h ^ u64::from(b)).wrapping_mul(0x100000001b3);
+        }
+    };
+    for f in files {
+        let Ok(bytes) = std::fs::read(&f) else { continue };
+        feed(f.to_string_lossy().replace('\\', "/").as_bytes());
+        feed(&(bytes.len() as u64).to_le_bytes());
+        feed(&bytes);
+    }
+    h
 }
