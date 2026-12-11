@@ -195,6 +195,7 @@ lint = ["build/reports/lint-results-debug.xml"]
 # cache = false                       # or a directory; see below
 # enabled = false                     # turn the rules that need types off (as --no-types does)
 # require-model = true                # fail when .greenlight/model is missing or out of date (--require-model)
+# stale-model = "partial"             # what an out-of-date model does: "partial", "ignore" or "fail" (--stale-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
@@ -210,6 +211,7 @@ Nothing of the sources is kept.
 ```bash
 greenlight check app/src/main/kotlin/Foo.kt lib/Bar.kt   # only these files' findings
 greenlight check --changed-since origin/main             # files changed since a commit, and untracked ones
+greenlight check --changed-since origin/main --no-untracked   # on CI: only what git tracks
 greenlight check --staged                                # files staged for the next commit
 git diff --name-only main | greenlight check --files-from -
 greenlight fix --staged                                  # format the staged Kotlin files
@@ -222,7 +224,9 @@ greenlight fix --staged                                  # format the staged Kot
   whole project); to check one directory of a project, give `--root`:
   `greenlight check --root . app/`.
 - **The files.** `--changed-since REF` takes `git diff --name-only --diff-filter=ACMR REF` (the
-  working tree against REF, staged or not) and the untracked files git does not ignore.
+  working tree against REF, staged or not) and the untracked files git does not ignore
+  (`--no-untracked` leaves those out, and spares git the walk of the working tree that finds them).
+  git is asked about the root only: in a monorepo, the rest of the repository is not walked.
   `git diff` compares with REF itself: for "what this branch changed", pass the merge base,
   `--changed-since "$(git merge-base origin/main HEAD)"`. `--staged` takes the index's changes
   against HEAD (or REF), read from the working tree. Deleted files are never checked; renamed ones
@@ -238,7 +242,9 @@ greenlight fix --staged                                  # format the staged Kot
   declarations, the rules that need types, and lint's project checks' facts). When no such rule is
   on at all (detekt's and ktlint's per-file rules, lint's per-file checks; `--no-types` and no
   project check), only the targeted files are read: a few milliseconds instead of the whole
-  project. `--stats` says which it did.
+  project. `--stats` says which it did, and where the time went: the first pass, the second (the
+  rules that need types), the project checks, each `[[detekt.sets]]` run, and the rules that took
+  most of it.
 - **The baseline.** Entries for files the run does not report on are neither matched nor counted
   as gone, so `--strict` never fails because of them. `greenlight baseline` always takes the whole
   project.
@@ -407,10 +413,33 @@ A few rules need to know what the project's libraries declare. Gradle says which
 ./target/release/greenlight model PROJECT_DIR                 # runs ./gradlew; writes .greenlight/model
 ```
 
-`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change
-(`check` warns, and until then treats library types as unknown, which only means fewer findings).
-Two switches make that choice explicit: `--require-model` (`[types] require-model = true`) exits 2
-when the model is missing, unreadable or out of date, for a CI gate that wants the type rules whole;
+`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change.
+What `check` does with a model older than the build files is `--stale-model` (`[types] stale-model`):
+
+- `partial` (the default). When only some modules' own files changed (their `build.gradle(.kts)`,
+  `gradle.properties` or lockfile), the model is kept: in those modules, the modules under them
+  and every module that depends on one of them (through its tests too), the rules that need types
+  or read the model (and the lint checks that read the libraries) are not judged, their baseline
+  entries are held, and a warning names the modules. When a file every module may depend on
+  changed (the settings, a version catalog, the root's script or `gradle.properties`, a script
+  plugin, the wrapper, build logic in `buildSrc` or an included build, or a module script that
+  configures other projects: `allprojects`, `project(":x") { }`), the run fails with exit 2 and
+  prints the `greenlight model` command that brings it up to date. A run in which no rule needs
+  the model goes on with a warning either way.
+- `ignore`: what releases before 0.2.4 did: the model is not read, with a warning, and the rules
+  that need library types find less. A gate can pass where it would fail with the model.
+- `fail`: any change fails the run (exit 2).
+
+`baseline` refuses to rewrite a baseline that holds findings of rules withheld this way.
+Whether a model is out of date goes by what the build files say, not by their bytes: comments and
+layout in Kotlin scripts and build-logic sources, the order and comments of a version catalog,
+the daemon's settings in `gradle.properties` (`org.gradle.jvmargs` but its `-D` properties,
+parallelism, caching, the console), the wrapper's checksum, a `*.gradle(.kts)` script no build file
+applies and the build files of directories the settings do not include change nothing.
+`model --print-key` prints that key, for a CI cache.
+Two switches make the choice of model explicit: `--require-model` (`[types] require-model = true`)
+exits 2 when the model is missing, unreadable or out of date (also for some modules only), for a CI
+gate that wants the type rules whole;
 `--no-types` (`[types] enabled = false`) turns every rule that needs types off and never reads the
 libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). Whether a rule needs
 types is decided under its configuration (`ForbiddenMethodCall` does with methods to forbid, as it
@@ -441,11 +470,14 @@ a hook or an IDE runs `check` without the shell's variables. It records the JDK'
 `$JAVA_HOME` that now points at a JDK of another feature release (`jenv`, `sdkman`, a CI matrix) is
 not used while Gradle's JDK is still there, and when it is the only one `check` says the two differ
 and leaves `java.base` out. Windows paths match whatever their case and separators. Whether a model
-is out of date depends only on the build files (their names relative to the root, and their
-contents), never on where they or the caches are, so a moved model is not judged stale. The
+is out of date depends only on the build files (their names relative to the root, and what they
+say), never on where they or the caches are, so a moved model is not judged stale. The
 libraries themselves must be on the reading machine (`check` warns of those that are not, and
 treats their types as unknown). Models written before this (format version 1, absolute paths) still
-read. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
+read. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle. `--no-tests` leaves
+the test classpaths out (faster; the rules that need types then know less of what only tests use),
+and `model` ends with how long Gradle took to start, to configure the build (and greenlight's part of
+that), and to resolve the classpaths.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
 `[types] classpath` name the libraries by hand instead.
 

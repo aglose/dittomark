@@ -199,6 +199,33 @@ them); the fixture test allows misses there and nothing else.
   manifests (`java.srcDirs`, `kotlin.srcDirs`, `res.srcDirs`, `assets.srcDirs`, `manifest.srcFile`)
   inside the project root are discovered and mapped to their owning module and source set.
 
+## The model and its staleness (`src/model/key.rs`, `src/model/mod.rs`)
+
+- Which change is confined to some modules is told from the file's name and, for a module's
+  script, from what it says now: a script that configures other projects (`allprojects`,
+  `evaluationDependsOn`, `configure(…)`, `project(":x") { }`, a `gradle.` hook) makes the change
+  global. A script that *stopped* doing so is not seen as such (the model keeps only hashes).
+- With `stale-model = "partial"`, the parts of the model that are not types (a changed module's
+  lint options, detekt task settings, source sets, SDK levels) are still used for the modules it
+  is out of date for; only the rules that need types or read the model are withheld there.
+- A model made with `--no-tests` has no `test-project-deps`: a module that depends on a changed
+  one only through its tests is not withheld (its test files have no test libraries then anyway).
+- Groovy scripts, Java and Groovy build-logic sources and lockfiles count byte for byte (CR LF as
+  LF): a comment in them changes the key. Script plugins are named by string literals; a script
+  applied from a path that is not one keeps every script plugin in the key.
+- Not done (Batch 2): runtime classpaths only for app, feature and test modules (libraries' runtime
+  classpaths give their `lint-jar` and manifest records, which library-module checks read, so the
+  findings would change); the second artifact view only when the first is empty (the providers are
+  stored by the configuration cache, and a lazy fallback is not known to stay lazy there);
+  isolated projects (the init script would have to configure each project from
+  `gradle.lifecycle` hooks, and whether AGP's variant configurations exist by then was not
+  established; `model` still turns them off); the library cache keyed per archive (its answers,
+  "no such class" among them, are over the whole classpath; a per-archive store is a redesign);
+  `model --only-stale`.
+- Under the build's configuration cache (Element X), Gradle resolves the classpaths while it
+  stores the cache, during configuration: `model`'s timing line then shows a long configuration
+  and almost no resolution.
+
 ## Parser
 
 - On invalid code only: `::Exception()` and a catch with two parameters recover differently from

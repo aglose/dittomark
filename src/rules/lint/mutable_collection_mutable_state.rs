@@ -243,7 +243,7 @@ impl LintCheck for Check {
     fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) {
         let f = cx.f;
         let Some(name) = callee_name(f, call) else { return };
-        if name != NAME && !imported(f, name).is_some_and(|p| p.ends_with(b".mutableStateOf")) {
+        if name != NAME && !cx.imported(name).is_some_and(|p| p.ends_with(b".mutableStateOf")) {
             return;
         }
         let Ok(cands) = cx.sem.call_cands(call) else { return };

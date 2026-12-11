@@ -9,7 +9,7 @@
 //! the findings and the facts.
 
 use crate::config::{Config, DetektTypeResolution, RuleState};
-use crate::glob::glob_match;
+use crate::glob::{glob_match, GlobSet};
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::project::{Project, ProjectSink};
 use crate::rules::android;
@@ -126,6 +126,22 @@ impl Stats {
         self.files_with_syntax_errors += s.files_with_syntax_errors;
         self.facts += facts as u32;
     }
+}
+
+/// Where a run's time went, for `check --stats` (`Engine::time_rules`): wall times of the
+/// passes, each `[[detekt.sets]]` run's, and per rule the time of its second-pass and project
+/// parts, summed over the threads.
+#[derive(Default, Clone, Debug)]
+pub struct Timings {
+    /// The first pass (listing, reading, parsing, the rules of one file), wall.
+    pub pass_one_us: u64,
+    /// The project checks, with the project they look at, wall.
+    pub project_us: u64,
+    /// Per rule (the run's numbering), microseconds of its second-pass and project parts. A lint
+    /// check's time is its first issue's.
+    pub rule_us: Vec<u64>,
+    /// Each `[[detekt.sets]]` run: its `include`, and its wall time.
+    pub sets: Vec<(String, u64)>,
 }
 
 /// A piece of work: a directory to list, or a few files to check.
@@ -263,7 +279,7 @@ pub struct Engine {
     /// The distinct (excludes, includes) path scopes among the active rules, and each rule's.
     /// Hundreds of rules share a handful of scopes, so a file is matched against each scope once,
     /// not against each rule's globs.
-    scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)>,
+    scopes: Vec<(GlobSet, GlobSet, GlobSet)>,
     rule_scope: Vec<u16>,
     /// `GREENLIGHT_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
@@ -299,6 +315,18 @@ pub struct Engine {
     /// Per `[[detekt.sets]]` run: the ids of its detekt rules `--no-types` turned off there. Only
     /// in that set's files are their baseline entries held.
     sets_types_off: Vec<Vec<&'static str>>,
+    /// Per rule: whether its findings are withheld in the modules whose part of the model is out
+    /// of date (`Config::stale_modules`): a rule on with a part in the second pass, or a check
+    /// that reads the model or the classpath. Its baseline entries there are held too. Empty when
+    /// no module is stale.
+    stale_held: Vec<bool>,
+    /// Per `[[detekt.sets]]` run: the ids of the detekt rules withheld likewise in that set's run.
+    sets_stale_held: Vec<Vec<&'static str>>,
+    /// Whether a rule on needs types or reads the model or the classpath (`judges_from_model`).
+    any_model_judged: bool,
+    /// `time_rules`: whether the run keeps `timings`.
+    timing: bool,
+    timings: Mutex<Timings>,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
     /// With `[detekt] type-resolution = "auto"`: the detekt rules on that detekt runs only with
@@ -704,6 +732,7 @@ impl Engine {
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
         // The detekt rules `--no-types` turned off in each set's run.
         let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
+        let mut sets_stale_held: Vec<Vec<&'static str>> = Vec::new();
         let mut sets_taken: Vec<String> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             let mut keep = vec![true; cfg.detekt_sets.len()];
@@ -715,6 +744,7 @@ impl Engine {
                 if line == 0 && !any {
                     keep[i] = false;
                     sets_types_off.push(Vec::new());
+                    sets_stale_held.push(Vec::new());
                     continue;
                 }
                 if line > 0 {
@@ -732,6 +762,7 @@ impl Engine {
                 }
                 sets_need_types |= sub.needs_types();
                 sets_types_off.push(sub.metas.iter().zip(&sub.types_off).filter(|(m, &off)| off && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
+                sets_stale_held.push(sub.metas.iter().zip(&sub.stale_held).filter(|(m, &held)| held && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
                 if line > 0 && sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
                     sets_take_kotlin = true;
                 }
@@ -745,6 +776,12 @@ impl Engine {
                 });
                 let mut idx = 0;
                 sets_types_off.retain(|_| {
+                    let k = keep[idx];
+                    idx += 1;
+                    k
+                });
+                let mut idx = 0;
+                sets_stale_held.retain(|_| {
                     let k = keep[idx];
                     idx += 1;
                     k
@@ -829,6 +866,21 @@ impl Engine {
         // asked after configuration: `ForbiddenMethodCall` has one only with methods to forbid,
         // and alpha.5's syntactic `UnusedParameter` none. A check reading the libraries outside
         // the second pass is off likewise when there were libraries to read.
+        // A module whose part of the model is out of date: what is judged from the libraries or
+        // from the model is not judged there (`run_one` drops those findings).
+        // Computed before `--no-types` turns the typed rules off: `model_judged` then says
+        // nothing (`judges_from_model` asks for types on).
+        let mut model_judged: Vec<bool> = registry.typed().into_iter().enumerate().map(|(i, typed)| typed && states[i].active).collect();
+        for (ci, c) in registry.checks.iter().enumerate() {
+            if c.wants_model() || c.reads_classpath() {
+                let base = issue_base[ci] as usize;
+                for i in base..base + c.issues().len() {
+                    model_judged[i] |= states[i].active;
+                }
+            }
+        }
+        let any_model_judged = model_judged.iter().any(|&j| j);
+        let stale_held = if cfg.stale_modules.is_empty() { Vec::new() } else { model_judged };
         let mut types_off = vec![false; metas.len()];
         if !cfg.types_enabled {
             for (i, typed) in registry.typed().into_iter().enumerate() {
@@ -1033,6 +1085,9 @@ impl Engine {
             });
             rule_scope.push(at as u16);
         }
+        // A module's own excludes (a 270-module build's detekt has a few each) are tried only
+        // against that module's files.
+        let scopes: Vec<(GlobSet, GlobSet, GlobSet)> = scopes.iter().map(|(ex, inc, within)| (GlobSet::new(ex), GlobSet::new(inc), GlobSet::new(within))).collect();
         let aux_include = aux_include_globs(&cfg.include);
         let include_mentions_gradle = cfg.include.iter().any(|g| g.contains(".gradle") || g.contains(".kts"));
         let mut engine = Engine {
@@ -1087,6 +1142,11 @@ impl Engine {
             sets_need_types,
             types_off,
             sets_types_off,
+            stale_held,
+            sets_stale_held,
+            any_model_judged,
+            timing: false,
+            timings: Mutex::new(Timings::default()),
             narrow: false,
             lint_on,
             detekt_types_only,
@@ -1127,12 +1187,43 @@ impl Engine {
     /// (the main run's detekt rules skip the file), so the set's answer is the one that counts;
     /// elsewhere the main run's, though a set turned the rule off in its own files.
     pub fn types_off_for(&self, rel: &str, rule: &str) -> bool {
-        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())));
-        let set = set.filter(|_| self.cfg.detekt_enabled).and_then(|i| self.sets_types_off.get(i));
+        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes()))).filter(|_| self.cfg.detekt_enabled);
+        // Likewise a rule withheld where the model is out of date for the file's module.
+        let stale = set.and_then(|i| self.sets_stale_held.get(i)).filter(|_| self.in_stale_module(rel));
+        if stale.is_some_and(|ids| ids.contains(&rule)) {
+            return true;
+        }
+        if self.in_stale_module(rel) && self.metas.iter().zip(&self.stale_held).any(|(m, &held)| held && m.id == rule && !(stale.is_some() && m.origin == Origin::Detekt)) {
+            return true;
+        }
+        let set = set.and_then(|i| self.sets_types_off.get(i));
         if set.is_some_and(|ids| ids.contains(&rule)) {
             return true;
         }
         self.metas.iter().zip(&self.types_off).any(|(m, &off)| off && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
+    }
+
+    /// Whether the file at `rel` is in a module whose part of the model is out of date
+    /// (`Config::stale_modules`).
+    pub fn in_stale_module(&self, rel: &str) -> bool {
+        self.cfg.stale_modules.iter().any(|d| rel.strip_prefix(d.as_str()).is_some_and(|r| r.starts_with('/')))
+    }
+
+    /// Whether a rule that is on is withheld in the modules whose part of the model is out of
+    /// date, in this run or in a `[[detekt.sets]]` run.
+    pub fn any_stale_held(&self) -> bool {
+        self.stale_held.iter().any(|&h| h) || self.sets_stale_held.iter().any(|s| !s.is_empty())
+    }
+
+    /// Whether the rule `rule` is withheld in the file `rel`, whose module's part of the model is
+    /// out of date (the part of `types_off_for` that is not about `--no-types`).
+    pub fn stale_held_for(&self, rel: &str, rule: &str) -> bool {
+        if !self.in_stale_module(rel) {
+            return false;
+        }
+        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes()))).filter(|_| self.cfg.detekt_enabled);
+        let set = set.and_then(|i| self.sets_stale_held.get(i));
+        set.is_some_and(|ids| ids.contains(&rule)) || self.metas.iter().zip(&self.stale_held).any(|(m, &held)| held && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
     }
 
     /// Whether this run checks only the targeted files (`files_independent`), rather than every
@@ -1172,6 +1263,36 @@ impl Engine {
                 });
         let run_lint = !self.lint_sem_active.is_empty() && (has_cp || self.any_lint_sem_no_cp);
         (run_detekt, run_lint)
+    }
+
+    /// Keep where the run's time goes (`timings`), at the cost of a clock read around each rule
+    /// of the second pass and each project check.
+    pub fn time_rules(&mut self, on: bool) {
+        self.timing = on;
+    }
+
+    /// A rule's name in `timings`: a lint check's time is its first issue's, so that issue is
+    /// named with the number of the others.
+    pub fn timed_rule_name(&self, rule: usize) -> String {
+        let id = self.metas[rule].id;
+        let others = self.issue_base.iter().zip(&self.registry.checks).find(|(&b, _)| b as usize == rule).map_or(0, |(_, c)| c.issues().len().saturating_sub(1));
+        if others == 0 {
+            id.to_string()
+        } else {
+            format!("{id} (with its check's {others} other issues)")
+        }
+    }
+
+    /// Where the last `run`'s time went, when `time_rules` asked for it.
+    pub fn timings(&self) -> Timings {
+        self.timings.lock().unwrap().clone()
+    }
+
+    /// Whether a rule on judges from `.greenlight/model` or the libraries it names, so that a
+    /// model out of date can change what this run finds: one that needs types, or a check that
+    /// reads the model or the classpath, with types on.
+    pub fn judges_from_model(&self) -> bool {
+        self.cfg.types_enabled && (self.any_model_judged || self.sets_need_types)
     }
 
     /// Whether any active check reads `.greenlight/model` (`Model::depends_on`, library manifests).
@@ -1301,20 +1422,48 @@ impl Engine {
     /// thread that reads a directory hands its sub-directories and its files to whichever
     /// threads are free, so no file waits for the listing to finish.
     pub fn run(&self) -> Run {
-        let mut run = self.run_one();
+        let mut run = self.withhold_stale(self.run_one());
         if self.cfg.detekt_enabled && !self.cfg.detekt_sets.is_empty() {
             // Each set is its own detekt run, as the real tool's separate runs are: its rules see
             // its files and nothing else, so what looks across files (the second pass) does too.
             for i in 0..self.cfg.detekt_sets.len() {
-                let sub = Engine::new(self.cfg.detekt_set_config(i));
-                merge_run(&mut run, sub.run_one());
+                let t = std::time::Instant::now();
+                let mut sub = Engine::new(self.cfg.detekt_set_config(i));
+                sub.timing = self.timing;
+                merge_run(&mut run, sub.withhold_stale(sub.run_one()));
+                if self.timing {
+                    let s = sub.timings();
+                    let mut me = self.timings.lock().unwrap();
+                    me.sets.push((self.cfg.detekt_sets[i].include.join(", "), t.elapsed().as_micros() as u64));
+                    // Its rules' time, under the main run's numbering.
+                    for (r, us) in s.rule_us.iter().enumerate().filter(|(_, &us)| us > 0) {
+                        if let Some(at) = self.metas.iter().position(|m| m.origin == sub.metas[r].origin && m.id == sub.metas[r].id) {
+                            me.rule_us[at] += us;
+                        }
+                    }
+                }
             }
+        }
+        run
+    }
+
+    /// `run` without what the rules that need types or the model found in the modules whose
+    /// part of the model is out of date: there the libraries, the module's options and what it
+    /// depends on may be other than the model says, so nothing is judged from them.
+    fn withhold_stale(&self, mut run: Run) -> Run {
+        if self.stale_held.iter().any(|&h| h) {
+            let files = &run.files;
+            run.findings.retain(|f| !(self.stale_held[f.rule as usize] && self.in_stale_module(&files[f.file as usize].rel)));
         }
         run
     }
 
     /// One run over the files this engine's configuration takes.
     fn run_one(&self) -> Run {
+        let t_one = std::time::Instant::now();
+        if self.timing {
+            *self.timings.lock().unwrap() = Timings { rule_us: vec![0; self.metas.len()], ..Timings::default() };
+        }
         let threads = self.threads();
         let want_assets = !self.project_checks.is_empty();
         let queue = Queue { state: Mutex::new(QueueState { tasks: vec![Task::Dir(String::new())], active: 0 }), ready: Condvar::new() };
@@ -1411,6 +1560,9 @@ impl Engine {
         };
         modules.sort();
         let has_version_catalog = self.cfg.root.join("gradle/libs.versions.toml").is_file();
+        if self.timing {
+            self.timings.lock().unwrap().pass_one_us = t_one.elapsed().as_micros() as u64;
+        }
         self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden, parsed)
     }
 
@@ -1608,13 +1760,19 @@ impl Engine {
                             // is waiting for.
                             std::mem::forget(std::mem::take(&mut w.sem_cache));
                         }
-                        (w.findings, w.sink.facts, w.stats, sem)
+                        (w.findings, w.sink.facts, w.stats, sem, w.rule_ns)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, facts, ws, s) = h.join().expect("worker panicked");
+                let (f, facts, ws, s, rule_ns) = h.join().expect("worker panicked");
+                if !rule_ns.is_empty() {
+                    let mut t = self.timings.lock().unwrap();
+                    for (us, ns) in t.rule_us.iter_mut().zip(&rule_ns) {
+                        *us += ns / 1000;
+                    }
+                }
                 findings.extend(f);
                 if !facts.facts.is_empty() {
                     fact_bufs.push(facts);
@@ -1729,7 +1887,11 @@ impl Engine {
             let keep_file = |file: u32| keep.get(file as usize).copied().unwrap_or(true);
             findings.retain(|f| metas[f.rule as usize].origin != Origin::Lint || keep_file(to_view(f.file)));
             if !self.project_checks.is_empty() {
+                let t = std::time::Instant::now();
                 let mut more = self.finish(&mut project);
+                if self.timing {
+                    self.timings.lock().unwrap().project_us = t.elapsed().as_micros() as u64;
+                }
                 more.retain(|f| keep_file(f.file));
                 if !hidden.is_empty() {
                     for f in &mut more {
@@ -1756,6 +1918,7 @@ impl Engine {
         for &ci in &self.project_checks {
             let check = &self.registry.checks[ci as usize];
             project.owner = ci;
+            let t = self.timing.then(std::time::Instant::now);
             let files = project.files;
             let excluded = |rule: u16, file: u32| !file_on(&self.states[rule as usize], files[file as usize].rel.as_bytes());
             let mut sink = ProjectSink {
@@ -1767,6 +1930,9 @@ impl Engine {
                 excluded: &excluded,
             };
             check.finish(&project, &mut sink);
+            if let Some(t) = t {
+                self.timings.lock().unwrap().rule_us[self.issue_base[ci as usize] as usize] += t.elapsed().as_micros() as u64;
+            }
             for f in sink.findings {
                 let st = &self.states[f.rule as usize];
                 let rel = project.files[f.file as usize].rel.as_bytes();
@@ -2051,6 +2217,8 @@ struct Worker<'e> {
     hidden: Vec<u32>,
     /// Which ktlint rules each `.editorconfig` property set runs.
     kt_exec: crate::rules::ktlint::Execution,
+    /// `Engine::time_rules`: per rule, nanoseconds in the second pass (else empty).
+    rule_ns: Vec<u64>,
 }
 
 impl<'e> Worker<'e> {
@@ -2075,6 +2243,7 @@ impl<'e> Worker<'e> {
             projects: HashMap::new(),
             hidden: Vec::new(),
             kt_exec: Default::default(),
+            rule_ns: if engine.timing { vec![0; engine.metas.len()] } else { Vec::new() },
         }
     }
 
@@ -2101,7 +2270,7 @@ impl<'e> Worker<'e> {
         let has_cp = e.has_libraries();
         let rel = file.rel.as_bytes();
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = in_scope(ex, inc, within, rel);
+            self.scope_on[i] = !ex.any(rel) && (inc.is_empty() || inc.any(rel)) && (within.is_empty() || within.any(rel));
         }
         let is_script = file.kind != FileKind::Kotlin;
         let detekt_types_ok = match e.cfg.detekt_type_resolution {
@@ -2162,10 +2331,20 @@ impl<'e> Worker<'e> {
         let first_fact = self.sink.facts.facts.len();
         {
             let mut cx = crate::sem::Sem::new(&kf, world, fs, &mut self.sem_cache);
+            // `Engine::time_rules`: each rule's share, at a clock read per call.
+            let timing = e.timing;
+            let rule_ns = &mut self.rule_ns;
+            let mut timed = |rule: usize, t: Option<std::time::Instant>| {
+                if let Some(t) = t {
+                    rule_ns[rule] += t.elapsed().as_nanos() as u64;
+                }
+            };
             for &r in &e.sem_file_rules {
                 if self.on[r as usize] {
                     self.sink.rule = r;
+                    let t = timing.then(std::time::Instant::now);
                     e.registry.kt[r as usize].sem_file(&mut cx, &mut self.sink);
+                    timed(r as usize, t);
                 }
             }
             let kinds = &tree.kind;
@@ -2189,7 +2368,9 @@ impl<'e> Worker<'e> {
                 for &r in &e.sem_dispatch[kinds[n] as usize] {
                     if self.on[r as usize] {
                         self.sink.rule = r;
+                        let t = timing.then(std::time::Instant::now);
                         e.registry.kt[r as usize].sem_node(&mut cx, n as u32, &mut self.sink);
+                        timed(r as usize, t);
                     }
                 }
             }
@@ -2198,18 +2379,23 @@ impl<'e> Worker<'e> {
                 for &ci in &e.lint_sem_file {
                     if self.check_on[ci as usize] {
                         enter(&mut self.sink, e, ci);
+                        let t = timing.then(std::time::Instant::now);
                         e.registry.checks[ci as usize].sem_file(&mut lx, &mut self.sink);
+                        timed(e.issue_base[ci as usize] as usize, t);
                     }
                 }
                 for n in 0..kinds.len() {
                     for &ci in &e.lint_sem_dispatch[kinds[n] as usize] {
                         if self.check_on[ci as usize] {
                             enter(&mut self.sink, e, ci);
+                            let t = timing.then(std::time::Instant::now);
                             e.registry.checks[ci as usize].sem_node(&mut lx, n as u32, &mut self.sink);
+                            timed(e.issue_base[ci as usize] as usize, t);
                         }
                     }
                 }
             }
+            cx.recycle();
         }
         self.stats.sem_rules_us += t1.elapsed().as_micros() as u64;
         let has_facts = self.sink.facts.facts.len() > first_fact;
@@ -2358,7 +2544,7 @@ impl<'e> Worker<'e> {
         self.stats.bytes += self.buf.len() as u64;
         let rel = file.rel.as_bytes();
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = in_scope(ex, inc, within, rel);
+            self.scope_on[i] = !ex.any(rel) && (inc.is_empty() || inc.any(rel)) && (within.is_empty() || within.any(rel));
         }
         for (i, st) in e.states.iter().enumerate() {
             self.on[i] = st.active && self.scope_on[e.rule_scope[i] as usize];

@@ -99,7 +99,7 @@ impl LintCheck for Check {
 
         let is_flag_name = |name: &[u8]| name == FLAG_NEW_TASK || name == FLAG_CLEAR_TOP;
         let matches_name = is_flag_name(raw)
-            || (!is_qualified_sel && imports(f).any(|imp| !imp.star && imp.alias == Some(raw) && is_flag_name(imp.last())));
+            || (!is_qualified_sel && cx.imports().iter().any(|imp| !imp.star && imp.alias == Some(raw) && is_flag_name(imp.last())));
         if !matches_name {
             return;
         }

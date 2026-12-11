@@ -160,6 +160,12 @@ fn is_getter_accessor(f: &KtFile, accessor: u32) -> bool {
 struct Visitor {
     mutable_properties: FxSet<String>,
     candidate_properties: FxMap<String, Vec<u32>>,
+    /// How many `if`s are open with a candidate: with none, no reference can be reported, and
+    /// none is resolved (resolving every name of a file is what this rule would cost otherwise).
+    open: usize,
+    /// Whether the file imports a name under an alias: then a reference's text need not be the
+    /// name of the property it resolves to.
+    aliases: bool,
 }
 
 impl Visitor {
@@ -207,6 +213,7 @@ impl Visitor {
                     let Some(fq) = resolve_var_fq(cx, candidate) else { continue };
                     if self.mutable_properties.contains(&fq) {
                         self.candidate_properties.entry(fq.clone()).or_default().push(n);
+                        self.open += 1;
                         pushed.push(fq);
                     }
                 }
@@ -216,11 +223,15 @@ impl Visitor {
                 for fq in pushed {
                     if let Some(stack) = self.candidate_properties.get_mut(&fq) {
                         stack.pop();
+                        self.open -= 1;
                     }
                 }
             }
             K::NameRef => {
-                let skip = f.tree.parent_of(n).is_some_and(|p| is_non_null_check(f, p) || is_null_check(f, p));
+                let skip = self.open == 0 || f.tree.parent_of(n).is_some_and(|p| is_non_null_check(f, p) || is_null_check(f, p));
+                // What it resolves to is named as it is written (but through an import alias).
+                let named = |fq: &str| fq.rsplit('.').next() == Some(name_str(f.text(n)));
+                let skip = skip || (!self.aliases && !self.candidate_properties.iter().any(|(fq, stack)| !stack.is_empty() && named(fq)));
                 if !skip {
                     if let Some(fq) = resolve_var_fq(cx, n) {
                         if let Some(&if_node) = self.candidate_properties.get(&fq).and_then(|s| s.last()) {
@@ -251,6 +262,8 @@ impl KtRule for Rule {
         let mut v = Visitor {
             mutable_properties: FxSet::default(),
             candidate_properties: FxMap::default(),
+            open: 0,
+            aliases: crate::rules::android::imports(cx.f).any(|i| i.alias.is_some()),
         };
         v.visit(cx, 0, out);
     }

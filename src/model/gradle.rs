@@ -35,6 +35,8 @@ may download what the build's dependencies need.
   --build-type NAME         Only resolve Android configurations for this build type (e.g. debug; may repeat or comma-separate)
   --variant NAME            Only resolve Android configurations for this variant (e.g. freeDebug; may repeat or comma-separate)
   --no-manifests            Skip Android runtime classpaths, AAR manifests, and library lint.jars (faster for detekt-only runs)
+  --no-tests                Skip test compile classpaths (unit tests, Android tests, test fixtures): faster, but
+                            the rules that need types know less of the libraries only tests use
   --detekt-only             Alias for --no-manifests
   --print-key               Print ROOT's 32-hex staleness key (for CI cache keys) and exit 0 without running Gradle
   --if-stale                Exit 0 without running Gradle if ROOT/.greenlight/model is already fresh and complete
@@ -53,6 +55,7 @@ struct Args {
     build_types: Vec<String>,
     variants: Vec<String>,
     no_manifests: bool,
+    no_tests: bool,
     print_key: bool,
     if_stale: bool,
     lint_jars: bool,
@@ -79,6 +82,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
         build_types: Vec::new(),
         variants: Vec::new(),
         no_manifests: false,
+        no_tests: false,
         print_key: false,
         if_stale: false,
         lint_jars: false,
@@ -96,6 +100,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
             "--build-type" => push_csv(&mut a.build_types, it.next().ok_or("--build-type needs a value")?),
             "--variant" => push_csv(&mut a.variants, it.next().ok_or("--variant needs a value")?),
             "--no-manifests" | "--detekt-only" => a.no_manifests = true,
+            "--no-tests" => a.no_tests = true,
             "--print-key" => a.print_key = true,
             "--if-stale" => a.if_stale = true,
             "--lint-jars" => a.lint_jars = true,
@@ -201,7 +206,8 @@ fn read_out_dir(dir: &Path) -> String {
 fn generate(a: &Args) -> Result<i32, String> {
     let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
     // Taken before Gradle runs: a build file edited meanwhile makes the model stale.
-    let key = key::staleness_key(&root);
+    let snapshot = key::Snapshot::of(&root);
+    let key = snapshot.key();
     if a.if_stale && is_fresh_complete_model(&root, &key) {
         if !a.quiet {
             eprintln!("greenlight: {} is up to date (key {key})", root.join(MODEL_FILE).display());
@@ -242,6 +248,9 @@ fn generate(a: &Args) -> Result<i32, String> {
         if a.no_manifests {
             args.push("-Dgreenlight.noManifests=true".into());
         }
+        if a.no_tests {
+            args.push("-Dgreenlight.noTests=true".into());
+        }
         args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
         if force_no_cc || a.no_configuration_cache {
             args.push("--no-configuration-cache".into());
@@ -250,7 +259,9 @@ fn generate(a: &Args) -> Result<i32, String> {
         args
     };
 
-    let run_gradle = |args: &[String]| -> Result<std::process::ExitStatus, String> {
+    let mut launched = std::time::SystemTime::now();
+    let mut run_gradle = |args: &[String]| -> Result<std::process::ExitStatus, String> {
+        launched = std::time::SystemTime::now();
         let _ = std::fs::remove_dir_all(&out_dir);
         std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
         let mut cmd = launch(&wrapper);
@@ -268,6 +279,7 @@ fn generate(a: &Args) -> Result<i32, String> {
     let t = Instant::now();
     let mut status = run_gradle(&args)?;
     let mut raw = read_out_dir(&out_dir);
+    let mut timing = Timing::read(&out_dir, &raw);
     let (mut model, mut java_home) = read_raw(&raw, &root);
 
     // If Gradle failed before writing any module and configuration cache wasn't explicitly disabled,
@@ -280,9 +292,11 @@ fn generate(a: &Args) -> Result<i32, String> {
         args = build_args(true);
         status = run_gradle(&args)?;
         raw = read_out_dir(&out_dir);
+        timing = Timing::read(&out_dir, &raw);
         (model, java_home) = read_raw(&raw, &root);
     }
     let took = t.elapsed().as_secs_f64();
+    let ended = std::time::SystemTime::now();
 
     let rerun = || {
         let env = a.java_home.as_ref().map(|j| format!("JAVA_HOME={} ", quote(&j.display().to_string()))).unwrap_or_default();
@@ -303,6 +317,7 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Err(format!("no model written: {why}.\nTo run Gradle again by hand:\n  {}", rerun()));
     }
     model.key = key;
+    model.key_files = snapshot.hashes;
     model.jdk = java_home.as_deref().and_then(java_base);
     model.jdk_release = model.jdk.as_deref().and_then(super::portable::jdk_release);
     if model.jdk.is_none() {
@@ -331,6 +346,11 @@ fn generate(a: &Args) -> Result<i32, String> {
             model.artifacts.len(),
         );
     }
+    if !a.quiet {
+        if let Some(line) = timing.line(launched, ended) {
+            eprintln!("greenlight: {line}");
+        }
+    }
     if key::staleness_key(&root) != model.key {
         eprintln!("greenlight: warning: build files changed while Gradle ran; `check` will call the model out of date");
     }
@@ -351,6 +371,67 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Ok(1);
     }
     Ok(0)
+}
+
+/// When Gradle's phases ran, as the init script recorded them (epoch milliseconds).
+#[derive(Debug, Default, PartialEq)]
+struct Timing {
+    /// When the init script ran: Gradle has started, and configuration begins.
+    init: Option<u64>,
+    /// Each build's `projectsEvaluated` hook: start and end.
+    hooks: Vec<(u64, u64)>,
+    /// Each `greenlightModel` task's run, which resolves its project's classpaths.
+    tasks: Vec<(u64, u64)>,
+}
+
+impl Timing {
+    /// From `_timing.txt` in `out_dir` and the `timing` lines of the model's raw lines.
+    fn read(out_dir: &Path, raw: &str) -> Timing {
+        let mut t = Timing::default();
+        let file = std::fs::read_to_string(out_dir.join("_timing.txt")).unwrap_or_default();
+        for line in file.lines().chain(raw.lines()) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let n = |i: usize| f.get(i).and_then(|v| v.parse::<u64>().ok());
+            match (f[0], f.len()) {
+                ("init", 2) => t.init = t.init.into_iter().chain(n(1)).min(),
+                ("hook", 3) => t.hooks.extend(n(1).zip(n(2))),
+                ("timing", 4) if f[1] == "resolve" => t.tasks.extend(n(2).zip(n(3))),
+                _ => {}
+            }
+        }
+        t
+    }
+
+    /// "Gradle: started in 2.1 s, configured in 8.0 s (greenlight's hook 1.2 s), resolved in
+    /// 5.3 s (48.1 s summed over 272 tasks), finished in 0.6 s": the phases between `launched` and
+    /// `ended`. `None` when the tasks recorded nothing.
+    fn line(&self, launched: std::time::SystemTime, ended: std::time::SystemTime) -> Option<String> {
+        let ms = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
+        let (launched, ended) = (ms(launched)?, ms(ended)?);
+        let first = self.tasks.iter().map(|t| t.0).min()?;
+        let last = self.tasks.iter().map(|t| t.1).max()?;
+        let s = |a: u64, b: u64| b.saturating_sub(a) as f64 / 1e3;
+        let summed: u64 = self.tasks.iter().map(|(a, b)| b.saturating_sub(*a)).sum();
+        let hook: u64 = self.hooks.iter().map(|(a, b)| b.saturating_sub(*a)).sum();
+        let before = match self.init {
+            // Configured this run: how long Gradle took to start, then to configure the build.
+            Some(init) => format!(
+                "started in {:.1} s, configured in {:.1} s (greenlight's hook {:.1} s)",
+                s(launched, init),
+                s(init, first),
+                hook as f64 / 1e3
+            ),
+            // The configuration cache's: no configuration ran.
+            None => format!("started and loaded the configuration cache in {:.1} s", s(launched, first)),
+        };
+        Some(format!(
+            "Gradle {before}, resolved in {:.1} s ({:.1} s summed over {} tasks), finished in {:.1} s",
+            s(first, last),
+            summed as f64 / 1e3,
+            self.tasks.len(),
+            s(last, ended)
+        ))
+    }
 }
 
 fn shorten(s: &str, max: usize) -> String {
@@ -401,6 +482,7 @@ struct RawModule {
     target_sdk: Option<u32>,
     boot: Vec<PathBuf>,
     project_deps: Vec<String>,
+    test_project_deps: Vec<String>,
     /// Configuration → its artifacts' numbers, in the order given.
     classpaths: BTreeMap<String, Vec<usize>>,
     /// Configuration → its library manifests' numbers, in the order given.
@@ -619,6 +701,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             (Some("project-dep"), 3) => {
                 modules.entry(f[1]).or_default().project_deps.push(f[2].into());
             }
+            (Some("test-project-dep"), 3) => {
+                modules.entry(f[1]).or_default().test_project_deps.push(f[2].into());
+            }
             (Some("config"), 3) => {
                 modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default();
             }
@@ -674,6 +759,10 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
         .map(|(path, mut m)| {
             m.project_deps.sort();
             m.project_deps.dedup();
+            // Those the module's own classpaths have are not the tests' alone.
+            m.test_project_deps.sort();
+            m.test_project_deps.dedup();
+            m.test_project_deps.retain(|d| m.project_deps.binary_search(d).is_err());
             Module {
                 path: path.into(),
                 dir: m.dir,
@@ -685,6 +774,7 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 res_configs: m.res_configs,
                 boot: m.boot,
                 project_deps: m.project_deps,
+                test_project_deps: m.test_project_deps,
                 classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
                 manifests: m.manifests.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| m_number[i]).collect())).collect(),
                 placeholders: m.placeholders,
@@ -722,6 +812,24 @@ fn write_model(target: &Path, model: &Model, root: &Path) -> Result<(), String> 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_timing_line_says_how_long_each_phase_took() {
+        let dir = std::env::temp_dir().join(format!("greenlight-timing-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let at = |ms: u64| std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms);
+        let raw = "module\t:a\t/a\ntiming\tresolve\t10000\t13000\ntiming\tresolve\t11000\t15000\n";
+        // Under the configuration cache no hook ran.
+        let t = super::Timing::read(&dir, raw);
+        assert_eq!(t.tasks, [(10000, 13000), (11000, 15000)]);
+        assert_eq!(t.line(at(1000), at(15500)).unwrap(), "Gradle started and loaded the configuration cache in 9.0 s, resolved in 5.0 s (7.0 s summed over 2 tasks), finished in 0.5 s");
+        std::fs::write(dir.join("_timing.txt"), "init\t3000\nhook\t8000\t8500\ninit\t3200\nhook\t8600\t9100\n").unwrap();
+        let t = super::Timing::read(&dir, raw);
+        assert_eq!(t.line(at(1000), at(15500)).unwrap(), "Gradle started in 2.0 s, configured in 7.0 s (greenlight's hook 1.0 s), resolved in 5.0 s (7.0 s summed over 2 tasks), finished in 0.5 s");
+        assert_eq!(super::Timing::read(&dir, "").line(at(0), at(1)), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     use super::*;
 
     #[test]
@@ -741,6 +849,8 @@ mod tests {
                    boot\t:app\t/sdk/platforms/android-36/android.jar\n\
                    project-dep\t:app\t:lib\n\
                    project-dep\t:app\t:lib\n\
+                   test-project-dep\t:app\t:lib\n\
+                   test-project-dep\t:app\t:testing\n\
                    config\t:app\tdebugCompileClasspath\n\
                    artifact\t:app\tdebugCompileClasspath\ta:a:1\t/c/a.jar\n\
                    config\t:app\treleaseCompileClasspath\n\
@@ -757,6 +867,7 @@ mod tests {
         assert_eq!(m.modules[1].min_sdk, Some(24));
         assert_eq!(m.modules[1].target_sdk, Some(35));
         assert_eq!(m.modules[1].project_deps, vec![":lib"]);
+        assert_eq!(m.modules[1].test_project_deps, vec![":testing"]);
         assert_eq!(m.modules[1].boot.len(), 1);
         assert_eq!(m.modules[1].classpaths, [("debugCompileClasspath".to_string(), vec![0]), ("releaseCompileClasspath".to_string(), vec![])]);
         assert_eq!(m.modules[1].manifests, [("debugRuntimeClasspath".to_string(), vec![0])]);

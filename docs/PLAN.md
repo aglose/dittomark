@@ -473,10 +473,13 @@ One mechanism for everything Gradle knows that the sources don't say.
   dependencies, manifest placeholders, `resValue` and `buildConfigField`, the `lint { }` options,
   Kotlin compiler options and the compiler plugins applied (Compose, serialization, Parcelize,
   all-open).
-- **Keyed by a hash** of the build scripts, version catalogs, `gradle.properties` and lockfiles.
-  CI regenerates it only when that hash changes (pull requests that touch the build) and caches
-  it otherwise. When the model is stale or absent, greenlight says so and treats library types as
-  unknown: the run still works, with lower recall.
+- **Keyed by a hash** of what the build scripts, version catalogs, `gradle.properties` (less the
+  daemon's tuning) and lockfiles say, with each file's hash kept in the model (v0.2.4). CI
+  regenerates it only when that hash changes (pull requests that touch the build) and caches it
+  otherwise. When the model is out of date for some modules only, `check` keeps it and withholds
+  the rules that need it there; when it is out of date as a whole, `check` fails (exit 2) unless
+  `stale-model = "ignore"` (the old warn-and-drop). When absent, greenlight says so and treats
+  library types as unknown.
 - **Version catalog reader** (`gradle/*.versions.toml`).
 - **Merged manifest** per variant (library AAR manifests, `kind`/`sdk`/`project-deps`, and
   `tools:node="remove"`/`removeAll` merged in #86; placeholders remain) and **cross-module
