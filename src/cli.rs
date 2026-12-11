@@ -1036,6 +1036,10 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     for w in engine.cfg.rulesrc_session.warnings() {
         eprintln!("greenlight: warning: {w}");
     }
+    // `require-rule-sources = true`: a rule that stopped on a file is a rule that did not run.
+    if engine.cfg.require_rule_sources && engine.cfg.rulesrc_session.any_stopped() {
+        return Err("require-rule-sources: a source rule stopped during the run (see the warnings above)".to_string());
+    }
     if !a.quiet {
         for n in engine.notes.lock().unwrap().iter() {
             eprintln!("greenlight: note: {n}");
@@ -1066,7 +1070,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         let files = &run.files;
         run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
     }
-    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
+    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| crate::rulesrc::run::origin_is(m, o) && m.id == id && st.active);
     // The rules `--no-types` turned off (the engine's answer, after configuration, per file: a
     // `[[detekt.sets]]` run answers for its own files): their baseline entries there are neither
     // matched nor gone.
@@ -1132,7 +1136,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             let no_libraries = engine.cfg.classpath.is_empty() && engine.cfg.model.is_none();
             let status = |o: Origin, id: &str| {
                 use crate::baseline_import::RuleStatus;
-                let Some(i) = engine.metas.iter().position(|m| m.origin == o && m.id == id) else { return RuleStatus::NotPorted };
+                let Some(i) = engine.metas.iter().position(|m| crate::rulesrc::run::origin_is(m, o) && m.id == id) else { return RuleStatus::NotPorted };
                 let typed = typed.get(i).copied().unwrap_or(false);
                 if engine.states[i].active {
                     if typed && no_libraries {
@@ -1758,6 +1762,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     } else {
         engine.run()
     };
+    for w in engine.cfg.rulesrc_session.warnings() {
+        eprintln!("greenlight: warning: {w}");
+    }
     let mut expected = Vec::new();
     for p in &detekt_files {
         expected.extend(oracle::read_detekt(p, &root)?);
@@ -1778,7 +1785,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if a.baseline.is_some() && !a.no_baseline {
         if let Some(bl_path) = &engine.cfg.baseline {
             let b = Baseline::load(bl_path)?;
-            let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
+            let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| crate::rulesrc::run::origin_is(m, o) && m.id == id && st.active);
             let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
             let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));

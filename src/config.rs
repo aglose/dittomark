@@ -913,6 +913,8 @@ impl Config {
                 // configured as a detekt plugin's rule is, under its set and id in the
                 // detekt-style configuration: `active`, `excludes`, `includes`.
                 let set = self.detekt.get(meta.set);
+                // A 1.x rule's `defaultRuleIdAliases`, which the configuration's `aliases` replace.
+                st.aliases = meta.aliases.iter().map(|a| a.to_string()).collect();
                 if let Some(r) = set.and_then(|s| s.get(meta.id)) {
                     if self.only.is_empty() {
                         if let Some(a) = r.get("active").and_then(|a| a.as_bool()) {

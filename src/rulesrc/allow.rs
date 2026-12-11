@@ -501,12 +501,13 @@ mod tests {
     }
 
     #[test]
-    fn the_global_table_builds_and_is_empty_in_e0() {
+    fn the_global_table_builds_and_its_rows_carry_their_evidence() {
         let t = Table::global();
-        assert!(t.rows().iter().all(|r| r.status != RowStatus::Verified), "E0 admits nothing");
+        // (E0 admitted nothing; each package's rows arrive as they are proven: a `Verified` row has
+        // its evidence, a row without evidence is not `Verified`.)
+        assert!(t.rows().iter().all(|r| (r.status == RowStatus::Verified) == (r.evidence != Evidence::None) || matches!(r.status, RowStatus::Refused(_))), "a Verified row needs evidence");
         let s = tables();
         assert_eq!(s.iter().map(|s| s.name).collect::<Vec<_>>(), ["language", "psi", "stdlib", "detekt-api"]);
-        assert!(s.iter().all(|s| s.rows == 0));
-        assert_eq!(s[1].pending, t.count(Source::Psi));
+        assert_eq!(s[1].pending + s[1].refused + s[1].rows, t.count(Source::Psi));
     }
 }
