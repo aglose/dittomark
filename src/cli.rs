@@ -879,6 +879,11 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     for w in &engine.cfg.warnings {
         eprintln!("greenlight: warning: {w}");
     }
+    if !a.quiet {
+        for n in engine.notes.lock().unwrap().iter() {
+            eprintln!("greenlight: note: {n}");
+        }
+    }
     // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
     let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let root = engine.cfg.root.clone();

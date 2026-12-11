@@ -130,14 +130,7 @@ fn print_lint_jars(a: &Args) -> Result<i32, String> {
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e} (run `greenlight model` first)", path.display()))?;
     let homes = super::portable::Homes::from_env().with_root(&root);
     let model = Model::parse_with(&text, &homes).map_err(|e| format!("{}: {e}", path.display()))?;
-    for art in &model.lint_jars {
-        let regs = super::lint_jar_registries(&art.path);
-        if regs.is_empty() {
-            println!("{}\t{}", art.coordinates, art.path.display());
-        } else {
-            println!("{}\t{}\t{}", art.coordinates, regs.join(","), art.path.display());
-        }
-    }
+    print!("{}", crate::lintjars::print_inventory(&model, &root));
     if !a.quiet {
         eprintln!("greenlight: {} library lint.jars in {}", model.lint_jars.len(), path.display());
     }

@@ -90,6 +90,8 @@ pub struct Project<'a> {
     pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// The run's library classpath, when available.
     pub classpath: Vec<std::path::PathBuf>,
+    /// `[[lint.modules]]`: SDK levels for modules neither the model nor their script states.
+    pub lint_modules: Vec<crate::config::LintModule>,
     facts: Vec<Fact>,
     declared: HashSet<u64, IdHash>,
     /// Per file: its rank in lint's visiting order (`lint_rank`).
@@ -150,6 +152,7 @@ impl<'a> Project<'a> {
             android_library: false,
             model: None,
             classpath: Vec::new(),
+            lint_modules: Vec::new(),
             facts,
             declared,
             rank,
@@ -292,6 +295,17 @@ impl<'a> Project<'a> {
                         }
                     }
                 }
+            }
+        }
+        // `[[lint.modules]]`: the levels greenlight.toml gives a module, where nothing else does.
+        for (idx, m_dir) in self.modules.iter().enumerate() {
+            let Some(lm) = self.lint_modules.iter().find(|lm| lm.names(m_dir)) else { continue };
+            let mi = &mut info[idx];
+            if mi.min_sdk.is_none() {
+                mi.min_sdk = lm.min_sdk;
+            }
+            if mi.target_sdk.is_none() {
+                mi.target_sdk = lm.target_sdk;
             }
         }
         self.module_info = info;

@@ -1,0 +1,9 @@
+# The options of ../modules-own-options, stated here per module instead of in each build script
+# (as a convention plugin applied to one module and not the other would set them).
+[[lint.modules]]
+path = "app"
+warnings-as-errors = true
+
+[[lint.modules]]
+path = ":lib"
+informational = ["HardcodedText"]

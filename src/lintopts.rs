@@ -841,6 +841,30 @@ pub fn scan(cfg: &mut Config) {
             found.scopes.push(scope);
         }
     }
+    // `[[lint.modules]]`: what greenlight.toml says of a module stands for what a convention plugin
+    // sets, so the module's own script (read above) and the model (below) are layered over it.
+    for dir in &modules {
+        let Some(lm) = cfg.lint_module(dir) else { continue };
+        let mut opts = lm.opts.clone();
+        let mut lint_xmls: Vec<XmlConfig> = Vec::new();
+        for c in &opts.lint_config {
+            if let Some(i) = read_xml(&root, c, &mut warnings) {
+                lint_xmls.push(XmlConfig { dir: parent_dir(c).unwrap_or("").to_string(), issues: i, global: false });
+            }
+        }
+        opts.lint_config.clear();
+        if opts.is_empty() && lint_xmls.is_empty() {
+            continue;
+        }
+        match found.scopes.iter_mut().find(|s| &s.dir == dir) {
+            Some(s) => {
+                s.opts = opts.over(&s.opts);
+                s.xml.extend(lint_xmls);
+            }
+            // No scope: neither the module's script nor a lint.xml at or above it said anything.
+            None => found.scopes.push(LintScope { dir: dir.clone(), opts, xml: lint_xmls, deps: Vec::new() }),
+        }
+    }
     // Layer resolved `android.lint {}` options and `project_deps` from `.greenlight/model`, covering
     // convention plugins and Groovy build scripts without warning.
     let mut from_model: HashSet<String> = HashSet::new();
