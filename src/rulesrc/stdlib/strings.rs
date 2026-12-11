@@ -165,7 +165,19 @@ fn last_index_of_f(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     }))
 }
 
+/// Both strings when they are valid UTF-8, where a UTF-8 prefix (suffix) is exactly a UTF-16
+/// one: the case-sensitive `startsWith` / `endsWith` of one string argument then needs no copy.
+fn plain_pair<'v>(a: &'v Args<'_>) -> Option<(&'v str, &'v str)> {
+    match (&a.recv, a.args.first()) {
+        (Some(Value::Str(r)), Some(Some(Value::Str(p)))) if a.args[1..].iter().all(Option::is_none) => Some((r.as_str()?, p.as_str()?)),
+        _ => None,
+    }
+}
+
 fn starts_with(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    if let Some((r, p)) = plain_pair(&a) {
+        return bool_v(r.starts_with(p));
+    }
     let r = units(&recv_str(h, &a, "startsWith")?);
     let p = need(h, &a, 0, "startsWith")?.clone();
     // startsWith(prefix, ignoreCase) or startsWith(prefix, startIndex, ignoreCase)
@@ -184,6 +196,9 @@ fn starts_with(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
 }
 
 fn ends_with(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    if let Some((r, p)) = plain_pair(&a) {
+        return bool_v(r.ends_with(p));
+    }
     let r = units(&recv_str(h, &a, "endsWith")?);
     let p = need(h, &a, 0, "endsWith")?.clone();
     let ic = flag(h, &a, 1, false, "endsWith")?;

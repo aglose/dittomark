@@ -1522,7 +1522,7 @@ fn call(h: &mut dyn Host, a: Args<'_>, m: &PsiMember) -> Result<Value, Unwind> {
     let Some(file) = h.file() else {
         return Err(h.stop(Stop::unsupported(format!("{} outside a file", m.name))));
     };
-    let v = (m.get)(&file, n);
+    let v = file.view.memo(n, m as *const PsiMember as usize, || (m.get)(&file, n));
     Ok(to_value(&file, v))
 }
 
