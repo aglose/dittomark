@@ -1197,7 +1197,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             // Only the entries of the reports read are rewritten: greenlight's own stay as they are,
             // so rules that did not run (types off, a stale model) lose nothing.
             let mut b = if path.exists() { Baseline::load(&path)? } else { Baseline::default() };
-            let n = b.rewrite_imported(&run, &read);
+            let n = b.rewrite_imported(&run, &read, &|f, r| !typed_off(f, r));
             b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
             if !a.quiet {
                 eprintln!("greenlight: wrote {n} imported findings to {} ({} entries in all)", path.display(), b.count + b.pending.len());

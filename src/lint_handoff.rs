@@ -225,7 +225,11 @@ fn unread_files(root: &std::path::Path) -> (bool, bool) {
             let Some(name) = name.to_str() else { continue };
             let Ok(ft) = e.file_type() else { continue };
             if ft.is_dir() {
-                if !(name.starts_with('.') || ["build", "node_modules", "Pods", "DerivedData"].contains(&name)) {
+                // A `build` directory is a build's output, except inside a source set (a package
+                // named `build`, as in `src/main/java/a/build/`).
+                let in_src = || dir.strip_prefix(root).is_ok_and(|r| r.components().any(|c| c.as_os_str() == "src"));
+                let output = name == "build" && !in_src();
+                if !(name.starts_with('.') || output || ["node_modules", "Pods", "DerivedData"].contains(&name)) {
                     todo.push(e.path());
                 }
             } else if name.ends_with(".java") {
@@ -402,6 +406,19 @@ mod tests {
             by_module: vec![(":app".into(), vec!["ModifierNodeInspectableProperties"])],
             notes: vec!["--keep: NewApi stay with lint.".into()],
         }
+    }
+
+    #[test]
+    fn a_package_named_build_is_read_but_a_build_output_is_not() {
+        let dir = std::env::temp_dir().join(format!("greenlight-handoff-unread-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app/build/generated")).unwrap();
+        std::fs::write(dir.join("app/build/generated/G.java"), "class G {}\n").unwrap();
+        assert_eq!(unread_files(&dir), (false, false));
+        std::fs::create_dir_all(dir.join("app/src/main/java/a/build")).unwrap();
+        std::fs::write(dir.join("app/src/main/java/a/build/J.java"), "class J {}\n").unwrap();
+        assert_eq!(unread_files(&dir), (true, false));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

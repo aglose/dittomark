@@ -724,3 +724,30 @@ fn lint_handoff_keeps_what_lint_checks_in_files_greenlight_does_not_read() {
     assert!(ids.iter().any(|i| i == "DefaultLocale"), "{ids:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `baseline --imported-only` with a rule turned off (`--no-types`): greenlight's own unmarked
+/// entry of that rule is not handed to the report's finding at the same place, so a later report
+/// without it cannot drop it.
+#[test]
+fn baseline_imported_only_leaves_own_entries_of_rules_that_did_not_run() {
+    let dir = std::env::temp_dir().join(format!("greenlight-two-tier-own-off-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("src/A.kt"), "package a\n\nfun f(): Int {\n    val a = 1\n    return a!!\n}\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "baseline = \"greenlight-baseline.txt\"\n").unwrap();
+    let report = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n<file name=\"src/A.kt\">\n\t<error line=\"5\" column=\"12\" severity=\"error\" message=\"a!! contains an unnecessary not-null (!!) operators\" source=\"detekt.UnnecessaryNotNullOperator\" />\n</file>\n</checkstyle>\n";
+    std::fs::write(dir.join("detekt.xml"), report).unwrap();
+    std::fs::write(dir.join("empty.xml"), "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n</checkstyle>\n").unwrap();
+    let o = run(&["baseline", s(&dir)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let own = baseline_of(&dir);
+    assert!(own.contains("  UnnecessaryNotNullOperator ") && !own.contains('@'), "{own}");
+    for report in ["detekt.xml", "empty.xml"] {
+        let o = run(&["baseline", s(&dir), "--imported-only", "--no-types", "--import-detekt", s(&dir.join(report))]);
+        assert_eq!(code(&o), 0, "{}", stderr(&o));
+        assert!(baseline_of(&dir).contains("  UnnecessaryNotNullOperator "), "{report}: {}", baseline_of(&dir));
+    }
+    let o = run(&["check", s(&dir), "--strict"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}

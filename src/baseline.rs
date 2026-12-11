@@ -432,9 +432,11 @@ impl Baseline {
     /// and so do imported entries of other tools, and those a finding of greenlight's own matches
     /// that no own entry does (a rule ported since; a full rewrite unmarks them). An unmarked entry
     /// that none of greenlight's own findings matches and an imported one does (a baseline written
-    /// before markers) is that finding's: it is written again, marked. Returns the number of
+    /// before markers) is that finding's: it is written again, marked, but only where the run
+    /// looked for its rule (`judged(file, rule)`): an entry of a rule that did not run there
+    /// (`--no-types`, a stale model) is greenlight's own and stays unmarked. Returns the number of
     /// imported findings written.
-    pub fn rewrite_imported(&mut self, run: &Run, read: &[Origin]) -> usize {
+    pub fn rewrite_imported(&mut self, run: &Run, read: &[Origin], judged: &dyn Fn(&str, &str) -> bool) -> usize {
         let prints = fingerprints(run);
         let mut own: HashMap<(String, String), Vec<u32>> = HashMap::new();
         let mut imported: HashMap<(String, String), Vec<u32>> = HashMap::new();
@@ -459,7 +461,7 @@ impl Baseline {
             // baseline written before markers), is written again marked.
             for (k, p) in keep.iter_mut().zip(v.iter()).filter(|(_, p)| p.from.is_none()) {
                 if !*k {
-                    *k = !take(&mut theirs, p.fp);
+                    *k = !judged(&key.0, &key.1) || !take(&mut theirs, p.fp);
                 }
             }
             let mut kept = keep.into_iter();
@@ -632,7 +634,7 @@ mod tests {
         assert_eq!(b.diff_imported(&run, &|_, _| true, &[]).1, 0);
         // The lint report found nothing: its entry goes, the others stay.
         let mut rewritten = Baseline::load(&path).unwrap();
-        assert_eq!(rewritten.rewrite_imported(&run, &[Origin::Lint]), 0);
+        assert_eq!(rewritten.rewrite_imported(&run, &[Origin::Lint], &|_, _| true), 0);
         rewritten.save(&path).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "# greenlight baseline v1\nA.kt\n  R 00000001\n  S @detekt 00000003\n");
         let _ = std::fs::remove_dir_all(&dir);
