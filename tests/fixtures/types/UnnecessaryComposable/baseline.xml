@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun AnonymousInside</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun CallsPlainHelper: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun CallsProvider</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun Commented: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun Documented: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun Inner: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun InvokesHolder</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun LambdaStatement</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun LocalPlain: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun PrintsOnly</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun ReturnsUnit</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun TodoBody: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun UsesLocalVal: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@Composable fun WithDefault: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:@androidx.compose.runtime.Composable fun FullyQualified: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:Helpers$@Composable fun InObject: Int</ID>
+    <ID>UnnecessaryComposable:Adversarial01.kt:get() = 4</ID>
+    <ID>UnnecessaryComposable:Case01.kt:@Composable fun Example: Int</ID>
+    <ID>UnnecessaryComposable:Case02.kt:@Composable get() = 42</ID>
+    <ID>UnnecessaryComposable:Case08.kt:@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case10.kt:@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case11.kt:Holder$@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case14.kt:@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case29.kt:@Composable fun Example: Sequence&lt;Int&gt;</ID>
+    <ID>UnnecessaryComposable:Case36.kt:@Composable fun Example: () -&gt; Int</ID>
+    <ID>UnnecessaryComposable:Case37.kt:@Composable fun Example: () -&gt; Int</ID>
+    <ID>UnnecessaryComposable:Case39.kt:@Composable fun Example: () -&gt; Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="AdvShared.kt">
+	<error line="25" column="5" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Adversarial01.kt">
+	<error line="13" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="16" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="22" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="25" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="28" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="31" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="37" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="40" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="46" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="49" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="55" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="58" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="61" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="64" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="67" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="70" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="73" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="78" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="84" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="90" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="97" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+	<error line="100" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case01.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case02.kt">
+	<error line="11" column="5" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case03.kt">
+	<error line="11" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case04.kt">
+	<error line="11" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case06.kt">
+	<error line="8" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case21.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case22.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case25.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case26.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case27.kt">
+	<error line="14" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case28.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case29.kt">
+	<error line="10" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case30.kt">
+	<error line="12" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case31.kt">
+	<error line="16" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case33.kt">
+	<error line="11" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+<file name="Case34.kt">
+	<error line="16" column="1" severity="error" message="This @Composable declaration only calls read-only composables and should be marked @ReadOnlyComposable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-read-only-composables-as-read-only for more information." source="detekt.MissingReadOnlyComposable" />
+</file>
+</checkstyle>

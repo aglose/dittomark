@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial01.kt">
+	<error line="14" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="32" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="35" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="40" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="43" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="48" column="5" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="53" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="61" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="76" column="5" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="84" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="87" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="94" column="5" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="103" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="109" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="113" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="117" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+	<error line="120" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case01.kt">
+	<error line="5" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case02.kt">
+	<error line="6" column="5" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case08.kt">
+	<error line="6" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case10.kt">
+	<error line="8" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case11.kt">
+	<error line="11" column="5" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case14.kt">
+	<error line="6" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case29.kt">
+	<error line="8" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case36.kt">
+	<error line="8" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case37.kt">
+	<error line="8" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+<file name="Case39.kt">
+	<error line="8" column="1" severity="error" message="This @Composable declaration does not use composition and should not be marked @Composable.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-functions-as-composable-when-they-dont-need-it for more information." source="detekt.UnnecessaryComposable" />
+</file>
+</checkstyle>
