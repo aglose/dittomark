@@ -111,6 +111,10 @@ pub struct PsiView {
     utf16: Utf16Map,
     /// Whether the file has syntax errors: then source rules do not run on it.
     errors: bool,
+    /// The zero-argument members already computed on this file, by element and member: a
+    /// member is a function of the (immutable) file and element, and rules ask the same ones
+    /// again and again (`importedFqName` of every import for every call expression).
+    memo: std::cell::RefCell<std::collections::HashMap<(PsiId, usize), super::members::MemberValue>>,
 }
 
 impl PsiView {
@@ -124,7 +128,7 @@ impl PsiView {
             return PsiView { gen: Some(gen), utf16, errors, ..PsiView::default() };
         }
         match super::build::build(f, gen) {
-            Some(b) => PsiView { gen: Some(gen), ast: b.ast, types: b.types, classes: b.classes, k_of: b.k_of, of_k: b.of_k, utf16, errors },
+            Some(b) => PsiView { gen: Some(gen), ast: b.ast, types: b.types, classes: b.classes, k_of: b.k_of, of_k: b.of_k, utf16, errors, memo: Default::default() },
             // Not modelled for this compiler: skipped as a file with errors.
             None => PsiView { gen: Some(gen), utf16, errors: true, ..PsiView::default() },
         }
@@ -150,6 +154,16 @@ impl PsiView {
     }
 
     /// Whether source rules must skip the file.
+    /// `get(n)`, computed once per element and `key` on this file.
+    pub fn memo(&self, n: PsiId, key: usize, get: impl FnOnce() -> super::members::MemberValue) -> super::members::MemberValue {
+        if let Some(v) = self.memo.borrow().get(&(n, key)) {
+            return v.clone();
+        }
+        let v = get();
+        self.memo.borrow_mut().insert((n, key), v.clone());
+        v
+    }
+
     pub fn has_errors(&self) -> bool {
         self.errors
     }
