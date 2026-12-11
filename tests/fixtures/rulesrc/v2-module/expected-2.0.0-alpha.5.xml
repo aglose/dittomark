@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/com/example/Main.kt">
+	<error line="1" column="1" severity="error" message="5 functions (limit 3), the first is combine." source="detekt.TooManyFunctions" />
+	<error line="6" column="7" severity="error" message="enter Sigma depth 1" source="detekt.PrunedWalk" />
+	<error line="13" column="9" severity="error" message="fun combine in Sigma" source="detekt.PrunedWalk" />
+	<error line="15" column="9" severity="error" message="fun single in Sigma" source="detekt.PrunedWalk" />
+	<error line="6" column="7" severity="error" message="leave Sigma" source="detekt.PrunedWalk" />
+	<error line="27" column="7" severity="error" message="enter Outer depth 1" source="detekt.PrunedWalk" />
+	<error line="28" column="11" severity="error" message="enter SigNested depth 2" source="detekt.PrunedWalk" />
+	<error line="28" column="11" severity="error" message="leave SigNested" source="detekt.PrunedWalk" />
+	<error line="33" column="13" severity="error" message="fun make in Outer" source="detekt.PrunedWalk" />
+	<error line="27" column="7" severity="error" message="leave Outer" source="detekt.PrunedWalk" />
+	<error line="39" column="20" severity="error" message="secret at offset 5 of 20." source="detekt.OffsetReport" />
+	<error line="40" column="20" severity="error" message="secret at offset 5 of 34." source="detekt.OffsetReport" />
+	<error line="42" column="14" severity="error" message="secret at offset 1 of 19." source="detekt.OffsetReport" />
+	<error line="1" column="1" severity="error" message="label=project names=x|y|z flag=true size=7 file=Main.kt" source="detekt.OptionReader" />
+	<error line="7" column="5" severity="error" message="property sigValue" source="detekt.SignatureVariety" />
+	<error line="10" column="5" severity="error" message="property sigPrivate" source="detekt.SignatureVariety" />
+	<error line="12" column="5" severity="error" message="fun combine takes 2" source="detekt.SignatureVariety" />
+	<error line="18" column="9" severity="error" message="property sigConst" source="detekt.SignatureVariety" />
+	<error line="17" column="5" severity="error" message="companion of KtClass" source="detekt.SignatureVariety" />
+	<error line="3" column="1" severity="error" message="class Sigma" source="detekt.SignatureVariety" />
+	<error line="6" column="7" severity="error" message="class name Sigma" source="detekt.SignatureVariety" />
+	<error line="23" column="5" severity="error" message="property sigObj" source="detekt.SignatureVariety" />
+	<error line="24" column="5" severity="error" message="fun pair takes 2" source="detekt.SignatureVariety" />
+	<error line="29" column="9" severity="error" message="property sigInner" source="detekt.SignatureVariety" />
+	<error line="28" column="5" severity="error" message="class SigNested" source="detekt.SignatureVariety" />
+	<error line="28" column="11" severity="error" message="class name SigNested" source="detekt.SignatureVariety" />
+	<error line="33" column="9" severity="error" message="fun make takes 3" source="detekt.SignatureVariety" />
+	<error line="32" column="22" severity="error" message="companion of KtClass" source="detekt.SignatureVariety" />
+	<error line="37" column="1" severity="error" message="fun topLevel takes 2" source="detekt.SignatureVariety" />
+</file>
+<file name="src/com/example/Many.kt">
+	<error line="1" column="1" severity="error" message="8 functions (limit 3), the first is one." source="detekt.TooManyFunctions" />
+	<error line="3" column="7" severity="error" message="enter Many depth 1" source="detekt.PrunedWalk" />
+	<error line="4" column="9" severity="error" message="fun one in Many" source="detekt.PrunedWalk" />
+	<error line="5" column="9" severity="error" message="fun two in Many" source="detekt.PrunedWalk" />
+	<error line="7" column="11" severity="error" message="enter Inner depth 2" source="detekt.PrunedWalk" />
+	<error line="8" column="13" severity="error" message="fun three in Inner" source="detekt.PrunedWalk" />
+	<error line="7" column="11" severity="error" message="leave Inner" source="detekt.PrunedWalk" />
+	<error line="11" column="9" severity="error" message="fun four in Many" source="detekt.PrunedWalk" />
+	<error line="3" column="7" severity="error" message="leave Many" source="detekt.PrunedWalk" />
+	<error line="22" column="7" severity="error" message="enter Visible depth 1" source="detekt.PrunedWalk" />
+	<error line="23" column="9" severity="error" message="fun inVisible in Visible" source="detekt.PrunedWalk" />
+	<error line="25" column="11" severity="error" message="enter Deeper depth 2" source="detekt.PrunedWalk" />
+	<error line="26" column="13" severity="error" message="fun inDeeper in Deeper" source="detekt.PrunedWalk" />
+	<error line="25" column="11" severity="error" message="leave Deeper" source="detekt.PrunedWalk" />
+	<error line="22" column="7" severity="error" message="leave Visible" source="detekt.PrunedWalk" />
+	<error line="1" column="1" severity="error" message="label=project names=x|y|z flag=true size=7 file=Many.kt" source="detekt.OptionReader" />
+	<error line="19" column="5" severity="error" message="class SigInHidden" source="detekt.SignatureVariety" />
+	<error line="19" column="11" severity="error" message="class name SigInHidden" source="detekt.SignatureVariety" />
+</file>
+<file name="src/other/Few.kt">
+	<error line="1" column="1" severity="error" message="4 functions (limit 3), the first is a." source="detekt.TooManyFunctions" />
+	<error line="12" column="10" severity="error" message="secret at offset 1 of 8." source="detekt.OffsetReport" />
+	<error line="1" column="1" severity="error" message="label=project names=x|y|z flag=true size=7 file=Few.kt" source="detekt.OptionReader" />
+</file>
+</checkstyle>

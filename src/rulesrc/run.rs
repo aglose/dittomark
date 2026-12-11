@@ -19,16 +19,18 @@
 
 #![allow(dead_code)]
 
-use super::detekt::Reported;
+use super::detekt::{self, ConfigNode, ReportAt, Reported};
+use super::eval::Interp;
 use super::load::Loaded;
-use super::psi::FileCx;
-use super::spec::Stop;
-use super::RuleSources;
+use super::psi::{self, FileCx, PsiView};
+use super::spec::{ApiGen, Registration, Stop};
+use super::{Activation, RuleSources, Status};
 use crate::config::Config;
 use crate::engine::Finding;
 use crate::kotlin::KtFile;
-use crate::rules::{KtRule, Raw, Registry, RuleMeta, Sink};
-use std::collections::BTreeMap;
+use crate::rules::{KtRule, Origin, Raw, Registry, RuleMeta, Severity, Sink, NO_SIG, SIG_NODE};
+use crate::yaml::Yaml;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -134,9 +136,92 @@ pub fn is_source_meta(m: &RuleMeta) -> bool {
     SOURCE_METAS.lock().unwrap_or_else(|e| e.into_inner()).contains(&(m as *const RuleMeta as usize))
 }
 
+/// A string that lives as long as the process, once per distinct value (a meta holds `&'static
+/// str`s, and every engine of a process registers the same ids again).
+fn intern(s: &str) -> &'static str {
+    static POOL: Mutex<Option<HashMap<String, &'static str>>> = Mutex::new(None);
+    let mut pool = POOL.lock().unwrap_or_else(|e| e.into_inner());
+    let pool = pool.get_or_insert_with(HashMap::new);
+    if let Some(&v) = pool.get(s) {
+        return v;
+    }
+    let v: &'static str = Box::leak(s.to_string().into_boxed_str());
+    pool.insert(s.to_string(), v);
+    v
+}
+
+/// The detekt configuration a module's rules read: the project's, over the module's own
+/// `config/config.yml` where detekt merges it (with `build-upon-default-config`, or with no
+/// configuration at all: `PROBE-FINDINGS.md`, section 6).
+fn effective_config(cfg: &Config, bundled: Option<&Yaml>) -> Arc<Yaml> {
+    let project = cfg.detekt.clone();
+    Arc::new(match bundled {
+        Some(b) if cfg.detekt_defaults_in_effect() => crate::yaml::merge(b.clone(), project),
+        _ => project,
+    })
+}
+
 /// Add the admitted rules of `sources` to a run's registry (main run and `[[detekt.sets]]` runs
-/// alike). E0: nothing (`EXECUTION` is false and nothing is admitted).
-pub fn register(_cfg: &Config, _registry: &mut Registry, _sources: &RuleSources, _loaded: &Arc<Loaded>) {}
+/// alike): one `SourceRule` with one leaked `Origin::Custom` meta per rule, the rules this run
+/// does not turn on included (`merge_run` maps a set's metas to the main run's by origin and id,
+/// so a rule only a set turns on needs its meta in the main run too). Whether a rule is on in a
+/// run is `Config::rule_state`'s Custom branch: the meta's `default_active` (the activation of
+/// `RuleSources`) and the run's `active`, `excludes`, `includes`, `aliases`, `ignoreAnnotated`
+/// and `severity`.
+///
+/// Nothing is registered when detekt is off, for a rule a pack, plugin or rule crate provides
+/// (`Status::Native`), for one kept out (`rule-sources-off`), for one whose id is unknown or that
+/// is refused: those do not run here.
+pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, loaded: &Arc<Loaded>) {
+    if !cfg.detekt_enabled {
+        return;
+    }
+    let mut configs: HashMap<usize, Arc<Yaml>> = HashMap::new();
+    let mut seen: HashSet<(String, String)> = HashSet::new();
+    for row in &sources.rows {
+        if !matches!(row.status, Status::Runs | Status::Off(_)) || matches!(row.activation, Activation::Unknown(_)) {
+            continue;
+        }
+        let Some(l) = loaded.rule(row.module, row.set, row.rule) else { continue };
+        if !l.admitted() {
+            continue;
+        }
+        let (set, rule) = (sources.set_of(row), sources.rule_of(row));
+        // A provider detekt does not load (or that greenlight cannot tell it loads) has no rules.
+        if matches!(set.registration, Registration::OtherApi | Registration::NotFound) {
+            continue;
+        }
+        let (Some(set_id), Some(rule_id)) = (&set.id, &rule.id) else { continue };
+        if !seen.insert((set_id.clone(), rule_id.clone())) {
+            continue;
+        }
+        let config = configs.entry(row.module).or_insert_with(|| effective_config(cfg, sources.inventory.modules[row.module].config_yml.as_ref().map(|(_, y)| y))).clone();
+        let aliases: Vec<&'static str> = rule.default_aliases.iter().flatten().map(|a| intern(a)).collect();
+        let meta = leak_meta(RuleMeta {
+            id: intern(rule_id),
+            origin: Origin::Custom,
+            set: intern(set_id),
+            default_active: row.activation == Activation::On,
+            // What detekt reports for a plugin's rule with no `severity` configured.
+            severity: if rule.api == ApiGen::V1 { Severity::Warning } else { Severity::Error },
+            default_excludes: &[],
+            aliases: Box::leak(aliases.into_boxed_slice()),
+        });
+        registry.kt.push(Box::new(SourceRule { meta, loaded: loaded.clone(), module: row.module, set: row.set, rule: row.rule, session: cfg.rulesrc_session.clone(), gen: rule.api, config }));
+    }
+}
+
+/// Whether detekt's own baseline and `@Suppress` semantics apply to a meta: a detekt rule's, or a
+/// source rule's (a plugin's rule, in detekt).
+pub fn detekt_semantics(m: &RuleMeta) -> bool {
+    m.origin == Origin::Detekt || is_source_meta(m)
+}
+
+/// Whether a meta is of the origin `o`, where a detekt baseline's entries (`o` = `Detekt`) cover
+/// source rules too.
+pub fn origin_is(m: &RuleMeta, o: Origin) -> bool {
+    m.origin == o || (o == Origin::Detekt && is_source_meta(m))
+}
 
 /// Remove the findings of every source rule that stopped in this run (`Engine::run`, after the
 /// `[[detekt.sets]]` runs are merged: `merge_run` maps a set's metas to the main run's by origin
@@ -159,6 +244,42 @@ pub struct SourceRule {
     pub set: usize,
     pub rule: usize,
     pub session: Session,
+    pub gen: ApiGen,
+    /// The configuration its `Config` reads: the project's over the module's own.
+    pub config: Arc<Yaml>,
+}
+
+impl SourceRule {
+    /// The `Config` a rule instance gets: 2.x its own node, 1.x its set's.
+    fn config_node(&self) -> ConfigNode {
+        let path = match self.gen {
+            ApiGen::V2 => vec![self.meta.set.to_string(), self.meta.id.to_string()],
+            ApiGen::V1 => vec![self.meta.set.to_string()],
+        };
+        ConfigNode { root: self.config.clone(), path }
+    }
+
+    /// What the rule reports on one file, or why it stopped. A fresh evaluator and a fresh rule
+    /// instance, as detekt makes one per file.
+    fn run_file(&self, f: &KtFile, view: &PsiView, rule: u16) -> Result<Vec<Raw>, Stop> {
+        let Some(l) = self.loaded.rule(self.module, self.set, self.rule) else { return Ok(Vec::new()) };
+        let Some(entry) = l.entry.as_ref().filter(|_| l.admitted()) else { return Ok(Vec::new()) };
+        let program = &self.loaded.modules[self.module].lowered.program;
+        let cx = FileCx { f, view };
+        let mut interp = Interp::new(program, self.gen, Some(cx));
+        let instance = interp.instantiate(entry, detekt::config_value(self.config_node())).map_err(Interp::into_stop)?;
+        let reported = detekt::run_rule(&mut interp, &instance).map_err(Interp::into_stop)?;
+        let mut out = Vec::with_capacity(reported.len());
+        for r in &reported {
+            // 1.x: a `CodeSmell` of another issue is a finding of another rule id, which this
+            // rule's meta cannot carry.
+            if let Some(id) = r.id.as_deref().filter(|id| *id != self.meta.id) {
+                return Err(Stop::unsupported(format!("reports under the issue id `{id}`, not the rule's `{}`", self.meta.id)));
+            }
+            out.push(to_raw_checked(&cx, rule, r).map_err(Stop::unsupported)?);
+        }
+        Ok(out)
+    }
 }
 
 impl KtRule for SourceRule {
@@ -166,18 +287,89 @@ impl KtRule for SourceRule {
         self.meta
     }
 
-    /// E0: reports nothing.
-    fn file(&self, _f: &KtFile, _out: &mut Sink) {}
+    fn file(&self, f: &KtFile, out: &mut Sink) {
+        let view = psi::view_for(f, self.gen);
+        // A file with syntax errors is not run: greenlight's recovery differs from the compiler's.
+        if view.has_errors() {
+            return;
+        }
+        match self.run_file(f, &view, out.rule) {
+            Ok(raws) => out.raw.extend(raws),
+            // The rule goes on with the other files, so the warning (the smallest path) does not
+            // depend on the order the workers get to them.
+            Err(stop) => self.session.record_stop(self.meta.set, self.meta.id, f.path, stop),
+        }
+    }
 }
 
 /// A reported finding as the engine's `Raw`: `node` the nearest node of greenlight's tree at or
 /// above the entity's element (`PsiView::k_anchor`: suppression and signature), `off` the byte
 /// offset of its location (`Utf16Map::to_byte`), `sig` the element's bytes when it is not that
 /// node itself (a leaf or a synthetic element) or `(SIG_NODE, n)` for a separate signature
-/// element. E0: none.
-pub fn to_raw(_cx: &FileCx<'_>, _rule: u16, _r: &Reported) -> Option<Raw> {
-    None
+/// element. `None` where the finding cannot be placed exactly (`to_raw_checked` says why).
+pub fn to_raw(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Option<Raw> {
+    to_raw_checked(cx, rule, r).ok()
 }
+
+/// The byte offset `offset` UTF-16 units after the byte `start` (`Entity.from(element, offset)`:
+/// detekt counts in the compiler's UTF-16 offsets, which leave a BOM out). A position inside a surrogate
+/// pair, or past the end of the file, is not a position.
+fn offset_of(view: &PsiView, len: usize, start: u32, offset: u32) -> Result<u32, String> {
+    if offset == 0 {
+        return Ok(start);
+    }
+    let units = view.utf16().to_utf16(start) + offset;
+    view.utf16().to_byte(units).filter(|&b| b as usize <= len).ok_or_else(|| "an entity offset inside a surrogate pair or past the file".to_string())
+}
+
+/// `to_raw`, with the reason it could not place the finding.
+pub fn to_raw_checked(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Result<Raw, String> {
+    let (f, view) = (cx.f, cx.view);
+    let known = |n: u32, what: &str| if view.has(n) { Ok(n) } else { Err(format!("{what} is not an element of the file")) };
+    let anchor = |n: u32| view.k_anchor(n).ok_or_else(|| "an element with no node in greenlight's tree to suppress or sign by".to_string());
+    // The element the finding is about (suppression), its byte offset or line and column, and
+    // what names it in a baseline.
+    let (about, off, line_col, mut sig) = match &r.at {
+        ReportAt::Element { element, offset } => {
+            let e = known(*element, "the entity's element")?;
+            let off = offset_of(view, f.src.len(), view.byte_range(e).0, *offset)?;
+            let sig = if view.k_node(e).is_some() { NO_SIG } else { view.byte_range(e) };
+            (e, off, None, sig)
+        }
+        ReportAt::Name { decl } => {
+            let d = known(*decl, "the declaration")?;
+            let k = view.k_node(d).ok_or("the declaration of Entity.atName is not a node of greenlight's tree")?;
+            let off = match f.name_node(k) {
+                Some(n) => f.span(n).0,
+                None => view.byte_range(d).0,
+            };
+            (d, off, None, NO_SIG)
+        }
+        ReportAt::LineCol { element, line, col } => {
+            let e = known(*element, "the entity's element")?;
+            let sig = if view.k_node(e).is_some() { NO_SIG } else { view.byte_range(e) };
+            (e, view.byte_range(e).0, Some((*line, *col)), sig)
+        }
+        ReportAt::PackageOrFirstDecl => {
+            // `file.packageDirective ?: file.firstChild ?: file`; the signature is the file's.
+            let pkg = psi::classes::by_name("KtPackageDirective");
+            let kids = view.all_children(view.root());
+            let at = kids.iter().copied().find(|&k| pkg.is_some_and(|p| view.class(k) == p)).or(kids.first().copied()).unwrap_or(view.root());
+            (at, view.byte_range(at).0, None, (SIG_NODE, anchor(view.root())?))
+        }
+    };
+    if let Some(s) = r.signature {
+        let s = known(s, "the signature element")?;
+        sig = (SIG_NODE, anchor(s)?);
+    }
+    let node = anchor(about)?;
+    let (line, col) = line_col.unwrap_or((0, 0));
+    Ok(Raw { rule, off, node, msg: r.message.clone(), line, col, severity: None, sig, alt: NO_SIG })
+}
+
+#[cfg(test)]
+#[path = "run_tests.rs"]
+mod run_tests;
 
 #[cfg(test)]
 mod tests {

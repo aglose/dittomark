@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BannedWordsRule:Main.kt$Other$fun FOOTER()</ID>
+    <ID>BannedWordsRule:Main.kt$WorkerImpl$fun fooBar()</ID>
+    <ID>BannedWordsRule:Other.kt$fun bazFoo()</ID>
+    <ID>Condition:Main.kt$Other$fun FOOTER()</ID>
+    <ID>Condition:Main.kt$WorkerImpl$fun fooBar()</ID>
+    <ID>Condition:Main.kt$WorkerImpl$fun plain()</ID>
+    <ID>DeprecatedAlias:Main.kt$WorkerImpl</ID>
+    <ID>EmptyMessage:Main.kt$var counter = 0</ID>
+    <ID>EmptyMessage:Other.kt$var mutableOther = "x"</ID>
+    <ID>GlobalScopeUsage:Main.kt$GlobalScope</ID>
+    <ID>GlobalScopeUsage:Main.kt$WorkerImpl$GlobalScope</ID>
+    <ID>Options:Main.kt$app.Main.kt</ID>
+    <ID>Options:Other.kt$other.Other.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>

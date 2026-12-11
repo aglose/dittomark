@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NoHardcodedVersion:build.gradle.kts:"com.example:lib:1.2.3"</ID>
+    <ID>NoPrintln:Lib.kt:println(message)</ID>
+    <ID>NoPrintln:build.gradle.kts:println("hello from the build")</ID>
+    <ID>NoPrintln:tool.kts:println(shout(greeting))</ID>
+    <ID>ScriptKind:Lib.kt:lib.Lib.kt</ID>
+    <ID>ScriptKind:build.gradle.kts:.build.gradle.kts</ID>
+    <ID>ScriptKind:tool.kts:.tool.kts</ID>
+  </CurrentIssues>
+</SmellBaseline>

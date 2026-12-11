@@ -1,0 +1,10 @@
+config:
+  validation: false
+
+Sets:
+  active: true
+  NoPrintln:
+    active: false
+  LongFunction:
+    active: true
+    limit: 6

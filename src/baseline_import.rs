@@ -649,7 +649,15 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
         .map(|(k, e)| Outcome { hits: 0, inactive: !(native_active[k] || has_imported.contains(&(e.origin(), e.rule()))) })
         .collect();
     let mut covered = vec![false; run.findings.len()];
-    let origin = |i: usize| run.metas[run.findings[i].rule as usize].origin;
+    // A source rule's finding is a detekt finding in a detekt baseline (a plugin's rule).
+    let origin = |i: usize| {
+        let m = run.metas[run.findings[i].rule as usize];
+        if crate::rulesrc::run::origin_is(m, Origin::Detekt) {
+            Origin::Detekt
+        } else {
+            m.origin
+        }
+    };
     let rule_of = |i: usize| run.metas[run.findings[i].rule as usize].id;
     let file_of = |i: usize| run.files[run.findings[i].file as usize].rel.as_str();
 
@@ -667,7 +675,7 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
     if !by_key.is_empty() {
         let wanted = |i: usize, f: &crate::engine::Finding| {
             let m = run.metas[f.rule as usize];
-            avail[i] && m.origin == Origin::Detekt && names.contains(&(m.id, run.files[f.file as usize].rel.rsplit('/').next().unwrap_or("")))
+            avail[i] && crate::rulesrc::run::origin_is(m, Origin::Detekt) && names.contains(&(m.id, run.files[f.file as usize].rel.rsplit('/').next().unwrap_or("")))
         };
         let sigs = crate::signature::all_of_findings(run, root, &wanted);
         for (i, (sig, legacy)) in &sigs {
@@ -1190,7 +1198,7 @@ impl Hints {
         let want: HashSet<(&str, &str)> = unmatched.iter().filter_map(|e| if let Foreign::Detekt { rule, file, .. } = e { Some((rule.as_str(), file.as_str())) } else { None }).collect();
         let sigs = crate::signature::of_findings(run, root, &|_, f| {
             let m = run.metas[f.rule as usize];
-            m.origin == Origin::Detekt && want.contains(&(m.id, run.files[f.file as usize].rel.rsplit('/').next().unwrap_or("")))
+            crate::rulesrc::run::origin_is(m, Origin::Detekt) && want.contains(&(m.id, run.files[f.file as usize].rel.rsplit('/').next().unwrap_or("")))
         });
         Hints { by_rule_file, sigs }
     }

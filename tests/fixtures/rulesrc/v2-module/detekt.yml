@@ -1,0 +1,19 @@
+config:
+  validation: false
+
+V2Rules:
+  active: true
+  TooManyFunctions:
+    active: true
+    limit: 3
+  PrunedWalk:
+    active: true
+  OffsetReport:
+    active: true
+  OptionReader:
+    active: true
+    label: 'project'
+    names: ['x', 'y', 'z']
+    flag: true
+  SignatureVariety:
+    active: true

@@ -1,0 +1,5 @@
+version = 1.23.8
+rules = .
+src = check/src
+config = check/detekt.yml
+flags = --build-upon-default-config

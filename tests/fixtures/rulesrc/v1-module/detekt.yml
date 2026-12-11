@@ -1,0 +1,23 @@
+config:
+  validation: false
+
+V1Rules:
+  active: true
+  GlobalScopeUsage:
+    active: true
+  BannedWordsRule:
+    active: true
+    words: 'foo, baz'
+  DeprecatedAlias:
+    active: true
+  EmptyMessage:
+    active: true
+  Condition:
+    active: true
+  Options:
+    active: true
+    label: 'project'
+    count: 5
+    enabled: true
+    items: ['p1', 'p2']
+    rawCount: 4

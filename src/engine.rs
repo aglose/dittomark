@@ -3270,7 +3270,7 @@ fn kt_suppressed(f: &KtFile, node: u32, meta: &RuleMeta, st: &RuleState, suppres
     if annotations_around(f, node, |a, _| {
         if by_annotation && is_suppress_annotation(f, a, meta.origin) {
             if let Some(args) = tree.child(a, K::ValueArgumentList) {
-                if meta.origin == Origin::Detekt {
+                if crate::rulesrc::run::detekt_semantics(meta) {
                     // detekt takes each argument's expression as written, quotes removed:
                     // `["X"]`, `arrayOf("X")` and `"X" + "Y"` name nothing.
                     for arg in tree.children(args) {

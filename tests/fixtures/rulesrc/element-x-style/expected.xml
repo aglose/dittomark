@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/com/example/app/Cases.kt">
+	<error line="3" column="1" severity="error" message="Do not import android.util.Log." source="detekt.NoForbiddenImport" />
+	<error line="4" column="1" severity="error" message="Do not import android.util.Printer." source="detekt.NoForbiddenImport" />
+	<error line="7" column="25" severity="error" message="settings must not be created with preferencesDataStore." source="detekt.NoPreferencesDataStoreDelegate" />
+	<error line="11" column="31" severity="error" message="Use a call that rethrows cancellation instead of runCatching." source="detekt.RunCatchingMisuse" />
+	<error line="13" column="9" severity="error" message="Function testSomething starts with test." source="detekt.NoTestPrefixFunction" />
+	<error line="14" column="9" severity="error" message="Thread.sleep blocks the thread." source="detekt.NoBlockingSleep" />
+	<error line="18" column="9" severity="error" message="Function testAnotherOne starts with test." source="detekt.NoTestPrefixFunction" />
+	<error line="18" column="33" severity="error" message="Use a call that rethrows cancellation instead of runCatching." source="detekt.RunCatchingMisuse" />
+</file>
+<file name="src/test/kotlin/com/example/app/RepositoryTest.kt">
+	<error line="3" column="1" severity="error" message="Do not import android.util.Log." source="detekt.NoForbiddenImport" />
+	<error line="8" column="17" severity="error" message="Use a call that rethrows cancellation instead of runCatching." source="detekt.RunCatchingMisuse" />
+</file>
+</checkstyle>

@@ -1,0 +1,12 @@
+# The sources are checked under main.yml, the tests under tests.yml (a file goes to the first set
+# whose globs match it). `rules/` is the rule module, not an input.
+exclude = ["rules/**"]
+
+[detekt]
+config = "main.yml"
+build-upon-default-config = false
+rule-sources = ["rules"]
+
+[[detekt.sets]]
+include = ["src/test/**"]
+config = "tests.yml"

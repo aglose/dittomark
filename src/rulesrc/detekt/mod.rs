@@ -25,7 +25,12 @@
 
 #![allow(dead_code)]
 
-use super::allow::{HostClass, Table};
+mod rows;
+mod values;
+
+pub use values::*;
+
+use super::allow::{Host, HostClass, Table};
 use super::eval::Interp;
 use super::ir::ClassRef;
 use super::psi::PsiId;
@@ -118,15 +123,50 @@ impl HostValue for RuleBase {
     }
 }
 
+/// The `Config` value a rule is instantiated with (`Interp::instantiate`'s argument): 2.x the
+/// rule's own node, 1.x the rule set's.
+pub fn config_value(node: ConfigNode) -> Value {
+    Value::Host(std::rc::Rc::new(ConfigVal { node }))
+}
+
 /// Run a rule instance (`rule`, made by its factory for this file) over the file as detekt's
-/// `visitFile` does, and return what it reported. E0: nothing.
-pub fn run_rule(_cx: &mut Interp<'_>, _rule: &Value) -> Res<Vec<Reported>> {
-    Ok(Vec::new())
+/// `visitFile` does, and return what it reported: 1.x `if (visitCondition(root)) { preVisit(root);
+/// visit(root); postVisit(root) }`, 2.x the three calls alone. The calls go through the instance
+/// by name, so a project override runs and the default is the host row (`rows.rs`).
+pub fn run_rule(cx: &mut Interp<'_>, rule: &Value) -> Res<Vec<Reported>> {
+    run_rule_on(cx, rule)
+}
+
+/// `run_rule` over any host (the tests' mock).
+pub fn run_rule_on(h: &mut dyn Host, rule: &Value) -> Res<Vec<Reported>> {
+    let root = Value::Psi(0);
+    if h.gen() == ApiGen::V1 {
+        match h.call_member(rule, "visitCondition", std::slice::from_ref(&root))? {
+            Value::Bool(true) => {}
+            Value::Bool(false) => return Ok(Vec::new()),
+            _ => return Err(h.stop(super::spec::Stop::unsupported("visitCondition did not return a Boolean"))),
+        }
+    }
+    for hook in ["preVisit", "visit", "postVisit"] {
+        h.call_member(rule, hook, std::slice::from_ref(&root))?;
+    }
+    match rows::base_of(rule) {
+        Some(b) => match b.as_any().downcast_ref::<RuleBase>() {
+            Some(rb) => Ok(rb.findings.borrow().clone()),
+            None => Err(h.stop(super::spec::Stop::unsupported("a rule instance without its detekt base"))),
+        },
+        None => Err(h.stop(super::spec::Stop::unsupported("a rule instance without its detekt base"))),
+    }
 }
 
 /// Register the API's rows (constructors, members, constants) for both generations
-/// (`Source::Detekt`). E0: none.
-pub fn register(_t: &mut Table) {}
+/// (`Source::Detekt`).
+pub fn register(t: &mut Table) {
+    rows::register(t);
+}
+
+#[cfg(test)]
+mod shim_tests;
 
 #[cfg(test)]
 mod tests {
