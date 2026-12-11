@@ -296,6 +296,47 @@ fn a_convention_plugins_settings_are_read() {
 }
 
 #[test]
+fn convention_plugins_that_differ_per_module_are_written_as_lint_modules() {
+    // Two convention plugins: the app's (a precompiled script plugin) states minSdk 26 and turns
+    // a lint issue off; the libraries' (a binary plugin registered in build-logic) states 21.
+    let root = temp_dir("lint-modules");
+    write(&root, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"build-logic\")\n}\ninclude(\":app\", \":core:ui\", \":core:data\")\n");
+    write(
+        &root,
+        "build-logic/build.gradle.kts",
+        "plugins {\n    `kotlin-dsl`\n}\ngradlePlugin {\n    plugins {\n        register(\"androidLibrary\") {\n            id = \"company.android.library\"\n            implementationClass = \"AndroidLibraryConventionPlugin\"\n        }\n    }\n}\n",
+    );
+    write(&root, "build-logic/src/main/kotlin/company.android.app.gradle.kts", "plugins { id(\"com.android.application\") }\nandroid {\n    defaultConfig { minSdk = 26 }\n    lint {\n        disable += \"GradleDependency\"\n    }\n}\n");
+    write(
+        &root,
+        "build-logic/src/main/kotlin/AndroidLibraryConventionPlugin.kt",
+        "class AndroidLibraryConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        target.extensions.configure<LibraryExtension> {\n            defaultConfig { minSdk = 21 }\n        }\n    }\n}\n",
+    );
+    write(&root, "app/build.gradle.kts", "plugins {\n    id(\"company.android.app\")\n}\n");
+    write(&root, "core/ui/build.gradle.kts", "plugins {\n    id(\"company.android.library\")\n}\n");
+    write(&root, "core/data/build.gradle.kts", "plugins {\n    id(\"company.android.library\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    for line in [
+        "[[lint.modules]]\n# app/build.gradle.kts applies build-logic/src/main/kotlin/company.android.app.gradle.kts\npath = \"app\"\nmin-sdk = 26\ndisable = [\"GradleDependency\"]\n",
+        "[[lint.modules]]\n# core/data/build.gradle.kts applies build-logic/src/main/kotlin/AndroidLibraryConventionPlugin.kt\npath = \"core/data\"\nmin-sdk = 21\n",
+        "path = \"core/ui\"\nmin-sdk = 21\n",
+    ] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
+    // Not flattened to one value for every module.
+    let lint = &toml[toml.find("\n[lint]\n").unwrap()..toml.find("[[lint.modules]]").unwrap()];
+    assert!(!lint.contains("\nmin-sdk =") && !lint.contains("\ndisable ="), "{lint}");
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert!(!cfg.min_sdk_known);
+    assert_eq!(cfg.lint_module("app").and_then(|m| m.min_sdk), Some(26));
+    assert_eq!(cfg.lint_module("core/ui").and_then(|m| m.min_sdk), Some(21));
+    assert_eq!(cfg.lint_module("app").map(|m| m.opts.disable.clone()), Some(vec!["GradleDependency".to_string()]));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn a_convention_plugins_settings_init_cannot_be_sure_of_are_commented_out() {
     // nowinandroid's layout: binary convention plugins, registered in build-logic's own
     // `gradlePlugin { plugins { … } }` (which applies nothing to build-logic itself). One applies

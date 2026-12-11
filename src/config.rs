@@ -550,25 +550,6 @@ impl Config {
     pub fn lint_module(&self, dir: &str) -> Option<&LintModule> {
         self.lint_modules.iter().find(|m| m.names(dir))
     }
-
-    /// The minSdkVersion a `[[lint.modules]]` table gives the module the file `rel` is in (the
-    /// nearest directory above it with a build script).
-    pub fn lint_module_min_sdk(&self, rel: &str) -> Option<u32> {
-        if self.lint_modules.is_empty() {
-            return None;
-        }
-        let mods = &self.lint_found.modules;
-        let mut d = rel.rsplit_once('/').map_or("", |(d, _)| d);
-        loop {
-            if mods.binary_search_by(|m| m.as_str().cmp(d)).is_ok() {
-                return self.lint_module(d)?.min_sdk;
-            }
-            if d.is_empty() {
-                return None;
-            }
-            d = d.rsplit_once('/').map_or("", |(p, _)| p);
-        }
-    }
 }
 
 /// One `[[lint.modules]]` table: lint's settings for some modules of a build without a model (or

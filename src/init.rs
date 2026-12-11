@@ -2030,7 +2030,7 @@ pub fn render(found: &Found) -> String {
     if !found.lint_modules.is_empty() {
         s.push_str("\n# What the convention plugins each module applies set (without .greenlight/model, convention\n# plugins are not executed); a module's own build script, and the model, win over these.\n");
         for m in &found.lint_modules {
-            s.push_str(&format!("[[lint.modules]]\n# {} applies {}\npath = \"{}\"\n", m.script, m.from.join(", "), if m.dir.is_empty() { "." } else { m.dir.as_str() }));
+            s.push_str(&format!("\n[[lint.modules]]\n# {} applies {}\npath = \"{}\"\n", m.script, m.from.join(", "), if m.dir.is_empty() { "." } else { m.dir.as_str() }));
             if let Some(v) = m.min_sdk {
                 s.push_str(&format!("min-sdk = {v}\n"));
             }

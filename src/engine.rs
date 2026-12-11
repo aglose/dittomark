@@ -315,7 +315,7 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
 /// lint checks that report nothing in a module of a Gradle build whose minSdk greenlight does not
 /// know (neither the model, the module's script, `[[lint.modules]]` nor `[lint] min-sdk` says).
-const MIN_SDK_CHECKS: &[&str] = &["NewApi", "InlinedApi", "UnusedAttribute", "RtlCompat", "DeprecatedSinceApi"];
+const MIN_SDK_CHECKS: &[&str] = &["NewApi", "InlinedApi", "UnusedAttribute", "RtlCompat"];
 
 /// The note, once per run, that the minSdk-dependent checks on are silent in some Android modules.
 fn min_sdk_note(project: &Project, android: &[bool], metas: &[&'static RuleMeta], states: &[RuleState]) -> Option<String> {
