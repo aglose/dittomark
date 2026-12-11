@@ -445,3 +445,20 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
   the rule-source settings and session.
 - `rules --source-subset` prints admitted rows plus `(N pending, M refused)`; the "not in this
   release" line stays until `EXECUTION`.
+
+## 13. Additions by P-eval (additive; no frozen signature changed)
+
+- `eval.rs`: `Interp::with_table(&'static Table)` (a table other than `allow::tables()`, for
+  tests), `Interp::visit_override(class, VisitMethod) -> Option<FunId>` (what `RuleVisitor` calls; found from the instance's class lineage, so nested visitor objects work too), and
+  `eval::children(&Expr)` (an expression's direct children, for walkers).
+- `value.rs`: `EntryVal` (map entries, `BuiltinClass::MapEntry`), `IndexedVal` (`withIndex`),
+  `LazyVal` (`lazy { }`; the evaluator reads it natively for `by lazy`), `ThrowableVal`
+  (exception constructors: `throw` stops with its name and message), `host_as`, `check_size`
+  (the size budget), `SetVal` / `MapVal` `index_of` / `add` / `get` / `put` / `remove` / `of`
+  (insertion order, `equals` / `hashCode` through the `Host`), `IntRange::{EMPTY, is_empty,
+  contains, iter}`, `SeqIter` (pulls a `SeqVal` one element at a time), `java_double_to_string`.
+- Conventions rows rely on: a host class's constructor is a `MemberKind::Constructor` row owned
+  by `Class(Host(h))` that gets the project instance as `Args::recv` and may return the
+  `Obj::base`; a delegate other than `LazyVal` is read through its `getValue(thisRef, name)` row
+  and written through `setValue(thisRef, name, value)`; an extension row that accepts a null
+  receiver is called through `Callee::Builtin(row)`.
