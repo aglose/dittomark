@@ -360,3 +360,42 @@ fn the_source_subset_is_empty_in_this_release() {
     assert!(text.contains("language: 0 rows") && text.contains("psi: 0 rows"), "{text}");
     assert!(text.contains(NOT_IN_THIS_RELEASE));
 }
+
+#[test]
+fn all_rules_turns_on_an_unnamed_rule_in_1x_only() {
+    // Measured (`PROBE-FINDINGS.md` section 8): `CfgNotConfigured` runs under 1.23.8's
+    // `--all-rules`, not under 2.0.0-alpha's.
+    let mut cfg = config("CommonRules:\n  active: true\n");
+    cfg.detekt_defaults = false;
+    cfg.detekt_all_rules = true;
+    let s = sources(module(&[("rules/R.kt", V1_MODULE)]), &cfg);
+    assert!(s.rows.iter().all(|r| r.activation == Activation::On), "{:?}", s.rows);
+    let mut cfg = config("ElementXRules:\n  RunCatchingNotAllowed:\n    active: false\n");
+    cfg.detekt_defaults = false;
+    cfg.detekt_all_rules = true;
+    let s = sources(module(&[("rules/P.kt", V2_PROVIDER), ("rules/R.kt", V2_RULES)]), &cfg);
+    assert!(matches!(s.rows[0].activation, Activation::Unknown(_)), "not measured: {:?}", s.rows[0]);
+    assert!(matches!(s.rows[1].activation, Activation::Off(_)), "{:?}", s.rows[1]);
+}
+
+#[test]
+fn a_module_without_a_provider_beside_one_with_is_helper_code() {
+    let dir = std::env::temp_dir().join(format!("greenlight-rulesrc-helper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("rules")).unwrap();
+    std::fs::create_dir_all(dir.join("shared")).unwrap();
+    std::fs::create_dir_all(dir.join("empty")).unwrap();
+    std::fs::write(dir.join("rules/P.kt"), V2_PROVIDER).unwrap();
+    std::fs::write(dir.join("rules/R.kt"), V2_RULES).unwrap();
+    std::fs::write(dir.join("shared/H.kt"), "package h\nfun helper() = 1\n").unwrap();
+    let inv = discover::discover(&dir, &["rules".into(), "shared".into(), "empty".into(), "missing".into()]);
+    assert_eq!(inv.rule_count(), 2);
+    assert!(inv.modules[1].problems.is_empty(), "{:?}", inv.modules[1].problems);
+    assert_eq!(inv.modules[1].notes, ["shared: provides no rule set; read as helper code of the other rule sources"]);
+    assert_eq!(inv.modules[2].problems, ["empty: no Kotlin file"]);
+    assert_eq!(inv.modules[3].problems, ["missing: no such directory"]);
+    // Alone, a module without a provider is a problem.
+    let alone = discover::discover(&dir, &["shared".into()]);
+    assert_eq!(alone.modules[0].problems, ["shared: no class implements RuleSetProvider"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}

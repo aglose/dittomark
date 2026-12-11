@@ -14,6 +14,8 @@
 #   --out-baseline FILE          baseline XML output path (default: <fixture-dir>/baseline.xml)
 #   --no-baseline                skip generating baseline.xml
 #   --build-upon-default-config  pass --build-upon-default-config to detekt
+#   --all-rules                  pass --all-rules to detekt
+#   --no-config                  run detekt with no --config at all (only its default configuration)
 #   --plugin-jar FILE            skip compiling --rules and use this prebuilt plugin jar
 set -eu
 
@@ -30,6 +32,8 @@ out_xml=""
 out_baseline=""
 want_baseline=1
 build_upon_default=0
+all_rules=0
+no_config=0
 prebuilt_plugin=""
 fixture_dir=""
 
@@ -43,9 +47,11 @@ while [ $# -gt 0 ]; do
     --out-baseline) out_baseline=$2; shift 2 ;;
     --no-baseline) want_baseline=0; shift ;;
     --build-upon-default-config) build_upon_default=1; shift ;;
+    --all-rules) all_rules=1; shift ;;
+    --no-config) no_config=1; shift ;;
     --plugin-jar) prebuilt_plugin=$2; shift 2 ;;
     --help|-h)
-      sed -n '2,18p' "$0" >&2
+      sed -n '2,20p' "$0" >&2
       exit 0
       ;;
     -*)
@@ -75,15 +81,15 @@ if [ -n "$fixture_dir" ]; then
   [ -n "$out_xml" ] || out_xml="$fixture_dir/expected.xml"
   [ -n "$out_baseline" ] || out_baseline="$fixture_dir/baseline.xml"
 else
-  if [ -z "$src_dir" ] || [ -z "$config_file" ] || [ -z "$out_xml" ]; then
-    echo "oracle.sh: provide <fixture-dir> or all of --src, --config, --out-xml" >&2
+  if [ -z "$src_dir" ] || { [ -z "$config_file" ] && [ "$no_config" -eq 0 ]; } || [ -z "$out_xml" ]; then
+    echo "oracle.sh: provide <fixture-dir> or all of --src, --config (or --no-config), --out-xml" >&2
     exit 2
   fi
   fixture_dir=$(cd "$(dirname "$src_dir")" && pwd)
 fi
 
 src_dir=$(cd "$src_dir" && pwd)
-config_file=$(abs_path "$config_file")
+[ "$no_config" -eq 1 ] || config_file=$(abs_path "$config_file")
 out_xml=$(abs_path "$out_xml")
 if [ "$want_baseline" -eq 1 ]; then
   [ -n "$out_baseline" ] || out_baseline="$(dirname "$out_xml")/baseline.xml"
@@ -157,25 +163,15 @@ run_detekt() {
   fi
 }
 
+# Options common to both runs: the plugin, the configuration as asked, the input.
+set -- --plugins "$plugin_jar" --disable-default-rulesets
+[ "$build_upon_default" -eq 0 ] || set -- "$@" --build-upon-default-config
+[ "$all_rules" -eq 0 ] || set -- "$@" --all-rules
+[ "$no_config" -eq 1 ] || set -- "$@" --config "$config_file"
+set -- "$@" --input "$src_dir" --base-path "$fixture_dir"
+
 echo "oracle.sh: running detekt $version -> $out_xml" >&2
-if [ "$build_upon_default" -eq 1 ]; then
-  run_detekt \
-    --plugins "$plugin_jar" \
-    --disable-default-rulesets \
-    --build-upon-default-config \
-    --config "$config_file" \
-    --input "$src_dir" \
-    --base-path "$fixture_dir" \
-    --report "$report_id:$out_xml"
-else
-  run_detekt \
-    --plugins "$plugin_jar" \
-    --disable-default-rulesets \
-    --config "$config_file" \
-    --input "$src_dir" \
-    --base-path "$fixture_dir" \
-    --report "$report_id:$out_xml"
-fi
+run_detekt "$@" --report "$report_id:$out_xml"
 
 if [ ! -f "$out_xml" ]; then
   echo "oracle.sh: detekt did not produce $out_xml; log:" >&2
@@ -190,26 +186,7 @@ if [ "$want_baseline" -eq 1 ]; then
   mkdir -p "$(dirname "$out_baseline")"
   rm -f "$out_baseline"
   echo "oracle.sh: creating baseline -> $out_baseline" >&2
-  if [ "$build_upon_default" -eq 1 ]; then
-    run_detekt \
-      --plugins "$plugin_jar" \
-      --disable-default-rulesets \
-      --build-upon-default-config \
-      --config "$config_file" \
-      --input "$src_dir" \
-      --base-path "$fixture_dir" \
-      --create-baseline \
-      --baseline "$out_baseline"
-  else
-    run_detekt \
-      --plugins "$plugin_jar" \
-      --disable-default-rulesets \
-      --config "$config_file" \
-      --input "$src_dir" \
-      --base-path "$fixture_dir" \
-      --create-baseline \
-      --baseline "$out_baseline"
-  fi
+  run_detekt "$@" --create-baseline --baseline "$out_baseline"
   if [ ! -f "$out_baseline" ]; then
     echo "oracle.sh: detekt did not produce $out_baseline; log:" >&2
     cat "$work_dir/detekt.log" >&2

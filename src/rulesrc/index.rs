@@ -93,10 +93,14 @@ pub struct ModuleIndex {
     node_class: HashMap<(u32, u32), u32>,
 }
 
-/// Directories never read: build output, and the test source sets (their rules and fixtures are
-/// not what detekt loads).
-fn skipped_dir(name: &str, parent: &str) -> bool {
-    if name.starts_with('.') || matches!(name, "build" | "out" | "node_modules" | "target") {
+/// Directories never read: hidden ones, build output beside a build file or a `src` directory
+/// (a package may be called `build`: `build.wallet.detekt`), and the test source sets (their
+/// rules and fixtures are not what detekt loads).
+fn skipped_dir(name: &str, parent: &str, project_dir: bool) -> bool {
+    if name.starts_with('.') || name == "node_modules" {
+        return true;
+    }
+    if project_dir && matches!(name, "build" | "out" | "target") {
         return true;
     }
     if parent == "src" {
@@ -105,17 +109,23 @@ fn skipped_dir(name: &str, parent: &str) -> bool {
     false
 }
 
+/// Whether a directory is a Gradle (or Maven) project's: its `build` is build output.
+fn is_project_dir(dir: &Path) -> bool {
+    ["build.gradle.kts", "build.gradle", "pom.xml", "settings.gradle.kts", "settings.gradle"].iter().any(|f| dir.join(f).is_file()) || dir.join("src").is_dir()
+}
+
 fn walk(dir: &Path, rel: &str, parent: &str, depth: usize, out: &mut Vec<String>) {
     if depth > 24 {
         return;
     }
     let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let project_dir = is_project_dir(dir);
     for e in entries.flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
         let path = e.path();
         let child = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
         if path.is_dir() {
-            if !skipped_dir(&name, parent) {
+            if !skipped_dir(&name, parent, project_dir) {
                 walk(&path, &child, &name, depth + 1, out);
             }
         } else {
@@ -501,7 +511,25 @@ mod tests {
 
     #[test]
     fn test_source_sets_and_build_output_are_not_module_files() {
-        assert!(skipped_dir("test", "src") && skipped_dir("jvmTest", "src") && skipped_dir("testFixtures", "src") && skipped_dir("build", "x"));
-        assert!(!skipped_dir("main", "src") && !skipped_dir("test", "kotlin") && !skipped_dir("detektRules", "src"));
+        assert!(skipped_dir("test", "src", false) && skipped_dir("jvmTest", "src", true) && skipped_dir("testFixtures", "src", false) && skipped_dir("build", "x", true));
+        assert!(!skipped_dir("main", "src", true) && !skipped_dir("test", "kotlin", false) && !skipped_dir("detektRules", "src", true));
+        // A package called `build` (bitkey's `build.wallet.detekt.rules`) is read.
+        assert!(!skipped_dir("build", "kotlin", false));
+    }
+
+    #[test]
+    fn build_output_is_skipped_and_a_package_called_build_is_not() {
+        let dir = std::env::temp_dir().join(format!("greenlight-rulesrc-files-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for d in ["build/generated", "src/main/kotlin/build/wallet", "src/test/kotlin"] {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+        }
+        for f in ["build.gradle.kts", "build/generated/G.kt", "src/main/kotlin/build/wallet/R.kt", "src/test/kotlin/T.kt"] {
+            std::fs::write(dir.join(f), "").unwrap();
+        }
+        assert_eq!(module_files(&dir), ["build.gradle.kts", "src/main/kotlin/build/wallet/R.kt"]);
+        // Given the source root itself, the same file.
+        assert_eq!(module_files(&dir.join("src/main/kotlin")), ["build/wallet/R.kt"]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

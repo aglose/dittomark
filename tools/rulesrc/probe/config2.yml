@@ -1,0 +1,25 @@
+# WP04 configuration probe, detekt 2.x (config2/).
+CfgSet:
+  active: true
+  severity: info
+  CfgSeverityFromSet:
+    active: true
+  CfgSeverityOwn:
+    active: true
+    severity: warning
+  CfgAliases:
+    active: true
+    aliases: ['CfgAliasName']
+  CfgIgnoreAnnotated:
+    active: true
+    ignoreAnnotated: ['CfgSkip']
+  CfgExcludes:
+    active: true
+    excludes: ['**/Excluded.kt']
+  CfgClassReporter:
+    active: true
+  CfgDefaultAlias:
+    active: true
+CfgSet2:
+  CfgNoSetActive:
+    active: true

@@ -272,11 +272,20 @@ fn activation(cfg: &Config, module: &SourceModule, set: &RuleSetSpec, rule: &Rul
     if set_active == Some(false) {
         return Activation::Off("its rule set is off (`active: false`)");
     }
-    let rule_active = active_of(project.and_then(|s| s.get(rule_id))).or(active_of(bundled.and_then(|s| s.get(rule_id))));
+    let rule_node = |n: Option<&Yaml>| n.and_then(|s| s.get(rule_id)).cloned();
+    let (in_project, in_bundled) = (rule_node(project), rule_node(bundled));
+    let rule_active = active_of(in_project.as_ref()).or(active_of(in_bundled.as_ref()));
     match rule_active {
         Some(true) => Activation::On,
+        // `--all-rules`, measured (`PROBE-FINDINGS.md` section 8) for a rule the configuration
+        // does not name: 1.23.8 runs it, 2.0.0-alpha does not. A rule it names off is not measured.
+        Some(false) if cfg.detekt_all_rules => Activation::Unknown("--all-rules with `active: false` was not measured for a plugin's rule".into()),
         Some(false) => Activation::Off("turned off in the detekt configuration (`active: false`)"),
-        None if cfg.detekt_all_rules => Activation::On,
+        None if cfg.detekt_all_rules => match (rule.api, in_project.is_some() || in_bundled.is_some()) {
+            (ApiGen::V1, false) => Activation::On,
+            (ApiGen::V2, false) => Activation::Off("not named in the detekt configuration (detekt 2.x's --all-rules turns on only the rules it names)"),
+            _ => Activation::Unknown("--all-rules for a rule named without `active` was not measured for a plugin's rule".into()),
+        },
         None => Activation::Off("not turned on in the detekt configuration"),
     }
 }
@@ -337,6 +346,9 @@ pub fn render_text(s: &RuleSources, not_running: bool) -> String {
     for m in &s.inventory.modules {
         for p in &m.problems {
             out.push_str(&format!("problem: {p}\n"));
+        }
+        for n in &m.notes {
+            out.push_str(&format!("note: {n}\n"));
         }
         for (class, loc) in &m.unregistered {
             out.push_str(&format!("note: rule class {class} ({loc}) is registered by no provider: detekt does not run it\n"));

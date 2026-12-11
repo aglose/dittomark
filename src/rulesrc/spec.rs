@@ -215,6 +215,9 @@ pub struct SourceModule {
     pub unregistered: Vec<(String, SrcLoc)>,
     /// What could not be read, for the user: a missing directory, a file with syntax errors.
     pub problems: Vec<String>,
+    /// What is worth knowing and is not a problem: a module with no provider, read as helper
+    /// code for the other rule sources (`appKODE/detekt-rules-compose`'s `shared/`).
+    pub notes: Vec<String>,
 }
 
 /// Every rule module of a project.

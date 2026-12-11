@@ -1,0 +1,25 @@
+# WP04 configuration probe, detekt 1.x (config1/). As config2.yml, without `aliases`: a list there
+# fails 1.23.8's run (`Rule.getAliases`: ArrayList cannot be cast to Set).
+CfgSet:
+  active: true
+  severity: info
+  CfgSeverityFromSet:
+    active: true
+  CfgSeverityOwn:
+    active: true
+    severity: warning
+  CfgAliases:
+    active: true
+  CfgIgnoreAnnotated:
+    active: true
+    ignoreAnnotated: ['CfgSkip']
+  CfgExcludes:
+    active: true
+    excludes: ['**/Excluded.kt']
+  CfgClassReporter:
+    active: true
+  CfgDefaultAlias:
+    active: true
+CfgSet2:
+  CfgNoSetActive:
+    active: true

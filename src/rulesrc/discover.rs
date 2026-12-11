@@ -36,8 +36,21 @@ const MAX_DEPTH: u32 = 24;
 
 /// Read every module of `dirs` (relative to `root`).
 pub fn discover(root: &Path, dirs: &[String]) -> Inventory {
-    Inventory { modules: dirs.iter().map(|d| discover_module(root, d)).collect() }
+    let mut modules: Vec<SourceModule> = dirs.iter().map(|d| discover_module(root, d)).collect();
+    // A module of Kotlin files without a provider, beside one with: helper code the rules use.
+    if modules.iter().any(|m| !m.rule_sets.is_empty()) {
+        for m in modules.iter_mut().filter(|m| m.rule_sets.is_empty() && m.files > 0) {
+            if let Some(i) = m.problems.iter().position(|p| p.ends_with(NO_PROVIDER)) {
+                m.problems.remove(i);
+                m.notes.push(format!("{}: provides no rule set; read as helper code of the other rule sources", m.dir));
+            }
+        }
+    }
+    Inventory { modules }
 }
+
+/// The problem of a module where no class implements `RuleSetProvider`.
+const NO_PROVIDER: &str = "no class implements RuleSetProvider";
 
 /// Read one rule module: a Gradle module directory or a source root.
 pub fn discover_module(root: &Path, dir: &str) -> SourceModule {
@@ -66,7 +79,7 @@ pub fn discover_module(root: &Path, dir: &str) -> SourceModule {
     if found.files == 0 {
         found.problems.push(format!("{dir}: no Kotlin file"));
     } else if found.rule_sets.is_empty() {
-        found.problems.push(format!("{dir}: no class implements RuleSetProvider"));
+        found.problems.push(format!("{dir}: {NO_PROVIDER}"));
     }
     found
 }
