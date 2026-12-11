@@ -244,6 +244,8 @@ gradle.projectsEvaluated { g ->
     def noManifests = Boolean.parseBoolean(sysProp("greenlight.noManifests") ?: "false")
     // `model --no-tests`: no test compile classpaths (unit tests, Android tests, test fixtures).
     def noTests = Boolean.parseBoolean(sysProp("greenlight.noTests") ?: "false")
+    // `model --only-stale`: the project paths to resolve; the others' tasks do nothing.
+    def onlyPaths = splitList(sysProp("greenlight.only")).toSet()
     // As `test-project-dep` records tell them apart.
     def isTestConfig = { String cfgName -> cfgName.toLowerCase(Locale.ROOT).contains("test") }
 
@@ -320,6 +322,10 @@ gradle.projectsEvaluated { g ->
         if (!(task instanceof GreenlightModelTask)) { return }
 
         def projPath = projectPathOf(p)
+        if (!onlyPaths.isEmpty() && !onlyPaths.contains(projPath.toLowerCase(Locale.ROOT))) {
+            task.enabled = false
+            return
+        }
         if (outDir != null) {
             task.outFile.set(new File(outDir, GreenlightUtil.safeFileName(projPath)))
             task.appendMode.set(false)

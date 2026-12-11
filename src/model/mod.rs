@@ -1311,16 +1311,16 @@ pub fn read_for(cfg: &mut Config) -> Option<Read> {
         return None;
     }
     let (read, staleness) = read_staleness(&cfg.root);
-    let fix = || {
-        format!(
-            "\n  To bring it up to date: greenlight model {}\n  To check without it this once: --stale-model ignore (a warning; the rules that need library types then find less), or --no-types",
-            gradle::quote(&cfg.root.display().to_string())
-        )
+    let root = gradle::quote(&cfg.root.display().to_string());
+    // `only_stale`: the change is confined to some modules, which `model --only-stale` re-resolves.
+    let fix = |only_stale: bool| {
+        let how = if only_stale { format!("greenlight model --only-stale {root} (those modules only)") } else { format!("greenlight model {root}") };
+        format!("\n  To bring it up to date: {how}\n  To check without it this once: --stale-model drop (a warning; the rules that need library types then find less), or --no-types")
     };
     match staleness {
         None | Some(Staleness::Fresh) => Some(read),
         // As it was before 0.2.4: no model, and a warning when a rule needs types.
-        Some(stale) if cfg.stale_model == StaleModel::Ignore => Some((None, None, vec![stale.warning()])),
+        Some(stale) if cfg.stale_model == StaleModel::Drop => Some((None, None, vec![stale.warning()])),
         Some(Staleness::Global { files }) => {
             let why = if files.is_empty() {
                 "the build files changed since it was made, or an older greenlight made it".to_string()
@@ -1330,7 +1330,7 @@ pub fn read_for(cfg: &mut Config) -> Option<Read> {
             // Not read: what else it says (lint options, source sets) comes from the build
             // scripts instead, as without a model.
             cfg.stale = Some(StaleNote::Fail {
-                error: format!("{MODEL_FILE} is out of date: {why}.{}", fix()),
+                error: format!("{MODEL_FILE} is out of date: {why}.{}", fix(false)),
                 warning: format!("{MODEL_FILE} is out of date ({why}): checked without it, as no rule on needs it; run `greenlight model`"),
             });
             Some((None, None, Vec::new()))
@@ -1339,10 +1339,10 @@ pub fn read_for(cfg: &mut Config) -> Option<Read> {
             let what = format!("{MODEL_FILE} is out of date for {}: {} since it was made", Staleness::modules(&dirs), Staleness::changed(&files));
             cfg.stale = Some(if cfg.stale_model == StaleModel::Fail || cfg.require_model {
                 let by = if cfg.stale_model == StaleModel::Fail { "stale-model = \"fail\"" } else { "require-model" };
-                StaleNote::Fail { error: format!("{what} ({by}).{}", fix()), warning: format!("{what}; no rule on needs it; run `greenlight model`") }
+                StaleNote::Fail { error: format!("{what} ({by}).{}", fix(true)), warning: format!("{what}; no rule on needs it; run `greenlight model --only-stale`") }
             } else {
                 StaleNote::Held(format!(
-                    "{what}. There the rules that need types or the model are not judged and their baseline entries are held; run `greenlight model` to bring it up to date"
+                    "{what}. There the rules that need types or the model are not judged and their baseline entries are held; run `greenlight model --only-stale {root}` to bring those modules up to date"
                 ))
             });
             cfg.stale_modules = dirs;
@@ -2145,26 +2145,26 @@ classpath\tdebugCompileClasspath\t1
             (settled, cfg)
         };
         // Fresh: read whole, under every policy.
-        for policy in [StaleModel::Partial, StaleModel::Ignore, StaleModel::Fail] {
+        for policy in [StaleModel::Hold, StaleModel::Drop, StaleModel::Fail] {
             let (r, cfg) = read(policy, true, true);
             assert!(matches!(r, Ok(Some((Some(_), Some(_), _)))) && cfg.stale_modules.is_empty() && cfg.warnings.is_empty());
         }
 
         // Some modules' own files changed.
         std::fs::write(dir.join("lib/build.gradle.kts"), "plugins { id(\"x\") }\n").unwrap();
-        let (r, cfg) = read(StaleModel::Partial, false, true);
+        let (r, cfg) = read(StaleModel::Hold, false, true);
         assert!(matches!(r, Ok(Some((Some(_), Some(_), _)))));
         assert_eq!(cfg.stale_modules, ["app", "lib", "lib/impl", "tests"]);
         assert_eq!(cfg.warnings.len(), 1);
         assert!(cfg.warnings[0].starts_with(".greenlight/model is out of date for 4 modules (app, lib, lib/impl, tests): lib/build.gradle.kts changed since it was made."), "{}", cfg.warnings[0]);
         // Nothing on needs it: nothing is held, nothing said.
-        let (r, cfg) = read(StaleModel::Partial, false, false);
+        let (r, cfg) = read(StaleModel::Hold, false, false);
         assert!(matches!(r, Ok(Some((Some(_), Some(_), _)))) && cfg.warnings.is_empty());
-        let (r, cfg) = read(StaleModel::Ignore, false, true);
+        let (r, cfg) = read(StaleModel::Drop, false, true);
         let Ok(Some((None, None, warnings))) = r else { panic!("the model is dropped") };
         assert_eq!(warnings, [".greenlight/model is out of date (lib/build.gradle.kts changed since it was made): library types are unknown; run `greenlight model`"]);
         assert!(cfg.stale_modules.is_empty() && cfg.warnings.is_empty());
-        for (policy, require, by) in [(StaleModel::Fail, false, "(stale-model = \"fail\")"), (StaleModel::Partial, true, "(require-model)")] {
+        for (policy, require, by) in [(StaleModel::Fail, false, "(stale-model = \"fail\")"), (StaleModel::Hold, true, "(require-model)")] {
             let (r, _) = read(policy, require, true);
             let e = r.unwrap_err();
             assert!(e.contains("is out of date for 4 modules") && e.contains(by) && e.contains("greenlight model "), "{e}");
@@ -2175,18 +2175,18 @@ classpath\tdebugCompileClasspath\t1
 
         // A file every module depends on changed.
         std::fs::write(dir.join("gradle/libs.versions.toml"), "[versions]\nx = \"2\"\n").unwrap();
-        for policy in [StaleModel::Partial, StaleModel::Fail] {
+        for policy in [StaleModel::Hold, StaleModel::Fail] {
             let (r, cfg) = read(policy, false, true);
             let e = r.unwrap_err();
             assert!(e.starts_with(".greenlight/model is out of date: gradle/libs.versions.toml changed since it was made"), "{e}");
-            assert!(e.contains(&format!("greenlight model {}", gradle::quote(&dir.display().to_string()))) && e.contains("--stale-model ignore") && e.contains("--no-types"), "{e}");
+            assert!(e.contains(&format!("greenlight model {}", gradle::quote(&dir.display().to_string()))) && e.contains("--stale-model drop") && e.contains("--no-types"), "{e}");
             assert!(cfg.stale_modules.is_empty());
             // Nothing on needs the model: it is not read, and the run says so.
             let (r, cfg) = read(policy, false, false);
             assert!(matches!(r, Ok(Some((None, None, _)))));
             assert!(cfg.warnings.len() == 1 && cfg.warnings[0].contains("checked without it"), "{:?}", cfg.warnings);
         }
-        let (r, _) = read(StaleModel::Ignore, false, true);
+        let (r, _) = read(StaleModel::Drop, false, true);
         assert!(matches!(r, Ok(Some((None, None, w))) if w.len() == 1 && w[0].contains("gradle/libs.versions.toml changed")));
         // `read`, which the library's `apply` goes through, never keeps a part.
         let (classpath, model, warnings) = super::read(&dir);

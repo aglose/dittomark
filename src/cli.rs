@@ -42,13 +42,15 @@ macro_rules! run_options {
                          syntax-only run (greenlight.toml: [types] enabled = false)
   --require-model        Fail (exit 2) if .greenlight/model is missing, unreadable or out of date, instead
                          of running with library types unknown ([types] require-model = true)
-  --stale-model POLICY   What a .greenlight/model older than the build files does ([types] stale-model):
-                         partial (the default): when only some modules' own build files changed, keep
+  --stale-model POLICY   What a .greenlight/model older than the build files does ([model] stale):
+                         hold (the default): when only some modules' own build files changed, keep
                            it, and do not judge the rules that need types or the model in those
-                           modules and the ones that depend on them (a warning names them); when a
-                           file every module depends on changed, fail (exit 2)
-                         ignore: go on without the model, with a warning
+                           modules and the ones that depend on them (a warning names them, and
+                           `greenlight model --only-stale` re-resolves them); when a file every
+                           module depends on changed, fail (exit 2)
+                         drop: go on without the model, with a warning
                          fail: fail (exit 2) on any change
+                         (partial and ignore are the older names of hold and drop)
   --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
@@ -603,7 +605,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--require-model" => a.require_model = true,
             "--stale-model" => {
                 let v = value()?;
-                a.stale_model = Some(crate::config::StaleModel::parse(&v).ok_or_else(|| format!("--stale-model takes partial, ignore or fail, not `{v}`"))?);
+                a.stale_model = Some(crate::config::StaleModel::parse(&v).ok_or_else(|| format!("--stale-model takes hold, drop or fail, not `{v}`"))?);
             }
             "--prune" => a.prune = true,
             "--update" => a.update = true,
@@ -925,7 +927,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // custom source sets, vectorDrawable flags, and detekt configs apply (while keeping
     // classpath/warnings deferred until `engine.needs_types()`).
     // A model older than the build files stops the run here, or is kept for the modules it is
-    // still good for (`[types] stale-model`).
+    // still good for (`[model] stale`).
     let model_read = crate::model::read_for(&mut cfg);
     if let Some((_, Some(m), _)) = &model_read {
         if cfg.model.is_none() {

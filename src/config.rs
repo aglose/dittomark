@@ -21,21 +21,23 @@ pub enum DetektTypeResolution {
     Off,
 }
 
-/// What `check` does when `.greenlight/model` is older than the build files (`[types]
-/// stale-model`, `--stale-model`).
+/// What `check` does when `.greenlight/model` is older than the build files (`[model] stale`,
+/// `--stale-model`; `[types] stale-model` is the older spelling).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum StaleModel {
-    /// A model out of date for some modules only (a module's own build script, properties or
-    /// lockfile changed) is kept: in those modules, the modules under them and the modules that
-    /// depend on them, the rules that need types or the model are not judged, and a warning names
-    /// them. A model out of date as a whole (settings, a version catalog, the root's script or
-    /// properties, a script plugin, the wrapper, build logic) fails the run.
+    /// `hold` (also `partial`): a model out of date for some modules only (a module's own build
+    /// script, properties or lockfile changed) is kept: in those modules, the modules under them
+    /// and the modules that depend on them, the rules that need types or the model are not
+    /// judged (they lose findings there, never gain any), and a warning names them and suggests
+    /// `greenlight model --only-stale`. A model out of date as a whole (settings, a version
+    /// catalog, the root's script or properties, a script plugin, the wrapper, build logic) fails
+    /// the run when a rule on needs it.
     #[default]
-    Partial,
-    /// The model is not read, with a warning: the rules that need library types find less. What
-    /// every release before 0.2.4 did.
-    Ignore,
-    /// Any out-of-date model fails the run.
+    Hold,
+    /// `drop` (also `ignore`): the model is not read, with a warning: the rules that need library
+    /// types find less. What every release before 0.2.4 did.
+    Drop,
+    /// `fail`: any out-of-date model fails the run.
     Fail,
 }
 
@@ -52,8 +54,8 @@ pub enum StaleNote {
 impl StaleModel {
     pub fn parse(s: &str) -> Option<StaleModel> {
         match s {
-            "partial" => Some(StaleModel::Partial),
-            "ignore" => Some(StaleModel::Ignore),
+            "hold" | "partial" => Some(StaleModel::Hold),
+            "drop" | "ignore" => Some(StaleModel::Drop),
             "fail" => Some(StaleModel::Fail),
             _ => None,
         }
@@ -211,10 +213,11 @@ pub struct Config {
     /// `[types] require-model = true` or `--require-model`: a missing, unreadable or out-of-date
     /// `.greenlight/model` fails the run instead of leaving library types unknown.
     pub require_model: bool,
-    /// `[types] stale-model` or `--stale-model`: what an out-of-date `.greenlight/model` does.
+    /// `[model] stale` (or `[types] stale-model`) or `--stale-model`: what an out-of-date
+    /// `.greenlight/model` does.
     pub stale_model: StaleModel,
     /// The directories of the modules whose part of the model is out of date, when the rest of it
-    /// is kept (`StaleModel::Partial`): in their files the rules that need types or the model are
+    /// is kept (`StaleModel::Hold`): in their files the rules that need types or the model are
     /// not judged. Set by `model::read_for`.
     pub stale_modules: Vec<String>,
     /// What `model::read_for` found out of date, until `model::settle` acts on it.
@@ -415,9 +418,10 @@ impl Config {
                 }
                 ("types", "enabled") => cfg.types_enabled = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] enabled must be true or false", path.display(), n + 1))?,
                 ("types", "require-model") => cfg.require_model = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] require-model must be true or false", path.display(), n + 1))?,
-                ("types", "stale-model") => {
+                ("types", "stale-model") | ("model", "stale") => {
                     let v = toml_str(value);
-                    cfg.stale_model = StaleModel::parse(&v).ok_or_else(|| format!("{}:{}: [types] stale-model must be \"partial\", \"ignore\" or \"fail\", not `{v}`", path.display(), n + 1))?;
+                    let name = if section == "model" { "[model] stale" } else { "[types] stale-model" };
+                    cfg.stale_model = StaleModel::parse(&v).ok_or_else(|| format!("{}:{}: {name} must be \"hold\", \"drop\" or \"fail\", not `{v}`", path.display(), n + 1))?;
                 }
                 ("types", "cache") => {
                     cfg.lib_cache = (value != "false").then(|| cfg.root.join(toml_str(value)));
