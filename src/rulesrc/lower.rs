@@ -777,7 +777,7 @@ impl<'a> Lw<'a> {
                         let sym = self.sym(&name);
                         let ext = tree.children(m).take_while(|&c| tree.k(c) != K::Name).any(|c| tree.k(c) == K::TypeReference);
                         let delegated = tree.child(m, K::PropertyDelegate).is_some();
-                        let has_init = tree.children(m).any(|c| is_expr_kind(tree.k(c)));
+                        let has_init = tree.children(m).any(|c| is_init_kind(tree.k(c)));
                         let accessors: Vec<u32> = tree.children(m).filter(|&c| tree.k(c) == K::PropertyAccessor).collect();
                         let getter_node = accessors.iter().copied().find(|&a| f.first_tok(a).text(f.src) == b"get" && accessor_has_body(&f, a));
                         let setter_node = accessors.iter().copied().find(|&a| f.first_tok(a).text(f.src) == b"set" && accessor_has_body(&f, a));
@@ -832,7 +832,7 @@ impl<'a> Lw<'a> {
         let mut defaults = Vec::new();
         if let Some(list) = tree.child(node, K::ValueParameterList) {
             for (i, prm) in tree.children(list).filter(|&p| tree.k(p) == K::ValueParameter).enumerate() {
-                defaults.push(tree.children(prm).any(|c| is_expr_kind(tree.k(c))));
+                defaults.push(tree.children(prm).any(|c| is_init_kind(tree.k(c))));
                 let pname = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
                 let ty = tree.child(prm, K::TypeReference).and_then(|t| match self.type_ref(file, t, owner, &[]).0 {
                     TyRes::Class(c) => Some(Ty { class: c, nullable: false }),
@@ -1175,6 +1175,13 @@ fn is_expr_kind(k: K) -> bool {
     (k as u8) >= (K::Block as u8) && !matches!(k, K::Condition | K::Then | K::Else | K::WhenEntry | K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern | K::WhenGuard | K::LoopRange | K::Body | K::Catch | K::Finally | K::ValueArgumentList | K::ValueArgument | K::ValueArgumentName | K::LambdaArgument | K::Indices | K::LiteralStringEntry | K::EscapeStringEntry | K::ShortTemplateEntry | K::LongTemplateEntry | K::OperationRef | K::LabelQualifier | K::FunctionLiteral | K::Script | K::ScriptInitializer | K::CompanionBlock | K::ContractEffectList | K::ContractEffect)
 }
 
+/// An initializer or default value: an expression, or an anonymous function (`fun(x: Int) =
+/// …`, which the parser makes a `Fun` node; lowering refuses it, `syntax:anonymous function`, rather than
+/// lose it).
+fn is_init_kind(k: K) -> bool {
+    is_expr_kind(k) || k == K::Fun
+}
+
 /// The segments of a user type, `a.b.C<T>` -> `[a, b, C]`.
 fn user_type_segments(f: &KtFile, ut: u32) -> Vec<String> {
     let tree = f.tree;
@@ -1432,7 +1439,7 @@ impl Lw<'_> {
             }
         }
         for (i, &prm) in prms.iter().enumerate() {
-            if let Some(d) = tree.children(prm).find(|&c| is_expr_kind(tree.k(c))) {
+            if let Some(d) = tree.children(prm).find(|&c| is_init_kind(tree.k(c))) {
                 let e = self.expr(&mut cx, d)?;
                 self.p.funs[fun as usize].params[i].default = Some(e);
             }
@@ -1511,7 +1518,7 @@ impl Lw<'_> {
             params.push(Param { name: sym, slot, default: None, ty: pty, destructure: None });
         }
         for (i, &prm) in prms.iter().enumerate() {
-            if let Some(d) = tree.children(prm).find(|&x| is_expr_kind(tree.k(x))) {
+            if let Some(d) = tree.children(prm).find(|&x| is_init_kind(tree.k(x))) {
                 params[i].default = Some(self.expr(&mut cx, d)?);
             }
         }
@@ -1559,7 +1566,7 @@ impl Lw<'_> {
                             let delegate = self.expr(&mut cx, de)?;
                             let Some(field) = self.own_field(c, &pname) else { return self.syntax(&cx, m, "delegated property") };
                             steps.push(InitStep::Delegate { field, delegate });
-                        } else if let Some(init) = tree.children(m).find(|&x| is_expr_kind(tree.k(x))) {
+                        } else if let Some(init) = tree.children(m).find(|&x| is_init_kind(tree.k(x))) {
                             let e = self.expr(&mut cx, init)?;
                             let Some(field) = self.own_field(c, &pname) else { return self.syntax(&cx, m, "property initializer") };
                             steps.push(InitStep::Field { field, init: e });
@@ -1626,7 +1633,7 @@ impl Lw<'_> {
                 let Some(de) = tree.children(d).find(|&x| is_expr_kind(tree.k(x))) else { return Ok(None) };
                 return Ok(Some(self.expr(&mut cx, de)?));
             }
-            match tree.children(node).find(|&x| is_expr_kind(tree.k(x))) {
+            match tree.children(node).find(|&x| is_init_kind(tree.k(x))) {
                 Some(init) => Ok(Some(self.expr(&mut cx, init)?)),
                 None => Ok(None),
             }
@@ -1662,7 +1669,7 @@ impl Lw<'_> {
         match tree.k(s) {
             K::Property => self.local_property(cx, s),
             K::DestructuringDeclaration => {
-                let init = tree.children(s).find(|&c| is_expr_kind(tree.k(c)));
+                let init = tree.children(s).find(|&c| is_init_kind(tree.k(c)));
                 let Some(init) = init else { return self.syntax(cx, s, "destructuring without initializer") };
                 let value = self.expr(cx, init)?;
                 let mutable = f.own_token(s, T::Var).is_some();
@@ -1711,7 +1718,7 @@ impl Lw<'_> {
             }
             return Ok(self.emit(cx, s, Expr::Let { slot, init: Some(init), delegated: true }));
         }
-        let init = match tree.children(s).find(|&x| is_expr_kind(tree.k(x))) {
+        let init = match tree.children(s).find(|&x| is_init_kind(tree.k(x))) {
             Some(i) => {
                 if ty == STy::Unknown {
                     ty = self.infer_sty(cx, i);
@@ -1782,7 +1789,7 @@ impl Lw<'_> {
             cx.declare(&pname, false, ty);
         }
         for (i, &prm) in prms.iter().enumerate() {
-            if let Some(d) = tree.children(prm).find(|&c| is_expr_kind(tree.k(c))) {
+            if let Some(d) = tree.children(prm).find(|&c| is_init_kind(tree.k(c))) {
                 let e = self.expr(cx, d)?;
                 self.p.funs[fun as usize].params[i].default = Some(e);
             }
@@ -1815,8 +1822,13 @@ impl Lw<'_> {
             K::CharConst => {
                 let t = f.text_str(n);
                 let inner = t.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).unwrap_or("");
+                // `'\uD83D'`: a lone surrogate is a `Char` (a string cannot hold one, below).
+                let unit = inner.strip_prefix("\\u").filter(|h| h.len() == 4).and_then(|h| u16::from_str_radix(h, 16).ok());
                 let s = if inner.starts_with('\\') { unescape(inner) } else { Some(inner.to_string()) };
-                let units: Vec<u16> = s.unwrap_or_default().encode_utf16().collect();
+                let units: Vec<u16> = match unit {
+                    Some(u) => vec![u],
+                    None => s.unwrap_or_default().encode_utf16().collect(),
+                };
                 if units.len() != 1 {
                     return self.syntax(cx, n, "character literal");
                 }
@@ -1998,7 +2010,23 @@ impl Lw<'_> {
         let raw = f.first_tok(n).kind == T::OpenQuote && f.first_tok(n).aux & 0x7f == 1;
         let mut parts: Vec<TemplatePart> = Vec::new();
         let mut buf = String::new();
+        // A high surrogate escape waiting for its low half (`"\uD83D\uDE00"`).
+        let mut high: Option<u16> = None;
         for e in tree.children(n) {
+            let unit = (tree.k(e) == K::EscapeStringEntry && !raw).then(|| f.text_str(e).strip_prefix("\\u").filter(|h| h.len() == 4).and_then(|h| u16::from_str_radix(h, 16).ok())).flatten();
+            if let Some(h) = high.take() {
+                match unit.filter(|u| (0xDC00..0xE000).contains(u)) {
+                    Some(lo) => {
+                        buf.push_str(&String::from_utf16(&[h, lo]).unwrap_or_default());
+                        continue;
+                    }
+                    None => return self.syntax(cx, e, "string escape"),
+                }
+            }
+            if let Some(u) = unit.filter(|u| (0xD800..0xDC00).contains(u)) {
+                high = Some(u);
+                continue;
+            }
             match tree.k(e) {
                 K::LiteralStringEntry => buf.push_str(f.text_str(e)),
                 K::EscapeStringEntry => {
@@ -2027,6 +2055,9 @@ impl Lw<'_> {
                 }
                 _ => return self.syntax(cx, e, "string"),
             }
+        }
+        if high.is_some() {
+            return self.syntax(cx, n, "string escape");
         }
         if parts.is_empty() {
             let s = self.sym(&buf);
@@ -2563,9 +2594,21 @@ impl Lw<'_> {
     }
 
     fn bare_call_target(&mut self, cx: &mut Cx, n: u32, name: &str, argc: usize, named: &[String]) -> R<Target> {
-        if let Some((v, _)) = self.lookup_local(cx, name) {
-            let e = self.emit(cx, n, Expr::Local(v));
-            return Ok(Target::Invoke(e));
+        if let Some((v, l)) = self.lookup_local(cx, name) {
+            // Kotlin calls a local only when it is invocable: a local of a class with no `invoke`
+            // (a rule's `config: Config` parameter beside `dev.detekt.api.config(…)`) is skipped
+            // and the name resolves outward.
+            let invocable = match l.ty {
+                _ if l.fun => true,
+                STy::Class(ClassRef::Builtin(BuiltinClass::Function)) => true,
+                STy::Class(ClassRef::Project(c)) => !self.class_funs(c, "invoke", false).is_empty(),
+                STy::Class(cr) => self.lib_member(cr, "invoke", true, Some(argc)),
+                STy::Unknown => true,
+            };
+            if invocable {
+                let e = self.emit(cx, n, Expr::Local(v));
+                return Ok(Target::Invoke(e));
+            }
         }
         if let Some(k) = self.typed_name(name) {
             return self.refuse(cx, n, k, name);
@@ -2956,8 +2999,22 @@ impl Lw<'_> {
                         return Ok(self.emit(cx, n, Expr::EnumEntry { class: pc, ordinal: ord }));
                     }
                 }
-                if kind == ClassKind::Enum && matches!(name.as_str(), "entries" | "values" | "valueOf") {
-                    return self.syntax(cx, n, "enum entries");
+                // An enum's statics (the evaluator's `enum_static`): `entries`, `values()`,
+                // `valueOf(name)`, unless the enum declares a member of that name.
+                if kind == ClassKind::Enum && self.class_prop(pc, &name).is_none() && self.class_funs(pc, &name, false).is_empty() {
+                    let argc = is_call.then(|| {
+                        let ca = call_args(&f, sel);
+                        ca.args.len() + ca.lambdas.len()
+                    });
+                    match (name.as_str(), argc) {
+                        ("entries", None) => {
+                            let s = self.sym(&name);
+                            return Ok(self.emit(cx, n, Expr::Get { recv: Recv::Object(pc), name: s, safe: false }));
+                        }
+                        ("values", Some(0)) | ("valueOf", Some(1)) => return self.call_with_target(cx, sel, Target::Method { recv: Recv::Object(pc), name }),
+                        ("entries" | "values" | "valueOf", _) => return self.syntax(cx, n, "enum entries"),
+                        _ => {}
+                    }
                 }
                 // A nested class's constructor.
                 if is_call {
@@ -3940,8 +3997,10 @@ fn unescape(e: &str) -> Option<String> {
         "'" => "'".into(),
         "$" => "$".into(),
         u if u.starts_with('u') && u.len() == 5 => {
+            // A surrogate (half of a pair written as two escapes) has no UTF-8 form, and the IR's
+            // strings are UTF-8: refused (`string escape`) rather than replaced.
             let v = u32::from_str_radix(&u[1..], 16).ok()?;
-            String::from_utf16(&[v as u16]).unwrap_or_else(|_| char::REPLACEMENT_CHARACTER.to_string())
+            String::from_utf16(&[v as u16]).ok()?
         }
         _ => return None,
     })

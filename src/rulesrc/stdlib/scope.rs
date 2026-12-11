@@ -7,11 +7,8 @@
 use super::util::*;
 use super::{ctor, eprop, ext, mem, prop, top, EntryVal, IndexedVal, KOTLIN};
 use crate::rulesrc::allow::{Args, BuiltinClass as B, Host, Table};
-use crate::rulesrc::ir::ClassRef;
 use crate::rulesrc::spec::RefusalKind;
-use crate::rulesrc::value::{HostValue, Res, Value};
-use std::any::Any;
-use std::cell::RefCell;
+use crate::rulesrc::value::{LazyVal, Res, Value};
 use std::rc::Rc;
 
 const ANY: &[B] = &[B::Any];
@@ -145,36 +142,16 @@ fn refused(h: &mut dyn Host, _a: Args<'_>) -> Res<Value> {
 
 // --- lazy ---------------------------------------------------------------------------------------
 
-/// A `Lazy<T>`: evaluated on first `value`.
-pub struct LazyVal {
-    f: Value,
-    cell: RefCell<Option<Value>>,
-}
-
-impl HostValue for LazyVal {
-    fn class(&self) -> ClassRef {
-        ClassRef::Builtin(B::Lazy)
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-}
-
+/// `lazy { }` is the evaluator's `value::LazyVal` (`by lazy` is read natively; `.value` here).
 fn lazy(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let f = f_arg(h, &a, a.args.len().saturating_sub(1), "lazy")?;
-    Ok(Value::Host(Rc::new(LazyVal { f, cell: RefCell::new(None) })))
+    Ok(LazyVal::new(f))
 }
 
 fn lazy_value(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let Value::Host(o) = this(h, &a, "value")? else { return Err(unsup(h, "value: not a Lazy")) };
     let Some(l) = o.as_any().downcast_ref::<LazyVal>() else { return Err(unsup(h, "value: not a Lazy")) };
-    if let Some(v) = l.cell.borrow().clone() {
-        return Ok(v);
-    }
-    let v = h.invoke(&l.f, &[])?;
-    *l.cell.borrow_mut() = Some(v.clone());
-    Ok(v)
+    l.get(h)
 }
 
 // --- Pair, Triple, entries, indexed values ---------------------------------------------------------

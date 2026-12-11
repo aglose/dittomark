@@ -41,6 +41,8 @@ pub mod eval;
 pub mod handoff;
 pub mod index;
 pub mod ir;
+#[cfg(test)]
+mod lang_conformance;
 pub mod load;
 pub mod lower;
 pub mod psi;

@@ -466,6 +466,17 @@ impl HostValue for EntryVal {
     fn as_any(&self) -> &dyn Any {
         self
     }
+
+    // The evaluator answers these natively for any key and value; a host without it (the
+    // stdlib's conformance harness) gets them for primitive keys and values.
+    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
+        let o = other.as_any().downcast_ref::<EntryVal>()?;
+        Some(super::stdlib::prim_eq(&self.key, &o.key)? && super::stdlib::prim_eq(&self.value, &o.value)?)
+    }
+
+    fn to_kstring(&self) -> Option<KStr> {
+        Some(KStr::new(&format!("{}={}", super::stdlib::prim_string(&self.key)?, super::stdlib::prim_string(&self.value)?)))
+    }
 }
 
 /// An `IndexedValue` (`withIndex()`): a data class `(index, value)`.
@@ -481,6 +492,15 @@ impl HostValue for IndexedVal {
 
     fn as_any(&self) -> &dyn Any {
         self
+    }
+
+    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
+        let o = other.as_any().downcast_ref::<IndexedVal>()?;
+        Some(self.index == o.index && super::stdlib::prim_eq(&self.value, &o.value)?)
+    }
+
+    fn to_kstring(&self) -> Option<KStr> {
+        Some(KStr::new(&format!("IndexedValue(index={}, value={})", self.index, super::stdlib::prim_string(&self.value)?)))
     }
 }
 

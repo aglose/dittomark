@@ -43,8 +43,7 @@
 use super::allow::{Args, Arity, BuiltinClass, BuiltinFn, Evidence, Gens, Host, MemberKind, Owner, Row, RowStatus, Source, Table};
 use super::ir::ClassRef;
 use super::spec::RefusalKind;
-use super::value::{HostValue, KStr, Res, Unwind, Value};
-use std::any::Any;
+use super::value::{Res, Unwind, Value};
 use std::rc::Rc;
 
 pub mod chars;
@@ -77,6 +76,8 @@ pub fn register(t: &mut Table) {
 // --- class hierarchy ---------------------------------------------------------------------------
 
 /// Whether builtin class `a` is `b` or a subtype of it, as the rows assume (see the module doc).
+/// The one builtin hierarchy: the evaluator (`Host::is_subclass`) and admission (`admit::is_sub`)
+/// ask this too.
 pub fn is_builtin_subclass(a: BuiltinClass, b: BuiltinClass) -> bool {
     use BuiltinClass as B;
     if a == b || b == B::Any {
@@ -94,7 +95,8 @@ pub fn is_builtin_subclass(a: BuiltinClass, b: BuiltinClass) -> bool {
         B::MutableSet => &[B::Set, B::Collection, B::Iterable],
         B::MutableMap => &[B::Map],
         B::IntRange | B::CharRange => &[B::Iterable],
-        B::RegexOption => &[B::Enum],
+        B::RegexOption => &[B::Enum, B::Comparable],
+        B::Enum => &[B::Comparable],
         _ => &[],
     };
     supers.contains(&b)
@@ -124,7 +126,7 @@ pub fn prim_string(v: &Value) -> Option<String> {
     })
 }
 
-fn prim_eq(a: &Value, b: &Value) -> Option<bool> {
+pub(crate) fn prim_eq(a: &Value, b: &Value) -> Option<bool> {
     let prim = |v: &Value| matches!(v, Value::Null | Value::Bool(_) | Value::Int(_) | Value::Long(_) | Value::Double(_) | Value::Char(_) | Value::Str(_));
     if prim(a) && prim(b) {
         Some(match (a, b) {
@@ -136,58 +138,13 @@ fn prim_eq(a: &Value, b: &Value) -> Option<bool> {
     }
 }
 
-/// A `Map.Entry`.
-pub struct EntryVal {
-    pub key: Value,
-    pub value: Value,
-}
-
-impl HostValue for EntryVal {
-    fn class(&self) -> ClassRef {
-        ClassRef::Builtin(BuiltinClass::MapEntry)
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-
-    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
-        let o = other.as_any().downcast_ref::<EntryVal>()?;
-        Some(prim_eq(&self.key, &o.key)? && prim_eq(&self.value, &o.value)?)
-    }
-
-    fn to_kstring(&self) -> Option<KStr> {
-        Some(KStr::new(&format!("{}={}", prim_string(&self.key)?, prim_string(&self.value)?)))
-    }
-}
+/// `Map.Entry` and `IndexedValue` are the evaluator's (`value::EntryVal`, `value::IndexedVal`):
+/// one type each, so what a row makes the evaluator destructures and what the evaluator makes
+/// (`for ((k, v) in map)`) a row reads.
+pub use super::value::{EntryVal, IndexedVal};
 
 pub fn entry(key: Value, value: Value) -> Value {
     Value::Host(Rc::new(EntryVal { key, value }))
-}
-
-/// An `IndexedValue` (`withIndex()`).
-pub struct IndexedVal {
-    pub index: i32,
-    pub value: Value,
-}
-
-impl HostValue for IndexedVal {
-    fn class(&self) -> ClassRef {
-        ClassRef::Builtin(BuiltinClass::IndexedValue)
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
-
-    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
-        let o = other.as_any().downcast_ref::<IndexedVal>()?;
-        Some(self.index == o.index && prim_eq(&self.value, &o.value)?)
-    }
-
-    fn to_kstring(&self) -> Option<KStr> {
-        Some(KStr::new(&format!("IndexedValue(index={}, value={})", self.index, prim_string(&self.value)?)))
-    }
 }
 
 pub fn indexed(index: i32, value: Value) -> Value {

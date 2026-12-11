@@ -31,8 +31,9 @@
 //!
 //! # `LANGUAGE`
 //!
-//! One row per construct lowering accepts, all `Unverified` (`Evidence::None`) on this branch:
-//! a construct is proven when P-eval's conformance runs it against the real Kotlin runtime.
+//! One row per construct lowering accepts: `Verified` (`Evidence::Conformance`) where a
+//! conformance program runs it through the real lowering against the real Kotlin runtime's
+//! output (`lang_conformance.rs`), `Unverified` otherwise.
 //! Admission does not gate on these rows (a construct outside them is refused by lowering, at
 //! its place); they are what `--source-subset` lists.
 
@@ -45,55 +46,61 @@ use super::spec::{Admission, ApiGen, Refusal, RefusalKind, SrcLoc};
 use std::collections::HashSet;
 
 macro_rules! lang {
-    ($($c:expr),* $(,)?) => {
-        &[$(LangRow { construct: $c, status: RowStatus::Unverified, evidence: Evidence::None }),*]
+    ($($v:ident $c:expr),* $(,)?) => {
+        &[$(LangRow { construct: $c, status: lang!(@status $v), evidence: lang!(@evidence $v) }),*]
     };
+    (@status verified) => { RowStatus::Verified };
+    (@status pending) => { RowStatus::Unverified };
+    (@evidence verified) => { Evidence::Conformance };
+    (@evidence pending) => { Evidence::None };
 }
 
-/// The language subset lowering accepts, for `--source-subset`: one row per construct. All
-/// `Unverified` until P-eval's conformance proves them (`tests/fixtures/rulesrc/lang/*` shows
-/// each lowered).
+/// The language subset lowering accepts, for `--source-subset`: one row per construct.
+/// `verified` (`Verified`, evidence `Conformance`): a conformance program that uses it runs
+/// through the real lowering and the evaluator and prints what the JVM printed
+/// (`lang_conformance.rs`, `tests/rulesrc/conformance/lang`); `pending`: no such program yet
+/// (`tests/fixtures/rulesrc/lang/*` shows each lowered, and the end-to-end cases run many).
 pub static LANGUAGE: &[LangRow] = lang![
-    "package / no package, imports with aliases, star imports",
-    "class, abstract class, open class, sealed class",
-    "interface with default methods",
-    "object declaration, companion object",
-    "enum class (entries without bodies), entry arguments",
-    "data class",
-    "nested class",
-    "primary constructor, val / var parameters, default values",
-    "property initializer, lateinit, init block",
-    "custom getter / setter, backing field",
-    "delegated property (by lazy, by config)",
-    "member function, override, super call",
-    "top-level function, top-level property, const val",
-    "extension function, extension property",
-    "member extension (also imported from an object or companion)",
-    "local val / var, local function (captured vars written)",
-    "destructuring declaration (val (a, b) = …, lambda and for parameters)",
-    "lambda, it, labeled lambda, return@label",
-    "lambda with receiver (apply, run, with, buildString, buildList)",
-    "callable reference (::f, ::Class, x::f, Type::member)",
-    "class literal (X::class, X::class.java)",
-    "if / else (statement and expression)",
-    "when with subject, when (val x = …), is / !is / in / !in conditions",
-    "when without subject, guards",
-    "for over an iterable, labeled loops",
-    "while, do-while",
-    "break, continue, labeled and non-local (from inline lambdas)",
-    "return, labeled return",
-    "throw",
-    "string template, raw string, escapes",
-    "Int, Long, Double, Char, Boolean, String, null literals",
-    "arithmetic, comparison, equality, identity operators",
-    "&&, ||, !",
-    "ranges: .., until, downTo, step, in",
-    "is, as, as?",
-    "safe call ?., elvis ?:, !!",
-    "assignment, compound assignment, ++ / --",
-    "index access and assignment",
-    "named and default arguments, trailing lambda",
-    "infix call (to, project infix functions)",
+    pending "package / no package, imports with aliases, star imports",
+    pending "class, abstract class, open class, sealed class",
+    verified "interface with default methods",
+    verified "object declaration, companion object",
+    verified "enum class (entries without bodies), entry arguments",
+    verified "data class",
+    pending "nested class",
+    verified "primary constructor, val / var parameters, default values",
+    verified "property initializer, lateinit, init block",
+    verified "custom getter / setter, backing field",
+    pending "delegated property (by lazy, by config)",
+    verified "member function, override, super call",
+    pending "top-level function, top-level property, const val",
+    pending "extension function, extension property",
+    pending "member extension (also imported from an object or companion)",
+    verified "local val / var, local function (captured vars written)",
+    verified "destructuring declaration (val (a, b) = …, lambda and for parameters)",
+    verified "lambda, it, labeled lambda, return@label",
+    pending "lambda with receiver (apply, run, with, buildString, buildList)",
+    verified "callable reference (::f, ::Class, x::f, Type::member)",
+    pending "class literal (X::class, X::class.java)",
+    verified "if / else (statement and expression)",
+    verified "when with subject, when (val x = …), is / !is / in / !in conditions",
+    verified "when without subject, guards",
+    verified "for over an iterable, labeled loops",
+    verified "while, do-while",
+    verified "break, continue, labeled and non-local (from inline lambdas)",
+    verified "return, labeled return",
+    pending "throw",
+    pending "string template, raw string, escapes",
+    verified "Int, Long, Double, Char, Boolean, String, null literals",
+    verified "arithmetic, comparison, equality, identity operators",
+    verified "&&, ||, !",
+    verified "ranges: .., until, downTo, step, in",
+    verified "is, as, as?",
+    verified "safe call ?., elvis ?:, !!",
+    verified "assignment, compound assignment, ++ / --",
+    verified "index access and assignment",
+    verified "named and default arguments, trailing lambda",
+    pending "infix call (to, project infix functions)",
 ];
 
 /// A root of the call graph.
@@ -380,26 +387,9 @@ pub fn is_sub(gen: ApiGen, a: ClassRef, b: ClassRef) -> bool {
     }
     match (a, b) {
         (ClassRef::Psi(x), ClassRef::Psi(y)) => psic::is_subclass(gen, x, y),
-        (ClassRef::Builtin(x), ClassRef::Builtin(y)) => builtin_supers(x).contains(&y),
+        (ClassRef::Builtin(x), ClassRef::Builtin(y)) => super::stdlib::is_builtin_subclass(x, y),
         (ClassRef::Host(x), ClassRef::Host(y)) => host_supers(gen, x).contains(&y),
         _ => false,
-    }
-}
-
-fn builtin_supers(c: BuiltinClass) -> &'static [BuiltinClass] {
-    use BuiltinClass as B;
-    match c {
-        B::Int | B::Long | B::Double => &[B::Number, B::Comparable],
-        B::Char | B::Boolean => &[B::Comparable],
-        B::String => &[B::CharSequence, B::Comparable],
-        B::StringBuilder => &[B::CharSequence],
-        B::Collection => &[B::Iterable],
-        B::List | B::Set => &[B::Collection, B::Iterable],
-        B::MutableList => &[B::List, B::Collection, B::Iterable],
-        B::MutableSet => &[B::Set, B::Collection, B::Iterable],
-        B::MutableMap => &[B::Map],
-        B::IntRange | B::CharRange => &[B::Iterable],
-        _ => &[],
     }
 }
 
@@ -1389,6 +1379,6 @@ mod tests {
         assert!(is_sub(ApiGen::V2, f, ClassRef::Psi(PsiClass::PSI_ELEMENT)));
         assert_eq!(known_refusal("nextSibling"), Some(RefusalKind::CommentNavigation));
         assert_eq!(known_refusal("replace"), None);
-        assert!(LANGUAGE.iter().all(|r| r.status == RowStatus::Unverified));
+        assert!(LANGUAGE.iter().all(|r| (r.status == RowStatus::Verified) == (r.evidence == Evidence::Conformance)));
     }
 }

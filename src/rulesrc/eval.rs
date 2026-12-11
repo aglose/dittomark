@@ -858,13 +858,18 @@ impl<'a> Interp<'a> {
         Ok(out)
     }
 
-    fn bind_params(&mut self, params: &[Param], env: &Env, args: Vec<Option<Value>>, _lambda: bool) -> Res<()> {
+    fn bind_params(&mut self, params: &[Param], env: &Env, args: Vec<Option<Value>>, lambda: bool) -> Res<()> {
         let mut args = args.into_iter();
         for prm in params.iter() {
             let v = match args.next().flatten() {
                 Some(v) => v,
                 None => match prm.default {
                     Some(d) => self.eval(env, d)?,
+                    // Lowering gives a lambda without a parameter list the implicit `it` unless
+                    // it knows the lambda is called with none; Kotlin calls a `() -> T` lambda
+                    // with none, and then its body does not read `it` (the slot stays unset: a
+                    // read would stop).
+                    None if lambda && prm.destructure.is_none() && self.program.sym(prm.name) == "it" => continue,
                     None => return Err(self.stop(Stop::unsupported(format!("no argument for {}", self.program.sym(prm.name))))),
                 },
             };
@@ -2983,27 +2988,11 @@ pub fn children(e: &Expr) -> Vec<ExprId> {
     out
 }
 
-/// Direct supertypes of the builtin classes (`Any` is everyone's).
-fn builtin_supers(b: BuiltinClass) -> &'static [BuiltinClass] {
-    use BuiltinClass::*;
-    match b {
-        Boolean | Char => &[Comparable],
-        Int | Long | Double => &[Number, Comparable],
-        String => &[CharSequence, Comparable],
-        Collection => &[Iterable],
-        List | Set => &[Collection],
-        MutableList => &[List],
-        MutableSet => &[Set],
-        MutableMap => &[Map],
-        IntRange | CharRange => &[Iterable],
-        StringBuilder => &[CharSequence],
-        RegexOption | Enum => &[Comparable],
-        _ => &[],
-    }
-}
-
+/// The builtin hierarchy is the stdlib rows' (`stdlib::is_builtin_subclass`): `List` /
+/// `MutableList` by `ListVal::read_only` (likewise `Set`, `Map`), `Map` and `Sequence` not
+/// `Iterable`.
 fn builtin_sub(a: BuiltinClass, b: BuiltinClass) -> bool {
-    a == b || b == BuiltinClass::Any || builtin_supers(a).iter().any(|&s| builtin_sub(s, b))
+    super::stdlib::is_builtin_subclass(a, b)
 }
 
 /// Direct supertypes of the host classes, per generation.
@@ -3038,6 +3027,16 @@ impl Host for Interp<'_> {
 
     fn invoke(&mut self, f: &Value, args: &[Value]) -> Res<Value> {
         self.invoke_value(f, None, args)
+    }
+
+    fn fun_params(&self, f: &Value) -> Option<usize> {
+        match f {
+            Value::Fun(fv) => match &**fv {
+                FunVal::Closure(c) => self.program.funs.get(c.fun as usize).map(|f| f.params.len()),
+                _ => None,
+            },
+            _ => None,
+        }
     }
 
     fn invoke_with_receiver(&mut self, f: &Value, recv: Value, args: &[Value]) -> Res<Value> {

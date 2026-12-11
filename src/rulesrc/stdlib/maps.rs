@@ -422,9 +422,15 @@ fn never(h: &mut dyn Host, _a: Args<'_>) -> Res<Value> {
 fn for_each(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let m = the_map(h, &a, "forEach")?;
     let f = need(h, &a, 0, "forEach")?.clone();
+    // `{ k, v -> }`: Java's `Map.forEach(BiConsumer)`, the same order (a `LinkedHashMap`'s).
+    let pair = h.fun_params(&f) == Some(2);
     for (k, v) in snapshot(&m) {
         h.tick(1)?;
-        h.invoke(&f, &[entry(k, v)])?;
+        if pair {
+            h.invoke(&f, &[k, v])?;
+        } else {
+            h.invoke(&f, &[entry(k, v)])?;
+        }
     }
     Ok(Value::Unit)
 }
@@ -461,7 +467,7 @@ pub fn register(t: &mut Table) {
     ext(MAP, "toMap", 0, 0, to_map).add(t);
     ext(MAP, "toMutableMap", 0, 0, to_mutable_map).add(t);
     ext(MAP, "toList", 0, 0, to_list).add(t);
-    ext(MAP, "forEach", 1, 1, for_each).inl().d("the lambda gets one Map.Entry").add(t);
+    ext(MAP, "forEach", 1, 1, for_each).inl().d("the lambda gets one Map.Entry; a two-parameter lambda is Java's forEach(BiConsumer): key, value (lang conformance collections)").add(t);
     ext(&[B::Iterable, B::Sequence, B::CharSequence], "groupingBy", 1, 1, grouping_by).inl().d("only `eachCount()` is modelled").add(t);
     ext(&[B::Grouping], "eachCount", 0, 0, each_count).add(t);
     top(COLLECTIONS, "mapOf", 0, u8::MAX, map_of).d("insertion ordered (LinkedHashMap)").add(t);

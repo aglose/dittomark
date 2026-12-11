@@ -402,6 +402,12 @@ pub trait Host {
     fn invoke(&mut self, f: &Value, args: &[Value]) -> Res<Value>;
     /// Call a function value with a receiver (`apply`, `run`, `with`, `buildString`).
     fn invoke_with_receiver(&mut self, f: &Value, recv: Value, args: &[Value]) -> Res<Value>;
+    /// The number of parameters a project function value (a lambda, a local function, `::f`)
+    /// declares; `None` for any other value. `map.forEach { k, v -> }` is Java's
+    /// `Map.forEach(BiConsumer)`, `map.forEach { e -> }` Kotlin's (one `Map.Entry`).
+    fn fun_params(&self, _f: &Value) -> Option<usize> {
+        None
+    }
     /// Call a member by name on a value, dispatching as `Callee::Method` does (a project
     /// object's `toString`, `compareTo`, an override of a host base's open member).
     fn call_member(&mut self, recv: &Value, name: &str, args: &[Value]) -> Res<Value>;
