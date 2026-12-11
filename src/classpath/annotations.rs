@@ -763,12 +763,25 @@ pub struct AnnotatedNames {
     pub names: Vec<Box<str>>,
     /// The packages that carry one themselves; sorted.
     pub packages: Vec<Box<str>>,
+    /// `names` as a hash set, made when first asked (`may_have`: the lists run to tens of
+    /// thousands of names, and a lint check asks for nearly every name it meets).
+    pub(super) lookup: NameLookup,
+}
+
+/// What `AnnotatedNames` derives from its `names`: never part of what two lists are equal by.
+#[derive(Debug, Clone, Default)]
+pub struct NameLookup(std::sync::OnceLock<crate::sem::fx::FxSet<Box<str>>>);
+
+impl PartialEq for NameLookup {
+    fn eq(&self, _: &NameLookup) -> bool {
+        true
+    }
 }
 
 impl AnnotatedNames {
     /// Whether a declaration of this name may be in reach of the annotations.
     pub fn may_have(&self, name: &str) -> bool {
-        !self.complete || self.names.binary_search_by(|n| (**n).cmp(name)).is_ok()
+        !self.complete || self.lookup.0.get_or_init(|| self.names.iter().cloned().collect()).contains(name)
     }
 }
 

@@ -111,8 +111,6 @@ fn resolve_var_fq(cx: &mut Sem, ref_node: u32) -> Option<String> {
                 let t = match cx.qualifier(recv) {
                     Qual::Unknown(_) => return None,
                     Qual::Package(pkg) => {
-                        let sc = cx.scan_scopes(cx.fs, name);
-                        let _ = sc;
                         let h_fq = if pkg.is_empty() { name.to_string() } else { format!("{pkg}.{name}") };
                         return Some(h_fq);
                     }
@@ -173,7 +171,7 @@ impl Visitor {
         let f = cx.f;
         match f.tree.k(n) {
             K::PrimaryConstructor => {
-                for c in f.tree.children(n).collect::<Vec<_>>() {
+                for c in f.tree.children(n) {
                     self.visit(cx, c, out);
                 }
                 for p in value_params(f, n) {
@@ -185,7 +183,7 @@ impl Visitor {
                 }
             }
             K::Property => {
-                for c in f.tree.children(n).collect::<Vec<_>>() {
+                for c in f.tree.children(n) {
                     self.visit(cx, c, out);
                 }
                 let has_getter = f.tree.children(n).any(|c| f.tree.k(c) == K::PropertyAccessor && is_getter_accessor(f, c));
@@ -217,7 +215,7 @@ impl Visitor {
                         pushed.push(fq);
                     }
                 }
-                for c in f.tree.children(n).collect::<Vec<_>>() {
+                for c in f.tree.children(n) {
                     self.visit(cx, c, out);
                 }
                 for fq in pushed {
@@ -241,7 +239,7 @@ impl Visitor {
                 }
             }
             _ => {
-                for c in f.tree.children(n).collect::<Vec<_>>() {
+                for c in f.tree.children(n) {
                     self.visit(cx, c, out);
                 }
             }

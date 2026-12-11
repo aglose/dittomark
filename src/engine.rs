@@ -2382,7 +2382,7 @@ impl<'e> Worker<'e> {
         };
         self.stats.sem_files += 1;
         let t1 = std::time::Instant::now();
-        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: is_script };
+        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: is_script, imports: Default::default() };
         self.sink.raw.clear();
         let first_fact = self.sink.facts.facts.len();
         {
@@ -2534,7 +2534,7 @@ impl<'e> Worker<'e> {
             }
             normalize_line_ends(&mut self.buf);
             self.kt.parse_script(&self.buf);
-            let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+            let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script, imports: Default::default() };
             let first_fact = self.sink.facts.facts.len();
             android::collect_gradle(&kf, &mut self.sink);
             for i in first_fact..self.sink.facts.facts.len() {
@@ -2639,7 +2639,7 @@ impl<'e> Worker<'e> {
                     // ktlint's rules run as the file's `.editorconfig` says.
                     let props = e.editorconfigs.props_for(Path::new(&self.path));
                     self.kt_exec.apply(&props, &e.ktlint_rules, &e.metas, &mut self.on);
-                    let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+                    let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script, imports: Default::default() };
                     if self.kt.syntax_errors > 0 || crate::rules::ktlint::compiler_rejects(&kf) {
                         // ktlint reports nothing on a file the compiler cannot parse.
                         for &r in &e.ktlint_rules {
@@ -2651,7 +2651,7 @@ impl<'e> Worker<'e> {
                     }
                     self.sink.ktlint = Some(props);
                 }
-                let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+                let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script, imports: Default::default() };
                 let kinds = &self.kt.tree.kind;
                 match file.kind {
                     FileKind::Kotlin => self.stats.kotlin_files += 1,

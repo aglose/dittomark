@@ -531,7 +531,7 @@ impl Classpath {
         } else {
             self.timed(|| {
                 let key = key1(b'N', &memo);
-                let kept = self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names() });
+                let kept = self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names(), ..Default::default() });
                 if let Some(found) = kept {
                     return found;
                 }
@@ -563,7 +563,7 @@ impl Classpath {
                 continue;
             }
             let key = key1(b'N', &memo);
-            let kept = self.timed(|| self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names() }));
+            let kept = self.timed(|| self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names(), ..Default::default() }));
             if let Some(found) = kept {
                 known.insert(memo.into(), Arc::new(found));
             } else {
