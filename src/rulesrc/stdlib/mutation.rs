@@ -387,6 +387,100 @@ fn minus_assign(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     Ok(Value::Unit)
 }
 
+// --- the `...To(destination)` family -----------------------------------------------------------
+
+/// Adds to a mutable list or set destination.
+fn add_to(h: &mut dyn Host, dest: &Value, x: Value) -> Res<()> {
+    match dest {
+        Value::List(l) if !l.borrow().read_only => {
+            l.borrow_mut().items.push(x);
+            Ok(())
+        }
+        Value::Set(s) if !s.borrow().read_only => {
+            set_add(h, s, x)?;
+            Ok(())
+        }
+        Value::Null => Err(npe(h, "destination")),
+        _ => Err(unsup(h, "the destination is not a mutable list or set")),
+    }
+}
+
+fn dest_and_fn(h: &mut dyn Host, a: &Args<'_>, what: &str) -> Res<(Value, Value, Value)> {
+    let r = this(h, a, what)?.clone();
+    let dest = need(h, a, 0, what)?.clone();
+    let f = match a.get(1) {
+        Some(f @ Value::Fun(_)) => f.clone(),
+        _ => return Err(unsup(h, format!("{what}: expected a lambda"))),
+    };
+    Ok((r, dest, f))
+}
+
+fn map_to(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let (r, dest, f) = dest_and_fn(h, &a, "mapTo")?;
+    let mut it = iter(h, &r)?;
+    while let Some(x) = it.next(h)? {
+        h.tick(1)?;
+        let v = h.invoke(&f, &[x])?;
+        add_to(h, &dest, v)?;
+    }
+    Ok(dest)
+}
+
+fn map_not_null_to(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let (r, dest, f) = dest_and_fn(h, &a, "mapNotNullTo")?;
+    let mut it = iter(h, &r)?;
+    while let Some(x) = it.next(h)? {
+        h.tick(1)?;
+        let v = h.invoke(&f, &[x])?;
+        if !v.is_null() {
+            add_to(h, &dest, v)?;
+        }
+    }
+    Ok(dest)
+}
+
+fn flat_map_to(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let (r, dest, f) = dest_and_fn(h, &a, "flatMapTo")?;
+    let mut it = iter(h, &r)?;
+    while let Some(x) = it.next(h)? {
+        h.tick(1)?;
+        let v = h.invoke(&f, &[x])?;
+        for y in elements(h, &v)? {
+            add_to(h, &dest, y)?;
+        }
+    }
+    Ok(dest)
+}
+
+fn filter_to_impl(h: &mut dyn Host, a: &Args<'_>, what: &str, keep: bool) -> Res<Value> {
+    let (r, dest, f) = dest_and_fn(h, a, what)?;
+    let mut it = iter(h, &r)?;
+    while let Some(x) = it.next(h)? {
+        h.tick(1)?;
+        if truthy(h, &f, x.clone())? == keep {
+            add_to(h, &dest, x)?;
+        }
+    }
+    Ok(dest)
+}
+
+fn filter_to(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    filter_to_impl(h, &a, "filterTo", true)
+}
+
+fn filter_not_to(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    filter_to_impl(h, &a, "filterNotTo", false)
+}
+
+/// `List.asReversed()`: a reversed view in Kotlin; here a read-only snapshot (a later change to the
+/// source list is not seen).
+fn as_reversed(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let r = this(h, &a, "asReversed")?.clone();
+    let mut items = elements(h, &r)?;
+    items.reverse();
+    Ok(Value::list(items))
+}
+
 // --- constructors ------------------------------------------------------------------------------
 
 fn args_vec(a: &Args<'_>) -> Vec<Value> {
@@ -501,6 +595,15 @@ pub fn register(t: &mut Table) {
     ext(ML, "reverse", 0, 0, reverse).add(t);
     ext(MC, "plusAssign", 1, 1, plus_assign).add(t);
     ext(MC, "minusAssign", 1, 1, minus_assign).add(t);
+
+    let all4 = &[B::Iterable, B::Sequence, B::CharSequence, B::Map];
+    let is = &[B::Iterable, B::Sequence];
+    ext(all4, "mapTo", 2, 2, map_to).inl().d("the destination is a mutable list or set").add(t);
+    ext(all4, "mapNotNullTo", 2, 2, map_not_null_to).inl().add(t);
+    ext(all4, "flatMapTo", 2, 2, flat_map_to).inl().add(t);
+    ext(is, "filterTo", 2, 2, filter_to).inl().add(t);
+    ext(is, "filterNotTo", 2, 2, filter_not_to).inl().add(t);
+    ext(&[B::List], "asReversed", 0, 0, as_reversed).d("a read-only snapshot, not a live view").add(t);
 
     top(COLLECTIONS, "listOf", 0, u8::MAX, list_of).d("a read-only list").add(t);
     top(COLLECTIONS, "emptyList", 0, 0, list_of).add(t);

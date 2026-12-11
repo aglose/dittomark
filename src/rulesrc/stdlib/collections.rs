@@ -6,7 +6,7 @@
 //! over a `HashSet` are refused where it is built (`hashSetOf`).
 
 use super::util::*;
-use super::{ext, mem, prop, eprop, indexed, entry, COLLECTIONS};
+use super::{ext, mem, prop, eprop, indexed};
 use crate::rulesrc::allow::{Args, BuiltinClass as B, Host, Table};
 use crate::rulesrc::value::{IntRange, KStr, ListVal, Res, SeqOp, Value};
 use std::cell::RefCell;
@@ -1514,31 +1514,12 @@ fn as_sequence(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     Ok(seq_of(elements(h, &r)?))
 }
 
-fn as_iterable(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
-    Ok(recv(h, &a, "asIterable")?)
-}
 
-fn if_empty_list(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
-    let r = recv(h, &a, "ifEmpty")?;
-    let empty = match &r {
-        Value::List(l) => l.borrow().items.is_empty(),
-        Value::Set(l) => l.borrow().items.is_empty(),
-        _ => false,
-    };
-    if empty {
-        let f = lam(h, &a, 0, "ifEmpty")?;
-        return h.invoke(&f, &[]);
-    }
-    Ok(r)
-}
 
 fn component_f(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     component(h, a)
 }
 
-fn entries_hint(_: &mut dyn Host, _: Args<'_>) -> Res<Value> {
-    Ok(Value::Unit)
-}
 
 pub fn register(t: &mut Table) {
     // predicates, searching
@@ -1646,6 +1627,5 @@ pub fn register(t: &mut Table) {
     ext(ITER, "subtract", 1, 1, subtract).add(t);
     ext(&[B::Iterable], "asSequence", 0, 0, as_sequence).d("over a snapshot of the elements").add(t);
     ext(&[B::Sequence], "asSequence", 0, 0, as_sequence).add(t);
-    let _ = (COLLECTIONS, entry, entries_hint, as_iterable, if_empty_list);
     super::mutation::register(t);
 }

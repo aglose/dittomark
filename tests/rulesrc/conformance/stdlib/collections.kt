@@ -402,4 +402,28 @@ fun main() {
     t("str.chunked") { "abcde".chunked(2) }
     t("str.chunked.transform") { "abcde".chunked(2) { it.length } }
     t("str.chunked.zero") { "abc".chunked(0) }
+    t("mapTo.1") { listOf(1, 2).mapTo(mutableListOf<Int>()) { it * 2 } }
+    t("mapTo.set") { listOf(1, 2, 2).mapTo(mutableSetOf<Int>()) { it % 2 } }
+    t("mapTo.append") { run { val d = mutableListOf(9); listOf(1).mapTo(d) { it }; d } }
+    t("mapTo.map") { mapOf(1 to 2).mapTo(mutableListOf<Int>()) { it.key + it.value } }
+    t("mapTo.str") { "ab".mapTo(mutableListOf<Int>()) { it.code } }
+    t("mapNotNullTo.1") { listOf(1, 2, 3).mapNotNullTo(mutableListOf<Int>()) { if (it > 1) it else null } }
+    t("flatMapTo.1") { listOf(1, 2).flatMapTo(mutableListOf<Int>()) { listOf(it, it) } }
+    t("filterTo.1") { listOf(1, 2, 3).filterTo(mutableListOf<Int>()) { it > 1 } }
+    t("filterNotTo.1") { listOf(1, 2, 3).filterNotTo(mutableListOf<Int>()) { it > 1 } }
+    t("asReversed.1") { listOf(1, 2, 3).asReversed() }
+    t("asReversed.empty") { emptyList<Int>().asReversed() }
+    t("groupingBy.eachCount") { listOf("a", "bb", "c").groupingBy { it.length }.eachCount() }
+    t("groupingBy.eachCount.empty") { emptyList<String>().groupingBy { it.length }.eachCount() }
+    t("groupingBy.eachCount.str") { "abca".groupingBy { it }.eachCount() }
+    t("groupingBy.eachCount.seq") { sequenceOf(1, 1, 2).groupingBy { it }.eachCount() }
+    t("mapTo.seq") { sequenceOf(1, 2).mapTo(mutableListOf<Int>()) { it * 2 } }
+    t("mapNotNullTo.seq") { sequenceOf(1, 2).mapNotNullTo(mutableListOf<Int>()) { if (it > 1) it else null } }
+    t("mapNotNullTo.str") { "a1".mapNotNullTo(mutableListOf<Int>()) { if (it.isDigit()) it.digitToInt() else null } }
+    t("mapNotNullTo.map") { mapOf(1 to 2, 3 to 4).mapNotNullTo(mutableListOf<Int>()) { if (it.key > 1) it.value else null } }
+    t("flatMapTo.seq") { sequenceOf(1, 2).flatMapTo(mutableListOf<Int>()) { listOf(it, it) } }
+    t("flatMapTo.str") { "ab".flatMapTo(mutableListOf<Char>()) { listOf(it, it) } }
+    t("flatMapTo.map") { mapOf(1 to 2).flatMapTo(mutableListOf<Int>()) { listOf(it.key, it.value) } }
+    t("filterTo.seq") { sequenceOf(1, 2, 3).filterTo(mutableListOf<Int>()) { it > 1 } }
+    t("filterNotTo.seq") { sequenceOf(1, 2, 3).filterNotTo(mutableListOf<Int>()) { it > 1 } }
 }

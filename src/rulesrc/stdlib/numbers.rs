@@ -374,7 +374,6 @@ fn abs(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
 pub fn register(t: &mut Table) {
     let nums = &[B::Int, B::Long, B::Double];
     ext(&[B::Number], "toInt", 0, 0, to_int).d("Long wraps, Double saturates (NaN is 0)").add(t);
-    ext(&[B::Char], "toInt", 0, 0, to_int).d("deprecated spelling of code").pending().add(t);
     ext(&[B::Number], "toLong", 0, 0, to_long).add(t);
     ext(&[B::Number], "toDouble", 0, 0, to_double).add(t);
     ext(&[B::Int], "toChar", 0, 0, to_char).d("the low 16 bits").add(t);

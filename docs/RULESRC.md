@@ -337,7 +337,8 @@ Rules for every package:
 ### P-stdlib (WP10): Kotlin stdlib rows
 
 - **Owns:** `src/rulesrc/stdlib/**`, `tests/rulesrc/conformance/stdlib/**` (new). May add
-  `BuiltinClass` variants (announce here; nobody matches it exhaustively).
+  `BuiltinClass` variants (announce here; nobody matches it exhaustively). Added so far:
+  `Grouping` (`groupingBy { }.eachCount()`).
 - **Implements:** strings, chars, numbers, ranges, collections, sequences, scope functions,
   `buildString` / `StringBuilder`, `Regex` (no captures), exceptions as stops.
 - **Consumes:** `allow::{Row, Table, Host, Args}`, `value::*`.

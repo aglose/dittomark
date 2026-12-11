@@ -74,6 +74,8 @@ pub enum BuiltinClass {
     Enum,
     KClass,
     Throwable,
+    /// `groupingBy { }` (P-stdlib; only `eachCount()` is modelled).
+    Grouping,
 }
 
 /// detekt API and compiler helper classes: the host side of the shim (P-detekt) and of the PSI

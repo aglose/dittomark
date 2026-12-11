@@ -306,6 +306,60 @@ fn map_keys(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     new_map(h, out, true)
 }
 
+/// `groupingBy { key }`: the source and the key selector; the selector runs in `eachCount()`.
+pub struct GroupingVal {
+    pub source: Value,
+    pub key: Value,
+}
+
+impl crate::rulesrc::value::HostValue for GroupingVal {
+    fn class(&self) -> crate::rulesrc::ir::ClassRef {
+        crate::rulesrc::ir::ClassRef::Builtin(B::Grouping)
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+fn grouping_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let source = this(h, &a, "groupingBy")?.clone();
+    let key = match a.get(0) {
+        Some(f @ Value::Fun(_)) => f.clone(),
+        _ => return Err(unsup(h, "groupingBy: expected a lambda")),
+    };
+    Ok(Value::Host(Rc::new(GroupingVal { source, key })))
+}
+
+fn each_count(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let g = match this(h, &a, "eachCount")? {
+        Value::Host(o) => match o.as_any().downcast_ref::<GroupingVal>() {
+            Some(g) => (g.source.clone(), g.key.clone()),
+            None => return Err(unsup(h, "eachCount: expected a Grouping")),
+        },
+        _ => return Err(unsup(h, "eachCount: expected a Grouping")),
+    };
+    let m = match new_map(h, vec![], false)? {
+        Value::Map(m) => m,
+        _ => unreachable!(),
+    };
+    let mut it = iter(h, &g.0)?;
+    while let Some(x) = it.next(h)? {
+        h.tick(1)?;
+        let k = h.invoke(&g.1, &[x])?;
+        match map_find(h, &m, &k)? {
+            Some(i) => {
+                let n = if let Value::Int(n) = &m.borrow().values[i] { *n } else { 0 };
+                m.borrow_mut().values[i] = Value::Int(n + 1);
+            }
+            None => {
+                map_put(h, &m, k, Value::Int(1))?;
+            }
+        }
+    }
+    Ok(Value::Map(m))
+}
+
 fn to_map(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let m = the_map(h, &a, "toMap")?;
     new_map(h, snapshot(&m), true)
@@ -408,6 +462,8 @@ pub fn register(t: &mut Table) {
     ext(MAP, "toMutableMap", 0, 0, to_mutable_map).add(t);
     ext(MAP, "toList", 0, 0, to_list).add(t);
     ext(MAP, "forEach", 1, 1, for_each).inl().d("the lambda gets one Map.Entry").add(t);
+    ext(&[B::Iterable, B::Sequence, B::CharSequence], "groupingBy", 1, 1, grouping_by).inl().d("only `eachCount()` is modelled").add(t);
+    ext(&[B::Grouping], "eachCount", 0, 0, each_count).add(t);
     top(COLLECTIONS, "mapOf", 0, u8::MAX, map_of).d("insertion ordered (LinkedHashMap)").add(t);
     top(COLLECTIONS, "emptyMap", 0, 0, map_of).add(t);
     top(COLLECTIONS, "mutableMapOf", 0, u8::MAX, mutable_map_of).add(t);
