@@ -787,7 +787,6 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
             );
         }
         let names = ["library", "lambda", "receiver", "supertype", "import", "overload", "unsupported", "unresolved"];
-        // (Printed after the timings below.)
         let parts: Vec<String> = names.iter().zip(m.unknown.iter()).filter(|(_, n)| **n > 0).map(|(w, n)| format!("{w} {n}")).collect();
         if !parts.is_empty() {
             eprintln!("greenlight: unknown answers by cause: {}", parts.join(", "));
