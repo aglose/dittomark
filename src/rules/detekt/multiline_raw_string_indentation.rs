@@ -3,7 +3,7 @@
 //! detekt source: detekt-rules-standard-library/src/main/kotlin/dev/detekt/rules/standardlibrary/MultilineRawStringIndentation.kt
 //! Default options: {"indentSize": 4, "trimmingMethods": ["trimIndent", "trimMargin"]}
 
-use super::trim_multiline_raw_string::{is_multi_dollar_raw_string, is_raw_string_with_line_break, is_trimmed};
+use super::trim_multiline_raw_string::{is_alpha5_raw_string, is_raw_string_with_line_break, is_trimmed};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -95,7 +95,7 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        if self.alpha5 && is_multi_dollar_raw_string(f, n) {
+        if self.alpha5 && !is_alpha5_raw_string(f, n) {
             return;
         }
         if !is_raw_string_with_line_break(f, n) || !is_trimmed(f, n, &self.trimming_methods) {
@@ -164,37 +164,5 @@ impl KtRule for Rule {
         if closing != base_indent {
             out.at_line_col(n, last_line, col(closing.min(base_indent)), message(base_indent, closing));
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::kotlin::KtWorkspace;
-    use crate::rules::detekt_versions::DetektVersion;
-
-    #[test]
-    fn alpha5_skips_multi_dollar_raw_string() {
-        let src = "val s = $$\"\"\"\n  hello\n\"\"\".trimIndent()\n";
-        let mut ws = KtWorkspace::default();
-        ws.parse(src.as_bytes());
-        let f = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
-
-        let run = |version: DetektVersion| -> usize {
-            let mut rule = Rule::default();
-            let mut cfg = RuleConfig::empty();
-            cfg.detekt_version = version;
-            rule.configure(&cfg);
-            let mut sink = Sink::new();
-            for n in 0..f.tree.len() {
-                if rule.kinds().contains(&f.tree.k(n)) {
-                    rule.node(&f, n, &mut sink);
-                }
-            }
-            sink.raw.len()
-        };
-
-        assert_eq!(run(DetektVersion::Alpha7), 1);
-        assert_eq!(run(DetektVersion::Alpha5), 0);
     }
 }

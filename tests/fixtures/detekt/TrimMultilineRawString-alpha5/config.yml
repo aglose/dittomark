@@ -1,0 +1,3 @@
+style:
+  TrimMultilineRawString:
+    active: true

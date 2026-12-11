@@ -51,13 +51,7 @@ pub struct Rule {
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule {
-            match_type_parameters: true,
-            match_declarations_order: true,
-            allow_param_on_constructor_properties: false,
-            exhaustive: true,
-            alpha5: false,
-        };
+        let mut r = Rule { match_type_parameters: true, match_declarations_order: true, allow_param_on_constructor_properties: false, exhaustive: true, alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -151,10 +145,11 @@ impl Rule {
     }
 
     /// `getDeclarationsForValueParameters`, for a primary (`primary`) or secondary constructor.
-    fn constructor_declarations<'a>(&self, f: &KtFile<'a>, ctor: u32, primary: bool, out: &mut Vec<Decl<'a>>) {
+    /// An `override` parameter is skipped unless `overrides` (detekt 2.0.0-alpha.5 keeps it).
+    fn constructor_declarations<'a>(&self, f: &KtFile<'a>, ctor: u32, primary: bool, overrides: bool, out: &mut Vec<Decl<'a>>) {
         for p in value_params(f, ctor) {
             let m = modifiers(f, p);
-            if !self.alpha5 && m & M_OVERRIDE != 0 {
+            if !overrides && m & M_OVERRIDE != 0 {
                 continue;
             }
             let Some(name) = f.name(p) else { continue };
@@ -223,6 +218,87 @@ impl Rule {
     }
 }
 
+/// detekt 2.0.0-alpha.5's rule, before it was rewritten to report every mismatch on its own: one
+/// finding for a declaration, naming the first kind of mismatch found. A type parameter is a
+/// plain `@param`, an `override` constructor property is a declaration like any other, and a
+/// tag the lexer swallowed is not looked for.
+impl Rule {
+    /// `findMismatchReason`.
+    fn alpha5_reason(&self, doc: &[Decl], element: &[Decl]) -> Option<String> {
+        let matches = |d: &Decl, e: &Decl| e.0 == d.0 && (e.1 == DType::Any || e.1 == d.1);
+        let names = |ds: &[&Decl]| ds.iter().map(|d| format!("'{}'", String::from_utf8_lossy(d.0))).collect::<Vec<_>>().join(", ");
+        let invalid: Vec<&Decl> = doc.iter().filter(|d| !element.iter().any(|e| matches(d, e))).collect();
+        if !invalid.is_empty() {
+            return Some(format!("documented parameters {} are not present in the declaration", names(&invalid)));
+        }
+        if self.match_declarations_order {
+            // `indexOfFirst`, then `zipWithNext().any { (a, b) -> a >= b }`. Every documented
+            // name has a match here, so no index is -1.
+            let index: Vec<usize> = doc.iter().filter_map(|d| element.iter().position(|e| matches(d, e))).collect();
+            if index.windows(2).any(|w| w[0] >= w[1]) {
+                return Some("order of documented parameters does not match the declaration order".to_string());
+            }
+        }
+        if self.exhaustive && doc.len() != element.len() {
+            let undocumented: Vec<&Decl> = element.iter().filter(|e| !doc.iter().any(|d| matches(d, e))).collect();
+            if !undocumented.is_empty() {
+                return Some(format!("parameters {} are not documented", names(&undocumented)));
+            }
+        }
+        None
+    }
+
+    fn alpha5_node<'a>(&self, f: &KtFile<'a>, n: u32, doc: &[Decl<'a>], out: &mut Sink) {
+        let tree = f.tree;
+        let mut element: Vec<Decl<'a>> = Vec::new();
+        // `toParamOrNull`: a type parameter is documented with `@param`.
+        let type_parameters = |element: &mut Vec<Decl<'a>>| {
+            self.type_parameters(f, n, element);
+            for e in element.iter_mut() {
+                e.1 = DType::Param;
+            }
+        };
+        let mut owner = n;
+        let reason = match tree.k(n) {
+            K::Fun => {
+                type_parameters(&mut element);
+                element.extend(value_params(f, n).filter_map(|p| f.name(p)).map(|name| (name, DType::Param)));
+                self.alpha5_reason(doc, &element)
+            }
+            K::SecondaryConstructor => {
+                // `KtConstructor.getName()` is the name of the class it is in.
+                if let Some(class) = tree.parent_of(n).and_then(|b| if tree.k(b) == K::ClassBody { tree.parent_of(b) } else { Some(b) }) {
+                    owner = class;
+                }
+                self.constructor_declarations(f, n, false, true, &mut element);
+                self.alpha5_reason(doc, &element)
+            }
+            _ => {
+                type_parameters(&mut element);
+                let ctor = tree.child(n, K::PrimaryConstructor);
+                if let Some(ctor) = ctor {
+                    self.constructor_declarations(f, ctor, true, true, &mut element);
+                }
+                let reason = self.alpha5_reason(doc, &element);
+                // A constructor that is not part of the public API: reported only when the
+                // comment is outdated without its parameters too (with the reason found first).
+                if reason.is_some() && ctor.is_some_and(|c| modifiers(f, c) & (M_INTERNAL | M_PRIVATE) != 0) {
+                    element.retain(|e| e.1 != DType::Param);
+                    if self.alpha5_reason(doc, &element).is_none() {
+                        return;
+                    }
+                }
+                reason
+            }
+        };
+        if let Some(reason) = reason {
+            // `nameAsSafeName`
+            let name = f.name(owner).map_or("<no name provided>".into(), String::from_utf8_lossy);
+            report_at_name(f, n, out, format!("Documentation of {name} is outdated: {reason}"));
+        }
+    }
+}
+
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
@@ -255,6 +331,9 @@ impl KtRule for Rule {
         if doc.is_empty() {
             return;
         }
+        if self.alpha5 {
+            return self.alpha5_node(f, n, &doc, out);
+        }
 
         let tree = f.tree;
         let mut element: Vec<Decl> = Vec::new();
@@ -263,31 +342,24 @@ impl KtRule for Rule {
                 self.type_parameters(f, n, &mut element);
                 element.extend(value_params(f, n).filter_map(|p| f.name(p)).map(|name| (name, DType::Param)));
             }
-            K::SecondaryConstructor => self.constructor_declarations(f, n, false, &mut element),
+            K::SecondaryConstructor => self.constructor_declarations(f, n, false, false, &mut element),
             _ => {
                 let ctor = tree.child(n, K::PrimaryConstructor);
-                if !self.alpha5 {
-                    if let Some(ctor) = ctor {
-                        // A documented name that is an `override` constructor property is ignored.
-                        doc.retain(|d| !value_params(f, ctor).any(|p| f.name(p) == Some(d.0) && modifiers(f, p) & M_OVERRIDE != 0));
-                        if doc.is_empty() {
-                            return;
-                        }
+                if let Some(ctor) = ctor {
+                    // A documented name that is an `override` constructor property is ignored.
+                    doc.retain(|d| !value_params(f, ctor).any(|p| f.name(p) == Some(d.0) && modifiers(f, p) & M_OVERRIDE != 0));
+                    if doc.is_empty() {
+                        return;
                     }
                 }
                 self.type_parameters(f, n, &mut element);
                 if let Some(ctor) = ctor {
-                    self.constructor_declarations(f, ctor, true, &mut element);
+                    self.constructor_declarations(f, ctor, true, false, &mut element);
                 }
                 // Only properties can be documented when the constructor is not part of the
-                // public API (or there is none). In alpha.5 a non-public primary constructor
-                // filtered to `Property` only, dropping `TypedParam` as well.
+                // public API (or there is none).
                 if ctor.map_or(true, |c| modifiers(f, c) & (M_INTERNAL | M_PRIVATE) != 0) {
-                    if self.alpha5 && ctor.is_some() {
-                        element.retain(|e| e.1 == DType::Property);
-                    } else {
-                        element.retain(|e| e.1 != DType::Param);
-                    }
+                    element.retain(|e| e.1 != DType::Param);
                 }
             }
         }
@@ -309,44 +381,5 @@ mod tests {
             crate::kotlin::kdoc::dump(case, &mut out);
         }
         std::fs::write(dump, out).unwrap();
-    }
-
-    #[test]
-    fn alpha5_vs_alpha7_behaviour() {
-        use super::*;
-        use crate::kotlin::KtWorkspace;
-        use crate::rules::detekt_versions::DetektVersion;
-
-        let run = |src: &str, version: DetektVersion| -> Vec<String> {
-            let mut ws = KtWorkspace::default();
-            ws.parse(src.as_bytes());
-            let f = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
-            let mut rule = Rule::default();
-            let mut cfg = RuleConfig::empty();
-            cfg.detekt_version = version;
-            rule.configure(&cfg);
-            let mut sink = Sink::new();
-            for n in 0..f.tree.len() {
-                if rule.kinds().contains(&f.tree.k(n)) {
-                    rule.node(&f, n, &mut sink);
-                }
-            }
-            sink.raw.into_iter().map(|r| r.msg).collect()
-        };
-
-        // C016: internal constructor with type parameter T.
-        let c016 = "/**\n * Doc.\n * @param T desc\n * @property b desc\n */\nclass A<T> internal constructor(val b: String, c: String)\n";
-        assert!(run(c016, DetektVersion::Alpha7).is_empty());
-        assert_eq!(run(c016, DetektVersion::Alpha5), vec!["@param T doesn't have corresponding public declaration."]);
-
-        // C033: swallowed `@param` after backticked `[0, 1]`.
-        let c033 = "/**\n * @param hue `[0, 1]`\n * @param saturation `[0, 1]`\n */\nfun fromHsb(hue: Float, saturation: Float) = Unit\n";
-        assert!(run(c033, DetektVersion::Alpha7).is_empty());
-        assert_eq!(run(c033, DetektVersion::Alpha5), vec!["Documentation of saturation is missing."]);
-
-        // C054: `override` property in primary constructor.
-        let c054 = "open class Named(open val name: String)\n/**\n * @property age The age.\n */\nclass Person(override val name: String, val age: Int) : Named(name)\n";
-        assert!(run(c054, DetektVersion::Alpha7).is_empty());
-        assert_eq!(run(c054, DetektVersion::Alpha5), vec!["Documentation of name is missing."]);
     }
 }
