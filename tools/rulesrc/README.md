@@ -51,6 +51,9 @@ What the probes measured is written up in `PROBE-FINDINGS.md`.
   `tests/fixtures/rulesrc/_probe/<version>/config/` (configuration probe: `severity`, `aliases`,
   `ignoreAnnotated`, `excludes`, `@Suppress` by set, `--all-rules`). `PROBES=main` or
   `PROBES=config` runs one of the two.
+- **Differential gate at scale** (the admitted rules of every corpus module against the real
+  detekt over Element X, the fixtures, local trees and each module's own tests):
+  `tools/rulesrc/differential/`, run and results in `tools/rulesrc/DIFFERENTIAL.md`.
 - **Generate `expected.xml` + `baseline.xml` for any custom rule fixture**:
   ```sh
   tools/rulesrc/oracle.sh --version 2.0.0-alpha.7 tests/fixtures/rulesrc/<name>

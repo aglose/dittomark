@@ -1525,6 +1525,18 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// Whether `e` is `x.name` on a local or `this` that holds a PSI element: PSI's `getName()`
+    /// is `String?` (a `String` is what `orEmpty` makes of a null). A null of any other origin
+    /// has no static type here (`String?` or `List?`).
+    fn psi_name_member(&mut self, env: &Env, e: ExprId) -> Res<bool> {
+        let p = self.program;
+        let Expr::Get { recv: Recv::Expr(r), name, safe: false } = p.expr(e) else { return Ok(false) };
+        if p.sym(*name) != "name" || !matches!(p.expr(*r), Expr::Local(_) | Expr::This(_)) {
+            return Ok(false);
+        }
+        Ok(matches!(self.eval(env, *r)?, Value::Psi(_)))
+    }
+
     fn eval_bool(&mut self, env: &Env, e: ExprId) -> Res<bool> {
         match self.eval(env, e)? {
             Value::Bool(b) => Ok(b),
@@ -1690,8 +1702,20 @@ impl<'a> Interp<'a> {
                     if safe {
                         return Ok(Value::Null);
                     }
-                    self.pos = at;
-                    return Err(self.stop(Stop::exception("NullPointerException", format!(".{n}() on null"))));
+                    // The scope functions are extensions of `T` (nullable too): `null.let { it == null }` is
+                    // valid Kotlin and calls the block with null.
+                    // `element.name.orEmpty()` with no name: `name` is a `String?`, so the empty String.
+                    if n == "orEmpty" && args.is_empty() {
+                        if let Recv::Expr(e) = recv {
+                            if self.psi_name_member(env, *e)? {
+                                return Ok(Value::Str(KStr::new("")));
+                            }
+                        }
+                    }
+                    if !matches!(n, "let" | "also" | "apply" | "run" | "takeIf" | "takeUnless") {
+                        self.pos = at;
+                        return Err(self.stop(Stop::exception("NullPointerException", format!(".{n}() on null"))));
+                    }
                 }
                 let a = self.eval_args(env, args)?;
                 self.pos = at;

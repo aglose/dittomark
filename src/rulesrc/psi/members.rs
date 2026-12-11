@@ -281,17 +281,29 @@ fn decl_name(q: Q<'_>, n: PsiId) -> Option<String> {
             let c = if q.ty(c) == "CLASS_BODY" { q.parent(c)? } else { c };
             decl_name(q, c)
         }
-        // An unnamed companion object is `Companion`.
-        "OBJECT_DECLARATION" if q.name(n).is_none() && q.has_modifier(n, "companion") => Some("Companion".to_string()),
+        // An unnamed companion object of a class body is `Companion`; one at the top level or in a
+        // block has no name (the real compiler's `getName()`, checked on both).
+        "OBJECT_DECLARATION" if q.name(n).is_none() && q.has_modifier(n, "companion") && q.parent(n).is_some_and(|p| q.ty(p) == "CLASS_BODY") => Some("Companion".to_string()),
         _ => q.name(n),
     }
 }
+/// `NameUtils.getScriptNameForFile`: the file's name without its extension, its first character
+/// upper-cased (the whole mapping: `ß` is `SS`), every character that is not a letter, an ASCII
+/// digit or `_` an `_`, and a leading digit gets an `_` before it (`1st.kts` is `_1st`). Checked
+/// against the real compiler on ASCII punctuation, digits and several scripts' letters.
 fn script_name(file: &str) -> String {
     let stem = file.rsplit_once('.').map_or(file, |(s, _)| s);
+    let keep = |c: char| c.is_ascii_alphanumeric() || c == '_' || (!c.is_ascii() && c.is_alphabetic() && !c.is_numeric());
     let mut out = String::new();
     for (i, c) in stem.chars().enumerate() {
-        let c = if i == 0 { c.to_uppercase().next().unwrap_or(c) } else { c };
-        out.push(if c.is_alphanumeric() || c == '_' { c } else { '_' });
+        if i == 0 {
+            out.extend(c.to_uppercase().map(|u| if keep(u) { u } else { '_' }));
+        } else {
+            out.push(if keep(c) { c } else { '_' });
+        }
+    }
+    if out.starts_with(|c: char| c.is_ascii_digit()) {
+        out.insert(0, '_');
     }
     out
 }

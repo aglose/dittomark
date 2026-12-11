@@ -550,7 +550,10 @@ pub fn register(t: &mut Table) {
     r(H::Rule, "description", Property, a(0), rule_description, Verified, "2.x: the constructor's description (element-x-style)").gens(v2).add(t);
     r(H::Rule, "ruleName", Property, a(0), rule_name, Verified, "2.x: RuleName(javaClass.simpleName) unless overridden (suppress-config)").gens(v2).add(t);
     r(H::Rule, "config", Property, a(0), rule_config, Verified, "2.x: the rule's own config node (probe goldens ProbeOptions)").gens(v2).add(t);
-    r(H::Rule, "report", Method, Arity::range(1, 3), rule_report, Verified, "records the finding; @Suppress, excludes, severity and the baseline are the engine's").params(&["finding", "aliases", "ruleSetId"]).add(t);
+    // 2.x `Rule.report(Finding)` only (alpha.5 and alpha.7 `javap`): a call with two arguments is a project extension
+    // (`fun Rule.report(element, message)`), not this member (differential gate, apk-analyzer).
+    r(H::Rule, "report", Method, a(1), rule_report, Verified, "2.x: report(finding) records the finding; @Suppress, excludes, severity and the baseline are the engine's").params(&["finding"]).gens(v2).add(t);
+    r(H::Rule, "report", Method, Arity::range(1, 3), rule_report, Verified, "1.x: records the finding; @Suppress, excludes, severity and the baseline are the engine's").params(&["finding", "aliases", "ruleSetId"]).gens(v1).add(t);
     r(H::Rule, "preVisit", Method, a(1), nothing, Verified, "default: nothing (probe ProbeVisitOrder)").add(t);
     r(H::Rule, "postVisit", Method, a(1), nothing, Verified, "default: nothing (probe ProbeVisitOrder)").add(t);
     r(H::Rule, "visit", Method, a(1), rule_visit, Verified, "default: root.accept(this) (probe ProbeVisitOrder)").add(t);

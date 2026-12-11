@@ -335,6 +335,12 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   navigation (7), and PSI members not yet proven against the compiler (`calleeExpression` on
   some receivers, `KtElement.containingClass`, `Name.identifier`, `asName`, `isAncestor`,
   `primaryConstructorParameters`, `textOffset`, ...).
+- Differential gate (`tools/rulesrc/DIFFERENTIAL.md`): over 124788 real findings of the 28
+  admitted 2.x rules, greenlight reports 114959, none the real detekt does not. The 9829 it misses
+  are files it skips (syntax errors, a view not modelled) and the stop of `ViewModelContract`
+  (`x?.declarations.orEmpty()`: `orEmpty()` on a null of unknown static type). 1.x files with a
+  byte order mark, with `context(name: Type)` or with a backtick in a doc comment are not modelled
+  and skipped.
 - Admission does not type receivers: a member call on a value lowering cannot type (a property
   read, a call result) needs every row of that name and arity to be verified, so one unproven
   row of a common name refuses every rule calling it (`contains`, `toString` and `isEmpty` were
