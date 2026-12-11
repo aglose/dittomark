@@ -944,7 +944,17 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         }
         if !a.import.is_empty() {
             // What the run says of each rule, for the report's reasons.
-            let typed = engine.registry.typed();
+            // A check that reads the libraries outside the second pass (`UseKtx`'s
+            // `require-present`) needs them as much.
+            let mut typed = engine.registry.typed();
+            let mut at = engine.registry.kt.len();
+            for c in &engine.registry.checks {
+                let n = c.issues().len();
+                if c.reads_classpath() {
+                    typed[at..at + n].iter_mut().for_each(|t| *t = true);
+                }
+                at += n;
+            }
             let no_libraries = engine.cfg.classpath.is_empty() && engine.cfg.model.is_none();
             let status = |o: Origin, id: &str| {
                 use crate::baseline_import::RuleStatus;
