@@ -347,13 +347,15 @@ Parity options:
             run_options!(),
         ),
         "dump" => "\
-Usage: greenlight dump FILE [--leaves|--psi]
+Usage: greenlight dump FILE [--leaves|--psi|--psi-members [--api 1|2]]
 
 Print a Kotlin file's syntax tree.
 
 Options:
   --leaves               Print ktlint's leaves (white space and comments included) instead
   --psi                  Print the compiler's tree as ktlint walks it (every element and leaf)
+  --psi-members          Print the PSI view source rules see (elements and members), as
+                         tools/rulesrc/members-dump.sh prints the compiler's; --api 1: detekt 1.x's
 ",
         "parse-check" => "\
 Usage: greenlight parse-check PATH...
@@ -470,8 +472,10 @@ struct Args {
     detekt_yml: bool,
     /// `rules --source-subset`: the allow-list source rules are admitted against.
     source_subset: bool,
-    /// `dump --psi-members`: reserved for the PSI view's member dump (v0.3.0).
+    /// `dump --psi-members`: the PSI view's member dump (`tests/rulesrc/members`).
     psi_members: bool,
+    /// `dump --psi-members --api 1`: detekt 1.x's compiler (default 2).
+    psi_api: Option<String>,
     rest: Vec<String>,
 }
 
@@ -535,6 +539,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         detekt_yml: false,
         source_subset: false,
         psi_members: false,
+        psi_api: None,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -582,6 +587,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--not-running" => a.not_running = true,
             "--source-subset" => a.source_subset = true,
             "--psi-members" => a.psi_members = true,
+            "--api" => a.psi_api = Some(value()?),
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
             "--classpath" => a.classpath.push(PathBuf::from(value()?)),
@@ -1919,8 +1925,13 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     f.script = ws.script;
     let mut out = String::new();
     if a.psi_members {
-        // The PSI view's member dump (`tests/rulesrc/members/*.members`, detekt 2.x's compiler).
-        print!("{}", crate::rulesrc::psi::dump::psi_members(&f, crate::rulesrc::ApiGen::V2)?);
+        // The PSI view's member dump (`tests/rulesrc/members/*.members`; `--api 1`: detekt 1.x's compiler).
+        let gen = match a.psi_api.as_deref() {
+            None | Some("2") => crate::rulesrc::ApiGen::V2,
+            Some("1") => crate::rulesrc::ApiGen::V1,
+            Some(v) => return Err(format!("--api takes 1 or 2, not `{v}`")),
+        };
+        print!("{}", crate::rulesrc::psi::dump::psi_members(&f, gen)?);
         return Ok(0);
     }
     if a.psi {

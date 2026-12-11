@@ -119,12 +119,21 @@ impl PsiView {
     /// `has_errors()`: source rules skip it (greenlight's recovery differs from the compiler's).
     pub fn build(f: &KtFile, gen: ApiGen) -> PsiView {
         let utf16 = Utf16Map::new(f.src);
-        let errors = f.tree.kind.contains(&K::Error) || crate::rules::ktlint::compiler_rejects(f);
+        let errors = f.tree.kind.contains(&K::Error) || super::build::rejects(f, gen);
         if errors {
             return PsiView { gen: Some(gen), utf16, errors, ..PsiView::default() };
         }
-        let ast = psi_ast::build(f);
-        PsiView { gen: Some(gen), ast, utf16, errors, ..PsiView::default() }
+        match super::build::build(f, gen) {
+            Some(b) => PsiView { gen: Some(gen), ast: b.ast, types: b.types, classes: b.classes, k_of: b.k_of, of_k: b.of_k, utf16, errors },
+            // Not modelled for this compiler: skipped as a file with errors.
+            None => PsiView { gen: Some(gen), utf16, errors: true, ..PsiView::default() },
+        }
+    }
+
+    /// A view of the untyped tree (E0's): every element `PsiElement` of type `UNKNOWN`. For
+    /// tests of the walker over a bare tree.
+    pub fn untyped(f: &KtFile, gen: ApiGen) -> PsiView {
+        PsiView { gen: Some(gen), ast: psi_ast::build(f), utf16: Utf16Map::new(f.src), ..PsiView::default() }
     }
 
     pub fn len(&self) -> u32 {
@@ -155,8 +164,14 @@ impl PsiView {
         self.classes.get(n as usize).copied().unwrap_or(PsiClass::PSI_ELEMENT)
     }
 
+    /// Whether an element is a leaf (`LeafElement`: a token, white space or comment). An empty
+    /// composite (the `IMPORT_LIST` of a file without imports) is not one.
     pub fn is_leaf(&self, n: PsiId) -> bool {
-        self.has(n) && self.ast.is_leaf(n)
+        self.has(n)
+            && match self.types.get(n as usize) {
+                Some(t) if *t != ElementType::UNKNOWN => !t.info().composite,
+                _ => self.ast.is_leaf(n),
+            }
     }
 
     /// Whether `n` is an element of this view. Every navigation method returns `None` / empty
@@ -200,10 +215,19 @@ impl PsiView {
         self.has(n).then_some(n)
     }
 
-    /// `getChildren()`: composite children only (for Kotlin PSI: `KtElement` children; white
-    /// space, comments and tokens do not count). E0: none (P-psi).
-    pub fn children(&self, _n: PsiId) -> Vec<PsiId> {
-        Vec::new()
+    /// `getChildren()`: composite children only (`ASTDelegatePsiElement.getChildren`: white
+    /// space, comments and tokens do not count; a doc comment, a composite, does). `KtFile`'s
+    /// (`PsiFileImpl.getChildren`) are every child: use `all_children` for the file.
+    pub fn children(&self, n: PsiId) -> Vec<PsiId> {
+        match self.id(n) {
+            Some(n) => self.ast.children(n).filter(|&c| !self.is_leaf(c)).collect(),
+            None => Vec::new(),
+        }
+    }
+
+    /// The `n`-th element's type and class are known (the view was built typed).
+    pub fn is_typed(&self) -> bool {
+        !self.types.is_empty()
     }
 
     /// The element's text range in bytes of the file's source.
@@ -223,14 +247,15 @@ impl PsiView {
         &f.src[(s as usize).min(f.src.len())..(e as usize).min(f.src.len())]
     }
 
-    /// The node of greenlight's tree an element is, if it is one (not synthetic, not a leaf).
+    /// The node of greenlight's tree an element is, if it is one (not synthetic). Leaves have
+    /// none, but for a declaration's name identifier: its `Name` node.
     pub fn k_node(&self, n: PsiId) -> Option<u32> {
         self.k_of.get(n as usize).copied().filter(|&k| k != u32::MAX)
     }
 
-    /// The element a node of greenlight's tree is.
+    /// The element a node of greenlight's tree is (a `Name`: its `IDENTIFIER` leaf).
     pub fn of_k_node(&self, k: u32) -> Option<PsiId> {
-        self.of_k.get(k as usize).copied()
+        self.of_k.get(k as usize).copied().filter(|&n| n != u32::MAX)
     }
 
     /// The nearest node of greenlight's tree at or above an element: what `Raw::node` takes for

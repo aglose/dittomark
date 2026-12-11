@@ -62,6 +62,11 @@ pub struct PsiMember {
 /// The members. E0: none.
 pub static MEMBERS: &[PsiMember] = &[];
 
+/// The member lines of element `n` in `members-v1` (`MembersDump.kt`'s blocks, in its order:
+/// a later block's line replaces an earlier one of the same key; `None` removes it, for a key
+/// whose later block greenlight does not print).
+pub fn dump_lines(_cx: &FileCx<'_>, _n: PsiId, _fmt: &dyn Fn(&super::dump::Printed) -> String, _out: &mut std::collections::BTreeMap<String, Option<String>>) {}
+
 /// A member's value as a run-time value. `FqName`/`Name` become host values in P-psi; until then
 /// they are strings (no row returns them while `MEMBERS` is empty).
 pub fn to_value(cx: &FileCx<'_>, v: MemberValue) -> Value {

@@ -17,6 +17,7 @@
 
 #![allow(dead_code)]
 
+pub mod build;
 pub mod classes;
 pub mod dump;
 pub mod gen;

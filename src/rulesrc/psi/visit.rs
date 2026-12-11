@@ -25,7 +25,7 @@
 //! classes are typed. Hand classes (`PsiCommentImpl`, `LeafPsiElement`, `KDoc*`) get their
 //! `accept` from `gen-rust.py`'s hand table.
 
-use super::gen::{VISITORS_V1, VISITORS_V2};
+use super::gen::{OVERRIDABLE_V1, OVERRIDABLE_V2, REACHABLE_V1, REACHABLE_V2, VISITORS_V1, VISITORS_V2};
 use super::{PsiId, PsiView};
 use crate::rulesrc::allow::Gens;
 use crate::rulesrc::spec::ApiGen;
@@ -77,6 +77,30 @@ pub fn info(gen: ApiGen, m: VisitMethod) -> &'static VisitorInfo {
     &table(gen)[m.0 as usize]
 }
 
+/// Whether a rule can override `m`: `KtVisitorVoid` declares it with one parameter (or it is a
+/// `PsiElementVisitor` method). The others (`visitTypeElement`, 2.x
+/// `visitStringInterpolationPrefix`, ...) are `KtVisitor` methods that only the two-parameter
+/// defaults pass through, so no override runs there and `dispatch` goes to the default body.
+pub fn overridable(gen: ApiGen, m: VisitMethod) -> bool {
+    let t = match gen {
+        ApiGen::V1 => OVERRIDABLE_V1,
+        ApiGen::V2 => OVERRIDABLE_V2,
+    };
+    t.get(m.0 as usize).copied().unwrap_or(false)
+}
+
+/// Whether a virtual call of `m` (from `accept` or a default body, both two-argument calls)
+/// reaches a rule's override: `KtVisitorVoid` declares the `(T, Void)` bridge. Not so for the
+/// methods no rule can override, nor for 1.x `visitContextReceiverList` and `visitImportAlias`
+/// (declared, but their overrides never run from a walk: `walk/function_types/*.walk-1.23.8`).
+pub fn reachable(gen: ApiGen, m: VisitMethod) -> bool {
+    let t = match gen {
+        ApiGen::V1 => REACHABLE_V1,
+        ApiGen::V2 => REACHABLE_V2,
+    };
+    t.get(m.0 as usize).copied().unwrap_or(false)
+}
+
 /// A visitor method by name: what lowering resolves a rule's `override fun visitX` to. `None`
 /// refuses the rule (`RefusalKind::UnknownHook`).
 pub fn by_name(gen: ApiGen, name: &str) -> Option<VisitMethod> {
@@ -110,12 +134,20 @@ pub fn accept_method(view: &PsiView, gen: ApiGen, node: PsiId) -> VisitMethod {
 /// `node.accept(visitor)`.
 pub fn accept(view: &PsiView, gen: ApiGen, node: PsiId, host: &mut dyn VisitorHost) -> Res<()> {
     host.tick()?;
-    dispatch(view, gen, accept_method(view, gen, node), node, host)
+    dispatch(view, gen, accept_method(view, gen, node), node, host)?;
+    // 2.x `KtContextReceiverList.accept` is `visitContextParameterList(this, d) ?:
+    // visitContextReceiverList(this, d)` (bytecode); a `KtVisitorVoid` returns null, so both run.
+    if gen == ApiGen::V2 && view.class(node).name() == "KtContextReceiverList" {
+        if let Some(m) = by_name(gen, "visitContextReceiverList") {
+            dispatch(view, gen, m, node, host)?;
+        }
+    }
+    Ok(())
 }
 
 /// A virtual call of visitor method `m`: the override, or the default body.
 pub fn dispatch(view: &PsiView, gen: ApiGen, m: VisitMethod, node: PsiId, host: &mut dyn VisitorHost) -> Res<()> {
-    if host.call_override(m, node)? {
+    if reachable(gen, m) && host.call_override(m, node)? {
         return Ok(());
     }
     default_visit(view, gen, m, node, host)
@@ -190,7 +222,7 @@ mod tests {
         let src = b"fun f() = g(1)\n";
         ws.parse(src);
         let f = KtFile::new("F.kt", src, &ws.lexed, &ws.tree);
-        let v = PsiView::build(&f, ApiGen::V2);
+        let v = PsiView::untyped(&f, ApiGen::V2);
         let mut c = Count { visits: 0, prune_root: false };
         assert!(accept(&v, ApiGen::V2, v.root(), &mut c).is_ok());
         assert_eq!(c.visits, v.len());
