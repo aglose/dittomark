@@ -1,4 +1,4 @@
-package check
+package check.src
 
 class Outer {
     inner class InnerOne

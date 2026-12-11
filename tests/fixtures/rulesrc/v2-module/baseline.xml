@@ -42,6 +42,7 @@
     <ID>SignatureVariety:Main.kt:fun topLevel</ID>
     <ID>SignatureVariety:Many.kt:HiddenOne$SigInHidden</ID>
     <ID>SignatureVariety:Many.kt:HiddenOne.SigInHidden$SigInHidden</ID>
+    <ID>TooManyFunctions:Few.kt:.Few.kt</ID>
     <ID>TooManyFunctions:Main.kt:com.example.Main.kt</ID>
     <ID>TooManyFunctions:Many.kt:com.example.Many.kt</ID>
   </CurrentIssues>

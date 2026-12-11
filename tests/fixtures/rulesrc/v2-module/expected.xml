@@ -52,7 +52,8 @@
 	<error line="26" column="13" severity="error" message="fun inDeeper in Deeper" source="detekt.PrunedWalk" />
 </file>
 <file name="src/other/Few.kt">
+	<error line="1" column="1" severity="error" message="4 functions (limit 3), the first is a." source="detekt.TooManyFunctions" />
 	<error line="1" column="1" severity="error" message="label=project names=x|y|z flag=true size=7 file=Few.kt" source="detekt.OptionReader" />
-	<error line="5" column="10" severity="error" message="secret at offset 1 of 8." source="detekt.OffsetReport" />
+	<error line="12" column="10" severity="error" message="secret at offset 1 of 8." source="detekt.OffsetReport" />
 </file>
 </checkstyle>
