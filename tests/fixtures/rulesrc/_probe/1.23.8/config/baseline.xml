@@ -9,6 +9,20 @@
     <ID>CfgAliases:Classes.kt$SuppressedByDefaultAlias</ID>
     <ID>CfgAliases:Classes.kt$SuppressedBySetAndId</ID>
     <ID>CfgAliases:Excluded.kt$InExcludedFile</ID>
+    <ID>CfgAutoCorrect:Classes.kt$Annotated</ID>
+    <ID>CfgAutoCorrect:Classes.kt$CfgSkip</ID>
+    <ID>CfgAutoCorrect:Classes.kt$Plain</ID>
+    <ID>CfgAutoCorrect:Classes.kt$SuppressedByAlias</ID>
+    <ID>CfgAutoCorrect:Classes.kt$SuppressedByDefaultAlias</ID>
+    <ID>CfgAutoCorrect:Classes.kt$SuppressedBySetAndId</ID>
+    <ID>CfgAutoCorrect:Excluded.kt$InExcludedFile</ID>
+    <ID>CfgAutoCorrectFromSet:Classes.kt$Annotated</ID>
+    <ID>CfgAutoCorrectFromSet:Classes.kt$CfgSkip</ID>
+    <ID>CfgAutoCorrectFromSet:Classes.kt$Plain</ID>
+    <ID>CfgAutoCorrectFromSet:Classes.kt$SuppressedByAlias</ID>
+    <ID>CfgAutoCorrectFromSet:Classes.kt$SuppressedByDefaultAlias</ID>
+    <ID>CfgAutoCorrectFromSet:Classes.kt$SuppressedBySetAndId</ID>
+    <ID>CfgAutoCorrectFromSet:Excluded.kt$InExcludedFile</ID>
     <ID>CfgClassReporter:Classes.kt$Annotated</ID>
     <ID>CfgClassReporter:Classes.kt$CfgSkip</ID>
     <ID>CfgClassReporter:Classes.kt$Plain</ID>

@@ -16,7 +16,8 @@
 //! - `Entity.from(e, offset)`: at `e`'s PSI text range start (comments and KDoc bound to it
 //!   included) plus `offset`; `Entity.atName(d)` = `from(d.nameIdentifier ?: d, d)`;
 //!   `Entity.from(e, sigElement)`; `Entity.atPackageOrFirstDecl(file)`;
-//! - `autoCorrect` is false (autocorrect is refused); `ruleName` (2.x) and `issue` (1.x) are
+//! - `autoCorrect` is false (`AutoCorrectable` is refused; detekt runs without its autocorrect
+//!   flag: config probe `CfgAutoCorrect`); `ruleName` (2.x) and `issue` (1.x) are
 //!   evaluated, never inferred;
 //! - `Config` reads `ConfigNode`; `config(default)` delegates read the property's name as the key,
 //!   once per instance; 1.x lists also from a comma-separated string;
