@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ProbeBundledOption:FileB.kt:com.example.probe.FileB.kt</ID>
+    <ID>ProbeEntities:FileA.kt:Outer</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$// Leading line comment on prop val prop: String = "hello"</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$Companion</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$Outer</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$fun method: Int</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$helperCall(x) { it + 1 }</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$method</ID>
+    <ID>ProbeEntities:FileA.kt:Outer$prop</ID>
+    <ID>ProbeEntities:FileA.kt:WithNamedCompanion$NamedComp</ID>
+    <ID>ProbeEntities:FileA.kt:WithNamedCompanion.NamedComp$NamedComp</ID>
+    <ID>ProbeOptions:FileB.kt:com.example.probe.FileB.kt</ID>
+    <ID>ProbePrune:FileA.kt:Kept</ID>
+    <ID>ProbePrune:FileA.kt:Kept$fun shouldVisit: Int</ID>
+    <ID>ProbeStateful:FileA.kt:com.example.probe.FileA.kt</ID>
+    <ID>ProbeStateful:FileB.kt:com.example.probe.FileB.kt</ID>
+    <ID>ProbeVisitOrder:FileA.kt:com.example.probe.FileA.kt</ID>
+    <ID>ProbeVisitOrder:FileB.kt:com.example.probe.FileB.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>
