@@ -19,8 +19,13 @@ loaded, lowered to the IR and admitted or refused whole by P-lower. Two partitio
 
 Each rule is counted once, by its first blocking construct (in the order admission walks the
 graph: constructor, then the visitor overrides). A rule refused for `typed` may have other
-blockers too. Helper code in another module of the same repository (appKODE's `shared/`) is not
-lowered into the rule's module: a name imported from it is `unknown-class` / `unknown-member`.
+blockers too. Helper code in another module of the same repository is lowered into the rule's
+module (`docs/RULESRC.md` section 15): a listed module that provides no rule set, and a module
+the rule module's build script depends on inside the checked root. The corpus keeps the rule
+modules only, not the modules their build scripts depend on (VKCOM's `rules/detekt` names
+`project(":common")`, which is not in it), so only the first applies here: appKODE's `shared/`,
+listed beside `detekt1/` and `detekt2/`. A name imported from another rule module, or from a
+module that is not there, is still `unknown-class` / `unknown-member`.
 
 Regenerate (add `GL_PARTITION_LIST=1` for every refusal, one per line):
 
@@ -29,24 +34,24 @@ GL_CORPUS=~/scratch/detekt-custom-corpus GL_PARTITION_OUT=tools/rulesrc/CORPUS-P
   cargo test --test rulesrc_admit corpus_partition -- --ignored
 ```
 
-then restore this header. Run on 2026-12-11 (v0.3.0, after receiver typing, rows, helper modules and the differential fixes).
+then restore this header. Run on 2026-12-11 (v0.3.0, after E4: run-time safety gate, `analyze` and extension-overload refusals narrowed, the getOrNull, TextRange.contains and while-condition rows).
 
 ## With the table as it stands on this branch
 
-46 repos, 50 modules, 325 rules: **167 admitted (51.4%)**, 158 refused.
+46 repos, 50 modules, 325 rules: **170 admitted (52.3%)**, 155 refused.
 
 Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| typed | 87 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
-| unknown-member | 39 | DataDog__dd-sdk-android: `alias` (unknown-member:alias) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/AbstractTypedRule.kt:44:37 via PackageNameVisibility() > AbstractTypedRule() > visitImportDirective |
+| typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
+| unknown-member | 53 | DataDog__dd-sdk-android: `alias` (unknown-member:alias) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/AbstractTypedRule.kt:44:37 via PackageNameVisibility() > AbstractTypedRule() > visitImportDirective |
 | comment-navigation | 8 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
 | io-env | 3 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
+| nested-visitor | 3 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/rules/LoopWithoutYieldRule.kt:167:26 via visitForExpression > checkLoop > checksIsActive |
 | psi-mutation | 3 | oss-review-toolkit__ort: `AutoCorrectable` (psi-mutation) at detekt-rules/src/main/kotlin/OrtImportOrder.kt:46:79 |
 | syntax | 3 | ProtonVPN__android-app: `*INJECT_SCOPE_ANNOTATIONS` (syntax:spread argument) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:49:44 |
-| nested-visitor | 2 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/utils/SharedMutableStateHeuristic.kt:37:13 via visitNamedFunction > reportIssues > findSharedMutableAccessIssues |
 | reflection | 2 | airbnb__viaduct: `member::class` (reflection) at build-logic/common/src/main/kotlin/detekt/ApiAnnotationConflictRule.kt:41:67 via visitClassOrObject > reportConflict |
 | try-catch | 2 | Ivy-Apps__detekt-explicit: `try { … }` (try-catch) at src/main/kotlin/com/github/ivy/explicit/util/Message.kt:17:26 via visitNamedFunction > failureMessage > functionSignature |
 | unknown-hook | 2 | DataDog__dd-sdk-android: `override fun visitResolvedFunctionCall` (unknown-hook:visitResolvedFunctionCall) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/UnsafeThirdPartyFunctionCall.kt:86:18 |
@@ -57,20 +62,20 @@ Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 87 |
+| `typed` | 69 |
+| `unknown-member:annotationEntries` | 18 |
 | `comment-navigation` | 8 |
 | `provider` | 5 |
 | `io-env` | 3 |
+| `nested-visitor` | 3 |
 | `psi-mutation` | 3 |
 | `unknown-member:path` | 3 |
-| `nested-visitor` | 2 |
 | `reflection` | 2 |
 | `syntax:inner class` | 2 |
 | `try-catch` | 2 |
 | `unknown-hook:visitResolvedFunctionCall` | 2 |
+| `unknown-member:body` | 2 |
 | `unknown-member:chars` | 2 |
-| `unknown-member:condition` | 2 |
-| `unknown-member:getOrNull` | 2 |
 | `unknown-member:isOverride` | 2 |
 | `unknown-member:nameAsSafeName` | 2 |
 | `unknown-member:renderName` | 2 |
@@ -87,16 +92,16 @@ Top refusal reasons (kind with its detail):
 | `unknown-member:alias` | 1 |
 | `unknown-member:argumentIndex` | 1 |
 | `unknown-member:arguments` | 1 |
-| `unknown-member:body` | 1 |
 | `unknown-member:config` | 1 |
 | `unknown-member:containingNonLocalDeclaration` | 1 |
-| `unknown-member:contains` | 1 |
 | `unknown-member:empty` | 1 |
 | `unknown-member:expression` | 1 |
 | `unknown-member:functions` | 1 |
 | `unknown-member:getOwner` | 1 |
 | `unknown-member:getValueArgumentsInParentheses` | 1 |
 | `unknown-member:identifierName` | 1 |
+| `unknown-member:isInline` | 1 |
+| `unknown-member:typeArgumentList` | 1 |
 
 By repo:
 
@@ -121,7 +126,7 @@ By repo:
 | VKCOM__vkompose | 1 | 2 | 0 |
 | airbnb__viaduct | 1 | 4 | 1 |
 | airwallex__airwallex-payment-android | 1 | 1 | 1 |
-| anthropics__anthropic-sdk-java | 1 | 20 | 10 |
+| anthropics__anthropic-sdk-java | 1 | 20 | 11 |
 | appKODE__detekt-rules-compose | 3 | 34 | 0 |
 | aws__aws-toolkit-jetbrains | 1 | 4 | 3 |
 | bitwarden__android | 1 | 1 | 1 |
@@ -139,10 +144,10 @@ By repo:
 | kakao__prevue | 1 | 12 | 2 |
 | livekit__client-sdk-android | 1 | 1 | 1 |
 | mapbox__mapbox-search-android | 1 | 1 | 1 |
-| mozilla-firefox__firefox | 2 | 13 | 9 |
+| mozilla-firefox__firefox | 2 | 13 | 10 |
 | oss-review-toolkit__ort | 1 | 4 | 0 |
 | proto-at-block__bitkey | 1 | 6 | 6 |
-| santimattius__structured-coroutines | 1 | 41 | 37 |
+| santimattius__structured-coroutines | 1 | 41 | 38 |
 | tangem__tangem-app-android | 1 | 1 | 1 |
 | torlando-tech__columba | 1 | 12 | 7 |
 | typesafegithub__github-workflows-kt | 1 | 1 | 1 |
@@ -157,11 +162,11 @@ Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| typed | 87 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
+| typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
+| nested-visitor | 21 | appKODE__detekt-rules-compose: `object : visitor` (nested-visitor) at shared/src/main/kotlin/ru/kode/detekt/rule/compose/shared/analyzer/ConditionCouldBeLiftedAnalyzer.kt:71:7 via visitNamedFunction > analyze |
 | comment-navigation | 9 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | io-env | 5 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
-| nested-visitor | 3 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/rules/LoopWithoutYieldRule.kt:167:26 via visitForExpression > checkLoop > checksIsActive |
 | reflection | 3 | airbnb__viaduct: `this::class` (reflection) at build-logic/common/src/main/kotlin/detekt/ApiStabilityAnnotationRequiredRule.kt:188:93 via visitDeclaration > renderName |
 | syntax | 3 | ProtonVPN__android-app: `*INJECT_SCOPE_ANNOTATIONS` (syntax:spread argument) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:49:44 |
 | try-catch | 3 | Ivy-Apps__detekt-explicit: `try { … }` (try-catch) at src/main/kotlin/com/github/ivy/explicit/util/Message.kt:17:26 via visitClass > failureMessage > functionSignature |
@@ -176,11 +181,11 @@ Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 87 |
+| `typed` | 69 |
+| `nested-visitor` | 21 |
 | `comment-navigation` | 9 |
 | `io-env` | 5 |
 | `provider` | 5 |
-| `nested-visitor` | 3 |
 | `reflection` | 3 |
 | `try-catch` | 3 |
 | `psi-mutation` | 2 |

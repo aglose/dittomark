@@ -115,6 +115,8 @@ by a detekt baseline entry; the unmatched entries are the missed findings.
   - `santimattius` `RedundantLaunchInCoroutineScope` stops on `TextRange.contains(Int)`.
 
 None of this is a blocker; the first two stops are worth a row each (`docs/KNOWN-GAPS.md`).
+The last three rows are proven since (`docs/RULESRC.md` section 16): `CharSequence.getOrNull`,
+`TextRange.contains` (both forms) and `KtWhileExpressionBase.condition`.
 
 ## EXTRA findings
 
@@ -161,9 +163,10 @@ other modifiers; a `$$` literal template entry is cut differently and stays unmo
   from the corpus and Element X with the constructs concerned): 4,392 equal, 114 unmodelled, 176
   with compiler errors, **0 different** (before the fence port: 4,184 / 322 / 176 / 0).
 - Fixtures `tests/fixtures/rulesrc/walk/v1_kdoc_accessors` and `v1_kdoc_fences` with goldens made by
-  `psi-walk.sh` and `members-dump.sh` on 1.23.8. (`v1_kdoc_fences` has 1.x goldens only: greenlight's
-  2.x view does not model a code line without a leading asterisk inside a block, which the 2.x
-  compiler accepts; a 2.x gap that skips the file.)
+  `psi-walk.sh` and `members-dump.sh` on 1.23.8. (`v1_kdoc_fences` had 1.x goldens only: greenlight's
+  2.x view did not model a line of a code span without a leading asterisk, which the 2.x lexer
+  makes `BAD_CHARACTER` leaves of the section and the 2.x compiler accepts. v0.3.0 models them
+  (`psi/doc.rs`), proven by the case's 2.x walk golden `v1_kdoc_fences.walk`.)
 
 ### Files the 1.x view skips (`v1_skips_in_a_tree`, files skipped by 1.x only)
 

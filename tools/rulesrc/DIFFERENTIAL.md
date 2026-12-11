@@ -206,7 +206,8 @@ string with a `$`, the BOM and context-parameter files above, files ktlint's com
 anthropic-sdk-java's `TestClassMustBeInternal` (1215, the same design stop as above), `String.getOrNull`
 in mozilla's `ClassAcronymCasing` (32), `TextRange.contains` in structured-coroutines'
 `RedundantLaunchInCoroutineScope` (2), `KtWhileExpression.condition` in columba's
-`StateFlowPollingLoop` (1): rows not proven yet, so the rule stops.
+`StateFlowPollingLoop` (1): rows not proven yet, so the rule stops. (Proven since, with oracle
+evidence: `docs/RULESRC.md` section 16.)
 
 ## 7. Caveats
 

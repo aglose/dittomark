@@ -269,13 +269,16 @@ evaluator's `List` / `IntRange`), and detekt classes the module extends are not 
 static-dispatch check (`Rows::has_member`) uses the same overlap, so a static class wider than
 Kotlin's never hides a member. `super.f()` reaches the superclass's member only (not the
 overrides of sibling subclasses). Evaluation still dispatches on the run-time class; a member
-with no row there is an `Unsupported` stop.
+with no row there is an `Unsupported` stop, and so is a row it finds that is not `Verified`
+(section 16): a class inferred too narrowly can never run an unproven row.
 
 ## 6. Runtime stops
 
 `StopKind::Exception(name)` (what the JVM would throw: detekt fails the run there),
 `Budget(Steps | Depth | Size)` (`BUDGETS`: 50M steps, depth 512, size 10M per rule per file),
-`Unsupported` (a member with no row on the value's run-time class; a PSI mutation). On a stop
+`Unsupported` (a member with no row on the value's run-time class; a row reached at run time
+that is not `Verified`; a language construct whose `LANGUAGE` row is not `Verified`; a PSI
+mutation). On a stop
 the file's findings of that rule are discarded, the stop is recorded,
 and `drop_stopped` removes every finding of the rule from the whole run. The CLI warns once per
 rule (the stop of the smallest file path). With `require-rule-sources = true` a stop exits 2
@@ -615,3 +618,61 @@ valid), so a name imported from a helper resolves like one of the module's:
 - Tests: `tests/rulesrc.rs` case `helper-module` (oracle goldens, the helper compiled with the
   rules for the oracle: `helpers = shared` in `case.txt`), the shadowing and outside-the-root
   probes, `tests/rule_sources.rs` (`rules --sources`, `init`), `lang/ok-helper-module-beside-the-rules`.
+
+## 16. Run-time safety, `analyze`, extension overloads (v0.3.0, E4)
+
+- **Only proven code runs** (`eval.rs`). Admission narrows by the receiver class lowering
+  infers, but evaluation dispatches on the run-time class; if the two ever disagreed, a row
+  admission never checked could run. So `Interp::call_row` (every row call: members,
+  properties, top-level functions, constructors, constants, operators) stops `Unsupported` on
+  a row that is `Unverified` ("`Owner.name` is not verified (pending)") or `Refused`, and
+  `Interp::eval` stops on an expression whose construct (`admit::construct_of`: the IR
+  variants and call kinds that map to one `LANGUAGE` row, `admit::CONSTRUCTS`) is not
+  `Verified` (`admit::construct_verified`). Unit tests: `eval_tests` (`pendingThing`),
+  `admit` (`every_construct_the_evaluator_checks_has_its_language_row`).
+- **Every `LANGUAGE` row is `Verified`.** The rows that were pending are run by
+  `tests/rulesrc/conformance/lang/declarations.kt` (package, import aliases and a star import,
+  members imported from an object and a companion, abstract and sealed classes, a nested class,
+  top-level functions and properties, `const val`, extension functions and properties, member
+  extensions, lambdas with a receiver, class literals, templates, raw strings and escapes, infix
+  calls; output from `kotlinc` 2.2, `gen.sh`), and `throw` by `stops.kt`, now lowered whole
+  (`lang_conformance.rs` adds a test constructor row for its `IllegalStateException("boom")`, as
+  it does `println`; the global table still has no exception constructor, so no rule reaches a
+  `throw` with a value). `by config` is the detekt row `config`. A nested object read as
+  `Outer.Obj` is refused at lowering (`unknown-member`).
+- **`analyze`** (`lower.rs` `typed_name`): the Analysis API's `analyze(element) { … }` is refused
+  `typed` unless the module declares an `analyze` of its own and the file imports no `analyze`
+  from outside the module nor star-imports `org.jetbrains.kotlin.analysis.*`; then the name
+  resolves as any other (appKODE's `analyzer.analyze(function)` on a project class), and one
+  that reaches nothing of the project is still `typed` (`admit::known_refusal`).
+- **Extension overloads on a proven receiver class** (`lower.rs` `order_exts`). Two project
+  extensions of one name on related receiver types (`KtModifierListOwner.hasAnnotationNamed`,
+  `KtTypeReference.hasAnnotationNamed`) were `static-dispatch` wherever they met. Where the
+  receiver's static class is a PSI or project class lowering proves, a candidate on a class no
+  subclass of it can be is dropped (neither Kotlin nor the evaluator can pick it); the rest must
+  be supertypes of it, on non-null receivers, in a chain, and none on an unresolved type: then
+  Kotlin picks the most specific and the evaluator, trying the most specific first on a value
+  that is an instance of every one, picks the same. Anything else stays `static-dispatch`.
+- **A member extension of an implicit receiver of unknown class** (`with(obj) { x.f() }`, `apply`
+  and `run` lambdas, whose receiver lowering does not type) beats a top-level extension and the
+  library members Kotlin would otherwise reach; lowering took `x.f()` / `x.p` for those. Where
+  such a receiver is in scope and some project class declares a member extension of the name,
+  the call or read is `static-dispatch` (found by `declarations.kt`: `with(Exts) { 6.twice() }`
+  lowered to a library member of `Int` and stopped at run time).
+- **Rows** (oracle evidence): `CharSequence.getOrNull(Int)` (`strings.kt` conformance, UTF-16
+  units), `TextRange.contains(Int)` (`start <= offset < end`) and `contains(TextRange)` (the
+  member dump's `textRange.contains` / `textRange.containsRange` on every element),
+  `KtWhileExpressionBase.condition` (member dump `condition` on `while` and `do-while`); member
+  goldens regenerated with `members-dump.sh`, additions only.
+- **2.x KDoc**: a line of a code span without a leading asterisk lexes to `BAD_CHARACTER` tokens
+  (line breaks included) that the compiler keeps as leaves of the `KDOC_SECTION` and accepts;
+  the 2.x view now models them instead of skipping the file (`psi/doc.rs`; 2.x walk golden
+  `walk/v1_kdoc_fences/v1_kdoc_fences.walk`). 1.x still skips such a file.
+- **appKODE after E4.** `analyze` and `hasAnnotationNamed` no longer block its 18 shared-helper
+  rules (the 16 marked `@RequiresTypeResolution` / `RequiresAnalysisApi` stay `typed`). The next blocker on
+  this branch is the row `KtNullableType.annotationEntries` (`ComposePsiPredicates.kt:51`,
+  `isComposableSlot`). Adding it would admit nothing: behind it, admission walks the call graph
+  by name and arity, so `analyzer.analyze(function)` reaches every project `analyze(1)`,
+  including `ConditionCouldBeLiftedAnalyzer.analyze`, whose `object : KtTreeVisitorVoid()` is
+  `nested-visitor` (the language-only partition: 21 rules). Narrowing that walk to the
+  receiver's proven class, and the nested visitor itself, are left for a later round.
