@@ -344,13 +344,27 @@ impl LintCheck for Check {
         }
 
         let gradle = !p.modules.is_empty();
-        let resolve_min = |file: u32| -> Option<u32> {
+        // A module's minSdkVersion (`Project.minSdkVersions`); `None` where the build does not say.
+        let module_min = |m: u32| -> Option<u32> {
             let min = if gradle {
-                p.module_info(file).and_then(|m| m.min_sdk).or_else(|| p.min_sdk_known.then_some(p.min_sdk))?
+                p.module_info.get(m as usize).and_then(|mi| mi.min_sdk).or_else(|| p.min_sdk_known.then_some(p.min_sdk))?
             } else {
                 p.min_sdk
             };
             Some(min.max(1))
+        };
+        let resolve_min = |file: u32| -> Option<u32> { module_min(p.module(file)) };
+        // `filterIncident`: what the detector found in a module is reported by the project lint
+        // runs on (the "main project": the module itself, or one that checks it as a dependency
+        // with `checkDependencies`) unless that project's minSdkVersion is already the API's
+        // level, or it desugars the API (`desugared`). The answer is the minSdkVersion of the
+        // first main project that reports it, for the message; `None` when none does. A main
+        // project whose minSdkVersion is not known reports nothing.
+        let reported_by = |file: u32, since: u32, desugared: &mut dyn FnMut(u32) -> bool| -> Option<u32> {
+            p.main_modules(file).into_iter().find_map(|main| {
+                let main_min = module_min(main)?;
+                (since > main_min && !desugared(main)).then_some(main_min)
+            })
         };
 
         let unused_attrs = p.own(UNUSED_ATTR_FACT);
@@ -366,11 +380,12 @@ impl LintCheck for Check {
                 if since <= effective_min {
                     continue;
                 }
+                let Some(main_min) = reported_by(fact.file, since, &mut |_| false) else { continue };
                 let local = p.str(fact.a);
                 out.report(
                     &UNUSED_ATTRIBUTE,
                     fact,
-                    format!("Attribute `{local}` is only used in API level {since} and higher (current min is {effective_min})"),
+                    format!("Attribute `{local}` is only used in API level {since} and higher (current min is {})", effective_min.max(main_min)),
                 );
             }
         }
@@ -393,8 +408,12 @@ impl LintCheck for Check {
                 if since <= effective_min {
                     continue;
                 }
+                let Some(main_min) = reported_by(fact.file, since, &mut |_| false) else { continue };
                 let target = p.str(fact.a);
-                out.report(&INLINED_API, fact, format!("Field requires API level {since} (current min is {min_sdk}): `{target}`"));
+                // "current min": what is known where the field is used (`KEY_MIN_API`: the
+                // module's minSdkVersion, the version checks and `@RequiresApi` around it), or
+                // the main project's minSdkVersion if that is higher.
+                out.report(&INLINED_API, fact, format!("Field requires API level {since} (current min is {}): `{target}`", effective_min.max(main_min)));
             }
         }
 
@@ -403,16 +422,10 @@ impl LintCheck for Check {
         if new_api_facts.is_empty() && nio_findings.is_empty() {
             return;
         }
-        let mut nio_desugaring_cache: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
-        let mut core_desugaring_cache: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
-        let mut is_nio_desugared = |file: u32| -> bool {
-            let m = p.module(file);
-            *nio_desugaring_cache.entry(m).or_insert_with(|| module_has_nio_desugaring(p, m))
-        };
-        let mut is_core_desugared = |file: u32| -> bool {
-            let m = p.module(file);
-            *core_desugaring_cache.entry(m).or_insert_with(|| module_has_core_lib_desugaring(p, m))
-        };
+        let nio_desugaring_cache: std::cell::RefCell<std::collections::HashMap<u32, bool>> = Default::default();
+        let core_desugaring_cache: std::cell::RefCell<std::collections::HashMap<u32, bool>> = Default::default();
+        let is_nio_desugared = |m: u32| -> bool { *nio_desugaring_cache.borrow_mut().entry(m).or_insert_with(|| module_has_nio_desugaring(p, m)) };
+        let is_core_desugared = |m: u32| -> bool { *core_desugaring_cache.borrow_mut().entry(m).or_insert_with(|| module_has_core_lib_desugaring(p, m)) };
         if out.is_enabled(&NEW_API) {
             for fact in new_api_facts {
                 if gradle && p.in_test_sources(fact.file) {
@@ -432,13 +445,14 @@ impl LintCheck for Check {
                 }
                 let owner = p.str(fact.b);
                 let target = p.str(fact.a);
-                if owner.starts_with("java.nio.") && is_nio_desugared(fact.file) {
+                // Core library desugaring, of the module itself (the detector asks its own
+                // project) or of the main project (`filterIncident` asks that one).
+                let mut desugared = |m: u32| owner.starts_with("java.nio.") && is_nio_desugared(m) || is_core_lib_desugared_api(owner) && is_core_desugared(m);
+                if desugared(p.module(fact.file)) {
                     continue;
                 }
-                if is_core_lib_desugared_api(owner) && is_core_desugared(fact.file) {
-                    continue;
-                }
-                out.report(&NEW_API, fact, format!("Call requires API level {since} (current min is {min_sdk}): `{target}`"));
+                let Some(main_min) = reported_by(fact.file, since, &mut desugared) else { continue };
+                out.report(&NEW_API, fact, format!("Call requires API level {since} (current min is {}): `{target}`", effective_min.max(main_min)));
             }
         }
         if out.is_enabled(&NIO_DESUGARING) {
@@ -446,7 +460,7 @@ impl LintCheck for Check {
                 if gradle && p.in_test_sources(fact.file) {
                     continue;
                 }
-                if !is_nio_desugared(fact.file) {
+                if !is_nio_desugared(p.module(fact.file)) {
                     continue;
                 }
                 let Some(min) = resolve_min(fact.file) else { continue };
@@ -1651,14 +1665,136 @@ fn parse_target_api_attr(raw: &str) -> Option<u32> {
     api_by_preview_name(s).and_then(|v| u32::try_from(v).ok())
 }
 
-/// Whether `block_or_expr` unconditionally exits (ends in `return` or `throw`).
+/// `UExpression.isUnconditionalReturn`: a `return` or `throw`, a block that ends in one, an `if`
+/// whose branches both do, a `when` whose every case does, and a call of Kotlin's `error(…)` or
+/// `TODO(…)`.
 fn unconditionally_exits(f: &KtFile, node: u32) -> bool {
-    match f.tree.k(node) {
+    let tree = f.tree;
+    match tree.k(node) {
         K::Return | K::Throw => true,
-        K::Block => f.tree.last_child(node).is_some_and(|last| unconditionally_exits(f, last)),
-        K::Then | K::Else => f.tree.first_child(node).is_some_and(|c| unconditionally_exits(f, c)),
+        K::Block => tree.last_child(node).is_some_and(|last| unconditionally_exits(f, last)),
+        K::Then | K::Else | K::Parenthesized => tree.first_child(node).is_some_and(|c| unconditionally_exits(f, c)),
+        K::If => match (tree.child(node, K::Then), tree.child(node, K::Else)) {
+            (Some(t), Some(e)) => unconditionally_exits(f, t) && unconditionally_exits(f, e),
+            _ => false,
+        },
+        K::When => tree.children(node).filter(|&e| tree.k(e) == K::WhenEntry).all(|e| when_entry_body(f, e).is_some_and(|b| unconditionally_exits(f, b))),
+        K::Call => matches!(callee_name(f, node), Some(b"error" | b"TODO")),
         _ => false,
     }
+}
+
+/// The expression a `when` entry runs: what follows its conditions.
+fn when_entry_body(f: &KtFile, entry: u32) -> Option<u32> {
+    f.tree.last_child(entry).filter(|&b| !matches!(f.tree.k(b), K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern | K::WhenGuard))
+}
+
+/// `VersionChecks.findPrecedingVersionCheckExitConstraints`: narrows `env` by every version check
+/// before `node` that leaves when it fails (`if (SDK_INT < 26) return`, an `if` whose `else`
+/// leaves, a `when` whose failing cases leave). lint walks up through every expression around
+/// `node` (out of lambdas, local functions and local classes too, to the outermost function or
+/// property) and, at each, looks at every `if` and `when` that ends before `node`, however deep
+/// (`VersionCheckWithExitFinder`). `Err` when one of them cannot be decided.
+fn preceding_exits(cx: &mut Cx, node: u32, env: &mut C) -> Result<(), ()> {
+    let f = cx.f;
+    let tree = f.tree;
+    // The outermost function, accessor, initializer or property around `node`.
+    let mut top = None;
+    let mut cur = tree.parent_of(node);
+    while let Some(p) = cur {
+        if matches!(tree.k(p), K::Fun | K::PropertyAccessor | K::SecondaryConstructor | K::ClassInitializer | K::Property | K::ScriptInitializer) {
+            top = Some(p);
+        }
+        cur = tree.parent_of(p);
+    }
+    let Some(top) = top else { return Ok(()) };
+    let mut before: Vec<u32> = Vec::new();
+    let mut child = node;
+    let mut cur = tree.parent_of(node);
+    while let Some(p) = cur {
+        let mut earlier: Vec<u32> = tree.children(p).take_while(|&s| s != child).collect();
+        earlier.reverse();
+        // Depth first, in source order: every `if` and `when` of what comes before.
+        while let Some(n) = earlier.pop() {
+            if matches!(tree.k(n), K::If | K::When) {
+                before.push(n);
+            }
+            let at = earlier.len();
+            earlier.extend(tree.children(n));
+            earlier[at..].reverse();
+        }
+        if p == top {
+            break;
+        }
+        child = p;
+        cur = tree.parent_of(p);
+    }
+    let mut narrow = |c: C| {
+        if c.sdk == 0 && !c.is_empty() {
+            *env = env.and(&c);
+        }
+    };
+    for n in before {
+        if tree.k(n) == K::If {
+            let Some(cond) = tree.child(n, K::Condition).and_then(|c| tree.first_child(c)) else { continue };
+            let leaves = |branch: K| tree.child(n, branch).is_some_and(|b| unconditionally_exits(f, b));
+            let (then_leaves, else_leaves) = (leaves(K::Then), leaves(K::Else));
+            if !then_leaves && !else_leaves {
+                continue;
+            }
+            let Some(c) = cx.constraint(cond, None, 0)? else { continue };
+            if then_leaves && c.neg {
+                narrow(c.not());
+            }
+            if else_leaves {
+                narrow(c);
+            }
+            continue;
+        }
+        // `visitSwitchExpression`: what is known after the `when`, from the cases that leave.
+        let entries: Vec<u32> = tree.children(n).filter(|&x| tree.k(x) == K::WhenEntry).collect();
+        if !entries.iter().any(|&e| when_entry_body(f, e).is_some_and(|b| unconditionally_exits(f, b))) {
+            continue;
+        }
+        let subject = tree.children(n).find(|&x| tree.k(x) != K::WhenEntry);
+        if subject.is_some_and(|s| tree.k(s) == K::Property) {
+            return Err(());
+        }
+        let levels = match subject {
+            Some(s) => {
+                if cx.sdk_lookup(s, 0)? != Sdk::Yes {
+                    continue;
+                }
+                true
+            }
+            None => false,
+        };
+        let (mut fallthrough, mut current): (Option<C>, Option<C>) = (None, None);
+        for e in entries {
+            if tree.child(e, K::WhenGuard).is_some() {
+                return Err(());
+            }
+            let conds: Vec<u32> = tree.children(e).filter(|&x| matches!(tree.k(x), K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern)).collect();
+            let leaves = when_entry_body(f, e).is_some_and(|b| unconditionally_exits(f, b));
+            let case = cx.case_constraint(&conds, levels)?;
+            if let Some(case) = &case {
+                if leaves {
+                    fallthrough = max_opt(Some(case.not()), fallthrough);
+                }
+                current = max_opt(Some(case.not()), current);
+            }
+            if conds.is_empty() && leaves {
+                if let Some(c) = current.take() {
+                    fallthrough = max_opt(fallthrough, Some(c.not()));
+                }
+                break;
+            }
+        }
+        if let Some(c) = fallthrough {
+            narrow(c);
+        }
+    }
+    Ok(())
 }
 
 /// Compute the `(min_inclusive, max_exclusive)` API bounds guaranteed at `node` by enclosing
@@ -1680,37 +1816,7 @@ fn effective_bounds_at(f: &KtFile, node: u32) -> Option<(u32, Option<u32>)> {
     if let Some(t) = target {
         env = env.and(&C::at_least(t));
     }
-    // Check preceding early-return `if` guards in enclosing blocks.
-    let tree = f.tree;
-    let mut child = node;
-    let mut cur = tree.parent_of(child);
-    while let Some(p) = cur {
-        if tree.k(p) == K::Block {
-            for sib in tree.children(p) {
-                if sib == child {
-                    break;
-                }
-                if tree.k(sib) == K::If && tree.child(sib, K::Else).is_none() {
-                    if let (Some(cond_node), Some(then_node)) = (tree.child(sib, K::Condition), tree.child(sib, K::Then)) {
-                        if unconditionally_exits(f, then_node) {
-                            if let Some(cond_expr) = tree.first_child(cond_node) {
-                                if let Ok(Some(c)) = cx.constraint(cond_expr, None, 0) {
-                                    if c.sdk == 0 && !c.is_empty() {
-                                        let neg = c.not();
-                                        if !neg.is_empty() {
-                                            env = env.and(&neg);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        child = p;
-        cur = tree.parent_of(p);
-    }
+    preceding_exits(&mut cx, node, &mut env).ok()?;
     if !cx.names.is_empty() || cx.full || env.is_empty() {
         return None;
     }
@@ -1747,36 +1853,7 @@ pub(super) fn outer_max_at(f: &KtFile, node: u32) -> Option<u32> {
     if let Some(t) = target {
         env = env.and(&C::at_least(t));
     }
-    let tree = f.tree;
-    let mut child = node;
-    let mut cur = tree.parent_of(child);
-    while let Some(p) = cur {
-        if tree.k(p) == K::Block {
-            for sib in tree.children(p) {
-                if sib == child {
-                    break;
-                }
-                if tree.k(sib) == K::If && tree.child(sib, K::Else).is_none() {
-                    if let (Some(cond_node), Some(then_node)) = (tree.child(sib, K::Condition), tree.child(sib, K::Then)) {
-                        if unconditionally_exits(f, then_node) {
-                            if let Some(cond_expr) = tree.first_child(cond_node) {
-                                if let Ok(Some(c)) = cx.constraint(cond_expr, None, 0) {
-                                    if c.sdk == 0 && !c.is_empty() {
-                                        let neg = c.not();
-                                        if !neg.is_empty() {
-                                            env = env.and(&neg);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        child = p;
-        cur = tree.parent_of(p);
-    }
+    preceding_exits(&mut cx, node, &mut env).ok()?;
     if !cx.names.is_empty() || cx.full || env.is_empty() || env.is_open_ended() {
         return None;
     }
@@ -1844,6 +1921,57 @@ fn is_kotlin_stdlib_api35_overlap(owner: &str, name: &str, since: u32) -> bool {
     )
 }
 
+/// The methods D8 backports (`DesugaredMethodLookup.defaultDesugaredMethods`, R8's
+/// `BackportedMethodList`): `owner#name(parameters)`, sorted. Written by
+/// `tools/lint/d8-backports.py`. The Android Gradle plugin hands lint the list of the build's own
+/// D8, which may be longer or shorter than this one, of lint's own copy.
+const D8_BACKPORTS: &str = include_str!("d8_backports.txt");
+
+/// `DesugaredMethodLookup.isDesugaredMethod` over lint's own list: whether D8 backports the
+/// method `name` of `owner` with the JVM parameter descriptor `desc` (`(II)`). Class names are
+/// compared with dots throughout, as lint's `compare` takes `.`, `/` and `$` for one another.
+fn is_d8_backported(owner: &str, name: &str, desc: &str) -> bool {
+    static ROWS: std::sync::OnceLock<Vec<&'static str>> = std::sync::OnceLock::new();
+    let rows = ROWS.get_or_init(|| D8_BACKPORTS.lines().filter(|l| !l.is_empty()).collect());
+    let key = format!("{owner}#{name}{desc}").replace(['/', '$'], ".");
+    rows.binary_search(&key.as_str()).is_ok()
+}
+
+/// `ApiDetector.isBenignConstantUsage`: a use of a constant newer than the minSdkVersion that
+/// lint lets pass, as the value is copied into the class file. Constants written to mean the
+/// same on older platforms, and a constant that is a `when` case's value or in an `if`'s
+/// condition (that branch is not taken where the constant means nothing). lint looks at the
+/// nearest `when` case or `if` around the use, within its function: one that holds the use
+/// elsewhere (a case's body, an `if`'s branch) ends the search.
+fn is_benign_constant_usage(f: &KtFile, node: u32, owner: &str, name: &str) -> bool {
+    match (owner, name) {
+        ("android.view.ViewGroup.LayoutParams", "MATCH_PARENT")
+        | ("android.widget.AbsListView", "CHOICE_MODE_NONE" | "CHOICE_MODE_MULTIPLE" | "CHOICE_MODE_SINGLE")
+        | ("android.view.Gravity", "START" | "END")
+        | ("android.app.PendingIntent", "FLAG_MUTABLE" | "FLAG_IMMUTABLE")
+        | ("android.provider.MediaStore.MediaColumns", _) => return true,
+        _ => {}
+    }
+    let tree = f.tree;
+    let mut prev = node;
+    let mut cur = tree.parent_of(node);
+    while let Some(p) = cur {
+        match tree.k(p) {
+            K::WhenEntry => return matches!(tree.k(prev), K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern),
+            K::If => return tree.k(prev) == K::Condition,
+            // `a ?: b` is an `if` to lint (`if (tmp != null) tmp else b`): `b` is its branch.
+            K::Binary if f.op_kind(p) == T::Elvis && tree.last_child(p) == Some(prev) => return false,
+            // A method or a class ends the search; a local function is no method in UAST.
+            K::Fun if !is_local_fun(f, p) => return false,
+            K::PropertyAccessor | K::SecondaryConstructor | K::PrimaryConstructor | K::Class | K::ObjectDeclaration | K::File | K::Script => return false,
+            _ => {}
+        }
+        prev = p;
+        cur = tree.parent_of(p);
+    }
+    false
+}
+
 fn check_new_api_callee(api: &ApiDb, callee: &Callee, guard_min: u32) -> Option<Option<(u32, String, String)>> {
     let sig = &callee.sig;
     if sig.decl.is_some() {
@@ -1873,6 +2001,11 @@ fn check_new_api_callee(api: &ApiDb, callee: &Callee, guard_min: u32) -> Option<
         return Some(None);
     }
     if sig.kind == SigKind::Fun && is_kotlin_stdlib_api35_overlap(owner, &sig.name, since) {
+        return Some(None);
+    }
+    // "Builtin R8 desugaring, such as rewriting compare calls": D8 backports the method, whatever
+    // the minSdkVersion and without core library desugaring.
+    if sig.kind == SigKind::Fun && is_d8_backported(owner, &sig.name, &desc) {
         return Some(None);
     }
     let target = match sig.kind {
@@ -1944,6 +2077,9 @@ fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, out: &mut Sin
     let since = info.since.major() as u32;
     let Some((guard_min, guard_max)) = effective_bounds_at(f, node) else { return };
     if since <= guard_min {
+        return;
+    }
+    if is_benign_constant_usage(f, node, &owner, field_name) {
         return;
     }
     let target = format!("{owner}#{field_name}");
@@ -2159,9 +2295,14 @@ fn is_core_lib_desugared_api(owner: &str) -> bool {
         )
 }
 
-/// Whether `module` enables Android core library desugaring (`desugar_jdk_libs*`).
+/// Whether `module` enables Android core library desugaring (`desugar_jdk_libs*`): what the
+/// model recorded of the configured build (`desugar`, which sees a convention plugin's setting
+/// too), else what the module's own build script says.
 fn module_has_core_lib_desugaring(p: &Project, module: u32) -> bool {
     let dir = if module == u32::MAX { "" } else { p.modules.get(module as usize).map(String::as_str).unwrap_or("") };
+    if let Some(on) = p.model.as_deref().and_then(|m| m.find_module(dir)).and_then(|mm| mm.desugaring) {
+        return on;
+    }
     let base = if dir.is_empty() { p.root.clone() } else { p.root.join(dir) };
     let script = std::fs::read_to_string(base.join("build.gradle.kts"))
         .or_else(|_| std::fs::read_to_string(base.join("build.gradle")))
@@ -2211,6 +2352,12 @@ fn script_enables_core_lib_desugaring(script: &str) -> bool {
 /// `build.gradle.kts` / `build.gradle`, version catalog, or `.greenlight/model`).
 fn module_has_nio_desugaring(p: &Project, module: u32) -> bool {
     let dir = if module == u32::MAX { "" } else { p.modules.get(module as usize).map(String::as_str).unwrap_or("") };
+    // The model's record of the configured build: whether desugaring is on, and with which library.
+    if let Some(mm) = p.model.as_deref().and_then(|m| m.find_module(dir)) {
+        if let Some(on) = mm.desugaring {
+            return on && mm.desugaring_libs.iter().any(|l| l.contains("desugar_jdk_libs_nio"));
+        }
+    }
     let base = if dir.is_empty() { p.root.clone() } else { p.root.join(dir) };
     let script = std::fs::read_to_string(base.join("build.gradle.kts"))
         .or_else(|_| std::fs::read_to_string(base.join("build.gradle")))

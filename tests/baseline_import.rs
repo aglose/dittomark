@@ -501,10 +501,10 @@ fn imported_findings_hold_pending_entries_across_detekt_lint_and_ktlint() {
     let out = root.join("db.txt");
     let mut baseline = Baseline::default();
     baseline.add_pending(Foreign::Detekt { scope: String::new(), rule: "DeepDetektRule".into(), file: "Sample.kt".into(), sig: "fun badFunc()".into() });
-    baseline.add_pending(Foreign::Lint { scope: String::new(), id: "DeepLintRule".into(), path: "src/demo/Sample.kt".into(), message: "Deep lint issue".into(), text: String::new() });
+    baseline.add_pending(Foreign::Lint { scope: String::new(), id: "DeepLintRule".into(), path: "src/demo/Sample.kt".into(), message: "Deep lint issue".into(), text: String::new(), deps: false });
     baseline.add_pending(Foreign::Ktlint { scope: String::new(), rule: "custom:deep-ktlint".into(), path: "src/demo/Sample.kt".into(), line: 3, col: 5 });
     // An extra unmatched entry on a non-native rule that has imported findings stays pending (not stale).
-    baseline.add_pending(Foreign::Lint { scope: String::new(), id: "DeepLintRule".into(), path: "src/demo/Sample.kt".into(), message: "Other variant deep lint issue".into(), text: String::new() });
+    baseline.add_pending(Foreign::Lint { scope: String::new(), id: "DeepLintRule".into(), path: "src/demo/Sample.kt".into(), message: "Other variant deep lint issue".into(), text: String::new(), deps: false });
     baseline.save(&out).unwrap();
 
     let mut cfg = Config::new(root.clone());

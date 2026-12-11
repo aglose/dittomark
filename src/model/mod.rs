@@ -24,6 +24,10 @@
 //! placeholder   <scope>  <name>  <value>      of the module above: a `manifestPlaceholders` entry
 //! res-value     <scope>  <type>  <name>  <value>   of the module above: a `resValue(type, name, value)`
 //! build-config-field  <scope>  <type>  <name>  <value>   of the module above: a `buildConfigField`
+//! desugar       <true|false>  <libraries>     of the module above: whether core library desugaring
+//!                                             is on (`compileOptions.isCoreLibraryDesugaringEnabled`)
+//!                                             and its `coreLibraryDesugaring` dependencies
+//!                                             (`group:name:version`, space-separated; may be absent)
 //! failed        <project path and what> <why> something Gradle could not resolve
 //! ```
 //!
@@ -209,6 +213,12 @@ pub struct Module {
     pub lint: crate::lintopts::LintOptions,
     /// `android.defaultConfig.vectorDrawables.useSupportLibrary`, if known.
     pub vector_support_lib: Option<bool>,
+    /// `android.compileOptions.isCoreLibraryDesugaringEnabled` of the configured build (so a
+    /// convention plugin's setting too); `None` for a module that is not Android's, or a model
+    /// written before the `desugar` record.
+    pub desugaring: Option<bool>,
+    /// The `coreLibraryDesugaring` dependencies, as `group:name:version`.
+    pub desugaring_libs: Vec<String>,
     /// Android `sourceSets` directories and manifests.
     pub source_dirs: Vec<SourceDir>,
     /// Module-level detekt extension/task configuration.
@@ -582,6 +592,12 @@ impl Model {
                     let v: bool = field(1)?.parse().map_err(|_| bad())?;
                     m.modules.last_mut().ok_or_else(bad)?.vector_support_lib = Some(v);
                 }
+                "desugar" => {
+                    let v: bool = field(1)?.parse().map_err(|_| bad())?;
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    md.desugaring = Some(v);
+                    md.desugaring_libs = f.get(2).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                }
                 "src-dir" => {
                     let sd = SourceDir { set: field(1)?.to_string(), kind: field(2)?.to_string(), path: field(3)?.to_string() };
                     m.modules.last_mut().ok_or_else(bad)?.source_dirs.push(sd);
@@ -834,6 +850,13 @@ impl Model {
             }
             if let Some(v) = m.vector_support_lib {
                 out.push_str(&format!("vector-support\t{v}\n"));
+            }
+            if let Some(v) = m.desugaring {
+                if m.desugaring_libs.is_empty() {
+                    out.push_str(&format!("desugar\t{v}\n"));
+                } else {
+                    out.push_str(&format!("desugar\t{v}\t{}\n", m.desugaring_libs.join(" ")));
+                }
             }
             for sd in &m.source_dirs {
                 out.push_str(&format!("src-dir\t{}\t{}\t{}\n", sd.set, sd.kind, rel_or_port(&sd.path)));
