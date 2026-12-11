@@ -563,7 +563,8 @@ pub fn is(f: &KtFile, t: u32, kinds: &[T]) -> bool {
 /// Whether the Kotlin compiler ktlint embeds (2.2.21) would fail to parse a file that greenlight's
 /// parser read without error: ktlint then reports only that the file is not valid Kotlin. These
 /// are the cases greenlight's parser accepts on purpose (newer syntax, lenient recovery): an
-/// unterminated string or comment, a shebang line with no line break after it, a bad character, `companion { }` blocks, `[a, b]`
+/// unterminated string or comment, a shebang line with no line break after it, a bad character, a
+/// doc comment link with a dot no name follows (`[a.]`), `companion { }` blocks, `[a, b]`
 /// destructuring, a destructuring declaration at the top level of a `.kt` file, an empty
 /// `context()`, and an annotation before `package` without `file:`.
 pub fn compiler_rejects(f: &KtFile) -> bool {
@@ -580,6 +581,9 @@ pub fn compiler_rejects(f: &KtFile) -> bool {
         if matches!(c.kind, crate::kotlin::token::CommentKind::Block | crate::kotlin::token::CommentKind::KDoc) {
             let text = &f.src[c.start as usize..c.end as usize];
             if text.len() < 4 || !text.ends_with(b"*/") {
+                return true;
+            }
+            if c.kind == crate::kotlin::token::CommentKind::KDoc && crate::kotlin::kdoc::has_link_error(f.src, c.start, c.end) {
                 return true;
             }
         }
