@@ -84,11 +84,21 @@ fn stamp(path: &Path) -> Option<String> {
     Some(format!("{} {}.{:09}", m.len(), t.as_secs(), t.subsec_nanos()))
 }
 
+/// The layout of the kept file's answers; raised when a change to the program alters what an
+/// answer holds without altering the sources' hash (it never should).
+const STORE_FORMAT: u32 = 1;
+
+/// What the files kept between runs must have been written by: the program's version, the
+/// commit and sources it was built from (not the executable's mtime, which every rebuild or
+/// reinstall changes), and the store's format.
+pub(crate) fn build_id() -> String {
+    format!("greenlight {} {} {} fmt{}", env!("CARGO_PKG_VERSION"), env!("GREENLIGHT_GIT_SHA"), env!("GREENLIGHT_SRC_HASH"), STORE_FORMAT)
+}
+
 /// What a kept file must have been written for: this build of the program, and these archives
-/// in this order, each as it is now. `None` if the program cannot tell its own build.
+/// in this order, each as it is now.
 fn file_key(entries: &[PathBuf]) -> Option<Vec<u8>> {
-    let exe = std::env::current_exe().ok()?;
-    let mut key = format!("greenlight {} {}\n", env!("CARGO_PKG_VERSION"), stamp(&exe)?).into_bytes();
+    let mut key = format!("{}\n", build_id()).into_bytes();
     // Asking the file system about several hundred archives one after the other is most of
     // what a run that reads none of them would spend on them.
     let stamps = parallel(entries, threads(), |e| stamp(e));
@@ -660,5 +670,20 @@ impl Classpath {
     /// See `Jars::decode_everything`.
     pub fn decode_everything(&self, threads: usize, check: bool, failed: &(dyn Fn(&Failure) + Sync)) -> Totals {
         self.jars().decode_everything(threads, check, failed)
+    }
+}
+
+#[cfg(test)]
+mod build_id_tests {
+    use super::build_id;
+
+    /// The kept files are for a version, a commit, a source hash and a store format: not for the
+    /// executable file, which a rebuild or reinstall of the same code replaces.
+    #[test]
+    fn build_id_names_the_build_not_the_executable() {
+        let id = build_id();
+        assert_eq!(id, build_id());
+        assert!(id.contains(env!("CARGO_PKG_VERSION")) && id.contains(env!("GREENLIGHT_SRC_HASH")) && id.contains(env!("GREENLIGHT_GIT_SHA")), "{id}");
+        assert!(!id.contains('\n'));
     }
 }
