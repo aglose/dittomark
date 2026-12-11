@@ -173,7 +173,8 @@ Usage:
   greenlight baseline [ROOT] [options]   Write the baseline from the current findings, or with
                                      --import GLOB, from the baselines of detekt, lint and ktlint
   greenlight rules [--unported] [--json] List every rule, and whether it is implemented (or only those
-                                     that are not, with the reason); --json for a machine-readable list
+                                     that are not, with the reason); --json for a machine-readable list;
+                                     --lint-handoff for the skip list of a Gradle lint run
   greenlight explain RULE [--json]       What one rule is: origin, rule set, default, whether it needs types
   greenlight parity [ROOT] [options]     Compare with detekt's / lint's own reports
   greenlight model [ROOT]                Ask Gradle for the compile classpaths the type rules read
@@ -314,6 +315,8 @@ Options:
         "rules" => "\
 Usage: greenlight rules [--unported] [--json] [--rules PACK] [--plugin LIB]
        greenlight rules --sources [--not-running] [--json | --format detekt-yml] [--rule-sources DIR]
+       greenlight rules --lint-handoff [ROOT] [--format init-script|gradle-kts|ids] [--no-types]
+                        [--keep-typed] [--keep ID,...] [--output FILE]
 
 List every rule greenlight knows of: its origin (detekt, lint, ktlint, custom), rule set, whether
 it is implemented and whether it is on by default.
@@ -323,6 +326,16 @@ set, id, detekt API generation (1.x / 2.x), status under the project's detekt co
 the first construct known to keep the rule from running. An active rule greenlight admits
 \"runs\"; one it refuses is \"not run\" with the construct, its place and why (keep those in the
 detekt run: --not-running --format detekt-yml).
+
+With --lint-handoff, print the lint issues `check` runs natively under the project's configuration
+(greenlight.toml, lint.xml, the build's lint options, .greenlight/model) as a skip list for the
+Gradle lint run of a second CI job, so lint runs only the issues greenlight does not have. The
+init script (the default; `./gradlew lintDebug -I FILE`) disables them in every Android module
+and sets abortOnError = false; its comments say where the reports go and how `check
+--import-lint` reads them back. The checks of libraries' lint.jars are skipped only in the modules
+the model says have those lint.jars. An issue greenlight would not report everywhere lint would
+stays with lint: one that is off, one held where the model is out of date, the minSdk checks
+while minSdk is not known.
 
 Options:
   --unported             Only the rules that are not run natively, with the reason
@@ -338,6 +351,16 @@ Options:
                          those rules, and the [import] lines that bring its report back
   --source-subset        The allow-list source rules are admitted against: rows per table, with
                          those not yet proven (pending) and those refused on purpose
+  --lint-handoff         The lint issues greenlight runs, as a skip list for Gradle lint
+  --format FORMAT        With --lint-handoff: init-script (a Gradle init script, the default),
+                         gradle-kts (an android { lint { } } block), or ids (one per line)
+  --no-types             With --lint-handoff: the checks that need types (or read the libraries)
+                         stay with lint, for a fast job that runs with --no-types; likewise with
+                         [types] enabled = false
+  --keep-typed           With --lint-handoff: the checks that need types stay with lint too, so
+                         its report fills the places they are silent
+  --keep ID,...          With --lint-handoff: these issues stay with lint
+  --output FILE          With --lint-handoff: write to FILE instead of standard output
 ",
         "explain" => "\
 Usage: greenlight explain RULE [--json] [--rules PACK] [--plugin LIB]
@@ -496,6 +519,13 @@ struct Args {
     detekt_yml: bool,
     /// `rules --source-subset`: the allow-list source rules are admitted against.
     source_subset: bool,
+    /// `rules --lint-handoff`: the lint issues greenlight checks, as a skip list for Gradle lint.
+    lint_handoff: bool,
+    /// `rules --lint-handoff --format ...`: `init-script`, `gradle-kts`, `ids` (or `lint-xml`, refused).
+    handoff_format: Option<String>,
+    /// `rules --lint-handoff --keep-typed`, `--keep ID,...`: leave those in the lint run.
+    keep_typed: bool,
+    keep: Vec<String>,
     /// `dump --psi-members`: the PSI view's member dump (`tests/rulesrc/members`).
     psi_members: bool,
     /// `dump --psi-members --api 1`: detekt 1.x's compiler (default 2).
@@ -564,6 +594,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         not_running: false,
         detekt_yml: false,
         source_subset: false,
+        lint_handoff: false,
+        handoff_format: None,
+        keep_typed: false,
+        keep: Vec::new(),
         psi_members: false,
         psi_api: None,
         rest: Vec::new(),
@@ -603,6 +637,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
                 if v == "detekt-yml" {
                     // `rules --sources --not-running --format detekt-yml`: not a report format.
                     a.detekt_yml = true;
+                } else if matches!(v.as_str(), "init-script" | "gradle-kts" | "ids" | "lint-xml") {
+                    // `rules --lint-handoff --format ...`.
+                    a.handoff_format = Some(v);
                 } else {
                     a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
                     a.format_given = true;
@@ -612,6 +649,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--sources" => a.sources_inventory = true,
             "--not-running" => a.not_running = true,
             "--source-subset" => a.source_subset = true,
+            "--lint-handoff" => a.lint_handoff = true,
+            "--keep-typed" => a.keep_typed = true,
+            "--keep" => a.keep.extend(value()?.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty())),
             "--psi-members" => a.psi_members = true,
             "--api" => a.psi_api = Some(value()?),
             "--output" => a.output = Some(PathBuf::from(value()?)),
@@ -663,6 +703,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     }
     if (a.detekt_yml || a.not_running) && !a.sources_inventory {
         return Err("--not-running and --format detekt-yml go with `greenlight rules --sources`".into());
+    }
+    if (a.handoff_format.is_some() || a.keep_typed || !a.keep.is_empty()) && !a.lint_handoff {
+        return Err("--keep-typed, --keep and --format init-script|gradle-kts|ids go with `greenlight rules --lint-handoff`".into());
     }
     Ok(a)
 }
@@ -1546,6 +1589,47 @@ fn cmd_rule_sources(a: &Args) -> Result<i32, String> {
     Ok(0)
 }
 
+/// `rules --lint-handoff`: the lint issues `check` runs under this configuration (the project's
+/// greenlight.toml, lint.xml, lint options and model), as a skip list for the Gradle lint run.
+fn cmd_lint_handoff(a: &Args) -> Result<i32, String> {
+    if a.rest.len() > 1 {
+        return Err("rules --lint-handoff takes one ROOT directory at most".into());
+    }
+    let format = crate::lint_handoff::Format::parse(a.handoff_format.as_deref().unwrap_or("init-script"))?;
+    let mut cfg = build_config(a, &a.root)?;
+    // As `check` reads it: the model's lint options, minSdk and lint.jars decide too.
+    if let Some((_, Some(m), _)) = crate::model::read_for(&mut cfg) {
+        if cfg.model.is_none() {
+            cfg.model = Some(m);
+        }
+    }
+    let mut engine = Engine::new(cfg);
+    if !engine.config_errors.is_empty() {
+        for e in &engine.config_errors {
+            eprintln!("greenlight: invalid configuration: {e}");
+        }
+        return Ok(2);
+    }
+    let judges = engine.judges_from_model();
+    crate::model::settle(&mut engine.cfg, judges)?;
+    for w in &engine.cfg.warnings {
+        eprintln!("greenlight: warning: {w}");
+    }
+    let opts = crate::lint_handoff::Options { keep_typed: a.keep_typed, keep: a.keep.clone() };
+    let h = crate::lint_handoff::plan(&engine, &opts);
+    if format == crate::lint_handoff::Format::Ids && !a.quiet {
+        // The other formats carry these as comments.
+        for n in &h.notes {
+            eprintln!("greenlight: note: {n}");
+        }
+        if !h.by_module.is_empty() {
+            eprintln!("greenlight: note: the checks of libraries' lint.jars greenlight checks per module are not in this list (--format init-script has them)");
+        }
+    }
+    emit(a, &crate::lint_handoff::render(&h, format))?;
+    Ok(0)
+}
+
 fn cmd_rules(a: &Args) -> Result<i32, String> {
     if a.source_subset {
         print_out(&crate::rulesrc::render_subset());
@@ -1553,6 +1637,9 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
     }
     if a.sources_inventory {
         return cmd_rule_sources(a);
+    }
+    if a.lint_handoff {
+        return cmd_lint_handoff(a);
     }
     let infos = rule_infos(a)?;
     let known: Vec<(&'static crate::rules::RuleMeta, bool)> = infos.iter().map(|r| (r.meta, r.implemented)).collect();

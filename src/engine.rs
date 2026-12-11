@@ -360,7 +360,7 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
 /// lint checks that report nothing in a module of a Gradle build whose minSdk greenlight does not
 /// know (neither the model, the module's script, `[[lint.modules]]` nor `[lint] min-sdk` says).
-const MIN_SDK_CHECKS: &[&str] = &["NewApi", "InlinedApi", "UnusedAttribute", "RtlCompat"];
+pub const MIN_SDK_CHECKS: &[&str] = &["NewApi", "InlinedApi", "UnusedAttribute", "RtlCompat"];
 
 /// The note, once per run, that the minSdk-dependent checks on are silent in some Android modules.
 fn min_sdk_note(project: &Project, android: &[bool], metas: &[&'static RuleMeta], states: &[RuleState]) -> Option<String> {
@@ -1271,6 +1271,12 @@ impl Engine {
     /// date, in this run or in a `[[detekt.sets]]` run.
     pub fn any_stale_held(&self) -> bool {
         self.stale_held.iter().any(|&h| h) || self.sets_stale_held.iter().any(|s| !s.is_empty())
+    }
+
+    /// Whether the rule at `i` (of `metas`) is withheld in the modules whose part of the model is
+    /// out of date (`stale_held_for`, for any such file).
+    pub fn stale_held_rule(&self, i: usize) -> bool {
+        self.stale_held.get(i).copied().unwrap_or(false)
     }
 
     /// Whether the rule `rule` is withheld in the file `rel`, whose module's part of the model is

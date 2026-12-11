@@ -1,0 +1,59 @@
+// greenlight VERSION lint hand-off: `greenlight rules --lint-handoff --format init-script`.
+//
+// Disables the lint issues greenlight checks itself under this configuration (2 ids), so lint runs
+// only the others, as the project's lint.xml and lint { } decide. Sets abortOnError = false:
+// greenlight gates the report. A lint baseline the build sets stays in effect (AGP cannot unset
+// it): take it over with `greenlight baseline --import lint-baseline.xml` and remove it from the
+// build.
+//
+//   ./gradlew lintDebug -I greenlight-lint.init.gradle
+//
+// Each Android module writes build/reports/lint-results-debug.xml (a com.android.lint module
+// build/reports/lint-results.xml), with absolute paths. Read them back in the same job:
+//
+//   greenlight check . --imported-only --require-imports --import-lint '**/build/reports/lint-results-debug.xml'
+//
+// or name each one in greenlight.toml:
+//
+//   [import]
+//   lint = ["app/build/reports/lint-results-debug.xml"]
+//   required = true
+//
+// The ids are lint 9.6's. A lint that does not know one reports UnknownIssueId (a warning) at the
+// module's build file.
+//
+// Note: --keep: DefaultLocale stay with lint.
+
+def greenlightSkip = [
+    'CommitPrefEdits',
+    'HardcodedText',
+]
+// Per Gradle project: the checks of libraries' lint.jars greenlight checks there.
+def greenlightSkipIn = [:]
+def greenlightLint = { Project p ->
+    def ids = greenlightSkip + (greenlightSkipIn[p.path] ?: [])
+    // Android modules: finalizeDsl runs after the module's own android { lint { } }, and survives
+    // a disable.clear() there (afterEvaluate is too late on AGP 9).
+    ['com.android.application', 'com.android.library', 'com.android.dynamic-feature', 'com.android.test'].each { plugin ->
+        p.plugins.withId(plugin) {
+            p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                dsl.lint.disable.addAll(ids)
+                dsl.lint.abortOnError = false
+            }
+        }
+    }
+    // JVM modules with the com.android.lint plugin: no androidComponents; the extension is lint.
+    p.plugins.withId('com.android.lint') {
+        p.afterEvaluate {
+            def options = p.extensions.getByName('lint')
+            options.disable.addAll(ids)
+            options.abortOnError = false
+        }
+    }
+}
+// Gradle 8.8+: beforeProject touches only the project it runs for, as Isolated Projects requires.
+if (gradle.metaClass.respondsTo(gradle, 'getLifecycle') || gradle.hasProperty('lifecycle')) {
+    gradle.lifecycle.beforeProject(greenlightLint)
+} else {
+    gradle.allprojects(greenlightLint)
+}

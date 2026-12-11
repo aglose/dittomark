@@ -441,3 +441,145 @@ fn identical_findings_of_several_reports_count_once() {
     assert_eq!(baseline_of(&dir), MARKED);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+// ---- `rules --lint-handoff` ---------------------------------------------------------------------
+
+/// A project for the hand-off: no sources, a greenlight.toml with the given `[lint]` lines and
+/// minSdk known, and a classpath file naming one library (so the checks that need types run).
+fn handoff_project(tag: &str, lint: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("greenlight-two-tier-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("greenlight.toml"), format!("[lint]\nmin-sdk = 21\n{lint}")).unwrap();
+    std::fs::write(dir.join("classpath.txt"), dir.join("lib.jar").to_str().unwrap()).unwrap();
+    dir
+}
+
+/// One lint rule as `rules --json` describes it.
+struct LintRule {
+    id: String,
+    default_active: bool,
+    typed: bool,
+}
+
+fn lint_rules() -> Vec<LintRule> {
+    let o = run(&["rules", "--json"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    stdout(&o)
+        .lines()
+        .filter(|l| l.contains("\"origin\":\"lint\"") && l.contains("\"implemented\":true"))
+        .map(|l| {
+            let id = l.split("\"id\":\"").nth(1).unwrap().split('"').next().unwrap().to_string();
+            LintRule { id, default_active: l.contains("\"default_active\":true"), typed: l.contains("\"requires_types\":true") }
+        })
+        .collect()
+}
+
+fn handoff_ids(dir: &Path, extra: &[&str]) -> Vec<String> {
+    let cp = dir.join("classpath.txt");
+    let mut args = vec!["rules", "--lint-handoff", s(dir), "--format", "ids", "--classpath", s(&cp)];
+    args.extend_from_slice(extra);
+    let o = run(&args);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = stdout(&o);
+    assert!(out.is_empty() || out.ends_with('\n'));
+    out.lines().map(str::to_string).collect()
+}
+
+#[test]
+fn lint_handoff_lists_the_lint_issues_greenlight_runs() {
+    let rules = lint_rules();
+    let library = greenlight::lintjars::library_issue_ids();
+    // An issue off by default that the configuration turns on, and one on that it turns off.
+    let enabled = rules.iter().find(|r| !r.default_active && !r.typed && !library.contains(r.id.as_str())).expect("an issue off by default").id.clone();
+    let dir = handoff_project("handoff-list", &format!("disable = [\"DefaultLocale\"]\nenable = [\"{enabled}\"]\n"));
+    // Library checks stay with lint: no model says which modules have their lint.jars.
+    let expected = |typed: bool, keep: &[&str]| -> Vec<String> {
+        let mut v: Vec<String> = rules
+            .iter()
+            .filter(|r| (r.default_active || r.id == enabled) && r.id != "DefaultLocale")
+            .filter(|r| !library.contains(r.id.as_str()) && (typed || !r.typed) && !keep.contains(&r.id.as_str()))
+            .map(|r| r.id.clone())
+            .collect();
+        v.sort();
+        v.dedup();
+        v
+    };
+    let all = handoff_ids(&dir, &[]);
+    assert_eq!(all, expected(true, &[]));
+    assert!(all.contains(&enabled) && !all.iter().any(|i| i == "DefaultLocale"));
+    assert!(all.iter().any(|i| i == "CommitPrefEdits"), "a check that needs types is handed off with the libraries");
+    assert_eq!(handoff_ids(&dir, &["--no-types"]), expected(false, &[]));
+    assert_eq!(handoff_ids(&dir, &["--keep-typed"]), expected(false, &[]));
+    assert_eq!(handoff_ids(&dir, &["--keep", "HardcodedText, ContentDescription", "--keep", "NotAnIssue"]), expected(true, &["HardcodedText", "ContentDescription"]));
+    assert_eq!(handoff_ids(&dir, &["--no-types", "--keep", "HardcodedText"]), expected(false, &["HardcodedText"]));
+    // `[types] enabled = false` is --no-types.
+    let toml = std::fs::read_to_string(dir.join("greenlight.toml")).unwrap();
+    std::fs::write(dir.join("greenlight.toml"), format!("{toml}[types]\nenabled = false\n")).unwrap();
+    assert_eq!(handoff_ids(&dir, &[]), expected(false, &[]));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn lint_handoff_leaves_with_lint_what_greenlight_would_not_report_everywhere() {
+    let dir = std::env::temp_dir().join(format!("greenlight-two-tier-handoff-bare-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    // No libraries and no minSdk: the checks that need types and the minSdk checks stay.
+    let o = run(&["rules", "--lint-handoff", s(&dir), "--format", "ids"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = stdout(&o);
+    let ids: Vec<&str> = out.lines().collect();
+    let rules = lint_rules();
+    assert!(!ids.is_empty() && ids.iter().all(|id| rules.iter().any(|r| r.id == *id && !r.typed)), "{ids:?}");
+    assert!(!ids.contains(&"RtlCompat") && !ids.contains(&"CommitPrefEdits"), "{ids:?}");
+    let err = stderr(&o);
+    assert!(err.contains("No .greenlight/model and no --classpath") && err.contains("RtlCompat stay with lint"), "{err}");
+    // The init script carries the same as comments.
+    let o = run(&["rules", "--lint-handoff", s(&dir)]);
+    assert!(stdout(&o).contains("// Note: No .greenlight/model and no --classpath"), "{}", stdout(&o));
+    assert!(stderr(&o).is_empty(), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The output with the version in it made `VERSION`.
+fn versionless(o: &Output) -> String {
+    stdout(o).replace(&format!("greenlight {} lint hand-off", env!("CARGO_PKG_VERSION")), "greenlight VERSION lint hand-off")
+}
+
+#[test]
+fn lint_handoff_formats_match_their_golden_files() {
+    let dir = handoff_project("handoff-golden", "");
+    let cp = dir.join("classpath.txt");
+    let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-handoff");
+    for (format, file) in [("init-script", "greenlight-lint.init.gradle"), ("gradle-kts", "lint.gradle.kts"), ("ids", "ids.txt")] {
+        let o = run(&["rules", "--lint-handoff", s(&dir), "--format", format, "--classpath", s(&cp), "--only", "HardcodedText,CommitPrefEdits,DefaultLocale,GuardedBy", "--keep", "DefaultLocale"]);
+        assert_eq!(code(&o), 0, "{}", stderr(&o));
+        let got = versionless(&o);
+        if std::env::var_os("GREENLIGHT_BLESS").is_some() {
+            std::fs::write(golden.join(file), &got).unwrap();
+        }
+        assert_eq!(got, std::fs::read_to_string(golden.join(file)).unwrap(), "{format} (GREENLIGHT_BLESS=1 rewrites {file})");
+    }
+    // The default is the init script; --output writes it to a file.
+    let out = dir.join("out.gradle");
+    let o = run(&["rules", "--lint-handoff", s(&dir), "--classpath", s(&cp), "--only", "HardcodedText,CommitPrefEdits,DefaultLocale,GuardedBy", "--keep", "DefaultLocale", "--output", s(&out)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let written = std::fs::read_to_string(&out).unwrap().replace(&format!("greenlight {} lint hand-off", env!("CARGO_PKG_VERSION")), "greenlight VERSION lint hand-off");
+    assert_eq!(written, std::fs::read_to_string(golden.join("greenlight-lint.init.gradle")).unwrap());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn lint_handoff_refuses_lint_xml_and_stray_flags() {
+    let o = run(&["rules", "--lint-handoff", "--format", "lint-xml"]);
+    assert_eq!(code(&o), 2);
+    assert!(stderr(&o).contains("lintConfig"), "{}", stderr(&o));
+    let o = run(&["rules", "--keep-typed"]);
+    assert_eq!(code(&o), 2);
+    assert!(stderr(&o).contains("--lint-handoff"), "{}", stderr(&o));
+    let o = run(&["rules", "--format", "ids"]);
+    assert_eq!(code(&o), 2);
+    let o = run(&["rules", "--help"]);
+    assert!(stdout(&o).contains("--lint-handoff") && stdout(&o).contains("--keep-typed"), "{}", stdout(&o));
+}
