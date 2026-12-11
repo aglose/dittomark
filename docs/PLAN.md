@@ -351,6 +351,16 @@ Each closes an issue on its own.
   constructor parameters as `"Constructor parameter ... is unused."`) and `UnusedParameter` (skips
   constructor parameters and matches syntactic references in enclosing functions) to match alpha.5;
   any other per-rule differences are listed in `docs/KNOWN-GAPS.md`.
+- **detekt baseline matching (v0.2.4, plan 1.3) — Done:** ktlint wrapper findings carry the
+  node detekt 2.0.0-alpha.5 names them by (the node the ktlint rule was visiting), tried as a
+  second signature by `baseline --import` (Element X's alpha.5 baseline with the wrapper: 36,395
+  unmatched to 0); alpha.5 behaviour for `CognitiveComplexMethod`, `OutdatedDocumentation`,
+  `RedundantVisibilityModifier`, `TrimMultilineRawString` and `MultilineRawStringIndentation`;
+  an empty error element binds left (the `EndOfSentenceFormat` / `UndocumentedPublicProperty`
+  misses on shared lines); a set over `*.gradle.kts` leaves scripts no set took out of the main
+  run; a brace-less `if`'s signature drops its trailing comment; `ImplicitUnitReturnType`
+  defaults `ignoreAnnotated` to `['Test']`. The fixture baselines under real alpha.5 went from 140
+  unmatched of 77,459 to 51, none from these rules.
 
 ### Track K: ktlint (#22, then #23)
 
