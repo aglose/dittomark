@@ -1,0 +1,5 @@
+version = 2.0.0-alpha.7
+rules = detekt-rules
+src = check/src
+config = check/detekt.yml
+flags = --no-baseline

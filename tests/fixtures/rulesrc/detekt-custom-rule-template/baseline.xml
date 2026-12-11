@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MyRule:Inner.kt$Outer$InnerOne</ID>
+    <ID>MyRule:Inner.kt$Outer$InnerTwo</ID>
+    <ID>MyRule:Inner.kt$Outer.InnerTwo$Deepest</ID>
+  </CurrentIssues>
+</SmellBaseline>

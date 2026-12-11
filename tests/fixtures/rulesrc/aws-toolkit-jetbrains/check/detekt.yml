@@ -1,0 +1,13 @@
+config:
+  validation: false
+
+CustomDetektRules:
+  active: true
+  BannedPattern:
+    active: true
+  BannedImports:
+    active: true
+  LazyLog:
+    active: true
+  RunInEdtWithoutModalityInDialog:
+    active: true

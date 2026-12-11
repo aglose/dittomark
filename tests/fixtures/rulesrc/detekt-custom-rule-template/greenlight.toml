@@ -1,0 +1,8 @@
+# The rule module is the case directory itself (the template's own layout); `check/src` is what
+# detekt analyses. The module's `config/config.yml` turns MyRule on, so the defaults are built upon.
+exclude = ["src/main/**", "LICENSE", "ORIGIN.md", "*.txt", "*.xml"]
+
+[detekt]
+config = "check/detekt.yml"
+build-upon-default-config = true
+rule-sources = ["."]

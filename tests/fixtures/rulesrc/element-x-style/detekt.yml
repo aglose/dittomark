@@ -1,0 +1,19 @@
+config:
+  validation: false
+
+ExampleRules:
+  active: true
+  RunCatchingMisuse:
+    active: true
+  NoPreferencesDataStoreDelegate:
+    active: true
+  NoBlockingSleep:
+    active: true
+    excludes: ['**/src/test/**']
+  NoForbiddenImport:
+    active: true
+    forbidden: ['android.util.Log', 'android.util.Printer']
+  NoTestPrefixFunction:
+    active: true
+    prefix: 'test'
+    skipPrefix: 'testLoad'
