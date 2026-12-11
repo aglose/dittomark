@@ -1253,9 +1253,6 @@ pub struct RuleState {
     pub severity: Option<Severity>,
     pub excludes: Vec<String>,
     pub includes: Vec<String>,
-    /// The tool's own `include` (`[detekt] include`): when not empty, a file must match one of
-    /// these as well as the rule's `includes`.
-    pub within: Vec<String>,
     /// detekt's `ignoreAnnotated`: findings inside a declaration carrying one of these are dropped.
     pub ignore_annotated: Vec<String>,
     /// detekt's `ignoreFunction`: findings inside a function with one of these names are dropped.
