@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BomPackage:Bom.kt:AfterBom</ID>
+    <ID>BomPackage:Bom.kt:with.bom.Bom.kt</ID>
+    <ID>BomPackage:NoBom.kt:NoBom</ID>
+    <ID>BomPackage:NoBom.kt:no.bom.NoBom.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>

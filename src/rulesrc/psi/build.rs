@@ -100,8 +100,14 @@ pub(super) struct Built {
 }
 
 /// The typed tree of a file without syntax errors; `None` where the generation's compiler is
-/// not modelled exactly (a 1.x `$$` string with a `$` in it).
+/// not modelled exactly (a 1.x `$$` string with a `$` in it; a 1.x file that starts with a byte
+/// order mark: detekt 1.23.8's CLI hands the compiler the text with the mark in it, which is a
+/// bad character before `package` -- the file has no package, `.Bom.kt` is the baseline
+/// signature the real detekt makes -- where 2.x strips it).
 pub(super) fn build(f: &KtFile, gen: ApiGen) -> Option<Built> {
+    if gen == ApiGen::V1 && (f.src.starts_with(&[0xEF, 0xBB, 0xBF]) || v1_context_parameters(f)) {
+        return None;
+    }
     let t = psi_ast::build_traced(f);
     let (ast, k_of, tok_of) = (t.ast, t.k_of, t.tok_of);
     let drop = if gen == ApiGen::V1 { v1_dropped(f, &ast)? } else { vec![false; ast.len() as usize] };
@@ -123,6 +129,14 @@ pub(super) fn build(f: &KtFile, gen: ApiGen) -> Option<Built> {
         }
     }
     Some(Built { ast, types, classes, k_of, of_k })
+}
+
+/// A `context(name: Type)` list: Kotlin 2.2's syntax, which detekt 1.23.8's compiler (2.0) reads
+/// as a list of types with an error in it, and signs (`Entity.from(function)`) without the list.
+/// Not modelled for 1.x.
+fn v1_context_parameters(f: &KtFile) -> bool {
+    let tree = f.tree;
+    (0..tree.len()).any(|n| tree.k(n) == K::ContextReceiverList && (tree.tok_start[n as usize]..tree.tok_end[n as usize]).any(|t| f.tok(t).kind == T::Colon))
 }
 
 /// The 1.x switches: which nodes of the 2.x-shaped tree 1.x's compiler has no element for

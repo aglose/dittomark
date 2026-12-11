@@ -242,3 +242,34 @@ fn the_view_and_its_walk_equal_the_compilers() {
     assert!(n >= 40, "{n} walk goldens");
     assert!(diffs.is_empty(), "{} differences\n{}", diffs.len(), diffs.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
 }
+
+/// detekt 1.23.8's CLI gives the compiler a file's text with its byte order mark in it (the file
+/// has no package: baseline signature `.Bom.kt`); 2.x strips it. The 1.x view does not model that:
+/// the file is skipped, as one with errors is.
+#[test]
+fn psi_view_of_a_1x_file_with_a_bom_is_skipped() {
+    let dir = std::env::temp_dir().join(format!("greenlight-bom-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Bom.kt");
+    std::fs::write(&path, b"\xEF\xBB\xBFpackage a.b\n\nclass K\n").unwrap();
+    let v2 = with_file(&path, |f| dump::walk(f, ApiGen::V2));
+    let v1 = with_file(&path, |f| dump::walk(f, ApiGen::V1));
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(v2.is_ok(), "{v2:?}");
+    assert!(v1.is_err_and(|e| e.contains("source rules skip it")));
+}
+
+/// `context(name: Type)` is Kotlin 2.2's syntax: detekt 1.23.8's compiler (2.0) signs a function
+/// with one without its context list, so the 1.x view skips the file (2.x models it).
+#[test]
+fn psi_view_of_a_1x_file_with_context_parameters_is_skipped() {
+    let dir = std::env::temp_dir().join(format!("greenlight-ctx-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Ctx.kt");
+    std::fs::write(&path, b"context(scope: String) suspend fun f() {}\n").unwrap();
+    let v2 = with_file(&path, |f| dump::walk(f, ApiGen::V2));
+    let v1 = with_file(&path, |f| dump::walk(f, ApiGen::V1));
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(v2.is_ok(), "{v2:?}");
+    assert!(v1.is_err_and(|e| e.contains("source rules skip it")));
+}

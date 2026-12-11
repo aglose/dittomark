@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/Bom.kt">
+	<error line="3" column="1" severity="error" message="class &apos;AfterBom&apos; at 18 in &apos;with.bom&apos;" source="detekt.BomPackage" />
+	<error line="1" column="1" severity="error" message="package &apos;with.bom&apos; of &apos;Bom.kt&apos; (53 chars)" source="detekt.BomPackage" />
+</file>
+<file name="src/main/kotlin/NoBom.kt">
+	<error line="3" column="1" severity="error" message="class &apos;NoBom&apos; at 16 in &apos;no.bom&apos;" source="detekt.BomPackage" />
+	<error line="1" column="1" severity="error" message="package &apos;no.bom&apos; of &apos;NoBom.kt&apos; (48 chars)" source="detekt.BomPackage" />
+</file>
+</checkstyle>

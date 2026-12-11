@@ -213,9 +213,11 @@ pub fn read(path: &Path, root: &Path) -> Result<Option<Vec<Foreign>>, String> {
                         Some(colon) if rest.find('$').map_or(true, |dollar| colon < dollar) => {
                             (&rest[..colon], &rest[colon + 1..])
                         }
-                        _ => match rest.split_once('$') {
-                            Some((fpart, spart)) if fpart.ends_with(".kt") || fpart.ends_with(".kts") => (fpart, spart),
-                            _ => match rest.split_once(':') {
+                        // The file's name may hold a `$` (`my-script$3.kts`): the signature starts at
+                        // the first `$` that follows a Kotlin file name.
+                        _ => match rest.match_indices('$').map(|(i, _)| (&rest[..i], &rest[i + 1..])).find(|(f, _)| f.ends_with(".kt") || f.ends_with(".kts")) {
+                            Some((fpart, spart)) => (fpart, spart),
+                            None => match rest.split_once(':') {
                                 Some((fpart, spart)) => (fpart, spart),
                                 None => (rest, ""),
                             },
@@ -1242,6 +1244,22 @@ mod tests {
         assert_eq!(Foreign::decode(&e.encode()), Some(e));
         let e = Foreign::Detekt { scope: "m".into(), rule: "R".into(), file: "A.kt".into(), sig: "A$fun f: Int".into() };
         assert_eq!(Foreign::decode(&e.encode()), Some(e));
+    }
+
+    #[test]
+    fn a_detekt_1x_entry_for_a_file_name_with_a_dollar_is_split_after_the_file_name() {
+        let dir = std::env::temp_dir().join(format!("greenlight-bl-dollar-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("detekt-baseline.xml");
+        std::fs::write(
+            &path,
+            "<?xml version=\"1.0\" ?>\n<SmellBaseline><CurrentIssues>\n<ID>R:my-script$3.kts$s3.my-script$3.kts</ID>\n<ID>R:A.kt$a.A.kt</ID>\n</CurrentIssues></SmellBaseline>\n",
+        )
+        .unwrap();
+        let read = read(&path, &dir).unwrap().unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        let pairs: Vec<(String, String)> = read.iter().filter_map(|e| if let Foreign::Detekt { file, sig, .. } = e { Some((file.clone(), sig.clone())) } else { None }).collect();
+        assert_eq!(pairs, [("my-script$3.kts".to_string(), "s3.my-script$3.kts".to_string()), ("A.kt".to_string(), "a.A.kt".to_string())]);
     }
 
     fn meta(id: &'static str, origin: Origin) -> &'static crate::rules::RuleMeta {

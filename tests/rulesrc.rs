@@ -158,7 +158,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -192,6 +192,13 @@ fn the_names_the_compiler_gives_companions_and_scripts_are_its_own() {
     // level; a script's name is made from its file's (`1st.kts` is `_1st`): the differential gate's
     // extras (MartinStyk/apk-analyzer over detekt's own fixtures).
     case("diff2-psi-names");
+}
+
+#[test]
+fn a_file_with_a_byte_order_mark_is_seen_as_2x_sees_it() {
+    // 2.x strips the mark before the compiler (the package is `with.bom`, the class starts at 18);
+    // 1.x does not, and its view is not modelled (`psi_view_of_a_1x_file_with_a_bom_is_skipped`).
+    case("diff2-bom");
 }
 
 #[test]
