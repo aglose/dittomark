@@ -158,7 +158,14 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
+}
+
+#[test]
+fn a_fix_behind_auto_correct_never_runs_and_the_rule_reports_exactly() {
+    // `autoCorrect` is false (detekt runs without `--auto-correct`, whatever detekt.yml says), so
+    // the PSI change and the `modifiedText` write behind it are never reached.
+    case("autocorrect-guarded");
 }
 
 #[test]
@@ -271,6 +278,22 @@ fn a_rule_that_stops_on_one_file_loses_all_its_findings_and_warns_once() {
     let warnings = engine.cfg.rulesrc_session.warnings();
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     assert!(warnings[0].starts_with("rule sources: Synth > Explodes stopped on "), "{}", warnings[0]);
+}
+
+#[test]
+fn a_psi_change_is_admitted_and_stops_the_rule_where_it_runs() {
+    let rules = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", "listOf(::EveryClass, ::Mutates)")
+        + "\nclass Mutates(config: Config) : Rule(config, \"Deletes one class\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        if (klass.name == \"Bad\") klass.delete()\n        report(Finding(Entity.atName(klass), \"kept ${klass.name}\"))\n    }\n}\n";
+    let config = "Synth:\n  active: true\n  EveryClass:\n    active: true\n  Mutates:\n    active: true\n";
+    let root = synthetic_project("mutation", &[("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules), ("detekt.yml", config), ("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n")]);
+    let engine = engine(&root);
+    let run = engine.run();
+    let by_rule = |id: &str| run.findings.iter().filter(|f| run.metas[f.rule as usize].id == id).count();
+    assert_eq!(by_rule("Mutates"), 0, "the rule changed the PSI: none of its findings stand");
+    assert_eq!(by_rule("EveryClass"), 2);
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].starts_with("rule sources: Synth > Mutates stopped on "), "{}", warnings[0]);
 }
 
 #[test]

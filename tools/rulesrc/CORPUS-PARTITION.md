@@ -6,9 +6,12 @@ loaded, lowered to the IR and admitted or refused whole by P-lower. Two partitio
 
 1. **With the table as it stands on this branch.** `allow::Table::global()` as v0.3.0 ships it
    (P-psi, P-stdlib and P-detekt's rows, the integration's additions): what greenlight runs.
-   Admission accepts `Verified` rows only, walking the call graph by name and arity, and a
-   member on a receiver lowering does not type needs every row of that name and arity verified.
-   It changes by itself as rows are added and verified.
+   Admission accepts `Verified` rows only, walking the call graph by name and arity. A member
+   on a receiver whose class lowering proves (declared types, PSI return types, smart casts:
+   `docs/RULESRC.md` 5.1) needs the rows that class could reach verified; on a receiver of
+   unknown class, every row of that name and arity. A PSI mutation (`delete`, `addModifier`, a
+   `modifiedText` write) is admitted and stops the rule where it runs; `autoCorrect` is
+   `false`. It changes by itself as rows are added and verified.
 2. **Language only.** `admit::AssumeRows`: every PSI, stdlib and detekt member, constructor and
    default-imported function is assumed present and `Verified`, except the names
    `admit::known_refusal` classifies (type resolution, comment navigation, PSI mutation, regex
@@ -29,28 +32,28 @@ GL_CORPUS=~/scratch/detekt-custom-corpus GL_PARTITION_OUT=tools/rulesrc/CORPUS-P
   cargo test --test rulesrc_admit corpus_partition -- --ignored
 ```
 
-then restore this header. Run on 2026-12-10 (v0.3.0 integration, `run::EXECUTION` on).
+then restore this header. Run on 2026-12-10 (v0.3.0, E3: receiver classes in admission,
+autocorrect and PSI mutation as run-time stops; was 93 admitted at the integration).
 
 ## With the table as it stands on this branch
 
-46 repos, 50 modules, 325 rules: **93 admitted (28.6%)**, 232 refused.
+46 repos, 50 modules, 325 rules: **103 admitted (31.7%)**, 222 refused.
 
 Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| unknown-member | 102 | AChep__keyguard-app: `calleeExpression` (unknown-member:calleeExpression) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/ComposeFreeSource.kt:101:33 via visitDotQualifiedExpression > referencedName |
+| unknown-member | 108 | DataDog__dd-sdk-android: `alias` (unknown-member:alias) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/AbstractTypedRule.kt:44:37 via PackageNameVisibility() > AbstractTypedRule() > visitImportDirective |
 | typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
 | unknown-class | 18 | appKODE__detekt-rules-compose: `ModifierHeightWithTextAnalyzer (another module)` (unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer) at detekt1/src/main/kotlin/ru/kode/detekt/rule/compose/ModifierHeightWithText.kt:10:26 |
-| psi-mutation | 17 | Faire__faire-detekt-rules: `Rule.autoCorrect` (psi-mutation) at src/main/kotlin/com/faire/detekt/rules/UseSetInsteadOfListToSet.kt:40:9 via visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression |
 | comment-navigation | 7 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
 | io-env | 3 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
-| nested-visitor | 3 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/rules/LoopWithoutYieldRule.kt:167:26 via visitForExpression > checkLoop > checksIsActive |
+| psi-mutation | 3 | oss-review-toolkit__ort: `AutoCorrectable` (psi-mutation) at detekt-rules/src/main/kotlin/OrtImportOrder.kt:46:79 |
+| nested-visitor | 2 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/utils/SharedMutableStateHeuristic.kt:37:13 via visitNamedFunction > reportIssues > findSharedMutableAccessIssues |
 | reflection | 2 | airbnb__viaduct: `member::class` (reflection) at build-logic/common/src/main/kotlin/detekt/ApiAnnotationConflictRule.kt:41:67 via visitClassOrObject > reportConflict |
 | unknown-hook | 2 | DataDog__dd-sdk-android: `override fun visitResolvedFunctionCall` (unknown-hook:visitResolvedFunctionCall) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/UnsafeThirdPartyFunctionCall.kt:86:18 |
 | hash-order | 1 | garfiec__Librechat-Mobile: `HashMap` (hash-order) at detekt-rules/src/main/kotlin/com/garfiec/librechat/detekt/AccountScopedDaoRule.kt:166:33 |
-| static-dispatch | 1 | DataDog__dd-sdk-android: `.isPrivate(…)` (static-dispatch) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/PackageNameVisibility.kt:49:42 |
 | syntax | 1 | RBusarow__Dispatch: `inner class Matcher` (syntax:inner class) at dispatch-detekt/src/main/java/dispatch/detekt/rules/HardCodedDispatcher.kt:181:3 via HardCodedDispatcher() > Matcher() |
 | try-catch | 1 | xebia-functional__xef: `try { … }` (try-catch) at detekt-rules/src/main/kotlin/org/example/detekt/PublicDataClassConstructorWithValueParameters.kt:25:5 |
 
@@ -59,21 +62,19 @@ Top refusal reasons (kind with its detail):
 | reason | rules |
 |---|---:|
 | `typed` | 69 |
-| `unknown-member:Regex()` | 26 |
-| `psi-mutation` | 17 |
+| `unknown-member:Regex()` | 20 |
+| `unknown-member:referenceExpression` | 10 |
 | `comment-navigation` | 7 |
+| `unknown-member:asName` | 6 |
 | `provider` | 5 |
 | `unknown-member:KtElement.containingClass` | 5 |
-| `unknown-member:asName` | 5 |
 | `io-env` | 3 |
-| `nested-visitor` | 3 |
-| `unknown-member:KtPsiSourceFileLinesMapping` | 3 |
+| `psi-mutation` | 3 |
 | `unknown-member:Name.identifier` | 3 |
-| `unknown-member:PsiElement.isAncestor` | 3 |
 | `unknown-member:path` | 3 |
 | `unknown-member:primaryConstructorParameters` | 3 |
 | `unknown-member:properties` | 3 |
-| `unknown-member:referenceExpression` | 3 |
+| `nested-visitor` | 2 |
 | `reflection` | 2 |
 | `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableEventParameterNamingAnalyzer` | 2 |
 | `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableFunctionNameAnalyzer` | 2 |
@@ -88,26 +89,28 @@ Top refusal reasons (kind with its detail):
 | `unknown-member:Debt.Debt` | 2 |
 | `unknown-member:KtTokens.DATA_KEYWORD` | 2 |
 | `unknown-member:KtTokens.EXCLEXCL` | 2 |
+| `unknown-member:PsiElement.isAncestor` | 2 |
 | `unknown-member:chars` | 2 |
+| `unknown-member:condition` | 2 |
 | `unknown-member:fileAnnotationList` | 2 |
 | `unknown-member:getCalleeExpressionIfAny` | 2 |
 | `unknown-member:textOffset` | 2 |
 | `hash-order` | 1 |
-| `static-dispatch` | 1 |
 | `syntax:inner class` | 1 |
 | `try-catch` | 1 |
 | `unknown-member:Entity.Companion` | 1 |
+| `unknown-member:KtPsiSourceFileLinesMapping` | 1 |
 | `unknown-member:KtPsiUtil.deparenthesize` | 1 |
 
 By repo:
 
 | repo | modules | rules | admitted |
 |---|---:|---:|---:|
-| AChep__keyguard-app | 1 | 5 | 1 |
+| AChep__keyguard-app | 1 | 5 | 2 |
 | Certora__CertoraProver | 1 | 7 | 0 |
 | DataDog__dd-sdk-android | 1 | 11 | 0 |
 | DavidVentura__offline-translator | 1 | 1 | 0 |
-| Faire__faire-detekt-rules | 1 | 36 | 4 |
+| Faire__faire-detekt-rules | 1 | 36 | 9 |
 | Ivy-Apps__detekt-explicit | 1 | 5 | 0 |
 | MartinStyk__apk-analyzer | 1 | 20 | 11 |
 | MateriiApps__Gloom | 1 | 1 | 0 |
@@ -116,7 +119,7 @@ By repo:
 | ProtonVPN__android-app | 1 | 1 | 0 |
 | RBusarow__Dispatch | 1 | 2 | 0 |
 | RevenueCat__purchases-android | 1 | 3 | 2 |
-| SkyHanniStudios__SkyHanni | 1 | 19 | 1 |
+| SkyHanniStudios__SkyHanni | 1 | 19 | 6 |
 | UnitTestBot__usvm | 1 | 2 | 0 |
 | VKCOM__vkid-android-sdk | 1 | 3 | 0 |
 | VKCOM__vkompose | 1 | 2 | 0 |
@@ -140,34 +143,34 @@ By repo:
 | kakao__prevue | 1 | 12 | 1 |
 | livekit__client-sdk-android | 1 | 1 | 1 |
 | mapbox__mapbox-search-android | 1 | 1 | 1 |
-| mozilla-firefox__firefox | 2 | 13 | 9 |
+| mozilla-firefox__firefox | 2 | 13 | 8 |
 | oss-review-toolkit__ort | 1 | 4 | 0 |
 | proto-at-block__bitkey | 1 | 6 | 6 |
-| santimattius__structured-coroutines | 1 | 41 | 29 |
+| santimattius__structured-coroutines | 1 | 41 | 28 |
 | tangem__tangem-app-android | 1 | 1 | 1 |
-| torlando-tech__columba | 1 | 12 | 6 |
+| torlando-tech__columba | 1 | 12 | 5 |
 | typesafegithub__github-workflows-kt | 1 | 1 | 1 |
-| woocommerce__woocommerce-android | 1 | 11 | 1 |
+| woocommerce__woocommerce-android | 1 | 11 | 3 |
 | xebia-functional__xef | 1 | 2 | 0 |
 
 ## Language only: every PSI, stdlib and detekt row assumed present and verified
 
-46 repos, 50 modules, 325 rules: **179 admitted (55.1%)**, 146 refused.
+46 repos, 50 modules, 325 rules: **199 admitted (61.2%)**, 126 refused.
 
 Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| typed | 70 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
-| psi-mutation | 20 | Faire__faire-detekt-rules: `autoCorrect` (psi-mutation) at src/main/kotlin/com/faire/detekt/rules/AlwaysUseIsTrueOrIsFalse.kt:58:11 |
+| typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
 | unknown-class | 18 | appKODE__detekt-rules-compose: `ModifierHeightWithTextAnalyzer (another module)` (unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer) at detekt1/src/main/kotlin/ru/kode/detekt/rule/compose/ModifierHeightWithText.kt:10:26 |
-| comment-navigation | 8 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
-| io-env | 7 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
+| comment-navigation | 9 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
+| io-env | 5 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
 | nested-visitor | 3 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/rules/LoopWithoutYieldRule.kt:167:26 via visitForExpression > checkLoop > checksIsActive |
 | reflection | 3 | airbnb__viaduct: `this::class` (reflection) at build-logic/common/src/main/kotlin/detekt/ApiStabilityAnnotationRequiredRule.kt:188:93 via visitDeclaration > renderName |
 | syntax | 3 | ProtonVPN__android-app: `*INJECT_SCOPE_ANNOTATIONS` (syntax:spread argument) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:49:44 |
 | try-catch | 3 | Ivy-Apps__detekt-explicit: `try { … }` (try-catch) at src/main/kotlin/com/github/ivy/explicit/util/Message.kt:17:26 via visitClass > failureMessage > functionSignature |
+| psi-mutation | 2 | oss-review-toolkit__ort: `AutoCorrectable` (psi-mutation) at detekt-rules/src/main/kotlin/OrtImportOrder.kt:46:79 |
 | unknown-hook | 2 | DataDog__dd-sdk-android: `override fun visitResolvedFunctionCall` (unknown-hook:visitResolvedFunctionCall) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/UnsafeThirdPartyFunctionCall.kt:86:18 |
 | hash-order | 1 | garfiec__Librechat-Mobile: `HashMap` (hash-order) at detekt-rules/src/main/kotlin/com/garfiec/librechat/detekt/AccountScopedDaoRule.kt:166:33 |
 | regex-captures | 1 | torlando-tech__columba: `groupValues` (regex-captures) at detekt-rules/src/main/kotlin/network/columba/app/detekt/rules/FabClearanceRule.kt:107:17 via visitCallExpression > hasClearance |
@@ -178,14 +181,14 @@ Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 70 |
-| `psi-mutation` | 20 |
-| `comment-navigation` | 8 |
-| `io-env` | 7 |
+| `typed` | 69 |
+| `comment-navigation` | 9 |
+| `io-env` | 5 |
 | `provider` | 5 |
 | `nested-visitor` | 3 |
 | `reflection` | 3 |
 | `try-catch` | 3 |
+| `psi-mutation` | 2 |
 | `syntax:inner class` | 2 |
 | `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableEventParameterNamingAnalyzer` | 2 |
 | `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableFunctionNameAnalyzer` | 2 |
@@ -211,7 +214,7 @@ By repo:
 | Certora__CertoraProver | 1 | 7 | 0 |
 | DataDog__dd-sdk-android | 1 | 11 | 1 |
 | DavidVentura__offline-translator | 1 | 1 | 1 |
-| Faire__faire-detekt-rules | 1 | 36 | 11 |
+| Faire__faire-detekt-rules | 1 | 36 | 28 |
 | Ivy-Apps__detekt-explicit | 1 | 5 | 3 |
 | MartinStyk__apk-analyzer | 1 | 20 | 19 |
 | MateriiApps__Gloom | 1 | 1 | 1 |
@@ -220,7 +223,7 @@ By repo:
 | ProtonVPN__android-app | 1 | 1 | 0 |
 | RBusarow__Dispatch | 1 | 2 | 0 |
 | RevenueCat__purchases-android | 1 | 3 | 3 |
-| SkyHanniStudios__SkyHanni | 1 | 19 | 6 |
+| SkyHanniStudios__SkyHanni | 1 | 19 | 9 |
 | UnitTestBot__usvm | 1 | 2 | 2 |
 | VKCOM__vkid-android-sdk | 1 | 3 | 3 |
 | VKCOM__vkompose | 1 | 2 | 0 |
