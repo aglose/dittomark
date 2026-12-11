@@ -160,6 +160,12 @@ mod tests {
 
     #[test]
     fn default_ignore_annotated_skips_test_functions() {
+        // A typed rule: `Unit` is kotlin-stdlib's.
+        let test = "default_ignore_annotated_skips_test_functions";
+        if crate::test_support::classpath_file(test).is_none() {
+            return;
+        }
+        let cp = crate::test_support::classpath_entries();
         let dir = std::env::temp_dir().join(format!("greenlight-implicit-unit-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
@@ -168,6 +174,8 @@ mod tests {
 
         let mut cfg = Config::new(dir.clone());
         cfg.lint_enabled = false;
+        cfg.classpath = cp.clone();
+        cfg.classpath_given = true;
         cfg.ktlint_enabled = false;
         cfg.detekt_all_rules = true;
         cfg.only = vec!["ImplicitUnitReturnType".into()];
@@ -178,6 +186,8 @@ mod tests {
         // Explicit empty ignoreAnnotated disables the default ['Test'] exclusion.
         let mut cfg2 = Config::new(dir.clone());
         cfg2.lint_enabled = false;
+        cfg2.classpath = cp.clone();
+        cfg2.classpath_given = true;
         cfg2.ktlint_enabled = false;
         cfg2.detekt = crate::yaml::parse("potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n    ignoreAnnotated: []\n");
         cfg2.only = vec!["ImplicitUnitReturnType".into()];
