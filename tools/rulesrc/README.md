@@ -32,6 +32,11 @@ What the probes measured is written up in `PROBE-FINDINGS.md`.
   - `kt-hierarchy.json` / `kt-hierarchy.txt`
   - `visitor-chain.json` / `visitor-chain.txt`
   - `psi-utils.txt`
+- **Generate the PSI members' declared return types** (`src/rulesrc/lower_types.rs`, read by
+  lowering's receiver classes; `--check` exits 1 when the committed file is stale):
+  ```sh
+  python3 -I tools/rulesrc/gen-return-types.py [--check]
+  ```
 - **Dump real Kotlin PSI member goldens (`members-v1`)**:
   ```sh
   tools/rulesrc/members-dump.sh --corpus

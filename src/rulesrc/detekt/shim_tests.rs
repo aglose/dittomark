@@ -370,11 +370,15 @@ fn report_with_aliases_or_a_rule_set_id_is_a_stop_in_1x() {
 }
 
 #[test]
-fn a_correctable_code_smell_and_autocorrect_are_refused() {
+fn a_correctable_code_smell_is_refused_and_auto_correct_is_false() {
     let t = Table::global();
-    for (owner, name) in [(HostClass::CorrectableCodeSmell, "CorrectableCodeSmell"), (HostClass::Rule, "autoCorrect")] {
-        let row = t.rows().iter().find(|r| r.source == Source::Detekt && matches!(r.owner, Owner::Class(ClassRef::Host(o)) if o == owner) && r.name == name).expect("row");
-        assert!(matches!(row.status, RowStatus::Refused(_)), "{name}");
+    let find = |owner: HostClass, name: &str| t.rows().iter().find(|r| r.source == Source::Detekt && matches!(r.owner, Owner::Class(ClassRef::Host(o)) if o == owner) && r.name == name).expect("row");
+    assert!(matches!(find(HostClass::CorrectableCodeSmell, "CorrectableCodeSmell").status, RowStatus::Refused(_)));
+    let auto = find(HostClass::Rule, "autoCorrect");
+    assert_eq!(auto.status, RowStatus::Verified);
+    for gen in [ApiGen::V1, ApiGen::V2] {
+        let mut h = Mock::new(gen);
+        assert!(matches!(ok(call(&mut h, auto, None, &[])), Value::Bool(false)));
     }
 }
 

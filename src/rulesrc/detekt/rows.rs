@@ -226,6 +226,17 @@ fn nothing(_: &mut dyn Host, _: Args<'_>) -> Res<Value> {
     Ok(Value::Unit)
 }
 
+/// `autoCorrect`: false for every rule greenlight runs. alpha.7's getter is
+/// `this is AutoCorrectable && (config autoCorrect ?: set autoCorrect ?: true)` and lowering refuses
+/// `AutoCorrectable`; alpha.5's (`config autoCorrect ?: false && set autoCorrect ?: true`) and
+/// 1.23.8's read a configuration the CLI wraps in `DisabledAutoCorrectConfig` without its
+/// autocorrect flag, as the oracle (and every detekt run greenlight stands for) runs it. The
+/// configuration probe (`CfgAutoCorrect`, `CfgAutoCorrectFromSet`: `autoCorrect: true` under the
+/// rule and its set) reads false in all three releases.
+fn rule_auto_correct(_: &mut dyn Host, _: Args<'_>) -> Res<Value> {
+    Ok(Value::Bool(false))
+}
+
 fn rule_visit(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     // `visit(root) = root.accept(this)`.
     let root = psi_arg(h, &a.arg(0), "the file")?;
@@ -548,7 +559,7 @@ pub fn register(t: &mut Table) {
     r(H::Rule, "ruleId", Property, a(0), rule_id, Verified, "1.x: `final val ruleId get() = issue.id` (detekt's bytecode; config probe)").gens(v1).add(t);
     r(H::Rule, "ruleSetConfig", Property, a(0), rule_set_config, Unverified, "1.x: the rule set's config node").gens(v1).add(t);
     r(H::Rule, "defaultRuleIdAliases", Property, a(0), rule_aliases_default, Unverified, "1.x default: emptySet(); an override is read from the source (RuleSpec::default_aliases)").gens(v1).add(t);
-    r(H::Rule, "autoCorrect", Property, a(0), nothing, Refused(RefusalKind::PsiMutation), "autocorrect is refused: a rule that reads it may rewrite the file").add(t);
+    r(H::Rule, "autoCorrect", Property, a(0), rule_auto_correct, Verified, "false: AutoCorrectable is refused, and detekt runs without its autocorrect flag (config probe CfgAutoCorrect, all three releases); a mutation behind it is a run-time stop").add(t);
 
     // Config and its delegates.
     r(H::Config, "empty", Constant, a(0), config_empty, Verified, "Config.empty (the 1.x template's default argument)").add(t);

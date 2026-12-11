@@ -70,6 +70,9 @@ use crate::kotlin::{KtFile, Soft, K, T};
 use std::collections::HashMap;
 use std::sync::Arc;
 
+#[path = "lower_types.rs"]
+mod lower_types;
+
 /// The owner of a loop in a frame that belongs to no function (see the module docs).
 pub const NO_FUN: FunId = u32::MAX;
 
@@ -319,6 +322,77 @@ fn external_fq(fq: &str) -> Option<TyRes> {
     None
 }
 
+/// A builtin class whose element class lowering tracks (`List<KtParameter>`).
+fn collection_like(b: BuiltinClass) -> bool {
+    use BuiltinClass as B;
+    matches!(b, B::Iterable | B::Collection | B::List | B::MutableList | B::Set | B::MutableSet | B::Array | B::Sequence)
+}
+
+/// The type of a stdlib member read (`argc: None`) or call on a builtin receiver, where the
+/// stdlib's declaration proves it: the receiver's element (`first()`), a list of it (`filter`),
+/// a `String` from a `String` (`trim()`), a `Boolean` or `Int` result. `ta`: the call's first
+/// type argument (`filterIsInstance<KtX>()`, checked at run time).
+fn builtin_ret(b: BuiltinClass, elem: Option<ClassRef>, name: &str, argc: Option<usize>, ta: Option<ClassRef>) -> ETy {
+    use BuiltinClass as B;
+    let bool_ = ETy::of(ClassRef::Builtin(B::Boolean));
+    let int_ = ETy::of(ClassRef::Builtin(B::Int));
+    let string = ETy::of(ClassRef::Builtin(B::String));
+    let list = |e: Option<ClassRef>| ETy::coll(ClassRef::Builtin(B::List), e);
+    match b {
+        B::String => match (name, argc) {
+            ("length", None) => int_,
+            ("isEmpty" | "isNotEmpty" | "isBlank" | "isNotBlank" | "isNullOrEmpty" | "isNullOrBlank", Some(0)) => bool_,
+            ("startsWith" | "endsWith" | "contains" | "equals" | "matches", Some(1 | 2)) => bool_,
+            ("trim" | "trimStart" | "trimEnd" | "lowercase" | "uppercase" | "trimIndent" | "orEmpty" | "toString" | "reversed" | "capitalize" | "decapitalize", Some(0)) => string,
+            ("substring" | "substringBefore" | "substringAfter" | "substringBeforeLast" | "substringAfterLast" | "removePrefix" | "removeSuffix" | "removeSurrounding" | "replace" | "replaceFirst" | "take" | "drop" | "takeLast" | "dropLast" | "padStart" | "padEnd" | "repeat" | "trimMargin" | "plus", Some(1 | 2 | 3)) => string,
+            ("lines", Some(0)) => list(Some(ClassRef::Builtin(B::String))),
+            _ => ETy::default(),
+        },
+        B::List | B::MutableList | B::Collection | B::Iterable | B::Set | B::MutableSet | B::Array => {
+            let e = || elem.map_or_else(ETy::default, ETy::of);
+            match (name, argc) {
+                ("size", None) => int_,
+                ("isEmpty" | "isNotEmpty" | "isNullOrEmpty", Some(0)) => bool_,
+                ("any" | "all" | "none", Some(0 | 1)) => bool_,
+                ("contains", Some(1)) => bool_,
+                ("count", Some(0 | 1)) => int_,
+                ("first" | "last" | "firstOrNull" | "lastOrNull" | "single" | "singleOrNull", Some(0 | 1)) => e(),
+                ("find" | "findLast" | "elementAt" | "elementAtOrNull" | "getOrNull" | "get", Some(1)) => e(),
+                ("filter" | "filterNot" | "sortedBy" | "sortedByDescending" | "distinctBy" | "takeWhile" | "dropWhile" | "take" | "drop" | "takeLast" | "dropLast", Some(1)) => list(elem),
+                ("filterNotNull" | "distinct" | "reversed" | "toList" | "orEmpty" | "asReversed", Some(0)) if !matches!(b, B::Set | B::MutableSet) || name != "orEmpty" => list(elem),
+                ("filterIsInstance", Some(0)) => match ta {
+                    Some(t) => list(Some(t)),
+                    None => list(None),
+                },
+                ("firstIsInstanceOrNull" | "firstIsInstance" | "lastIsInstanceOrNull", Some(0)) => ta.map_or_else(ETy::default, ETy::of),
+                ("toSet", Some(0)) => ETy::coll(ClassRef::Builtin(B::Set), elem),
+                ("toMutableList", Some(0)) => ETy::coll(ClassRef::Builtin(B::MutableList), elem),
+                ("asSequence", Some(0)) => ETy::coll(ClassRef::Builtin(B::Sequence), elem),
+                ("joinToString", _) => string,
+                _ => ETy::default(),
+            }
+        }
+        B::Sequence => {
+            let e = || elem.map_or_else(ETy::default, ETy::of);
+            let seq = |e: Option<ClassRef>| ETy::coll(ClassRef::Builtin(B::Sequence), e);
+            match (name, argc) {
+                ("any" | "all" | "none", Some(0 | 1)) => bool_,
+                ("count", Some(0 | 1)) => int_,
+                ("first" | "last" | "firstOrNull" | "lastOrNull" | "single" | "singleOrNull", Some(0 | 1)) => e(),
+                ("find", Some(1)) => e(),
+                ("filter" | "filterNot" | "takeWhile" | "dropWhile" | "take" | "drop", Some(1)) => seq(elem),
+                ("filterNotNull" | "distinct", Some(0)) => seq(elem),
+                ("filterIsInstance", Some(0)) => seq(ta),
+                ("toList", Some(0)) => list(elem),
+                ("toSet", Some(0)) => ETy::coll(ClassRef::Builtin(B::Set), elem),
+                ("joinToString", _) => string,
+                _ => ETy::default(),
+            }
+        }
+        _ => ETy::default(),
+    }
+}
+
 /// The names a stdlib function takes a lambda with a receiver under (`this` inside is the
 /// receiver): the receiver lambda is the last argument.
 fn receiver_lambda_fn(name: &str, has_recv: bool) -> Option<STy> {
@@ -429,6 +503,16 @@ struct Lw<'a> {
     fun_defaults: HashMap<FunId, Vec<bool>>,
     /// Packages only other modules of the load declare.
     foreign: Vec<String>,
+    /// What lowering knows of each expression's type (its class goes to
+    /// `Program::static_class`).
+    ety: HashMap<ExprId, ETy>,
+    /// Class properties' declarations (constructor `val`s included), for their declared types.
+    prop_nodes: HashMap<(ClassId, String), (u32, u32)>,
+    /// The parameter types of the next lambda lowered (an element-typed collection's `forEach`).
+    lambda_params: Option<Vec<ETy>>,
+    /// The module casts to a generic type (`as List<KtX>`) somewhere: element classes are then
+    /// not trusted.
+    unchecked_casts: bool,
 }
 
 type R<T> = Result<T, Refusal>;
@@ -437,7 +521,7 @@ impl<'a> Lw<'a> {
     fn new(gen: Option<ApiGen>, idx: &'a ModuleIndex, rows: &'a dyn Rows) -> Lw<'a> {
         let p = Program { gen, files: idx.files.iter().map(|f| Arc::from(f.rel.as_str())).collect(), ..Program::default() };
         let bad = idx.files.iter().map(|f| f.ws.syntax_errors > 0 || f.ws.tree.len() == 0).collect();
-        Lw { idx, gen: gen.unwrap_or(ApiGen::V2), rows, p, syms: HashMap::new(), bad, cid: vec![None; idx.classes.len()], cm: Vec::new(), by_fq: HashMap::new(), tops: Vec::new(), top_props: Vec::new(), jobs: Vec::new(), providers: Vec::new(), bad_names: Vec::new(), nodes: Vec::new(), fun_nodes: HashMap::new(), fun_defaults: HashMap::new(), foreign: Vec::new() }
+        Lw { idx, gen: gen.unwrap_or(ApiGen::V2), rows, p, syms: HashMap::new(), bad, cid: vec![None; idx.classes.len()], cm: Vec::new(), by_fq: HashMap::new(), tops: Vec::new(), top_props: Vec::new(), jobs: Vec::new(), providers: Vec::new(), bad_names: Vec::new(), nodes: Vec::new(), fun_nodes: HashMap::new(), fun_defaults: HashMap::new(), foreign: Vec::new(), ety: HashMap::new(), prop_nodes: HashMap::new(), lambda_params: None, unchecked_casts: false }
     }
 
     fn sym(&mut self, s: &str) -> Sym {
@@ -474,6 +558,7 @@ impl<'a> Lw<'a> {
     }
 
     fn run(&mut self) {
+        self.unchecked_casts = self.scan_unchecked_casts();
         self.declare_classes();
         self.resolve_supers();
         self.declare_members();
@@ -487,6 +572,15 @@ impl<'a> Lw<'a> {
             }
         }
         self.lower_providers();
+    }
+
+    /// Whether any file casts to a type with type arguments (`x as List<KtX>`, `as? Map<…>`).
+    fn scan_unchecked_casts(&self) -> bool {
+        (0..self.idx.files.len() as u32).any(|fi| {
+            let f = self.kt(fi);
+            let tree = f.tree;
+            (0..tree.len()).any(|n| tree.k(n) == K::BinaryWithType && tree.child(n, K::TypeReference).is_some_and(|t| tree.descendants(t).any(|d| tree.k(d) == K::TypeArgumentList)))
+        })
     }
 
     // --- Classes --------------------------------------------------------------------------------
@@ -757,6 +851,7 @@ impl<'a> Lw<'a> {
                 fields.push(Field { name: sym, mutable: is_var, lateinit: false });
                 let mods = self.mods(file, prm);
                 props.push(Prop { name: sym, field: Some(fi), getter: None, setter: None, delegated: false, mods });
+                self.prop_nodes.insert((id, name.clone()), (file, prm));
                 self.cm[id as usize].props.push((name, is_var, props.len() - 1));
             }
         }
@@ -809,6 +904,9 @@ impl<'a> Lw<'a> {
                             continue;
                         }
                         props.push(Prop { name: sym, field, getter, setter, delegated, mods });
+                        if !delegated {
+                            self.prop_nodes.insert((id, name.clone()), (file, m));
+                        }
                         self.cm[id as usize].props.push((name, is_var, props.len() - 1));
                     }
                     K::EnumEntry => {}
@@ -1208,6 +1306,37 @@ struct LocalV {
     /// A local function (its closure is in the slot).
     fun: bool,
     ty: STy,
+    /// The element class of a typed collection (`List<KtParameter>`), for `for` and lambda
+    /// parameters.
+    elem: Option<ClassRef>,
+    /// A smart cast's narrowing of an outer entry of the same slot (removed when its scope ends).
+    cast: bool,
+}
+
+/// What lowering knows of an expression's type (`static_class`): its class and, for a typed
+/// collection, its element class.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct ETy {
+    class: Option<ClassRef>,
+    elem: Option<ClassRef>,
+}
+
+impl ETy {
+    fn of(c: ClassRef) -> ETy {
+        ETy { class: Some(c), elem: None }
+    }
+
+    fn coll(c: ClassRef, e: Option<ClassRef>) -> ETy {
+        ETy { class: Some(c), elem: e }
+    }
+
+    fn sty(self) -> STy {
+        self.class.map_or(STy::Unknown, STy::Class)
+    }
+
+    fn known(self) -> bool {
+        self.class.is_some() || self.elem.is_some()
+    }
 }
 
 #[derive(Clone)]
@@ -1253,10 +1382,16 @@ impl Cx {
     }
 
     fn declare(&mut self, name: &str, mutable: bool, ty: STy) -> u16 {
+        let elem = None;
+        self.declare_t(name, mutable, ETy { class: match ty { STy::Class(c) => Some(c), STy::Unknown => None }, elem })
+    }
+
+    /// `declare` with an element class.
+    fn declare_t(&mut self, name: &str, mutable: bool, t: ETy) -> u16 {
         let f = self.top();
         let slot = f.next_slot;
         f.next_slot += 1;
-        f.locals.push(LocalV { name: name.to_string(), slot, mutable, delegated: false, fun: false, ty });
+        f.locals.push(LocalV { name: name.to_string(), slot, mutable, delegated: false, fun: false, ty: t.sty(), elem: t.elem, cast: false });
         slot
     }
 
@@ -1425,8 +1560,8 @@ impl Lw<'_> {
                 return Err(self.refusal(RefusalKind::Syntax("vararg".into()), short(f.text_str(prm)), file, prm));
             }
             let pname = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
-            let ty = self.decl_sty(&cx, prm);
-            cx.declare(&pname, false, ty);
+            let ty = self.decl_ety_cx(&cx, prm);
+            cx.declare_t(&pname, false, ty);
         }
         if kind == FunKind::Setter && prms.is_empty() {
             cx.declare("value", false, STy::Unknown);
@@ -1465,6 +1600,11 @@ impl Lw<'_> {
             TyRes::Param => self.refusal(RefusalKind::Syntax("type parameter".into()), written, file, node),
             _ => self.refusal(self.unknown_class_kind(written), written, file, node),
         }
+    }
+
+    /// The declared type of a parameter or property, with a collection's element class.
+    fn decl_ety_cx(&self, cx: &Cx, decl: u32) -> ETy {
+        self.decl_ety(cx.file, decl, cx.class(), &cx.tparams())
     }
 
     /// The declared type of a parameter or property, as a static type.
@@ -1656,9 +1796,23 @@ impl Lw<'_> {
         let tree = f.tree;
         let mark = cx.top().locals.len();
         let mut out = Vec::new();
+        let mut marks = Vec::new();
         for s in tree.children(n) {
-            out.push(self.stmt(cx, s)?);
+            let r = self.stmt(cx, s);
+            let e = match r {
+                Ok(e) => e,
+                Err(x) => {
+                    self.pop_casts(cx, marks);
+                    return Err(x);
+                }
+            };
+            out.push(e);
+            // `if (x !is T) return`: the rest of the block runs only where `x` is a `T`.
+            if let Some(c) = self.guard_casts(cx, s) {
+                marks.extend(self.push_casts(cx, c));
+            }
         }
+        self.pop_casts(cx, marks);
         cx.top().locals.truncate(mark);
         Ok(self.emit(cx, n, Expr::Block(out.into_boxed_slice())))
     }
@@ -1718,16 +1872,26 @@ impl Lw<'_> {
             }
             return Ok(self.emit(cx, s, Expr::Let { slot, init: Some(init), delegated: true }));
         }
+        let mut ety = self.decl_ety_cx(cx, s);
         let init = match tree.children(s).find(|&x| is_init_kind(tree.k(x))) {
             Some(i) => {
                 if ty == STy::Unknown {
                     ty = self.infer_sty(cx, i);
                 }
-                Some(self.expr(cx, i)?)
+                let e = self.expr(cx, i)?;
+                if tree.child(s, K::TypeReference).is_none() {
+                    // Kotlin infers a `val`'s type from its initialiser (a `var`'s could be wider
+                    // than a smart cast of it: later assignments are not tracked).
+                    ety = if mutable { ETy::default() } else { self.ety_of(e) };
+                    if let (STy::Class(c), None) = (ty, ety.class) {
+                        ety = ETy::of(c);
+                    }
+                }
+                Some(e)
             }
             None => None,
         };
-        let slot = cx.declare(&name, mutable, ty);
+        let slot = cx.declare_t(&name, mutable, ety);
         Ok(self.emit(cx, s, Expr::Let { slot, init, delegated: false }))
     }
 
@@ -1802,7 +1966,28 @@ impl Lw<'_> {
 
     // --- Expressions --------------------------------------------------------------------------
 
+    /// An expression, lowered, with what lowering knows of its type recorded (`ety`,
+    /// `Program::static_class`).
     fn expr(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let e = self.expr_node(cx, n)?;
+        if !self.ety.contains_key(&e) {
+            let t = self.type_of(cx, n, e);
+            self.set_ty(e, t);
+        }
+        Ok(e)
+    }
+
+    fn set_ty(&mut self, e: ExprId, t: ETy) {
+        if !t.known() {
+            return;
+        }
+        self.ety.insert(e, t);
+        if let Some(c) = t.class {
+            self.p.static_class.insert(e, c);
+        }
+    }
+
+    fn expr_node(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
         let f = self.kt(cx.file);
         let tree = f.tree;
         match tree.k(n) {
@@ -1895,14 +2080,15 @@ impl Lw<'_> {
             }
             K::If => {
                 let cond = tree.child(n, K::Condition).and_then(|c| tree.first_child(c));
-                let Some(cond) = cond else { return self.syntax(cx, n, "if") };
-                let cond = self.expr(cx, cond)?;
+                let Some(cn) = cond else { return self.syntax(cx, n, "if") };
+                let cond = self.expr(cx, cn)?;
+                // A stable local the condition proves an instance of a class is one in the branch.
                 let then = match tree.child(n, K::Then).and_then(|c| tree.first_child(c)) {
-                    Some(t) => self.branch(cx, t)?,
+                    Some(t) => self.expr_cast(cx, t, cn, true)?,
                     None => self.unit(cx, n),
                 };
                 let els = match tree.child(n, K::Else).and_then(|c| tree.first_child(c)) {
-                    Some(e) => Some(self.branch(cx, e)?),
+                    Some(e) => Some(self.expr_cast(cx, e, cn, false)?),
                     None => None,
                 };
                 Ok(self.emit(cx, n, Expr::If { cond, then, els }))
@@ -2495,12 +2681,21 @@ impl Lw<'_> {
             Target::Ctor(_) | Target::Invoke(_) | Target::PropInvoke { .. } => true,
             Target::Method { .. } | Target::Builtin { .. } => !NO_IT.contains(&name.as_str()),
         };
+        // The last lambda's parameter types, where the receiver's type proves them.
+        let lambda_tys = match (&target, &recv) {
+            (Target::Method { .. } | Target::Builtin { .. }, Some((r, _, _))) if lambda_recv.is_none() => {
+                let rt = self.recv_ety(cx, r);
+                self.lambda_param_tys(rt, &name)
+            }
+            _ => None,
+        };
         let mut args = Vec::new();
         for (i, (aname, e, _, _)) in ca.args.iter().enumerate() {
             let last = i + 1 == ca.args.len() && ca.lambdas.is_empty();
             let (inner, label) = unlabel(&f, *e);
             let value = if tree.k(inner) == K::Lambda {
                 let r = if last { lambda_recv } else { None };
+                self.lambda_params = if last { lambda_tys.clone() } else { None };
                 self.lambda(cx, inner, label.or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r, it_param && r.is_none())?
             } else {
                 self.expr(cx, *e)?
@@ -2514,6 +2709,7 @@ impl Lw<'_> {
                 return self.syntax(cx, *l, "trailing argument");
             }
             let r = if last { lambda_recv } else { None };
+            self.lambda_params = if last { lambda_tys.clone() } else { None };
             let value = self.lambda(cx, *l, label.clone().or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r, it_param && r.is_none())?;
             args.push(Arg { name: None, value, spread: false });
         }
@@ -2895,7 +3091,7 @@ impl Lw<'_> {
                 }
             }
         }
-        let sty = self.static_ty(cx, r);
+        let mut sty = self.static_ty(cx, r);
         let (recv, recv_e) = match tree.k(r) {
             K::This => {
                 let (t, _) = self.this_ref(cx, r)?;
@@ -2906,6 +3102,9 @@ impl Lw<'_> {
                 (Recv::Expr(e), Some(e))
             }
         };
+        if let Some(c) = recv_e.and_then(|e| self.ety_of(e).class) {
+            sty = STy::Class(c);
+        }
         match tree.k(sel) {
             K::NameRef => {
                 let name = f.text_str(sel).trim_matches('`').to_string();
@@ -2954,6 +3153,417 @@ impl Lw<'_> {
             K::This => self.this_ref(cx, n).map(|(_, t)| t).unwrap_or(STy::Unknown),
             K::Parenthesized => f.tree.first_child(n).map(|c| self.static_ty(cx, c)).unwrap_or(STy::Unknown),
             _ => STy::Unknown,
+        }
+    }
+
+    // --- Static types ---------------------------------------------------------------------------
+    //
+    // Only what Kotlin's own typing proves, so a value at run time is null or an instance of a
+    // subclass of the recorded class: declared types, PSI members' declared return types
+    // (`lower_types.rs`), stdlib functions whose result is the receiver's element or the receiver
+    // kind (`first`, `filter`, `trim`), `as`, `!!`, elvis, smart casts of stable locals. A
+    // collection's element class is kept only where the module has no unchecked generic cast.
+
+    fn ety_of(&self, e: ExprId) -> ETy {
+        self.ety.get(&e).copied().unwrap_or_default()
+    }
+
+    fn recv_ety(&self, cx: &Cx, r: &Recv) -> ETy {
+        match r {
+            Recv::Expr(x) => self.ety_of(*x),
+            Recv::This(t) => match self.receivers(cx).into_iter().find(|(tt, _)| tt == t) {
+                Some((_, RecvV { ty: STy::Class(c), .. })) => ETy::of(c),
+                _ => ETy::default(),
+            },
+            _ => ETy::default(),
+        }
+    }
+
+    /// The type of expression `e` lowered from node `n`.
+    fn type_of(&self, cx: &Cx, n: u32, e: ExprId) -> ETy {
+        let f = self.kt(cx.file);
+        match self.p.expr(e) {
+            Expr::Local(v) => {
+                if f.tree.k(n) != K::NameRef {
+                    return ETy::default();
+                }
+                match self.lookup_local(cx, f.text_str(n).trim_matches('`')) {
+                    Some((r, l)) if r == *v => ETy { class: match l.ty { STy::Class(c) => Some(c), STy::Unknown => None }, elem: l.elem },
+                    _ => ETy::default(),
+                }
+            }
+            Expr::This(t) => self.recv_ety(cx, &Recv::This(*t)),
+            Expr::Lit(Lit::Str(_)) | Expr::Template(_) => ETy::of(ClassRef::Builtin(BuiltinClass::String)),
+            Expr::As { ty, .. } => ETy::of(ty.class),
+            Expr::NotNull(x) => self.ety_of(*x),
+            Expr::Elvis { l, r } => {
+                let lt = self.ety_of(*l);
+                if self.ir_jumps(*r) {
+                    lt
+                } else {
+                    self.join(lt, self.ety_of(*r))
+                }
+            }
+            Expr::Get { recv, name, .. } => {
+                let rt = self.recv_ety(cx, recv);
+                self.member_ret(rt, self.p.sym(*name), None, &[])
+            }
+            Expr::Call { callee, recv, args, type_args, .. } => match callee {
+                Callee::Method(s) => {
+                    let rt = self.recv_ety(cx, recv);
+                    self.member_ret(rt, self.p.sym(*s), Some(args.len()), type_args)
+                }
+                Callee::Fun(fun) => self.fun_ret(*fun),
+                Callee::Ext(funs) => {
+                    let rets: Vec<ETy> = funs.iter().map(|&g| self.fun_ret(g)).collect();
+                    if rets.windows(2).all(|w| w[0] == w[1]) {
+                        rets.first().copied().unwrap_or_default()
+                    } else {
+                        ETy::default()
+                    }
+                }
+                Callee::Ctor(c) => ETy::of(ClassRef::Project(*c)),
+                Callee::Builtin(_) | Callee::Invoke => ETy::default(),
+            },
+            Expr::Index { recv, .. } => {
+                let rt = self.ety_of(*recv);
+                match rt.class {
+                    Some(ClassRef::Builtin(BuiltinClass::List | BuiltinClass::MutableList | BuiltinClass::Array)) => rt.elem.map_or_else(ETy::default, ETy::of),
+                    _ => ETy::default(),
+                }
+            }
+            _ => ETy::default(),
+        }
+    }
+
+    /// Whether an expression never completes normally (`return`, `throw`, `break`, `continue`,
+    /// a block ending in one).
+    fn ir_jumps(&self, e: ExprId) -> bool {
+        match self.p.expr(e) {
+            Expr::Return { .. } | Expr::Throw(_) | Expr::Break(_) | Expr::Continue(_) => true,
+            Expr::Block(items) => items.last().is_some_and(|&x| self.ir_jumps(x)),
+            _ => false,
+        }
+    }
+
+    /// The type both of two branches have.
+    fn join(&self, a: ETy, b: ETy) -> ETy {
+        if a == b {
+            return a;
+        }
+        match (a.class, b.class) {
+            (Some(x), Some(y)) if self.is_sub(x, y) => ETy::of(y),
+            (Some(x), Some(y)) if self.is_sub(y, x) => ETy::of(x),
+            _ => ETy::default(),
+        }
+    }
+
+    /// The type of a member read (`argc: None`) or call on a receiver of type `rt`.
+    fn member_ret(&self, rt: ETy, name: &str, argc: Option<usize>, type_args: &[Ty]) -> ETy {
+        let Some(c) = rt.class else { return ETy::default() };
+        let ta = type_args.first().map(|t| t.class);
+        // The scope functions that give their receiver back (a project member of the name wins).
+        if matches!(name, "also" | "apply" | "takeIf" | "takeUnless") && argc == Some(1) && !matches!(c, ClassRef::Project(k) if !self.class_funs(k, name, false).is_empty()) {
+            return rt;
+        }
+        match c {
+            ClassRef::Project(k) => match argc {
+                None => match self.class_prop(k, name) {
+                    Some((owner, _)) => self.prop_ret(owner, name),
+                    None => ETy::default(),
+                },
+                // Overloads of one arity could declare different types (an override's and its
+                // base's are the same, or the override's narrower): only where all agree.
+                Some(n) => {
+                    let rets: Vec<ETy> = self.class_funs(k, name, false).into_iter().filter(|&g| self.takes(g, n, &[])).map(|g| self.fun_ret(g)).collect();
+                    if rets.windows(2).all(|w| w[0] == w[1]) {
+                        rets.first().copied().unwrap_or_default()
+                    } else {
+                        ETy::default()
+                    }
+                }
+            },
+            ClassRef::Psi(pc) => self.psi_ret(pc, name, argc, ta),
+            ClassRef::Host(HostClass::FqName) => match (name, argc) {
+                ("asString", Some(0)) => ETy::of(ClassRef::Builtin(BuiltinClass::String)),
+                ("shortName", Some(0)) => ETy::of(ClassRef::Host(HostClass::Name)),
+                ("parent", Some(0)) => ETy::of(ClassRef::Host(HostClass::FqName)),
+                _ => ETy::default(),
+            },
+            ClassRef::Host(HostClass::Name) => match (name, argc) {
+                ("asString", Some(0)) | ("identifier", None) => ETy::of(ClassRef::Builtin(BuiltinClass::String)),
+                _ => ETy::default(),
+            },
+            ClassRef::Builtin(b) => builtin_ret(b, rt.elem, name, argc, ta),
+            ClassRef::Host(_) => ETy::default(),
+        }
+    }
+
+    /// A PSI member's declared type: psiUtil's generic lookups give their type argument, the rest
+    /// what the most specific declaring class of `lower_types.rs` declares.
+    fn psi_ret(&self, pc: PsiClass, name: &str, argc: Option<usize>, ta: Option<ClassRef>) -> ETy {
+        let psi = |n: &str| psic::by_name(n).map_or_else(ETy::default, |p| ETy::of(ClassRef::Psi(p)));
+        match (name, argc) {
+            ("getStrictParentOfType" | "getNonStrictParentOfType" | "getParentOfType" | "findDescendantOfType", Some(_)) => return ta.map_or_else(ETy::default, ETy::of),
+            ("collectDescendantsOfType", Some(_)) => return ETy::coll(ClassRef::Builtin(BuiltinClass::List), ta),
+            ("getChildrenOfType", Some(0)) => return ETy::coll(ClassRef::Builtin(BuiltinClass::Array), ta),
+            ("containingClass", Some(0)) => return psi("KtClass"),
+            ("getCallNameExpression", Some(0)) => return psi("KtSimpleNameExpression"),
+            ("getQualifiedExpressionForSelector", Some(0)) => return psi("KtQualifiedExpression"),
+            _ => {}
+        }
+        if argc.unwrap_or(0) != 0 {
+            return ETy::default();
+        }
+        let mut best: Option<(PsiClass, &str)> = None;
+        for &(owner, member, ret) in lower_types::PSI_RETURNS {
+            if member != name {
+                continue;
+            }
+            let Some(d) = psic::by_name(owner) else { continue };
+            if !psic::is_subclass(self.gen, pc, d) {
+                continue;
+            }
+            // Every override's type is a subtype of what an overridden declaration says: the most
+            // specific declaring class's is the closest.
+            match best {
+                Some((b, _)) if !psic::is_subclass(self.gen, d, b) => {}
+                _ => best = Some((d, ret)),
+            }
+        }
+        best.map_or_else(ETy::default, |(_, ret)| self.java_ety(ret))
+    }
+
+    /// A Java type as `javap` prints it (`java.util.List<org.jetbrains.kotlin.psi.KtParameter>`).
+    fn java_ety(&self, t: &str) -> ETy {
+        let one = |s: &str| -> Option<ClassRef> {
+            let s = s.trim().trim_start_matches("? extends ");
+            match s {
+                "boolean" => Some(ClassRef::Builtin(BuiltinClass::Boolean)),
+                "int" => Some(ClassRef::Builtin(BuiltinClass::Int)),
+                "java.lang.String" => Some(ClassRef::Builtin(BuiltinClass::String)),
+                _ => match external_fq(s) {
+                    Some(TyRes::Class(c @ (ClassRef::Psi(_) | ClassRef::Host(_)))) => Some(c),
+                    _ => None,
+                },
+            }
+        };
+        if let Some(e) = t.strip_suffix("[]") {
+            return ETy::coll(ClassRef::Builtin(BuiltinClass::Array), self.elems_ok().then(|| one(e)).flatten());
+        }
+        if let Some(e) = t.strip_prefix("java.util.List<").and_then(|r| r.strip_suffix('>')) {
+            return ETy::coll(ClassRef::Builtin(BuiltinClass::List), self.elems_ok().then(|| one(e)).flatten());
+        }
+        if t.contains('<') {
+            return ETy::default();
+        }
+        one(t).map_or_else(ETy::default, ETy::of)
+    }
+
+    /// The declared result type of a project function (a getter: its property's type).
+    fn fun_ret(&self, fun: FunId) -> ETy {
+        let Some(&(file, node)) = self.fun_nodes.get(&fun) else { return ETy::default() };
+        let fm = &self.p.funs[fun as usize];
+        let f = self.kt(file);
+        let tree = f.tree;
+        if matches!(fm.kind, FunKind::Getter) {
+            let decl = tree.parent_of(node).unwrap_or(node);
+            return self.decl_ety(file, decl, fm.owner, &self.type_params(file, decl));
+        }
+        if !matches!(fm.kind, FunKind::TopLevel | FunKind::Member) {
+            return ETy::default();
+        }
+        // The type after the parameter list: `fun f(…): T`.
+        let Some(plist) = tree.child(node, K::ValueParameterList) else { return ETy::default() };
+        let Some(tref) = tree.children(node).skip_while(|&c| c != plist).find(|&c| tree.k(c) == K::TypeReference) else { return ETy::default() };
+        let mut tparams = self.type_params(file, node);
+        let mut k = fm.owner;
+        while let Some(c) = k {
+            tparams.extend(self.cm[c as usize].tparams.iter().cloned());
+            k = self.p.classes[c as usize].outer;
+        }
+        self.tref_ety(file, tref, fm.owner, &tparams)
+    }
+
+    /// A class property's declared type.
+    fn prop_ret(&self, owner: ClassId, name: &str) -> ETy {
+        match self.prop_nodes.get(&(owner, name.to_string())) {
+            Some(&(file, node)) => self.decl_ety(file, node, Some(owner), &[]),
+            None => ETy::default(),
+        }
+    }
+
+    /// The declared type of a parameter, property or variable (its `TypeReference` child).
+    fn decl_ety(&self, file: u32, decl: u32, ctx: Option<ClassId>, tparams: &[String]) -> ETy {
+        let f = self.kt(file);
+        match f.tree.child(decl, K::TypeReference) {
+            Some(t) => self.tref_ety(file, t, ctx, tparams),
+            None => ETy::default(),
+        }
+    }
+
+    /// A type reference: its class and, for a collection, its element (`List<KtParameter>`).
+    fn tref_ety(&self, file: u32, tref: u32, ctx: Option<ClassId>, tparams: &[String]) -> ETy {
+        let TyRes::Class(c) = self.type_ref(file, tref, ctx, tparams).0 else { return ETy::default() };
+        let mut t = ETy::of(c);
+        if !matches!(c, ClassRef::Builtin(b) if collection_like(b)) || !self.elems_ok() {
+            return t;
+        }
+        let f = self.kt(file);
+        let tree = f.tree;
+        let mut u = tref;
+        while let Some(x) = tree.children(u).find(|&x| matches!(tree.k(x), K::NullableType | K::TypeReference | K::UserType)) {
+            u = x;
+            if tree.k(x) == K::UserType {
+                break;
+            }
+        }
+        let arg = tree.child(u, K::TypeArgumentList).and_then(|l| tree.children(l).find(|&p| tree.k(p) == K::TypeProjection));
+        if let Some(p) = arg {
+            if tree.child(p, K::ModifierList).is_none() {
+                if let Some(at) = tree.child(p, K::TypeReference) {
+                    if let TyRes::Class(e) = self.type_ref(file, at, ctx, tparams).0 {
+                        t.elem = Some(e);
+                    }
+                }
+            }
+        }
+        t
+    }
+
+    /// Whether element classes are trusted: no unchecked generic cast (`as List<KtX>`) in the
+    /// module (a list it makes could hold anything).
+    fn elems_ok(&self) -> bool {
+        !self.unchecked_casts
+    }
+
+    /// The parameter types of a lambda passed last to a library function `name` on a receiver
+    /// of type `rt` (`forEach { it }` over a `List<KtParameter>`: `it` is a `KtParameter`).
+    fn lambda_param_tys(&self, rt: ETy, name: &str) -> Option<Vec<ETy>> {
+        if matches!(name, "let" | "also" | "takeIf" | "takeUnless") {
+            return rt.known().then(|| vec![rt]);
+        }
+        let (Some(ClassRef::Builtin(b)), Some(e)) = (rt.class, rt.elem) else { return None };
+        if !collection_like(b) {
+            return None;
+        }
+        let e = ETy::of(e);
+        match name {
+            "forEach" | "map" | "mapNotNull" | "flatMap" | "filter" | "filterNot" | "any" | "all" | "none" | "count" | "first" | "firstOrNull" | "last" | "lastOrNull" | "single" | "singleOrNull" | "find" | "findLast" | "sumOf" | "maxByOrNull" | "minByOrNull" | "maxOf" | "minOf" | "sortedBy" | "sortedByDescending" | "groupBy" | "associateBy" | "associateWith" | "associate" | "partition" | "onEach" | "takeWhile" | "dropWhile" | "distinctBy" | "indexOfFirst" | "indexOfLast" | "firstNotNullOfOrNull" | "firstNotNullOf" | "joinToString" => Some(vec![e]),
+            "forEachIndexed" | "mapIndexed" | "filterIndexed" | "mapIndexedNotNull" => Some(vec![ETy::of(ClassRef::Builtin(BuiltinClass::Int)), e]),
+            _ => None,
+        }
+    }
+
+    /// The stable locals (parameters, `val`s) a condition proves an instance of a class when it
+    /// holds (`positive`) or when it does not: `x is T`, `!(…)`, `&&` (holding), `||` (failing).
+    fn casts(&self, cx: &Cx, cond: u32, positive: bool, out: &mut Vec<(String, ClassRef)>) {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        match tree.k(cond) {
+            K::Parenthesized => {
+                if let Some(c) = tree.first_child(cond) {
+                    self.casts(cx, c, positive, out);
+                }
+            }
+            K::Prefix if f.op_kind(cond) == T::Excl => {
+                if let Some(c) = tree.children(cond).find(|&c| tree.k(c) != K::OperationRef) {
+                    self.casts(cx, c, !positive, out);
+                }
+            }
+            K::Binary => {
+                let op = f.op_kind(cond);
+                let mut kids = tree.children(cond).filter(|&c| tree.k(c) != K::OperationRef);
+                let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return };
+                if (op == T::AndAnd && positive) || (op == T::OrOr && !positive) {
+                    self.casts(cx, l, positive, out);
+                    self.casts(cx, r, positive, out);
+                }
+            }
+            K::IsExpr => {
+                let negated = f.op_kind(cond) == T::NotIs;
+                if negated == positive {
+                    return;
+                }
+                let (Some(x), Some(tref)) = (tree.first_child(cond), tree.child(cond, K::TypeReference)) else { return };
+                if tree.k(x) != K::NameRef {
+                    return;
+                }
+                let name = f.text_str(x).trim_matches('`').to_string();
+                if let TyRes::Class(c) = self.type_ref(cx.file, tref, cx.class(), &cx.tparams()).0 {
+                    out.push((name, c));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Narrow stable locals for a scope (`casts`); `pop_casts` ends it.
+    fn push_casts(&self, cx: &mut Cx, casts: Vec<(String, ClassRef)>) -> Vec<(usize, String, u16)> {
+        let mut marks = Vec::new();
+        for (name, c) in casts {
+            let Some((v, l)) = self.lookup_local(cx, &name) else { continue };
+            if l.mutable || l.delegated || l.fun {
+                continue;
+            }
+            if let STy::Class(cur) = l.ty {
+                if self.is_sub(cur, c) {
+                    continue;
+                }
+            }
+            let fi = cx.frames.len() - 1 - v.depth as usize;
+            cx.frames[fi].locals.push(LocalV { name: name.clone(), slot: l.slot, mutable: false, delegated: false, fun: false, ty: STy::Class(c), elem: None, cast: true });
+            marks.push((fi, name, l.slot));
+        }
+        marks
+    }
+
+    fn pop_casts(&self, cx: &mut Cx, marks: Vec<(usize, String, u16)>) {
+        for (fi, name, slot) in marks.into_iter().rev() {
+            let Some(fr) = cx.frames.get_mut(fi) else { continue };
+            if let Some(i) = fr.locals.iter().rposition(|l| l.cast && l.name == name && l.slot == slot) {
+                fr.locals.remove(i);
+            }
+        }
+    }
+
+    /// `expr` with the casts a condition proves in force.
+    fn expr_cast(&mut self, cx: &mut Cx, n: u32, cond: u32, positive: bool) -> R<ExprId> {
+        let mut c = Vec::new();
+        self.casts(cx, cond, positive, &mut c);
+        let marks = self.push_casts(cx, c);
+        let r = self.expr(cx, n);
+        self.pop_casts(cx, marks);
+        r
+    }
+
+    /// The casts a guard statement proves for the statements after it: `if (cond) jump` with no
+    /// `else` proves what `cond` failing does.
+    fn guard_casts(&self, cx: &Cx, s: u32) -> Option<Vec<(String, ClassRef)>> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        if tree.k(s) != K::If || tree.child(s, K::Else).is_some() {
+            return None;
+        }
+        let cond = tree.child(s, K::Condition).and_then(|c| tree.first_child(c))?;
+        let then = tree.child(s, K::Then).and_then(|c| tree.first_child(c))?;
+        if !self.syn_jumps(&f, then) {
+            return None;
+        }
+        let mut out = Vec::new();
+        self.casts(cx, cond, false, &mut out);
+        (!out.is_empty()).then_some(out)
+    }
+
+    /// Whether a statement never completes normally (syntax: `return`, `throw`, `break`,
+    /// `continue`, a block ending in one).
+    fn syn_jumps(&self, f: &KtFile, n: u32) -> bool {
+        let tree = f.tree;
+        match tree.k(n) {
+            K::Return | K::Throw | K::Break | K::Continue => true,
+            K::Block => tree.children(n).last().is_some_and(|l| self.syn_jumps(f, l)),
+            K::Parenthesized => tree.first_child(n).is_some_and(|c| self.syn_jumps(f, c)),
+            _ => false,
         }
     }
 
@@ -3213,8 +3823,10 @@ impl Lw<'_> {
                 return self.aug_assign(cx, n, l, r, bop);
             }
             T::AndAnd | T::OrOr => {
+                let ln = l;
                 let l = self.expr(cx, l)?;
-                let r = self.expr(cx, r)?;
+                // `x is T && x.f()`, `x !is T || x.f()`.
+                let r = self.expr_cast(cx, r, ln, op == T::AndAnd)?;
                 return Ok(self.emit(cx, n, Expr::Logic { and: op == T::AndAnd, l, r }));
             }
             T::Elvis => {
@@ -3256,8 +3868,11 @@ impl Lw<'_> {
     }
 
     fn infix(&mut self, cx: &mut Cx, n: u32, l: u32, r: u32, name: &str) -> R<ExprId> {
-        let sty = self.static_ty(cx, l);
         let le = self.expr(cx, l)?;
+        let sty = match self.ety_of(le).class {
+            Some(c) => STy::Class(c),
+            None => self.static_ty(cx, l),
+        };
         let target = self.member_call_target(cx, n, Recv::Expr(le), sty, name, 1)?;
         let re = self.expr(cx, r)?;
         let (callee, recv) = match target {
@@ -3440,15 +4055,25 @@ impl Lw<'_> {
         let mark = cx.top().locals.len();
         let mut subject = None;
         let mut subject_slot = None;
+        // The stable local the subject names (`when (x)`, `when (val y = …)`), for `is` branches.
+        let mut subject_name = None;
         if let Some(s) = tree.children(n).find(|&c| tree.k(c) != K::WhenEntry) {
             if tree.k(s) == K::Property {
                 let Some(name) = f.name(s).map(|x| String::from_utf8_lossy(x).into_owned()) else { return self.syntax(cx, s, "when subject") };
                 let Some(init) = tree.children(s).find(|&x| is_expr_kind(tree.k(x))) else { return self.syntax(cx, s, "when subject") };
-                subject = Some(self.expr(cx, init)?);
-                let ty = self.decl_sty(cx, s);
-                subject_slot = Some(cx.declare(&name, false, ty));
+                let init = self.expr(cx, init)?;
+                subject = Some(init);
+                let mut ty = self.decl_ety_cx(cx, s);
+                if tree.child(s, K::TypeReference).is_none() {
+                    ty = self.ety_of(init);
+                }
+                subject_slot = Some(cx.declare_t(&name, false, ty));
+                subject_name = Some(name);
             } else {
                 subject = Some(self.expr(cx, s)?);
+                if tree.k(s) == K::NameRef {
+                    subject_name = Some(f.text_str(s).trim_matches('`').to_string());
+                }
             }
         }
         let mut branches = Vec::new();
@@ -3457,6 +4082,28 @@ impl Lw<'_> {
             let mut conds = Vec::new();
             let mut guard = None;
             let mut body = None;
+            // What the entry's only condition proves in its body: `is T` of the subject, or a
+            // subject-less `x is T`.
+            let ccs: Vec<u32> = tree.children(entry).filter(|&c| matches!(tree.k(c), K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern)).collect();
+            let mut proved = Vec::new();
+            if let [c] = ccs[..] {
+                match tree.k(c) {
+                    K::WhenConditionIsPattern => {
+                        let negated = f.own_token(c, T::NotIs).is_some() || tree.child(c, K::OperationRef).is_some_and(|o| f.first_tok(o).kind == T::NotIs);
+                        if let (false, Some(name), Some(t)) = (negated, &subject_name, tree.child(c, K::TypeReference)) {
+                            if let TyRes::Class(k) = self.type_ref(cx.file, t, cx.class(), &cx.tparams()).0 {
+                                proved.push((name.clone(), k));
+                            }
+                        }
+                    }
+                    K::WhenConditionExpr if subject.is_none() => {
+                        if let Some(e) = tree.first_child(c) {
+                            self.casts(cx, e, true, &mut proved);
+                        }
+                    }
+                    _ => {}
+                }
+            }
             for c in tree.children(entry) {
                 match tree.k(c) {
                     K::WhenConditionExpr => {
@@ -3477,7 +4124,12 @@ impl Lw<'_> {
                         let Some(e) = tree.first_child(c) else { return self.syntax(cx, c, "when guard") };
                         guard = Some(self.expr(cx, e)?);
                     }
-                    _ if is_expr_kind(tree.k(c)) => body = Some(self.branch(cx, c)?),
+                    _ if is_expr_kind(tree.k(c)) => {
+                        let marks = self.push_casts(cx, std::mem::take(&mut proved));
+                        let b = self.branch(cx, c);
+                        self.pop_casts(cx, marks);
+                        body = Some(b?);
+                    }
                     _ => {}
                 }
             }
@@ -3517,8 +4169,12 @@ impl Lw<'_> {
             Some(d) => self.destructure(cx, d, false),
             None => {
                 let name = f.name(prm).map(|x| String::from_utf8_lossy(x).into_owned()).unwrap_or_else(|| "_".into());
-                let ty = self.decl_sty(cx, prm);
-                Binding::Slot(cx.declare(&name, false, ty))
+                let mut ty = self.decl_ety_cx(cx, prm);
+                let it = self.ety_of(iter);
+                if !ty.known() && matches!(it.class, Some(ClassRef::Builtin(b)) if collection_like(b)) {
+                    ty = it.elem.map_or_else(ETy::default, ETy::of);
+                }
+                Binding::Slot(cx.declare_t(&name, false, ty))
             }
         };
         let id = self.new_loop(cx, label);
@@ -3604,6 +4260,7 @@ impl Lw<'_> {
     fn lambda(&mut self, cx: &mut Cx, n: u32, label: Option<String>, recv: Option<STy>, it: bool) -> R<ExprId> {
         let f = self.kt(cx.file);
         let tree = f.tree;
+        let ptys = self.lambda_params.take();
         let Some(lit) = tree.child(n, K::FunctionLiteral) else { return self.syntax(cx, n, "lambda") };
         let plist = tree.child(lit, K::ValueParameterList);
         let arrow = f.own_token(lit, T::Arrow).is_some();
@@ -3619,7 +4276,7 @@ impl Lw<'_> {
             frame.recv.push(RecvV { slot: RecvSlot::Extension, ty: r, labels: label.iter().cloned().collect() });
         }
         cx.frames.push(frame);
-        let r = self.lambda_body(cx, lit, plist, arrow || !it);
+        let r = self.lambda_body(cx, lit, plist, arrow || !it, ptys.unwrap_or_default());
         let size = cx.top().next_slot;
         cx.frames.pop();
         let (params, body) = r?;
@@ -3630,13 +4287,14 @@ impl Lw<'_> {
         Ok(self.emit(cx, n, Expr::Lambda(fid)))
     }
 
-    fn lambda_body(&mut self, cx: &mut Cx, lit: u32, plist: Option<u32>, arrow: bool) -> R<(Vec<Param>, ExprId)> {
+    /// `ptys`: what the callee proves of the parameters' types (`forEach` over a typed list).
+    fn lambda_body(&mut self, cx: &mut Cx, lit: u32, plist: Option<u32>, arrow: bool, ptys: Vec<ETy>) -> R<(Vec<Param>, ExprId)> {
         let f = self.kt(cx.file);
         let tree = f.tree;
         let mut params = Vec::new();
         match plist {
             Some(l) if arrow || tree.children(l).next().is_some() => {
-                for prm in tree.children(l).filter(|&p| tree.k(p) == K::ValueParameter) {
+                for (i, prm) in tree.children(l).filter(|&p| tree.k(p) == K::ValueParameter).enumerate() {
                     if let Some(d) = tree.child(prm, K::DestructuringDeclaration) {
                         let slot = cx.declare("<destructured>", false, STy::Unknown);
                         let binding = self.destructure(cx, d, false);
@@ -3644,8 +4302,11 @@ impl Lw<'_> {
                         params.push(Param { name, slot, default: None, ty: None, destructure: Some(binding) });
                     } else {
                         let pname = f.name(prm).map(|x| String::from_utf8_lossy(x).into_owned()).unwrap_or_else(|| "_".into());
-                        let ty = self.decl_sty(cx, prm);
-                        let slot = cx.declare(&pname, false, ty);
+                        let mut ty = self.decl_ety_cx(cx, prm);
+                        if !ty.known() {
+                            ty = ptys.get(i).copied().unwrap_or_default();
+                        }
+                        let slot = cx.declare_t(&pname, false, ty);
                         let name = self.sym(&pname);
                         params.push(Param { name, slot, default: None, ty: None, destructure: None });
                     }
@@ -3653,7 +4314,8 @@ impl Lw<'_> {
             }
             _ if arrow => {}
             _ => {
-                let slot = cx.declare("it", false, STy::Unknown);
+                let ty = if ptys.len() == 1 { ptys[0] } else { ETy::default() };
+                let slot = cx.declare_t("it", false, ty);
                 let name = self.sym("it");
                 params.push(Param { name, slot, default: None, ty: None, destructure: None });
             }

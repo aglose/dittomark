@@ -28,6 +28,7 @@
 use super::allow::{BuiltinClass, HostClass, RowId};
 use super::psi::{PsiClass, VisitMethod};
 use super::spec::{ApiGen, Refusal, SrcLoc};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 pub type Sym = u32;
@@ -66,6 +67,13 @@ pub struct Program {
     pub globals: Vec<Global>,
     /// Constructs a body could not be lowered past (`Body::Refused`, `Class::init_refused`).
     pub refusals: Vec<Refusal>,
+    /// (P-lower, additive) The static class lowering proved for an expression, where it knows
+    /// one: a declared type (parameter, local, property, function result), a PSI member's
+    /// declared return type, an element of a typed collection, a smart cast, `as`. Every value
+    /// the expression has at run time is null or an instance of a subclass of it. Admission only
+    /// narrows the rows a member call on it can reach (`admit`); evaluation ignores it (the
+    /// run-time class dispatches).
+    pub static_class: HashMap<ExprId, ClassRef>,
 }
 
 impl Program {

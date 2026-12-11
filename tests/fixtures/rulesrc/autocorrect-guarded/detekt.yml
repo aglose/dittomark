@@ -1,0 +1,13 @@
+config:
+  validation: false
+
+# `autoCorrect: true` everywhere: detekt still runs the rules with `autoCorrect` false, as it runs
+# without its `--auto-correct` flag (and greenlight never corrects).
+AutoCorrectGuarded:
+  active: true
+  autoCorrect: true
+  RedundantToList:
+    active: true
+    autoCorrect: true
+  EmptyListOf:
+    active: true

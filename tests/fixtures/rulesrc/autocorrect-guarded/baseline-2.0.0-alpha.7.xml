@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>EmptyListOf:Sample.kt:Inventory$listOf()</ID>
+    <ID>EmptyListOf:Sample.kt:Inventory$listOf&lt;String&gt;()</ID>
+    <ID>RedundantToList:Sample.kt:Inventory$items.toList().toSet()</ID>
+    <ID>RedundantToList:Sample.kt:Inventory$map.keys .toList() .toSet()</ID>
+  </CurrentIssues>
+</SmellBaseline>

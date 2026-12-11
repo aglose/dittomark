@@ -1,6 +1,7 @@
 # WP04 configuration probe, detekt 2.x (config2/).
 CfgSet:
   active: true
+  autoCorrect: true
   severity: info
   CfgSeverityFromSet:
     active: true
@@ -19,6 +20,11 @@ CfgSet:
   CfgClassReporter:
     active: true
   CfgDefaultAlias:
+    active: true
+  CfgAutoCorrect:
+    active: true
+    autoCorrect: true
+  CfgAutoCorrectFromSet:
     active: true
 CfgSet2:
   CfgNoSetActive:

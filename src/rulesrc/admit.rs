@@ -160,8 +160,10 @@ impl Rows for TableRows<'_> {
             let r = self.0.row(id);
             let Owner::Class(o) = r.owner else { return false };
             // A subclass's member counts too: a smart cast (`when (this) { is KtX -> member }`)
-            // reaches it, and the evaluator dispatches by name on the run-time class.
-            r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| is_sub(gen, c, o) || is_sub(gen, o, c))
+            // reaches it, and the evaluator dispatches by name on the run-time class. So does an
+            // overlapping class's (an interface's): lowering's static class can be wider than
+            // Kotlin's.
+            r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| may_overlap(gen, c, o))
         })
     }
 
@@ -200,7 +202,9 @@ impl Rows for TableRows<'_> {
             .filter(|&id| {
                 let r = self.0.row(id);
                 let Owner::Class(o) = r.owner else { return false };
-                r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && recv.map_or(true, |c| is_sub(gen, c, o) || is_sub(gen, o, c))
+                // Rows a run-time class of the receiver could reach: its supertypes' and the
+                // overlapping classes' (a subtype's override, an interface's row).
+                r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && recv.map_or(true, |c| may_overlap(gen, c, o))
             })
             .collect()
     }
@@ -347,7 +351,7 @@ pub fn known_refusal(name: &str) -> Option<RefusalKind> {
     Some(match name {
         "bindingContext" | "compilerResources" | "analyze" | "BindingContext" | "KaSession" | "analyze2" | "getType" | "getResolvedCall" | "resolveToCall" | "resolveToDescriptor" | "resolveToDescriptorIfAny" | "typeConstraints" | "kotlinType" | "expressionType" | "descriptor" | "languageVersionSettings" | "dataFlowValueFactory" | "resolveMainReference" | "mainReference" => R::Typed,
         "nextSibling" | "prevSibling" | "nextLeaf" | "prevLeaf" | "siblings" | "docComment" | "PsiComment" | "PsiWhiteSpace" | "KDoc" | "KDocTag" | "KDocSection" | "allChildren" | "getNextSiblingIgnoringWhitespaceAndComments" | "getPrevSiblingIgnoringWhitespaceAndComments" | "getNextSiblingIgnoringWhitespace" | "getPrevSiblingIgnoringWhitespace" | "treeNext" | "treePrev" | "nextCodeSibling" | "prevCodeSibling" | "nextCodeLeaf" | "prevCodeLeaf" | "comments" | "visitComment" | "visitWhiteSpace" | "visitKDoc" | "isWhiteSpace" => R::CommentNavigation,
-        "KtPsiFactory" | "modifiedText" | "addAfter" | "addBefore" | "replace" | "delete" | "add" | "addModifier" | "removeModifier" | "setName" | "rawReplace" | "replaceWithText" | "autoCorrect" | "withAutoCorrect" | "createExpression" => return psi_mutation(name),
+        "KtPsiFactory" | "modifiedText" | "addAfter" | "addBefore" | "replace" | "delete" | "add" | "addModifier" | "removeModifier" | "setName" | "rawReplace" | "replaceWithText" | "withAutoCorrect" | "createExpression" => return psi_mutation(name),
         "groupValues" | "groups" | "destructured" | "group" | "toPattern" | "matcher" | "Pattern" | "Matcher" => R::RegexCaptures,
         "File" | "Files" | "Paths" | "Path" | "System" | "readText" | "readLines" | "writeText" | "println" | "print" | "getenv" | "getProperty" | "Runtime" | "ProcessBuilder" | "URL" | "URI" | "Logger" | "LoggerFactory" | "currentTimeMillis" | "nanoTime" | "Random" | "random" | "shuffled" | "UUID" | "LocalDate" | "LocalDateTime" | "Instant" | "Clock" => R::IoEnv,
         "ConcurrentHashMap" | "AtomicInteger" | "AtomicLong" | "AtomicBoolean" | "AtomicReference" | "Thread" | "synchronized" | "IdentityHashMap" | "ThreadLocal" | "Executors" | "CountDownLatch" | "ReentrantLock" | "WeakHashMap" => R::Concurrency,
@@ -365,6 +369,19 @@ fn psi_mutation(name: &str) -> Option<RefusalKind> {
     match name {
         "replace" | "add" | "delete" => None,
         _ => Some(RefusalKind::PsiMutation),
+    }
+}
+
+/// Whether a member no row and no project declaration has is a PSI mutation the evaluator stops
+/// on when it is reached (`Unsupported`: no row answers it), so admission lets the rule run: the
+/// mutation only refuses the rule's findings if it runs. A rule that rewrites behind
+/// `if (autoCorrect)` (false: `detekt/rows.rs`) never reaches it and runs exactly. `replace`,
+/// `delete` and `add` are also collection and string members: a stop only on a PSI receiver.
+pub fn mutation_stop(name: &str, recv: Option<ClassRef>) -> bool {
+    match name {
+        "modifiedText" | "addAfter" | "addBefore" | "addModifier" | "removeModifier" | "setName" | "rawReplace" | "replaceWithText" => true,
+        "replace" | "delete" | "add" => matches!(recv, Some(ClassRef::Psi(_))),
+        _ => false,
     }
 }
 
@@ -391,6 +408,51 @@ pub fn is_sub(gen: ApiGen, a: ClassRef, b: ClassRef) -> bool {
         (ClassRef::Host(x), ClassRef::Host(y)) => host_supers(gen, x).contains(&y),
         _ => false,
     }
+}
+
+/// Whether one value could be an instance of both library classes: one is a subtype of the
+/// other, or some class is a subtype of both (interfaces: `PsiNamedElement` and `KtExpression`
+/// meet in `KtNamedFunction`). The run-time class of a receiver of static class `a` is a subtype
+/// of `a`; a row of owner `b` can answer it only if the two overlap.
+pub fn may_overlap(gen: ApiGen, a: ClassRef, b: ClassRef) -> bool {
+    if is_sub(gen, a, b) || is_sub(gen, b, a) {
+        return true;
+    }
+    match (a, b) {
+        (ClassRef::Psi(x), ClassRef::Psi(y)) => (0..super::psi::gen::CLASSES.len()).any(|i| {
+            let c = super::psi::PsiClass(i as u16);
+            psic::is_subclass(gen, c, x) && psic::is_subclass(gen, c, y)
+        }),
+        (ClassRef::Builtin(_), ClassRef::Builtin(_)) => BUILTINS.iter().any(|&c| is_sub(gen, ClassRef::Builtin(c), a) && is_sub(gen, ClassRef::Builtin(c), b)),
+        (ClassRef::Host(_), ClassRef::Host(_)) => HOSTS.iter().any(|&c| is_sub(gen, ClassRef::Host(c), a) && is_sub(gen, ClassRef::Host(c), b)),
+        _ => false,
+    }
+}
+
+/// Every builtin class (`all_builtins_listed` fails to compile when one is added).
+const BUILTINS: &[BuiltinClass] = {
+    use BuiltinClass::*;
+    &[Any, Unit, Nothing, Boolean, Int, Long, Double, Char, Number, Comparable, CharSequence, String, Iterable, Collection, List, MutableList, Set, MutableSet, Map, MutableMap, MapEntry, Pair, Triple, IntRange, CharRange, IndexedValue, Sequence, Array, Function, Lazy, Regex, RegexOption, MatchResult, StringBuilder, Comparator, Enum, KClass, Throwable, Grouping]
+};
+
+fn all_builtins_listed(b: BuiltinClass) {
+    use BuiltinClass::*;
+    match b {
+        Any | Unit | Nothing | Boolean | Int | Long | Double | Char | Number | Comparable | CharSequence | String | Iterable | Collection | List | MutableList | Set | MutableSet | Map | MutableMap | MapEntry | Pair | Triple | IntRange | CharRange | IndexedValue | Sequence | Array | Function | Lazy | Regex | RegexOption | MatchResult | StringBuilder | Comparator | Enum | KClass | Throwable | Grouping => {}
+    }
+}
+
+/// The host classes with a supertype among them (`host_supers`): the rest overlap only themselves.
+const HOSTS: &[HostClass] = &[HostClass::Rule, HostClass::BaseRule, HostClass::Visitor, HostClass::CodeSmell, HostClass::CorrectableCodeSmell, HostClass::ThresholdedCodeSmell, HostClass::Finding];
+
+/// Builtin classes whose run-time values are of a subclass of the class (`eval`'s `class_of` and
+/// the host values' classes), so a receiver statically of the class narrows the rows it reaches.
+/// Not: `Any`, `Unit`, `Nothing`, `Comparable` and `Enum` (project values too), `Array` and
+/// `CharRange` (lists and `IntRange` at run time), `Comparator`, `Function`, `KClass`, `Lazy`,
+/// `Throwable`, `Grouping`.
+fn builtin_narrows(b: BuiltinClass) -> bool {
+    use BuiltinClass::*;
+    matches!(b, Boolean | Int | Long | Double | Char | Number | CharSequence | String | Iterable | Collection | List | MutableList | Set | MutableSet | Map | MutableMap | MapEntry | Pair | Triple | IntRange | IndexedValue | Sequence | Regex | RegexOption | MatchResult | StringBuilder)
 }
 
 fn host_supers(gen: ApiGen, c: HostClass) -> &'static [HostClass] {
@@ -612,6 +674,9 @@ struct Walk<'a> {
     provider: bool,
     /// The rule or provider class admitted.
     root: Option<ClassId>,
+    /// Host classes some project class extends or implements: a value of one of these static
+    /// classes may be a project instance, so its static class does not narrow.
+    host_supers: Vec<HostClass>,
 }
 
 type R = Result<(), Refusal>;
@@ -628,7 +693,31 @@ impl<'a> Walk<'a> {
                 subs[s as usize].push(c);
             }
         }
-        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false, root: None }
+        let mut host_supers = Vec::new();
+        for c in p.classes.iter() {
+            for s in c.superclass.iter().chain(c.interfaces.iter()) {
+                if let SuperRef::Host(h) = s {
+                    if !host_supers.contains(h) {
+                        host_supers.push(*h);
+                    }
+                }
+            }
+        }
+        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false, root: None, host_supers }
+    }
+
+    /// The static class lowering proved for a receiver expression, where it narrows what the
+    /// receiver's run-time class can be (`Program::static_class`): the rows a call on it reaches
+    /// are those of classes overlapping it, and no project member runs unless it is a project
+    /// class.
+    fn static_class(&self, x: ExprId) -> Option<ClassRef> {
+        let c = *self.p.static_class.get(&x)?;
+        let narrows = match c {
+            ClassRef::Project(_) | ClassRef::Psi(_) => true,
+            ClassRef::Builtin(b) => builtin_narrows(b),
+            ClassRef::Host(h) => !self.host_supers.contains(&h),
+        };
+        narrows.then_some(c)
     }
 
     fn label(&self, n: GNode) -> String {
@@ -823,6 +912,7 @@ impl<'a> Walk<'a> {
             Recv::This(t) => self.this_class(*t, frames),
             Recv::Object(o) => Some(ClassRef::Project(*o)),
             Recv::Static(h) => Some(ClassRef::Host(*h)),
+            Recv::Expr(x) => self.static_class(*x),
             _ => None,
         }
     }
@@ -839,8 +929,15 @@ impl<'a> Walk<'a> {
 
     /// Project members a dynamic call / read of `name` on a receiver of class `recv` could run.
     fn project_members(&self, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>) -> (Vec<GNode>, bool) {
+        self.members_of(recv, name, call, argc, true)
+    }
+
+    /// `project_members`; without `virtual_`, only the members `recv` and its supertypes declare
+    /// (`super.f()` is not dispatched: no subclass's override runs).
+    fn members_of(&self, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>, virtual_: bool) -> (Vec<GNode>, bool) {
         let p = self.p;
         let classes: Vec<ClassId> = match recv {
+            Some(ClassRef::Project(c)) if !virtual_ => lineage(p, c),
             Some(ClassRef::Project(c)) => {
                 let mut v = lineage(p, c);
                 for &s in &self.subs[c as usize] {
@@ -888,16 +985,20 @@ impl<'a> Walk<'a> {
         if let Recv::Super { this, .. } = recv {
             // `super.f()`: the project superclass's, else the host base's default.
             let Some(ClassRef::Project(c)) = self.this_class(*this, frames) else { return Ok(()) };
+            // Not dispatched: what a supertype declares (each supertype's, a superset of the one
+            // Kotlin picks), never a subclass's override (another rule of a shared base).
             let sups: Vec<ClassId> = lineage(self.p, c).into_iter().skip(1).collect();
+            let mut any = false;
             for s in sups {
-                let (nodes, found) = self.project_members(Some(ClassRef::Project(s)), name, call, argc);
-                if found {
-                    for n in nodes {
-                        let l = self.label(n);
-                        self.node(n, &l)?;
-                    }
-                    return Ok(());
+                let (nodes, found) = self.members_of(Some(ClassRef::Project(s)), name, call, argc, false);
+                any |= found;
+                for n in nodes {
+                    let l = self.label(n);
+                    self.node(n, &l)?;
                 }
+            }
+            if any {
+                return Ok(());
             }
             if visit::by_name(self.gen, name).is_some() || file_hook(name, self.gen).is_some() {
                 return Ok(());
@@ -931,7 +1032,7 @@ impl<'a> Walk<'a> {
                 if any || (call && visit::by_name(self.gen, name).is_some()) {
                     Ok(())
                 } else {
-                    Err(self.missing(e, name))
+                    self.missing_or_stop(e, name, rc)
                 }
             }
             Some(other) => self.rows_of(e, Some(other), name, call, argc),
@@ -941,11 +1042,20 @@ impl<'a> Walk<'a> {
                     self.row(*id, e)?;
                 }
                 if rows.is_empty() && !found {
-                    return Err(self.missing(e, name));
+                    return self.missing_or_stop(e, name, None);
                 }
                 Ok(())
             }
         }
+    }
+
+    /// A member nothing answers: refused, unless it is a PSI mutation the evaluator stops on
+    /// (`mutation_stop`).
+    fn missing_or_stop(&self, e: ExprId, name: &str, recv: Option<ClassRef>) -> R {
+        if mutation_stop(name, recv) {
+            return Ok(());
+        }
+        Err(self.missing(e, name))
     }
 
     fn host_bases(&self, c: ClassId) -> Vec<ClassRef> {
@@ -959,7 +1069,7 @@ impl<'a> Walk<'a> {
     fn rows_of(&mut self, e: ExprId, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>) -> R {
         let rows = self.rows.member_rows(recv, name, call, argc, self.gen);
         if rows.is_empty() {
-            return Err(self.missing(e, name));
+            return self.missing_or_stop(e, name, recv);
         }
         for id in rows {
             self.row(id, e)?;
@@ -1055,15 +1165,17 @@ impl<'a> Walk<'a> {
                 RefTarget::Fun(f) => self.visit_fun(*f)?,
                 RefTarget::Ctor(c) => self.visit_ctor(*c)?,
                 RefTarget::Builtin(id) => self.row(*id, e)?,
-                RefTarget::Bound { name, .. } => {
+                RefTarget::Bound { name, recv } => {
                     let name = p.sym(*name).to_string();
-                    let (nodes, found) = self.project_members(None, &name, true, None);
+                    let sc = self.static_class(*recv);
+                    let (nodes, found) = self.project_members(sc, &name, true, None);
                     for n in nodes {
                         let l = self.label(n);
                         self.node(n, &l)?;
                     }
-                    let mut rows = self.rows.member_rows(None, &name, true, None, self.gen);
-                    rows.extend(self.rows.member_rows(None, &name, false, None, self.gen));
+                    let lib = sc.filter(|c| !matches!(c, ClassRef::Project(_)));
+                    let mut rows = self.rows.member_rows(lib, &name, true, None, self.gen);
+                    rows.extend(self.rows.member_rows(lib, &name, false, None, self.gen));
                     for id in &rows {
                         self.row(*id, e)?;
                     }
@@ -1151,7 +1263,9 @@ impl<'a> Walk<'a> {
                 }
             }
         }
-        if found {
+        // No row writes a library property: the evaluator stops on any write to one, so a write
+        // that is a PSI mutation (`root.modifiedText = …`) is a run-time stop.
+        if found || mutation_stop(&n, rc) {
             return Ok(());
         }
         Err(self.stamp(Refusal::new(RefusalKind::UnknownMember(format!("{n}=")), format!("{n} = …"), self.here(e))))
@@ -1365,6 +1479,71 @@ mod tests {
         assert_eq!(e.hooks[0].0, FileHook::PreVisit);
         assert_eq!(p.sym(p.funs[e.visits[0].1 as usize].name), "visitClass");
         assert_eq!(p.funs[e.visits[0].1 as usize].owner, Some(r));
+    }
+
+    /// `table(Verified, true)` with an unverified `text` on `KtClass` (a class a `KtNamedFunction`
+    /// never is) and `Rule.autoCorrect`.
+    fn typed_table() -> Table {
+        let mut t = table(RowStatus::Verified, true);
+        t.add(row(ClassRef::Psi(psic::by_name("KtClass").unwrap()), "text", MemberKind::Property, 0, RowStatus::Unverified));
+        t.add(row(ClassRef::Host(HostClass::Rule), "autoCorrect", MemberKind::Property, 0, RowStatus::Verified));
+        t
+    }
+
+    fn admit_src(src: &str, t: &Table, fq: &str) -> Admission {
+        let rows = TableRows(t);
+        let l = lowered(src, &rows);
+        let class = l.program.class_by_fq(fq).expect("class");
+        admit_rule_with(&l.program, &rows, class, ApiGen::V2, Factory::Ctor(class)).0
+    }
+
+    fn rule(body: &str) -> String {
+        format!("package a\n\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.*\nimport com.intellij.psi.PsiElement\n\nclass R(config: Config) : Rule(config, \"d\") {{\n    override fun visitNamedFunction(function: KtNamedFunction) {{\n{body}\n    }}\n}}\n")
+    }
+
+    #[test]
+    fn a_receiver_of_known_class_reaches_only_its_and_overlapping_classes_rows() {
+        let t = typed_table();
+        // `function` is a `KtNamedFunction`: `KtClass.text` is out of reach.
+        assert_eq!(admit_src(&rule("        val n = function.text.length"), &t, "a.R"), Admission::Admitted);
+        // A local's type is its initialiser's.
+        assert_eq!(admit_src(&rule("        val f = function\n        val n = f.text.length"), &t, "a.R"), Admission::Admitted);
+        // `Any` says nothing: every `text` row is reachable.
+        let Admission::Refused(r) = admit_src(&rule("        val n = (function as Any).text"), &t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::UnknownMember("KtClass.text".into()));
+        // A `PsiElement` could be a `KtClass`.
+        let Admission::Refused(_) = admit_src(&rule("        val e: PsiElement = function\n        val n = e.text"), &t, "a.R") else { panic!("admitted") };
+    }
+
+    #[test]
+    fn a_smart_cast_narrows_a_stable_local() {
+        let t = typed_table();
+        let ok = ["        val e: PsiElement = function\n        if (e is KtNamedFunction) e.text", "        val e: PsiElement = function\n        if (e !is KtNamedFunction) return\n        e.text", "        val e: PsiElement = function\n        when (e) {\n            is KtNamedFunction -> e.text\n            else -> {}\n        }", "        val e: PsiElement = function\n        val b = e is KtNamedFunction && e.text.length > 1"];
+        for body in ok {
+            assert_eq!(admit_src(&rule(body), &t, "a.R"), Admission::Admitted, "{body}");
+        }
+        // A `var` could change between the check and the use.
+        let Admission::Refused(_) = admit_src(&rule("        var e: PsiElement = function\n        if (e is KtNamedFunction) e.text"), &t, "a.R") else { panic!("admitted") };
+        // Past the `if`, the cast no longer holds.
+        let Admission::Refused(_) = admit_src(&rule("        val e: PsiElement = function\n        if (e is KtNamedFunction) e.text\n        e.text"), &t, "a.R") else { panic!("admitted") };
+    }
+
+    #[test]
+    fn a_psi_mutation_behind_auto_correct_is_a_run_time_stop() {
+        let t = typed_table();
+        assert_eq!(admit_src(&rule("        if (autoCorrect) function.delete()"), &t, "a.R"), Admission::Admitted);
+        assert_eq!(admit_src(&rule("        if (autoCorrect) function.addModifier(function)"), &t, "a.R"), Admission::Admitted);
+        // `delete` on a receiver that need not be PSI is just an unknown member.
+        let Admission::Refused(r) = admit_src(&rule("        if (autoCorrect) (function as Any).delete()"), &t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::UnknownMember("delete".into()));
+    }
+
+    #[test]
+    fn a_super_call_runs_the_superclass_member_not_a_sibling_override() {
+        let t = typed_table();
+        let src = "package a\n\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.*\n\nabstract class Base(config: Config) : Rule(config, \"d\") {\n    override fun visitNamedFunction(function: KtNamedFunction) {\n        val n = function.text\n    }\n}\n\nclass R(config: Config) : Base(config) {\n    override fun visitNamedFunction(function: KtNamedFunction) {\n        super.visitNamedFunction(function)\n    }\n}\n\nclass Other(config: Config) : Base(config) {\n    override fun visitNamedFunction(function: KtNamedFunction) {\n        val n = (function as Any).text\n    }\n}\n";
+        assert_eq!(admit_src(src, &t, "a.R"), Admission::Admitted);
+        let Admission::Refused(_) = admit_src(src, &t, "a.Other") else { panic!("admitted") };
     }
 
     #[test]

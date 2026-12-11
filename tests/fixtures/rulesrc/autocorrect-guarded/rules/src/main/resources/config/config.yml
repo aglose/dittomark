@@ -1,0 +1,6 @@
+AutoCorrectGuarded:
+  active: true
+  RedundantToList:
+    active: false
+  EmptyListOf:
+    active: false
