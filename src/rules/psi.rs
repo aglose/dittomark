@@ -350,8 +350,9 @@ pub fn trailing_end(f: &KtFile, from: u32, limit: u32) -> u32 {
 /// if a line break comes before it or it sits right against the code before it, and then so is
 /// everything after it; a blank line ends the search. Nothing at all is on offer when an
 /// enclosing element starts at the same token (a function that is a call's argument, say): that
-/// element's edge is placed first and takes no comments; nor when an empty element (an error, an
-/// empty branch) sits at that token, as in `if (a)⏎ /** doc */ fun f() {}`. A lambda's body is
+/// element's edge is placed first and takes no comments; nor when an empty element (an empty
+/// branch) sits at that token, as in `if (a)⏎ /** doc */ fun f() {}`. An empty error element does
+/// not count: the compiler ties it to the code before it (`val a = 1 /** doc */ val b = 2`). A lambda's body is
 /// the exception: it takes every comment before its first statement, and the statement may then
 /// bind them. See [`comment_binder`] for which nodes take which comments.
 pub fn psi_start(f: &KtFile, n: u32) -> u32 {
@@ -381,7 +382,9 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
             }
             continue;
         }
-        if s == t {
+        // (An empty error element is tied to the left, `PsiBuilderImpl.error`: it sits against
+        // the code before it, and the comments after it are still on offer.)
+        if s == t && tree.k(i) != K::Error {
             return first;
         }
     }
