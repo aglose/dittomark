@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case01.kt:LoadingContent(androidx.compose.ui.Modifier)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case02.kt:LoadingContent(Modifier.Companion)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case03.kt:LoadingContent(androidx.compose.ui.Modifier.padding())</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case04.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case05.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case06.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case07.kt:LoadingContent(Modifier.padding())</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case08.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case09.kt:LoadingContent(Modifier)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case10.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case11.kt:Loading()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case25.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case26.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case28.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case29.kt:slot(Modifier)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case30.kt:LoadedContent(label = "y")</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case30.kt:Loading()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case30.kt:LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case30.kt:LoadingContent(Modifier.padding().padding())</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case30.kt:LoadingContent(Modifier.then(Modifier))</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case30.kt:Screen$LoadingContent()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:AliasTarget()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:Local()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:Positional("b", other = modifier)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:Varargs("a", "b")</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:slot(Modifier)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Hidden()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Mixed()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Over()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Over(Modifier.other())</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Over(Modifier.pad(2))</ID>
+  </CurrentIssues>
+</SmellBaseline>
