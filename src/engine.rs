@@ -278,11 +278,15 @@ pub struct Engine {
     kt_file_checks_scripts: Vec<bool>,
     project_checks: Vec<u16>,
     any_gradle: bool,
-    /// The distinct (excludes, includes) path scopes among the active rules, and each rule's.
-    /// Hundreds of rules share a handful of scopes, so a file is matched against each scope once,
-    /// not against each rule's globs.
-    scopes: Vec<(GlobSet, GlobSet, GlobSet)>,
+    /// The distinct path scopes among the rules (a rule's own excludes and includes, and which
+    /// tool's paths narrow it), and each rule's. Hundreds of rules share a handful of scopes, so
+    /// a file is matched against each scope once, not against each rule's globs. The first
+    /// `n_active_scopes` are those of active rules: all a file's checking needs.
+    scopes: Vec<Scope>,
+    n_active_scopes: usize,
     rule_scope: Vec<u16>,
+    /// Per tool (`tool_slot`): its own `include` / `exclude`, once for all its rules.
+    tool_paths: [ToolPaths; 3],
     /// `GREENLIGHT_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
     /// The root as text, for `KtFile::root`.
@@ -862,20 +866,17 @@ impl Engine {
             cfg.check_unknown_detekt_config(&metas);
         }
         let mut states: Vec<RuleState> = metas.iter().map(|m| cfg.rule_state(m)).collect();
-        // A tool's own include/exclude narrows each of its rules' scopes.
-        for (m, st) in metas.iter().zip(states.iter_mut()) {
-            let (inc, ex) = match m.origin {
-                Origin::Detekt => (&cfg.detekt_include, &cfg.detekt_exclude),
-                Origin::Lint => (&cfg.lint_include, &cfg.lint_exclude),
-                Origin::Ktlint => (&cfg.ktlint_include, &cfg.ktlint_exclude),
-                Origin::Custom => continue,
-            };
-            st.within = inc.clone();
-            st.excludes.extend(ex.iter().cloned());
-            if m.origin == Origin::Detekt {
-                st.excludes.extend(sets_taken.iter().cloned());
-            }
-        }
+        // A tool's own include/exclude narrows each of its rules' scopes: kept once per tool, not
+        // copied into every rule (a 270-module build's detekt excludes run to hundreds of globs).
+        let tool_paths = {
+            let mut detekt_ex = cfg.detekt_exclude.clone();
+            detekt_ex.extend(sets_taken.iter().cloned());
+            [
+                ToolPaths { exclude: GlobSet::new(&detekt_ex), within: GlobSet::new(&cfg.detekt_include) },
+                ToolPaths { exclude: GlobSet::new(&cfg.lint_exclude), within: GlobSet::new(&cfg.lint_include) },
+                ToolPaths { exclude: GlobSet::new(&cfg.ktlint_exclude), within: GlobSet::new(&cfg.ktlint_include) },
+            ]
+        };
         let mut enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
         let mut config_errors = set_errors;
         let kt_count = registry.kt.len();
@@ -1113,22 +1114,29 @@ impl Engine {
             let settings = ["settings.gradle.kts", "settings.gradle"].iter().find_map(|n| std::fs::read_to_string(cfg.root.join(n)).ok());
             GradleView { projects: settings.as_deref().and_then(crate::project::settings_project_dirs) }
         });
-        let mut scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)> = Vec::new();
-        let mut rule_scope = Vec::with_capacity(states.len());
-        for st in &states {
-            if !st.active {
-                rule_scope.push(0);
-                continue;
+        // Distinct scopes, those of the active rules first. The other rules' are for the project
+        // checks' `ignored_at_file`, which asks about an issue whatever its state.
+        let mut keys: Vec<(&[String], &[String], Option<usize>)> = Vec::new();
+        let mut rule_scope = vec![0u16; states.len()];
+        let mut n_active_scopes = 0;
+        for pass in [true, false] {
+            for (i, st) in states.iter().enumerate() {
+                if st.active != pass {
+                    continue;
+                }
+                let key = (st.excludes.as_slice(), st.includes.as_slice(), tool_slot(metas[i].origin));
+                let at = keys.iter().position(|k| *k == key).unwrap_or_else(|| {
+                    keys.push(key);
+                    keys.len() - 1
+                });
+                rule_scope[i] = at as u16;
             }
-            let at = scopes.iter().position(|(ex, inc, within)| *ex == st.excludes && *inc == st.includes && *within == st.within).unwrap_or_else(|| {
-                scopes.push((st.excludes.clone(), st.includes.clone(), st.within.clone()));
-                scopes.len() - 1
-            });
-            rule_scope.push(at as u16);
+            if pass {
+                n_active_scopes = keys.len();
+            }
         }
-        // A module's own excludes (a 270-module build's detekt has a few each) are tried only
-        // against that module's files.
-        let scopes: Vec<(GlobSet, GlobSet, GlobSet)> = scopes.iter().map(|(ex, inc, within)| (GlobSet::new(ex), GlobSet::new(inc), GlobSet::new(within))).collect();
+        // A module's own excludes are tried only against that module's files.
+        let scopes: Vec<Scope> = keys.iter().map(|&(ex, inc, tool)| Scope { exclude: GlobSet::new(ex), include: GlobSet::new(inc), tool }).collect();
         let aux_include = aux_include_globs(&cfg.include);
         let include_mentions_gradle = cfg.include.iter().any(|g| g.contains(".gradle") || g.contains(".kts"));
         let mut engine = Engine {
@@ -1168,7 +1176,9 @@ impl Engine {
             project_checks,
             any_gradle,
             scopes,
+            n_active_scopes,
             rule_scope,
+            tool_paths,
             slow_ms: std::env::var("GREENLIGHT_SLOW_MS").ok().and_then(|v| v.parse().ok()),
             root_str,
             enabled,
@@ -1971,12 +1981,23 @@ impl Engine {
     /// Run the project checks over the joined facts.
     fn finish(&self, project: &mut Project) -> Vec<Finding> {
         let mut out = Vec::new();
+        // Which scopes each file is in, found when first asked: a project check asks per rule
+        // and file, and its findings are filtered the same way.
+        let memo: std::cell::RefCell<Vec<Option<Box<[bool]>>>> = std::cell::RefCell::new(vec![None; project.files.len()]);
+        let file_in_scope = |rule: u16, file: u32| -> bool {
+            let mut memo = memo.borrow_mut();
+            let on = memo[file as usize].get_or_insert_with(|| {
+                let mut on = vec![false; self.scopes.len()];
+                self.fill_scopes(project.files[file as usize].rel.as_bytes(), &mut on);
+                on.into()
+            });
+            on[self.rule_scope[rule as usize] as usize]
+        };
         for &ci in &self.project_checks {
             let check = &self.registry.checks[ci as usize];
             project.owner = ci;
             let t = self.timing.then(std::time::Instant::now);
-            let files = project.files;
-            let excluded = |rule: u16, file: u32| !file_on(&self.states[rule as usize], files[file as usize].rel.as_bytes());
+            let excluded = |rule: u16, file: u32| !file_in_scope(rule, file);
             let mut sink = ProjectSink {
                 issues: check.issues(),
                 base: self.issue_base[ci as usize],
@@ -1990,9 +2011,7 @@ impl Engine {
                 self.timings.lock().unwrap().rule_us[self.issue_base[ci as usize] as usize] += t.elapsed().as_micros() as u64;
             }
             for f in sink.findings {
-                let st = &self.states[f.rule as usize];
-                let rel = project.files[f.file as usize].rel.as_bytes();
-                if st.active && file_on(st, rel) {
+                if self.states[f.rule as usize].active && file_in_scope(f.rule, f.file) {
                     out.push(f);
                 }
             }
@@ -2079,17 +2098,59 @@ fn aux_include_globs(include: &[String]) -> Vec<String> {
     out
 }
 
-#[inline]
-fn file_on(st: &RuleState, rel: &[u8]) -> bool {
-    in_scope(&st.excludes, &st.includes, &st.within, rel)
+/// A tool's own path filter (`[detekt] include` / `exclude`, and the paths of the files a
+/// `[[detekt.sets]]` run takes): one copy for all the tool's rules.
+#[derive(Default)]
+struct ToolPaths {
+    exclude: GlobSet,
+    /// When not empty, a file must match one of these.
+    within: GlobSet,
 }
 
-/// A path is in a scope: no exclude matches, and an include (if any) and a tool include (if any)
-/// do.
+/// Which `Engine::tool_paths` a rule's origin uses; a custom rule has no tool's paths.
 #[inline]
-fn in_scope(ex: &[String], inc: &[String], within: &[String], rel: &[u8]) -> bool {
-    let any = |l: &[String]| l.iter().any(|g| glob_match(g.as_bytes(), rel));
-    !any(ex) && (inc.is_empty() || any(inc)) && (within.is_empty() || any(within))
+fn tool_slot(origin: Origin) -> Option<usize> {
+    match origin {
+        Origin::Detekt => Some(0),
+        Origin::Lint => Some(1),
+        Origin::Ktlint => Some(2),
+        Origin::Custom => None,
+    }
+}
+
+/// What a rule's path scope is made of: its own excludes, its own includes (when not empty, a
+/// file must match one), and the tool whose paths narrow it too.
+struct Scope {
+    exclude: GlobSet,
+    include: GlobSet,
+    tool: Option<usize>,
+}
+
+impl Engine {
+    /// Per tool: whether the tool's own paths leave a file out.
+    #[inline]
+    fn tool_off(&self, rel: &[u8]) -> [bool; 3] {
+        let mut off = [false; 3];
+        for (o, t) in off.iter_mut().zip(&self.tool_paths) {
+            *o = t.exclude.any(rel) || (!t.within.is_empty() && !t.within.any(rel));
+        }
+        off
+    }
+
+    /// Whether a file is in a scope (`tool_off` is the file's): no exclude matches, and an
+    /// include (if any) and the tool's include (if any) do.
+    #[inline]
+    fn in_scope(&self, scope: &Scope, tool_off: &[bool; 3], rel: &[u8]) -> bool {
+        !scope.tool.is_some_and(|t| tool_off[t]) && !scope.exclude.any(rel) && (scope.include.is_empty() || scope.include.any(rel))
+    }
+
+    /// Which of the first `out.len()` scopes a file is in.
+    fn fill_scopes(&self, rel: &[u8], out: &mut [bool]) {
+        let tool_off = self.tool_off(rel);
+        for (o, scope) in out.iter_mut().zip(&self.scopes) {
+            *o = self.in_scope(scope, &tool_off, rel);
+        }
+    }
 }
 
 /// Whether a directory is a resource folder: a directory directly inside a `res` directory.
@@ -2325,9 +2386,7 @@ impl<'e> Worker<'e> {
         let (run_detekt_sem, run_lint_sem) = e.active_sem_passes();
         let has_cp = e.has_libraries();
         let rel = file.rel.as_bytes();
-        for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = !ex.any(rel) && (inc.is_empty() || inc.any(rel)) && (within.is_empty() || within.any(rel));
-        }
+        e.fill_scopes(rel, &mut self.scope_on[..e.n_active_scopes]);
         let is_script = file.kind != FileKind::Kotlin;
         let detekt_types_ok = match e.cfg.detekt_type_resolution {
             DetektTypeResolution::Full => true,
@@ -2599,9 +2658,7 @@ impl<'e> Worker<'e> {
         }
         self.stats.bytes += self.buf.len() as u64;
         let rel = file.rel.as_bytes();
-        for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = !ex.any(rel) && (inc.is_empty() || inc.any(rel)) && (within.is_empty() || within.any(rel));
-        }
+        e.fill_scopes(rel, &mut self.scope_on[..e.n_active_scopes]);
         for (i, st) in e.states.iter().enumerate() {
             self.on[i] = st.active && self.scope_on[e.rule_scope[i] as usize];
         }
@@ -3551,6 +3608,77 @@ mod tests {
         for rel in ["unused/src/main/res/values-es/strings.xml", "unused/build.gradle.kts", "app/old/src/main/res/values-it/strings.xml", "legacy/src/main/res/values-de/strings.xml", "lib/old/src/main/res/values/strings.xml"] {
             assert!(!sees(rel, &mut cache), "{rel}");
         }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// A rule's scope is its own excludes and includes and its tool's paths (`[detekt] include`,
+    /// `exclude`, ...), kept once per tool: for every rule, active or not, the answer is the one
+    /// the rule's globs would give if each were tried in turn.
+    #[test]
+    fn a_rules_scope_is_its_own_globs_and_its_tools() {
+        let root = std::env::temp_dir().join(format!("greenlight-scope-paths-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let make = || {
+            let mut cfg = Config::new(root.clone());
+            let globs = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+            cfg.detekt_include = globs(&["**/src/**", "tools/**"]);
+            cfg.detekt_exclude = globs(&["app/build/", "features/x/src/main/gen/**", "**/generated/**", "lib/{a,b}/**"]);
+            cfg.lint_exclude = globs(&["features/y/**"]);
+            cfg.ktlint_include = globs(&["features/**"]);
+            cfg.ktlint_exclude = globs(&["**/Vendored.kt"]);
+            cfg
+        };
+        let probe = make();
+        let engine = Engine::new(make());
+        let paths = [
+            "app/build/A.kt",
+            "app/src/main/A.kt",
+            "features/x/src/main/gen/B.kt",
+            "features/x/src/main/B.kt",
+            "features/y/src/main/C.kt",
+            "features/y/Vendored.kt",
+            "lib/a/src/D.kt",
+            "lib/c/src/D.kt",
+            "tools/E.kt",
+            "other/E.kt",
+            "core/src/generated/F.kt",
+            "build.gradle.kts",
+            "",
+        ];
+        let linear = |l: &[String], rel: &str| l.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes()));
+        let mut seen = [false; 3];
+        for (i, m) in engine.metas.iter().enumerate() {
+            let st = probe.rule_state(m);
+            let (inc, ex): (&[String], &[String]) = match m.origin {
+                Origin::Detekt => (&probe.detekt_include, &probe.detekt_exclude),
+                Origin::Lint => (&probe.lint_include, &probe.lint_exclude),
+                Origin::Ktlint => (&probe.ktlint_include, &probe.ktlint_exclude),
+                Origin::Custom => (&[], &[]),
+            };
+            // The scope of an inactive rule is for the project checks' `ignored_at_file`.
+            assert_eq!(engine.states[i].active, st.active);
+            if i % 7 != 0 {
+                continue;
+            }
+            if let Some(slot) = tool_slot(m.origin) {
+                seen[slot] = true;
+            }
+            let scope = &engine.scopes[engine.rule_scope[i] as usize];
+            for rel in paths {
+                let want = !linear(&st.excludes, rel) && !linear(ex, rel) && (st.includes.is_empty() || linear(&st.includes, rel)) && (inc.is_empty() || linear(inc, rel));
+                assert_eq!(engine.in_scope(scope, &engine.tool_off(rel.as_bytes()), rel.as_bytes()), want, "{} on {rel:?}", m.id);
+                if st.active {
+                    let mut on = vec![false; engine.n_active_scopes];
+                    engine.fill_scopes(rel.as_bytes(), &mut on);
+                    assert_eq!(on[engine.rule_scope[i] as usize], want, "{} on {rel:?}", m.id);
+                }
+            }
+        }
+        assert_eq!(seen, [true; 3]);
+        // The active rules' scopes come first, and the tool's globs are in none of the rules'.
+        assert!(engine.n_active_scopes <= engine.scopes.len());
+        assert!(engine.states.iter().all(|st| !st.excludes.iter().any(|g| g == "app/build/")));
         let _ = std::fs::remove_dir_all(&root);
     }
 
