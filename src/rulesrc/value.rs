@@ -14,10 +14,10 @@
 //! Strings are UTF-16 by meaning ([`KStr`]): `length`, indices, `substring`, `Char` and PSI
 //! offsets count UTF-16 units, as on the JVM.
 
-use super::allow::RowId;
+use super::allow::{BuiltinClass, Host, RowId};
 use super::ir::{ClassId, ClassRef, FunId, LoopId, Sym, Ty};
 use super::psi::{ElementType, PsiId};
-use super::spec::Stop;
+use super::spec::{Budget, Stop, StopKind};
 use std::any::Any;
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -298,7 +298,8 @@ pub struct SeqVal {
 pub enum SeqSource {
     /// `asSequence()` over a snapshot of a collection's elements.
     Of(Vec<Value>),
-    /// `generateSequence(seed) { next }`.
+    /// `generateSequence(seed) { next }`; `seed: Value::Unit` is `generateSequence { next() }`
+    /// (no seed).
     Generate { seed: Value, next: Value },
     /// PSI `parents` / `parentsWithSelf`.
     Parents { from: PsiId, with_self: bool },
@@ -439,6 +440,560 @@ impl Value {
             (Value::Host(a), Value::Host(b)) => Rc::ptr_eq(a, b),
             _ => false,
         }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// P-eval additions (additive to the E0 interface): the library objects the evaluator itself
+// produces or reads, and the collection, sequence and formatting helpers every package shares so
+// that no two packages model one Kotlin behaviour twice.
+// ---------------------------------------------------------------------------------------------
+
+/// A `Map.Entry`: what iterating a map yields (`for (e in map)`, `for ((k, v) in map)`,
+/// `map.entries`, `map.forEach { e -> }`). `key` / `value` / `component1` / `component2` are
+/// answered by the evaluator natively (destructuring) and by P-stdlib's rows (`e.key`).
+/// `equals` / `hashCode` / `toString` are Java's (`AbstractMap.SimpleEntry`: `k=v`).
+pub struct EntryVal {
+    pub key: Value,
+    pub value: Value,
+}
+
+impl HostValue for EntryVal {
+    fn class(&self) -> ClassRef {
+        ClassRef::Builtin(BuiltinClass::MapEntry)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// An `IndexedValue` (`withIndex()`): a data class `(index, value)`.
+pub struct IndexedVal {
+    pub index: i32,
+    pub value: Value,
+}
+
+impl HostValue for IndexedVal {
+    fn class(&self) -> ClassRef {
+        ClassRef::Builtin(BuiltinClass::IndexedValue)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// `lazy { … }` (`SynchronizedLazyImpl`): the initializer runs once, on the first `value` /
+/// `getValue`. P-stdlib's `lazy` row makes one with [`LazyVal::new`]; the evaluator reads a
+/// delegated property or local through [`LazyVal::get`].
+pub struct LazyVal {
+    pub state: RefCell<LazyState>,
+}
+
+pub enum LazyState {
+    /// Not yet initialised: the initializer (a function value).
+    Init(Value),
+    /// The initializer is running (a re-entrant read is a stop: the JVM would recurse).
+    Running,
+    Done(Value),
+}
+
+impl LazyVal {
+    pub fn new(init: Value) -> Value {
+        Value::Host(Rc::new(LazyVal { state: RefCell::new(LazyState::Init(init)) }))
+    }
+
+    /// The value, initialising it on first use.
+    pub fn get(&self, host: &mut dyn Host) -> Res<Value> {
+        let init = match std::mem::replace(&mut *self.state.borrow_mut(), LazyState::Running) {
+            LazyState::Done(v) => {
+                *self.state.borrow_mut() = LazyState::Done(v.clone());
+                return Ok(v);
+            }
+            LazyState::Running => return Err(host.stop(Stop::unsupported("lazy value read while it initialises"))),
+            LazyState::Init(f) => f,
+        };
+        match host.invoke(&init, &[]) {
+            Ok(v) => {
+                *self.state.borrow_mut() = LazyState::Done(v.clone());
+                Ok(v)
+            }
+            Err(u) => {
+                *self.state.borrow_mut() = LazyState::Init(init);
+                Err(u)
+            }
+        }
+    }
+
+    /// `isInitialized()`.
+    pub fn is_initialized(&self) -> bool {
+        matches!(&*self.state.borrow(), LazyState::Done(_))
+    }
+
+    /// The initializer while it is pending (the evaluator's closure bookkeeping looks at it).
+    pub fn pending(&self) -> Option<Value> {
+        match &*self.state.borrow() {
+            LazyState::Init(f) => Some(f.clone()),
+            _ => None,
+        }
+    }
+}
+
+impl HostValue for LazyVal {
+    fn class(&self) -> ClassRef {
+        ClassRef::Builtin(BuiltinClass::Lazy)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// An exception object (`IllegalStateException("…")`, `IllegalArgumentException(…)`): P-stdlib's
+/// constructor rows make one; `throw` turns it into `StopKind::Exception(name)` with the message
+/// as the stop's detail. Nothing catches it (`try` is refused).
+pub struct ThrowableVal {
+    /// The simple class name, as `StopKind::Exception` names it (`IllegalStateException`).
+    pub name: &'static str,
+    pub message: Option<KStr>,
+}
+
+impl HostValue for ThrowableVal {
+    fn class(&self) -> ClassRef {
+        ClassRef::Builtin(BuiltinClass::Throwable)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// The value of a host value of type `T`, if it is one.
+pub fn host_as<T: 'static>(v: &Value) -> Option<&T> {
+    match v {
+        Value::Host(h) => h.as_any().downcast_ref::<T>(),
+        _ => None,
+    }
+}
+
+/// The `Budget::Size` stop when a collection or string would grow past the budget.
+pub fn check_size(host: &dyn Host, n: usize) -> Res<()> {
+    if n > host.budgets().size as usize {
+        return Err(host.stop(Stop::new(StopKind::Budget(Budget::Size), format!("{n} elements"))));
+    }
+    Ok(())
+}
+
+impl SetVal {
+    /// The index of `v` (`Host::hash`, then `Host::equals(v, element)`, as `HashMap.getNode`).
+    /// The set is not borrowed while `equals` runs (a project `equals` may read it).
+    pub fn index_of(cell: &RefCell<SetVal>, host: &mut dyn Host, v: &Value) -> Res<Option<usize>> {
+        let h = host.hash(v)?;
+        let cands: Vec<(usize, Value)> = {
+            let s = cell.borrow();
+            s.hashes.iter().enumerate().filter(|(_, &x)| x == h).map(|(i, _)| (i, s.items[i].clone())).collect()
+        };
+        for (i, c) in cands {
+            if host.equals(v, &c)? {
+                return Ok(Some(i));
+            }
+        }
+        Ok(None)
+    }
+
+    /// `add`: `true` when it was not there (appended: insertion order).
+    pub fn add(cell: &RefCell<SetVal>, host: &mut dyn Host, v: Value) -> Res<bool> {
+        if SetVal::index_of(cell, host, &v)?.is_some() {
+            return Ok(false);
+        }
+        let h = host.hash(&v)?;
+        check_size(host, cell.borrow().items.len() + 1)?;
+        let mut s = cell.borrow_mut();
+        s.items.push(v);
+        s.hashes.push(h);
+        Ok(true)
+    }
+
+    /// `remove`: `true` when it was there (the others keep their order).
+    pub fn remove(cell: &RefCell<SetVal>, host: &mut dyn Host, v: &Value) -> Res<bool> {
+        let Some(i) = SetVal::index_of(cell, host, v)? else { return Ok(false) };
+        let mut s = cell.borrow_mut();
+        s.items.remove(i);
+        s.hashes.remove(i);
+        Ok(true)
+    }
+
+    /// A new set of `items` in first-occurrence order (`setOf`, `toSet`, `mutableSetOf`).
+    pub fn of(host: &mut dyn Host, items: Vec<Value>, read_only: bool) -> Res<Value> {
+        let cell = Rc::new(RefCell::new(SetVal { items: Vec::new(), hashes: Vec::new(), read_only }));
+        for v in items {
+            SetVal::add(&cell, host, v)?;
+        }
+        Ok(Value::Set(cell))
+    }
+}
+
+impl MapVal {
+    /// The index of key `k`.
+    pub fn index_of(cell: &RefCell<MapVal>, host: &mut dyn Host, k: &Value) -> Res<Option<usize>> {
+        let h = host.hash(k)?;
+        let cands: Vec<(usize, Value)> = {
+            let m = cell.borrow();
+            m.hashes.iter().enumerate().filter(|(_, &x)| x == h).map(|(i, _)| (i, m.keys[i].clone())).collect()
+        };
+        for (i, c) in cands {
+            if host.equals(k, &c)? {
+                return Ok(Some(i));
+            }
+        }
+        Ok(None)
+    }
+
+    /// `get(k)`: `None` when absent.
+    pub fn get(cell: &RefCell<MapVal>, host: &mut dyn Host, k: &Value) -> Res<Option<Value>> {
+        Ok(MapVal::index_of(cell, host, k)?.map(|i| cell.borrow().values[i].clone()))
+    }
+
+    /// `put(k, v)`: the previous value. A new key goes last; an existing one keeps its place
+    /// (`LinkedHashMap`).
+    pub fn put(cell: &RefCell<MapVal>, host: &mut dyn Host, k: Value, v: Value) -> Res<Option<Value>> {
+        if let Some(i) = MapVal::index_of(cell, host, &k)? {
+            return Ok(Some(std::mem::replace(&mut cell.borrow_mut().values[i], v)));
+        }
+        let h = host.hash(&k)?;
+        check_size(host, cell.borrow().keys.len() + 1)?;
+        let mut m = cell.borrow_mut();
+        m.keys.push(k);
+        m.values.push(v);
+        m.hashes.push(h);
+        Ok(None)
+    }
+
+    /// `remove(k)`: the removed value.
+    pub fn remove(cell: &RefCell<MapVal>, host: &mut dyn Host, k: &Value) -> Res<Option<Value>> {
+        let Some(i) = MapVal::index_of(cell, host, k)? else { return Ok(None) };
+        let mut m = cell.borrow_mut();
+        m.keys.remove(i);
+        m.hashes.remove(i);
+        Ok(Some(m.values.remove(i)))
+    }
+
+    /// A new map of `pairs`, a later duplicate key replacing the value in the first key's place
+    /// (`mapOf`, `associate`, `toMap`).
+    pub fn of(host: &mut dyn Host, pairs: Vec<(Value, Value)>, read_only: bool) -> Res<Value> {
+        let cell = Rc::new(RefCell::new(MapVal { keys: Vec::new(), values: Vec::new(), hashes: Vec::new(), read_only }));
+        for (k, v) in pairs {
+            MapVal::put(&cell, host, k, v)?;
+        }
+        Ok(Value::Map(cell))
+    }
+}
+
+impl IntRange {
+    /// `IntRange.EMPTY` (`1..0`).
+    pub const EMPTY: IntRange = IntRange { first: 1, last: 0, step: 1 };
+
+    pub fn is_empty(&self) -> bool {
+        if self.step > 0 {
+            self.first > self.last
+        } else {
+            self.first < self.last
+        }
+    }
+
+    /// Whether `v` is one of the progression's elements (`v in range`: bounds for a step of
+    /// one, `Iterable.contains` otherwise).
+    pub fn contains(&self, v: i32) -> bool {
+        let (f, l, s, v) = (self.first as i64, self.last as i64, self.step as i64, v as i64);
+        if s > 0 {
+            f <= v && v <= l && (s == 1 || (v - f) % s == 0)
+        } else {
+            l <= v && v <= f && (v - f) % s == 0
+        }
+    }
+
+    /// The elements, lazily (`i64` arithmetic: no overflow at `Int.MAX_VALUE`).
+    pub fn iter(&self) -> impl Iterator<Item = i32> {
+        let (f, l, s) = (self.first as i64, self.last as i64, self.step as i64);
+        let mut i = f;
+        std::iter::from_fn(move || {
+            if s == 0 || (s > 0 && i > l) || (s < 0 && i < l) {
+                return None;
+            }
+            let v = i;
+            i += s;
+            Some(v as i32)
+        })
+    }
+}
+
+/// A pull iterator over a lazy sequence (`for (x in seq)`, and every terminal operation of
+/// P-stdlib's): one element at a time through the operations, calling their lambdas exactly when
+/// Kotlin's sequence iterators would.
+///
+/// `SeqSource::Generate { seed: Value::Unit, next }` is `generateSequence(next)` (no seed: every
+/// element is `next()`); with a seed it is `generateSequence(seed, next)` (`next(previous)`).
+pub struct SeqIter {
+    seq: Rc<SeqVal>,
+    src: SrcState,
+    ops: Vec<OpState>,
+}
+
+enum SrcState {
+    Index(usize),
+    Gen { prev: Option<Value>, done: bool },
+    Parents { cur: Option<PsiId>, skip_self: bool },
+}
+
+enum OpState {
+    None,
+    Count(u32),
+    Done(bool),
+    Inner(Option<Inner>),
+    Seen(Rc<RefCell<SetVal>>),
+}
+
+enum Inner {
+    Vals(Vec<Value>, usize),
+    Seq(Box<SeqIter>),
+}
+
+impl SeqIter {
+    pub fn new(seq: &Rc<SeqVal>) -> SeqIter {
+        let src = match &seq.source {
+            SeqSource::Of(_) | SeqSource::Values(_) => SrcState::Index(0),
+            SeqSource::Generate { .. } => SrcState::Gen { prev: None, done: false },
+            SeqSource::Parents { from, with_self } => SrcState::Parents { cur: Some(*from), skip_self: !*with_self },
+        };
+        let ops = seq
+            .ops
+            .iter()
+            .map(|op| match op {
+                SeqOp::Take(_) | SeqOp::Drop(_) | SeqOp::WithIndex => OpState::Count(0),
+                SeqOp::TakeWhile(_) | SeqOp::DropWhile(_) => OpState::Done(false),
+                SeqOp::FlatMap(_) => OpState::Inner(None),
+                SeqOp::Distinct => OpState::Seen(Rc::new(RefCell::new(SetVal::default()))),
+                _ => OpState::None,
+            })
+            .collect();
+        SeqIter { seq: seq.clone(), src, ops }
+    }
+
+    /// The next element, `None` at the end.
+    pub fn next(&mut self, host: &mut dyn Host) -> Res<Option<Value>> {
+        let n = self.seq.ops.len();
+        self.pull(n, host)
+    }
+
+    /// Every remaining element.
+    pub fn collect(&mut self, host: &mut dyn Host) -> Res<Vec<Value>> {
+        let mut out = Vec::new();
+        while let Some(v) = self.next(host)? {
+            check_size(host, out.len() + 1)?;
+            out.push(v);
+        }
+        Ok(out)
+    }
+
+    fn source(&mut self, host: &mut dyn Host) -> Res<Option<Value>> {
+        host.tick(1)?;
+        let seq = self.seq.clone();
+        match (&seq.source, &mut self.src) {
+            (SeqSource::Of(v) | SeqSource::Values(v), SrcState::Index(i)) => {
+                let r = v.get(*i).cloned();
+                *i += 1;
+                Ok(r)
+            }
+            (SeqSource::Generate { seed, next }, SrcState::Gen { prev, done }) => {
+                if *done {
+                    return Ok(None);
+                }
+                let v = match (prev.take(), seed) {
+                    (None, Value::Unit) => host.invoke(next, &[])?,
+                    (None, s) => s.clone(),
+                    (Some(_), Value::Unit) => host.invoke(next, &[])?,
+                    (Some(p), _) => host.invoke(next, &[p])?,
+                };
+                if v.is_null() {
+                    *done = true;
+                    return Ok(None);
+                }
+                *prev = Some(v.clone());
+                Ok(Some(v))
+            }
+            (SeqSource::Parents { .. }, SrcState::Parents { cur, skip_self }) => {
+                let Some(f) = host.file() else { return Err(host.stop(Stop::unsupported("PSI parents outside a file"))) };
+                if *skip_self {
+                    *skip_self = false;
+                    *cur = cur.and_then(|n| f.view.parent(n));
+                }
+                let Some(n) = *cur else { return Ok(None) };
+                *cur = f.view.parent(n);
+                Ok(Some(Value::Psi(n)))
+            }
+            _ => Err(host.stop(Stop::unsupported("sequence state"))),
+        }
+    }
+
+    fn pull(&mut self, level: usize, host: &mut dyn Host) -> Res<Option<Value>> {
+        if level == 0 {
+            return self.source(host);
+        }
+        let seq = self.seq.clone();
+        let op = &seq.ops[level - 1];
+        loop {
+            match op {
+                SeqOp::Map(f) => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    return Ok(Some(host.invoke(f, &[v])?));
+                }
+                SeqOp::MapNotNull(f) => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    let r = host.invoke(f, &[v])?;
+                    if !r.is_null() {
+                        return Ok(Some(r));
+                    }
+                }
+                SeqOp::Filter(f) | SeqOp::FilterNot(f) => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    let keep = matches!(op, SeqOp::Filter(_));
+                    match host.invoke(f, &[v.clone()])? {
+                        Value::Bool(b) if b == keep => return Ok(Some(v)),
+                        Value::Bool(_) => {}
+                        _ => return Err(host.stop(Stop::unsupported("a predicate returned a non-Boolean"))),
+                    }
+                }
+                SeqOp::FilterIsInstance(ty) => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    if host.is_instance(&v, ty) {
+                        return Ok(Some(v));
+                    }
+                }
+                SeqOp::FlatMap(f) => {
+                    if let OpState::Inner(Some(inner)) = &mut self.ops[level - 1] {
+                        let next = match inner {
+                            Inner::Vals(v, i) => {
+                                *i += 1;
+                                v.get(*i - 1).cloned()
+                            }
+                            Inner::Seq(s) => s.next(host)?,
+                        };
+                        if next.is_some() {
+                            return Ok(next);
+                        }
+                        self.ops[level - 1] = OpState::Inner(None);
+                    }
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    let r = host.invoke(f, &[v])?;
+                    let inner = match &r {
+                        Value::Seq(s) => Inner::Seq(Box::new(SeqIter::new(s))),
+                        Value::List(l) => Inner::Vals(l.borrow().items.clone(), 0),
+                        Value::Set(s) => Inner::Vals(s.borrow().items.clone(), 0),
+                        _ => return Err(host.stop(Stop::unsupported("flatMap over a value that is not a collection or sequence"))),
+                    };
+                    self.ops[level - 1] = OpState::Inner(Some(inner));
+                }
+                SeqOp::TakeWhile(f) => {
+                    if let OpState::Done(true) = self.ops[level - 1] {
+                        return Ok(None);
+                    }
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    match host.invoke(f, &[v.clone()])? {
+                        Value::Bool(true) => return Ok(Some(v)),
+                        Value::Bool(false) => {
+                            self.ops[level - 1] = OpState::Done(true);
+                            return Ok(None);
+                        }
+                        _ => return Err(host.stop(Stop::unsupported("a predicate returned a non-Boolean"))),
+                    }
+                }
+                SeqOp::DropWhile(f) => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    if let OpState::Done(true) = self.ops[level - 1] {
+                        return Ok(Some(v));
+                    }
+                    match host.invoke(f, &[v.clone()])? {
+                        Value::Bool(true) => {}
+                        Value::Bool(false) => {
+                            self.ops[level - 1] = OpState::Done(true);
+                            return Ok(Some(v));
+                        }
+                        _ => return Err(host.stop(Stop::unsupported("a predicate returned a non-Boolean"))),
+                    }
+                }
+                SeqOp::Take(n) => {
+                    let OpState::Count(c) = &mut self.ops[level - 1] else { unreachable!() };
+                    if *c >= *n {
+                        return Ok(None);
+                    }
+                    *c += 1;
+                    return self.pull(level - 1, host);
+                }
+                SeqOp::Drop(n) => {
+                    while matches!(self.ops[level - 1], OpState::Count(c) if c < *n) {
+                        if let OpState::Count(c) = &mut self.ops[level - 1] {
+                            *c += 1;
+                        }
+                        if self.pull(level - 1, host)?.is_none() {
+                            return Ok(None);
+                        }
+                    }
+                    return self.pull(level - 1, host);
+                }
+                SeqOp::WithIndex => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    let OpState::Count(c) = &mut self.ops[level - 1] else { unreachable!() };
+                    let index = *c as i32;
+                    *c += 1;
+                    return Ok(Some(Value::Host(Rc::new(IndexedVal { index, value: v }))));
+                }
+                SeqOp::Distinct => {
+                    let Some(v) = self.pull(level - 1, host)? else { return Ok(None) };
+                    let OpState::Seen(seen) = &self.ops[level - 1] else { unreachable!() };
+                    let seen = seen.clone();
+                    if SetVal::add(&seen, host, v.clone())? {
+                        return Ok(Some(v));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// `java.lang.Double.toString` (JDK 19+: the shortest decimal that rounds to the value, like
+/// Rust's `{}`), laid out as Java does: plain for `1e-3 <= |d| < 1e7` with at least one digit
+/// after the point, else `d.dddE±n`.
+pub fn java_double_to_string(d: f64) -> String {
+    if d.is_nan() {
+        return "NaN".into();
+    }
+    if d.is_infinite() {
+        return if d > 0.0 { "Infinity".into() } else { "-Infinity".into() };
+    }
+    if d == 0.0 {
+        return if d.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
+    }
+    // `{:e}`: shortest round-trip digits, `d[.ddd]e[-]x`.
+    let e = format!("{:e}", d.abs());
+    let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
+    let exp: i32 = exp.parse().unwrap_or(0);
+    let digits: String = mant.chars().filter(|c| c.is_ascii_digit()).collect();
+    let sign = if d < 0.0 { "-" } else { "" };
+    let abs = d.abs();
+    if (1e-3..1e7).contains(&abs) {
+        let point = exp + 1; // digits before the point
+        let s = if point <= 0 {
+            format!("0.{}{}", "0".repeat((-point) as usize), digits)
+        } else if point as usize >= digits.len() {
+            format!("{}{}.0", digits, "0".repeat(point as usize - digits.len()))
+        } else {
+            format!("{}.{}", &digits[..point as usize], &digits[point as usize..])
+        };
+        format!("{sign}{s}")
+    } else {
+        let frac = if digits.len() > 1 { &digits[1..] } else { "0" };
+        format!("{sign}{}.{}E{}", &digits[..1], frac, exp)
     }
 }
 
