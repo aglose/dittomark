@@ -327,20 +327,28 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
 ## Rule sources (`[detekt] rule-sources`)
 
 - **What runs** (v0.3.0): a rule admitted whole over its call graph, every row it reaches
-  verified. Of the 325 rules of the 46-repository corpus, 93 are admitted
-  (`tools/rulesrc/CORPUS-PARTITION.md`); the others are listed with their first blocker by
-  `rules --sources` and handed to detekt (`--not-running --format detekt-yml`). The largest
-  refusals: type resolution (69 rules), `Regex(…)` (26: no Java regex engine), PSI mutation /
-  autocorrect (17), helpers in another module not listed in `rule-sources` (18), comment
-  navigation (7), and PSI members not yet proven against the compiler (`calleeExpression` on
-  some receivers, `KtElement.containingClass`, `Name.identifier`, `asName`, `isAncestor`,
-  `primaryConstructorParameters`, `textOffset`, ...).
-- Differential gate (`tools/rulesrc/DIFFERENTIAL.md`): over 124788 real findings of the 28
-  admitted 2.x rules, greenlight reports 114959, none the real detekt does not. The 9829 it misses
-  are files it skips (syntax errors, a view not modelled) and the stop of `ViewModelContract`
-  (`x?.declarations.orEmpty()`: `orEmpty()` on a null of unknown static type). 1.x files with a
-  byte order mark, with `context(name: Type)` or with a backtick in a doc comment are not modelled
-  and skipped.
+  verified. Of the 325 rules of the 46-repository corpus, 167 are admitted (51.4%,
+  `tools/rulesrc/CORPUS-PARTITION.md`); the others are listed with their first blocker by
+  `rules --sources` and handed to detekt (`--not-running --format detekt-yml`). The refusals, each
+  rule counted once by its first blocker: type resolution (87 rules), PSI members not yet proven
+  against the compiler (39: `alias`, `path`, `chars`, `getOrNull`, `isOverride`, `renderName`, ...),
+  comment navigation (8), a provider that does something a source rule cannot reproduce
+  (concurrency, I/O: 5), I/O or the environment in a rule (3), PSI mutation / autocorrect (3),
+  syntax outside the subset (spread argument, inner class: 3), nested visitors (2), reflection
+  (2), `try`/`catch` (2), a visitor hook outside the delegation table (2), hash order
+  (1), regex captures (1). The `Regex(...)` refusals of the first v0.3.0 partition (26 rules) are
+  gone: `Regex` runs on greenlight's port of `java.util.regex`, without capture groups (`groupValues`,
+  `groups`, `destructured` refuse). Helpers in a module not listed in `rule-sources` are named as unknown, not assumed.
+- Differential gate (`tools/rulesrc/DIFFERENTIAL.md`, `DIFFERENTIAL-1X.md`), measured on the table
+  of the first partition (93 admitted rules; the 74 admitted after it are covered by the end-to-end
+  cases and the probes, but the large differential runs were not repeated for them): over 124788
+  real findings of the 28 admitted 2.x rules, greenlight reports 114959, none the real detekt does
+  not (detekt 2.0.0-alpha.7, and alpha.5 for Faire's rules); over 16 1.x modules (64 admitted
+  rules, about 39,000 Kotlin files, detekt 1.23.8), 0 extra findings. The 9829 it misses on the
+  2.x runs are files it skips (syntax errors, a view not modelled) and the stop of
+  `ViewModelContract` (`x?.declarations.orEmpty()`: `orEmpty()` on a null of unknown static type).
+  1.x files with a byte order mark, with `context(name: Type)` or with an inline link `](` in a
+  doc comment are not modelled and skipped (205 of 39,376 files in the 1.x run).
 - Admission does not type receivers: a member call on a value lowering cannot type (a property
   read, a call result) needs every row of that name and arity to be verified, so one unproven
   row of a common name refuses every rule calling it (`contains`, `toString` and `isEmpty` were
