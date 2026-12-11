@@ -166,6 +166,9 @@ pub fn register(t: &mut Table) {
 }
 
 #[cfg(test)]
+mod shim_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
