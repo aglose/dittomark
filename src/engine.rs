@@ -272,6 +272,9 @@ pub struct Engine {
     /// Options the rules found invalid while reading their configuration. detekt fails the run
     /// on such a configuration; `greenlight check` does too.
     pub config_errors: Vec<String>,
+    /// The project's detekt rules read from source (`[detekt] rule-sources`), with each rule's
+    /// status; `None` when the configuration names none.
+    pub rule_sources: Option<crate::rulesrc::RuleSources>,
     /// Active ktlint rules (their `.editorconfig` decides per file whether they run), and the
     /// `.editorconfig` files read so far.
     ktlint_rules: Vec<u16>,
@@ -769,6 +772,9 @@ impl Engine {
                 registry.checks.extend(pack.checks);
             }
         }
+        // The project's own detekt rules, read from source (`[detekt] rule-sources`): the
+        // inventory and its notes. No source rule is registered or run in this release.
+        let rule_sources = crate::rulesrc::attach(&mut cfg, &mut registry);
         let metas = registry.metas();
         // The main run's only: a `[[detekt.sets]]` run (`files_within`) loads no plugin or rule
         // pack, whose sets it would take for unknown, and would repeat the main run's notes.
@@ -1069,6 +1075,7 @@ impl Engine {
             root_str,
             enabled,
             config_errors,
+            rule_sources,
             any_tok_rule: tok_dispatch.iter().any(|d| !d.is_empty()) || !gap_rules.is_empty(),
             gap_rules,
             tok_dispatch,
@@ -3104,7 +3111,7 @@ fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
     match meta.origin {
         Origin::Detekt => detekt_suppresses(arg, meta.id, st.set, &st.aliases),
         // A pack's rules are suppressed as detekt's are: by id, by the pack's name, or `all`.
-        Origin::Custom => detekt_suppresses(arg, meta.id, meta.set, &[]),
+        Origin::Custom => detekt_suppresses(arg, meta.id, meta.set, &st.aliases),
         Origin::Lint => lint_suppresses(arg, meta),
         Origin::Ktlint => false,
     }

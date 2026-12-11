@@ -86,6 +86,8 @@ pub mod project;
 pub mod regex;
 #[doc(hidden)] // internal, not semver-stable
 pub mod report;
+#[doc(hidden)] // internal, not semver-stable (a project's detekt rules read from source: `[detekt] rule-sources`)
+pub mod rulesrc;
 #[doc(hidden)] // internal, not semver-stable
 pub mod sem;
 #[doc(hidden)] // internal, not semver-stable

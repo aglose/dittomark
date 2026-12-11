@@ -173,6 +173,10 @@ build-upon-default-config = true
 config-version = "2.0.0-alpha.7"      # or "2.0.0-alpha.5": the detekt release the config is for
 type-resolution = "off"               # as `./gradlew detekt`: no rule detekt runs only with type resolution
                                       # (default "full": as detektMain; "auto": only with a model or classpath)
+rule-sources = ["tests/detekt-rules"] # the project's own detekt rule modules, read from source; none
+                                      # runs yet (docs/CUSTOM-RULES.md, "[detekt] rule-sources")
+# require-rule-sources = true         # exit 2 when an active source rule does not run
+# rule-sources-off = ["SomeRuleId"]   # source rules to keep out of greenlight
 
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml

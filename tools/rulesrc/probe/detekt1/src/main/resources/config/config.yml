@@ -1,0 +1,24 @@
+ProbeRuleSet:
+  active: true
+  ProbeVisitOrder:
+    active: false
+  ProbePrune:
+    active: false
+  ProbeEntities:
+    active: false
+  ProbeStateful:
+    active: false
+  ProbeOptions:
+    active: false
+    strOpt: 'bundled-default-str'
+    intOpt: 7
+    boolOpt: false
+    listOpt: ['x', 'y']
+    rawKey: 'bundled-default-raw'
+  ProbeDefaultInactive:
+    active: true
+  ProbeBundledOption:
+    active: false
+    bundledOpt: 'from-bundled-config'
+  ProbeEmptyMessage:
+    active: false

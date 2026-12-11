@@ -1,0 +1,703 @@
+# members-v1 file=lambda_argument_next_line.kt utf16_len=114 nodes=70 errors=false
+#0 KtFile 0..114 parent=-1 children=[#1,#2,#3] hash=c314ba10fa9da3c6 text="fun f() {\n    Foo(1)\n    @Ann { 2 }\n    Baz(1)\n    l@{ 3 }\n    qux\n    l@{ 4 }\n ..."
+  annotationEntries=[]
+  declarations=[#3]
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=3
+  desc.KtCallExpression.first=#6
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=1
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=14
+  desc.KtReturnExpression.count=0
+  file.name="lambda_argument_next_line.kt"
+  importDirectives=[]
+  importList=#2
+  packageDirective=#1
+  packageFqName=""
+  parents=[]
+  parentsWithSelf=[#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=3
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
+#1 KtPackageDirective 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
+  annotationEntries=[]
+  fqName=""
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  parents=[#0]
+  parentsWithSelf=[#1,#0]
+  qualifiedName=""
+  visibilityModifierType=null
+#2 KtImportList 0..0 parent=#0 children=[] hash=cbf29ce484222325 text=""
+  parents=[#0]
+  parentsWithSelf=[#2,#0]
+#3 KtNamedFunction 0..113 parent=#0 children=[#4,#5] hash=eba866bfe453ee28 text="fun f() {\n    Foo(1)\n    @Ann { 2 }\n    Baz(1)\n    l@{ 3 }\n    qux\n    l@{ 4 }\n ..."
+  annotationEntries=[]
+  bodyBlockExpression=#5
+  bodyExpression=#5
+  containingClassOrObject=null
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=3
+  desc.KtCallExpression.first=#6
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=1
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=14
+  desc.KtReturnExpression.count=0
+  fqName="f"
+  hasBlockBody=true
+  hasBody=true
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isLocal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isTopLevel=true
+  modifierList=null
+  modifiers=[]
+  name="f"
+  nameIdentifier=leaf(4..5,"f")
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#0]
+  parentsWithSelf=[#3,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=3
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
+  receiverTypeReference=null
+  typeReference=null
+  valueParameterList=#4
+  valueParameters=[]
+  visibilityModifierType=null
+#4 KtParameterList 5..7 parent=#3 children=[] hash=07e11f07b4a6665a text="()"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#3,#0]
+  parentsWithSelf=[#4,#3,#0]
+  strictParent.KtNamedFunction=#3
+#5 KtBlockExpression 8..113 parent=#3 children=[#6,#22,#35,#36,#43] hash=664e1069f8788ee8 text="{\n    Foo(1)\n    @Ann { 2 }\n    Baz(1)\n    l@{ 3 }\n    qux\n    l@{ 4 }\n    Foo<I..."
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=3
+  desc.KtCallExpression.first=#6
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=14
+  desc.KtReturnExpression.count=0
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#3,#0]
+  parentsWithSelf=[#5,#3,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=3
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  statements=[#6,#22,#35,#36,#43]
+  strictParent.KtNamedFunction=#3
+#6 KtCallExpression 14..35 parent=#5 children=[#7,#8,#11] hash=44ffd4dd54a93454 text="Foo(1)\n    @Ann { 2 }"
+  callNameExpression=#7
+  calleeExpression=#7
+  lambdaArguments=[#11]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#5,#3,#0]
+  parentsWithSelf=[#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+  valueArgumentList=#8
+  valueArguments=[#9,#11]
+#7 KtNameReferenceExpression 14..17 parent=#6 children=[] hash=f2bb95199c92e1d7 text="Foo"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#6,#5,#3,#0]
+  parentsWithSelf=[#7,#6,#5,#3,#0]
+  referencedName="Foo"
+  strictParent.KtNamedFunction=#3
+#8 KtValueArgumentList 17..20 parent=#6 children=[#9] hash=099cad17f67ae4c1 text="(1)"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#6,#5,#3,#0]
+  parentsWithSelf=[#8,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#9 KtValueArgument 18..19 parent=#8 children=[#10] hash=af63ac4c86019afc text="1"
+  argumentExpression=#10
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#8,#6,#5,#3,#0]
+  parentsWithSelf=[#9,#8,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#10 KtConstantExpression 18..19 parent=#9 children=[] hash=af63ac4c86019afc text="1"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#9,#8,#6,#5,#3,#0]
+  parentsWithSelf=[#10,#9,#8,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#11 KtLambdaArgument 25..35 parent=#6 children=[#12] hash=1cf070ac65729202 text="@Ann { 2 }"
+  argumentExpression=#12
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  lambdaExpression=#18
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#6,#5,#3,#0]
+  parentsWithSelf=[#11,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#12 KtAnnotatedExpression 25..35 parent=#11 children=[#13,#18] hash=1cf070ac65729202 text="@Ann { 2 }"
+  annotationEntries=[#13]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#11,#6,#5,#3,#0]
+  parentsWithSelf=[#12,#11,#6,#5,#3,#0]
+  safeDeparenthesize=#18
+  strictParent.KtNamedFunction=#3
+#13 KtAnnotationEntry 25..29 parent=#12 children=[#14] hash=6dde2f9660a01bd6 text="@Ann"
+  calleeExpression=#14
+  lambdaArguments=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#13,#12,#11,#6,#5,#3,#0]
+  shortName="Ann"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+  typeReference=#15
+  valueArgumentList=null
+  valueArguments=[]
+#14 KtConstructorCalleeExpression 26..29 parent=#13 children=[#15] hash=f999bd199ff42d18 text="Ann"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#13,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#14,#13,#12,#11,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#15 KtTypeReference 26..29 parent=#14 children=[#16] hash=f999bd199ff42d18 text="Ann"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#14,#13,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#15,#14,#13,#12,#11,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeElement=#16
+  visibilityModifierType=null
+#16 KtUserType 26..29 parent=#15 children=[#17] hash=f999bd199ff42d18 text="Ann"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#15,#14,#13,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#16,#15,#14,#13,#12,#11,#6,#5,#3,#0]
+  qualifier=null
+  referencedName="Ann"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+#17 KtNameReferenceExpression 26..29 parent=#16 children=[] hash=f999bd199ff42d18 text="Ann"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#16,#15,#14,#13,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#17,#16,#15,#14,#13,#12,#11,#6,#5,#3,#0]
+  referencedName="Ann"
+  strictParent.KtNamedFunction=#3
+#18 KtLambdaExpression 30..35 parent=#12 children=[#19] hash=1cd94243ed2f2013 text="{ 2 }"
+  bodyExpression=#20
+  functionLiteral=#19
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#18,#12,#11,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  valueParameters=[]
+#19 KtFunctionLiteral 30..35 parent=#18 children=[#20] hash=1cd94243ed2f2013 text="{ 2 }"
+  annotationEntries=[]
+  bodyBlockExpression=#20
+  bodyExpression=#20
+  containingClassOrObject=null
+  fqName=null
+  hasBlockBody=false
+  hasBody=true
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="<anonymous>"
+  nameIdentifier=null
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#18,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#19,#18,#12,#11,#6,#5,#3,#0]
+  receiverTypeReference=null
+  strictParent.KtNamedFunction=#3
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#20 KtBlockExpression 32..33 parent=#19 children=[#21] hash=af63af4c8601a015 text="2"
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=0
+  desc.KtReturnExpression.count=0
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#19,#18,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#20,#19,#18,#12,#11,#6,#5,#3,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  statements=[#21]
+  strictParent.KtNamedFunction=#3
+#21 KtConstantExpression 32..33 parent=#20 children=[] hash=af63af4c8601a015 text="2"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#20,#19,#18,#12,#11,#6,#5,#3,#0]
+  parentsWithSelf=[#21,#20,#19,#18,#12,#11,#6,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#22 KtCallExpression 40..58 parent=#5 children=[#23,#24,#27] hash=3238f41291f67049 text="Baz(1)\n    l@{ 3 }"
+  callNameExpression=#23
+  calleeExpression=#23
+  lambdaArguments=[#27]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#5,#3,#0]
+  parentsWithSelf=[#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+  valueArgumentList=#24
+  valueArguments=[#25,#27]
+#23 KtNameReferenceExpression 40..43 parent=#22 children=[] hash=16414c19b0f091e2 text="Baz"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#22,#5,#3,#0]
+  parentsWithSelf=[#23,#22,#5,#3,#0]
+  referencedName="Baz"
+  strictParent.KtNamedFunction=#3
+#24 KtValueArgumentList 43..46 parent=#22 children=[#25] hash=099cad17f67ae4c1 text="(1)"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#22,#5,#3,#0]
+  parentsWithSelf=[#24,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#25 KtValueArgument 44..45 parent=#24 children=[#26] hash=af63ac4c86019afc text="1"
+  argumentExpression=#26
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#24,#22,#5,#3,#0]
+  parentsWithSelf=[#25,#24,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#26 KtConstantExpression 44..45 parent=#25 children=[] hash=af63ac4c86019afc text="1"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#25,#24,#22,#5,#3,#0]
+  parentsWithSelf=[#26,#25,#24,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#27 KtLambdaArgument 51..58 parent=#22 children=[#28] hash=9b06af1f930ba744 text="l@{ 3 }"
+  argumentExpression=#28
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  lambdaExpression=#31
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#22,#5,#3,#0]
+  parentsWithSelf=[#27,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#28 KtLabeledExpression 51..58 parent=#27 children=[#29,#31] hash=9b06af1f930ba744 text="l@{ 3 }"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#27,#22,#5,#3,#0]
+  parentsWithSelf=[#28,#27,#22,#5,#3,#0]
+  safeDeparenthesize=#31
+  strictParent.KtNamedFunction=#3
+#29 KtContainerNode 51..53 parent=#28 children=[#30] hash=08ad2007b553ce71 text="l@"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#28,#27,#22,#5,#3,#0]
+  parentsWithSelf=[#29,#28,#27,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#30 KtLabelReferenceExpression 51..53 parent=#29 children=[] hash=08ad2007b553ce71 text="l@"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#29,#28,#27,#22,#5,#3,#0]
+  parentsWithSelf=[#30,#29,#28,#27,#22,#5,#3,#0]
+  referencedName="l"
+  strictParent.KtNamedFunction=#3
+#31 KtLambdaExpression 53..58 parent=#28 children=[#32] hash=25836b43f2184668 text="{ 3 }"
+  bodyExpression=#33
+  functionLiteral=#32
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#28,#27,#22,#5,#3,#0]
+  parentsWithSelf=[#31,#28,#27,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  valueParameters=[]
+#32 KtFunctionLiteral 53..58 parent=#31 children=[#33] hash=25836b43f2184668 text="{ 3 }"
+  annotationEntries=[]
+  bodyBlockExpression=#33
+  bodyExpression=#33
+  containingClassOrObject=null
+  fqName=null
+  hasBlockBody=false
+  hasBody=true
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="<anonymous>"
+  nameIdentifier=null
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#31,#28,#27,#22,#5,#3,#0]
+  parentsWithSelf=[#32,#31,#28,#27,#22,#5,#3,#0]
+  receiverTypeReference=null
+  strictParent.KtNamedFunction=#3
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#33 KtBlockExpression 55..56 parent=#32 children=[#34] hash=af63ae4c86019e62 text="3"
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=0
+  desc.KtReturnExpression.count=0
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#32,#31,#28,#27,#22,#5,#3,#0]
+  parentsWithSelf=[#33,#32,#31,#28,#27,#22,#5,#3,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  statements=[#34]
+  strictParent.KtNamedFunction=#3
+#34 KtConstantExpression 55..56 parent=#33 children=[] hash=af63ae4c86019e62 text="3"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#33,#32,#31,#28,#27,#22,#5,#3,#0]
+  parentsWithSelf=[#34,#33,#32,#31,#28,#27,#22,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#35 KtNameReferenceExpression 63..66 parent=#5 children=[] hash=70973d1952cd2ae9 text="qux"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#5,#3,#0]
+  parentsWithSelf=[#35,#5,#3,#0]
+  referencedName="qux"
+  strictParent.KtNamedFunction=#3
+#36 KtLabeledExpression 71..78 parent=#5 children=[#37,#39] hash=c656801fab9454b9 text="l@{ 4 }"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#5,#3,#0]
+  parentsWithSelf=[#36,#5,#3,#0]
+  safeDeparenthesize=#39
+  strictParent.KtNamedFunction=#3
+#37 KtContainerNode 71..73 parent=#36 children=[#38] hash=08ad2007b553ce71 text="l@"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#36,#5,#3,#0]
+  parentsWithSelf=[#37,#36,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#38 KtLabelReferenceExpression 71..73 parent=#37 children=[] hash=08ad2007b553ce71 text="l@"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#37,#36,#5,#3,#0]
+  parentsWithSelf=[#38,#37,#36,#5,#3,#0]
+  referencedName="l"
+  strictParent.KtNamedFunction=#3
+#39 KtLambdaExpression 73..78 parent=#36 children=[#40] hash=0aacf443e2a69c75 text="{ 4 }"
+  bodyExpression=#41
+  functionLiteral=#40
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#36,#5,#3,#0]
+  parentsWithSelf=[#39,#36,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  valueParameters=[]
+#40 KtFunctionLiteral 73..78 parent=#39 children=[#41] hash=0aacf443e2a69c75 text="{ 4 }"
+  annotationEntries=[]
+  bodyBlockExpression=#41
+  bodyExpression=#41
+  containingClassOrObject=null
+  fqName=null
+  hasBlockBody=false
+  hasBody=true
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="<anonymous>"
+  nameIdentifier=null
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#39,#36,#5,#3,#0]
+  parentsWithSelf=[#40,#39,#36,#5,#3,#0]
+  receiverTypeReference=null
+  strictParent.KtNamedFunction=#3
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#41 KtBlockExpression 75..76 parent=#40 children=[#42] hash=af63a94c860195e3 text="4"
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=0
+  desc.KtReturnExpression.count=0
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#40,#39,#36,#5,#3,#0]
+  parentsWithSelf=[#41,#40,#39,#36,#5,#3,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  statements=[#42]
+  strictParent.KtNamedFunction=#3
+#42 KtConstantExpression 75..76 parent=#41 children=[] hash=af63a94c860195e3 text="4"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#41,#40,#39,#36,#5,#3,#0]
+  parentsWithSelf=[#42,#41,#40,#39,#36,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#43 KtCallExpression 83..111 parent=#5 children=[#44,#45,#50,#51] hash=db64d89816e59afb text="Foo<Int>()\n    @A @B l@{ 5 }"
+  callNameExpression=#44
+  calleeExpression=#44
+  lambdaArguments=[#51]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#5,#3,#0]
+  parentsWithSelf=[#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeArguments=[#46]
+  valueArgumentList=#50
+  valueArguments=[#51]
+#44 KtNameReferenceExpression 83..86 parent=#43 children=[] hash=f2bb95199c92e1d7 text="Foo"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#43,#5,#3,#0]
+  parentsWithSelf=[#44,#43,#5,#3,#0]
+  referencedName="Foo"
+  strictParent.KtNamedFunction=#3
+#45 KtTypeArgumentList 86..91 parent=#43 children=[#46] hash=7faa7f78e2cdb73e text="<Int>"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#43,#5,#3,#0]
+  parentsWithSelf=[#45,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#46 KtTypeProjection 87..90 parent=#45 children=[#47] hash=41a91f19c98dd49e text="Int"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#45,#43,#5,#3,#0]
+  parentsWithSelf=[#46,#45,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeReference=#47
+  visibilityModifierType=null
+#47 KtTypeReference 87..90 parent=#46 children=[#48] hash=41a91f19c98dd49e text="Int"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#46,#45,#43,#5,#3,#0]
+  parentsWithSelf=[#47,#46,#45,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeElement=#48
+  visibilityModifierType=null
+#48 KtUserType 87..90 parent=#47 children=[#49] hash=41a91f19c98dd49e text="Int"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#47,#46,#45,#43,#5,#3,#0]
+  parentsWithSelf=[#48,#47,#46,#45,#43,#5,#3,#0]
+  qualifier=null
+  referencedName="Int"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+#49 KtNameReferenceExpression 87..90 parent=#48 children=[] hash=41a91f19c98dd49e text="Int"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#48,#47,#46,#45,#43,#5,#3,#0]
+  parentsWithSelf=[#49,#48,#47,#46,#45,#43,#5,#3,#0]
+  referencedName="Int"
+  strictParent.KtNamedFunction=#3
+#50 KtValueArgumentList 91..93 parent=#43 children=[] hash=07e11f07b4a6665a text="()"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#43,#5,#3,#0]
+  parentsWithSelf=[#50,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#51 KtLambdaArgument 98..111 parent=#43 children=[#52] hash=be568973128872bd text="@A @B l@{ 5 }"
+  argumentExpression=#52
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  lambdaExpression=#66
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#43,#5,#3,#0]
+  parentsWithSelf=[#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#52 KtAnnotatedExpression 98..111 parent=#51 children=[#53,#58,#63] hash=be568973128872bd text="@A @B l@{ 5 }"
+  annotationEntries=[#53,#58]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#51,#43,#5,#3,#0]
+  parentsWithSelf=[#52,#51,#43,#5,#3,#0]
+  safeDeparenthesize=#66
+  strictParent.KtNamedFunction=#3
+#53 KtAnnotationEntry 98..100 parent=#52 children=[#54] hash=090c4707b5a4a53a text="@A"
+  calleeExpression=#54
+  lambdaArguments=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#53,#52,#51,#43,#5,#3,#0]
+  shortName="A"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+  typeReference=#55
+  valueArgumentList=null
+  valueArguments=[]
+#54 KtConstructorCalleeExpression 99..100 parent=#53 children=[#55] hash=af63fc4c860222ec text="A"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#53,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#54,#53,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#55 KtTypeReference 99..100 parent=#54 children=[#56] hash=af63fc4c860222ec text="A"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#54,#53,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#55,#54,#53,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeElement=#56
+  visibilityModifierType=null
+#56 KtUserType 99..100 parent=#55 children=[#57] hash=af63fc4c860222ec text="A"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#55,#54,#53,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#56,#55,#54,#53,#52,#51,#43,#5,#3,#0]
+  qualifier=null
+  referencedName="A"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+#57 KtNameReferenceExpression 99..100 parent=#56 children=[] hash=af63fc4c860222ec text="A"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#56,#55,#54,#53,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#57,#56,#55,#54,#53,#52,#51,#43,#5,#3,#0]
+  referencedName="A"
+  strictParent.KtNamedFunction=#3
+#58 KtAnnotationEntry 101..103 parent=#52 children=[#59] hash=090c4607b5a4a387 text="@B"
+  calleeExpression=#59
+  lambdaArguments=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#58,#52,#51,#43,#5,#3,#0]
+  shortName="B"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+  typeReference=#60
+  valueArgumentList=null
+  valueArguments=[]
+#59 KtConstructorCalleeExpression 102..103 parent=#58 children=[#60] hash=af63ff4c86022805 text="B"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#58,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#59,#58,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#60 KtTypeReference 102..103 parent=#59 children=[#61] hash=af63ff4c86022805 text="B"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#59,#58,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#60,#59,#58,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  typeElement=#61
+  visibilityModifierType=null
+#61 KtUserType 102..103 parent=#60 children=[#62] hash=af63ff4c86022805 text="B"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#60,#59,#58,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#61,#60,#59,#58,#52,#51,#43,#5,#3,#0]
+  qualifier=null
+  referencedName="B"
+  strictParent.KtNamedFunction=#3
+  typeArguments=[]
+#62 KtNameReferenceExpression 102..103 parent=#61 children=[] hash=af63ff4c86022805 text="B"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#61,#60,#59,#58,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#62,#61,#60,#59,#58,#52,#51,#43,#5,#3,#0]
+  referencedName="B"
+  strictParent.KtNamedFunction=#3
+#63 KtLabeledExpression 104..111 parent=#52 children=[#64,#66] hash=ce26a91fafc3d74e text="l@{ 5 }"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#63,#52,#51,#43,#5,#3,#0]
+  safeDeparenthesize=#66
+  strictParent.KtNamedFunction=#3
+#64 KtContainerNode 104..106 parent=#63 children=[#65] hash=08ad2007b553ce71 text="l@"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#63,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#64,#63,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+#65 KtLabelReferenceExpression 104..106 parent=#64 children=[] hash=08ad2007b553ce71 text="l@"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#64,#63,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#65,#64,#63,#52,#51,#43,#5,#3,#0]
+  referencedName="l"
+  strictParent.KtNamedFunction=#3
+#66 KtLambdaExpression 106..111 parent=#63 children=[#67] hash=13561d43e78e0fca text="{ 5 }"
+  bodyExpression=#68
+  functionLiteral=#67
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#63,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#66,#63,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3
+  valueParameters=[]
+#67 KtFunctionLiteral 106..111 parent=#66 children=[#68] hash=13561d43e78e0fca text="{ 5 }"
+  annotationEntries=[]
+  bodyBlockExpression=#68
+  bodyExpression=#68
+  containingClassOrObject=null
+  fqName=null
+  hasBlockBody=false
+  hasBody=true
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="<anonymous>"
+  nameIdentifier=null
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#66,#63,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#67,#66,#63,#52,#51,#43,#5,#3,#0]
+  receiverTypeReference=null
+  strictParent.KtNamedFunction=#3
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#68 KtBlockExpression 108..109 parent=#67 children=[#69] hash=af63a84c86019430 text="5"
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=0
+  desc.KtReturnExpression.count=0
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#67,#66,#63,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#68,#67,#66,#63,#52,#51,#43,#5,#3,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  statements=[#69]
+  strictParent.KtNamedFunction=#3
+#69 KtConstantExpression 108..109 parent=#68 children=[] hash=af63a84c86019430 text="5"
+  nonStrictParent.KtNamedFunction=#3
+  parents=[#68,#67,#66,#63,#52,#51,#43,#5,#3,#0]
+  parentsWithSelf=[#69,#68,#67,#66,#63,#52,#51,#43,#5,#3,#0]
+  strictParent.KtNamedFunction=#3

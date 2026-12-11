@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/FileB.kt">
+	<error line="1" column="1" severity="warning" message="default-inactive-fired" source="detekt.ProbeDefaultInactive" />
+</file>
+</checkstyle>

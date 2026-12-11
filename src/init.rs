@@ -51,6 +51,7 @@
 use crate::config::Config;
 use std::path::Path;
 
+mod rule_sources;
 mod specialize;
 mod typed;
 
@@ -160,6 +161,11 @@ pub struct Found {
     pub baselines: Vec<(&'static str, String)>,
     /// greenlight's own baseline, found by its header (or named by the `greenlight.toml` replaced).
     pub greenlight_baseline: Option<String>,
+    /// `[detekt] rule-sources`: the build's own detekt rule modules (what a module script or a
+    /// convention plugin adds to `detektPlugins` as a project), and the file that adds each.
+    pub rule_sources: Vec<(String, String)>,
+    /// Projects added to `detektPlugins` whose directory was not found, and the file.
+    pub rule_sources_unresolved: Vec<(String, String)>,
 }
 
 /// A `lint.xml` found.
@@ -359,6 +365,8 @@ pub fn detect(root: &Path) -> Found {
     let plugin_self = |f: &str| own_script(f) && plugin_dirs.iter().chain(ext_plugin_dirs.iter()).any(|d| in_dir(f, d));
     found.build_upon_default = build_texts.iter().filter(|(f, _)| !plugin_self(f)).find_map(|(f, text)| build_upon_default_main(text).map(|b| (b, f.clone())));
     found.detekt_typed = typed::typed_detekt_task(root, &files, &build_texts, detekt_major);
+    let module_dirs: Vec<&str> = modules.iter().map(|(d, _)| *d).collect();
+    (found.rule_sources, found.rule_sources_unresolved) = rule_sources::detect(root, &files, &build_texts, &module_dirs);
     let conventions: Vec<&(String, String)> = build_texts.iter().filter(|(f, _)| is_convention(f)).collect();
     // Cross-file string-list constants defined in convention plugins (`val DISABLED = setOf(...)`,
     // `val EXCLUDED = listOf(...)`).
@@ -1801,6 +1809,7 @@ pub fn render(found: &Found) -> String {
         ),
         None => {}
     }
+    s.push_str(&rule_sources::render(&found.rule_sources, &found.rule_sources_unresolved));
     for set in &found.detekt_sets {
         s.push_str(&format!(
             "\n# {} configures `{}` for Gradle Kotlin build scripts:\n[[detekt.sets]]\ninclude = [{}]\nconfig = {}\n",

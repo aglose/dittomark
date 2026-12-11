@@ -142,6 +142,17 @@ pub struct Config {
     pub only: Vec<String>,
     /// If set, only rules of these rule sets run (those the configuration turns on).
     pub only_sets: Vec<String>,
+    /// `[detekt] rule-sources`: the project's detekt rule modules (Gradle module directories or
+    /// source roots, relative to the root), read from their Kotlin source (`crate::rulesrc`).
+    pub rule_sources: Vec<String>,
+    /// `[detekt] require-rule-sources = true`: an active source rule that does not run fails the
+    /// run (exit 2) instead of being noted.
+    pub require_rule_sources: bool,
+    /// `[detekt] rule-sources-off`: ids of source rules greenlight keeps out of its own run.
+    pub rule_sources_off: Vec<String>,
+    /// Not a setting: the rule sets the rule sources provide, once read (`rulesrc::attach`). The
+    /// notes on them are per rule, so `check_unknown_detekt_config` passes them over.
+    pub rule_source_sets: Vec<String>,
 }
 
 impl Config {
@@ -197,6 +208,10 @@ impl Config {
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
+            rule_sources: Vec::new(),
+            require_rule_sources: false,
+            rule_sources_off: Vec::new(),
+            rule_source_sets: Vec::new(),
         }
     }
 
@@ -313,6 +328,9 @@ impl Config {
                         _ => return Err(format!("{}:{}: unsupported detekt type-resolution `{v}` (expected \"full\", \"auto\", or \"off\")", path.display(), n + 1)),
                     };
                 }
+                ("detekt", "rule-sources") => cfg.rule_sources = toml_list(value),
+                ("detekt", "require-rule-sources") => cfg.require_rule_sources = toml_bool(value).ok_or_else(|| format!("{}:{}: [detekt] require-rule-sources must be true or false", path.display(), n + 1))?,
+                ("detekt", "rule-sources-off") => cfg.rule_sources_off = toml_list(value),
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
                 ("ktlint", "enabled") => cfg.ktlint_enabled = value == "true",
                 ("detekt", "include") => cfg.detekt_include = toml_list(value),
@@ -575,7 +593,7 @@ impl Config {
         let mut warnings = Vec::new();
         for (set, body) in sets {
             let Yaml::Map(rules) = body else { continue };
-            if META_SECTIONS.contains(&set.as_str()) || off(body) {
+            if META_SECTIONS.contains(&set.as_str()) || off(body) || self.rule_source_sets.contains(set) {
                 continue;
             }
             let active_rules: Vec<&str> = rules.iter().filter(|(_, v)| matches!(v, Yaml::Map(_)) && on(v)).map(|(id, _)| id.as_str()).collect();
@@ -706,7 +724,17 @@ impl Config {
                         st.excludes = v.as_str_list();
                     }
                     st.includes = r.get("includes").map(|v| v.as_str_list()).unwrap_or_default();
+                    // As detekt reads them for a plugin's rule (`tools/rulesrc/PROBE-FINDINGS.md`,
+                    // section 8): the other names `@Suppress` accepts, and the annotations whose
+                    // declarations the rule does not report in.
+                    if let Some(a) = r.get("aliases") {
+                        st.aliases = a.as_str_list();
+                    }
+                    st.ignore_annotated = r.get("ignoreAnnotated").map(|v| v.as_str_list()).unwrap_or_default();
                 }
+                // `severity:` under the rule, else under its rule set.
+                let severity = |n: Option<&Yaml>| n.and_then(|n| n.get("severity")).and_then(|v| v.as_str()).and_then(detekt_severity);
+                st.severity = severity(set.and_then(|s| s.get(meta.id))).or(severity(set));
                 if self.only.is_empty() && set.and_then(|s| s.get("active")).and_then(|a| a.as_bool()) == Some(false) {
                     st.active = false;
                 }
@@ -826,6 +854,17 @@ impl Config {
             all_enabled: &[],
             errors: std::cell::RefCell::new(Vec::new()),
         }
+    }
+}
+
+/// A detekt configuration's `severity:` value (`error`, `warning`, `info`, in any case, as both
+/// detekt generations read it); `None` for anything else.
+fn detekt_severity(v: &str) -> Option<Severity> {
+    match v.to_ascii_lowercase().as_str() {
+        "error" => Some(Severity::Error),
+        "warning" => Some(Severity::Warning),
+        "info" => Some(Severity::Info),
+        _ => None,
     }
 }
 

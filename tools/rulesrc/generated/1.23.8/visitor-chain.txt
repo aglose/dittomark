@@ -1,0 +1,341 @@
+# KtVisitor delegation chains for detekt 1.23.8 (112 visit* methods)
+visitAnnotatedExpression(KtAnnotatedExpression) -> visitAnnotatedExpression -> visitExpression -> visitKtElement -> visitElement
+visitAnnotation(KtAnnotation) -> visitAnnotation -> visitKtElement -> visitElement
+visitAnnotationEntry(KtAnnotationEntry) -> visitAnnotationEntry -> visitKtElement -> visitElement
+visitAnnotationUseSiteTarget(KtAnnotationUseSiteTarget) -> visitAnnotationUseSiteTarget -> visitKtElement -> visitElement
+visitAnonymousInitializer(KtAnonymousInitializer) -> visitAnonymousInitializer -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitArgument(KtValueArgument) -> visitArgument -> visitKtElement -> visitElement
+visitArrayAccessExpression(KtArrayAccessExpression) -> visitArrayAccessExpression -> visitReferenceExpression -> visitExpression -> visitKtElement -> visitElement
+visitBackingField(KtBackingField) -> visitBackingField -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitBinaryExpression(KtBinaryExpression) -> visitBinaryExpression -> visitExpression -> visitKtElement -> visitElement
+visitBinaryWithTypeRHSExpression(KtBinaryExpressionWithTypeRHS) -> visitBinaryWithTypeRHSExpression -> visitExpression -> visitKtElement -> visitElement
+visitBlockExpression(KtBlockExpression) -> visitBlockExpression -> visitExpression -> visitKtElement -> visitElement
+visitBlockStringTemplateEntry(KtBlockStringTemplateEntry) -> visitBlockStringTemplateEntry -> visitStringTemplateEntryWithExpression -> visitStringTemplateEntry -> visitKtElement -> visitElement
+visitBreakExpression(KtBreakExpression) -> visitBreakExpression -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitCallExpression(KtCallExpression) -> visitCallExpression -> visitReferenceExpression -> visitExpression -> visitKtElement -> visitElement
+visitCallableReferenceExpression(KtCallableReferenceExpression) -> visitCallableReferenceExpression -> visitDoubleColonExpression -> visitExpression -> visitKtElement -> visitElement
+visitCatchSection(KtCatchClause) -> visitCatchSection -> visitKtElement -> visitElement
+visitClass(KtClass) -> visitClass -> visitClassOrObject -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitClassBody(KtClassBody) -> visitClassBody -> visitKtElement -> visitElement
+visitClassInitializer(KtClassInitializer) -> visitClassInitializer -> visitAnonymousInitializer -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitClassLiteralExpression(KtClassLiteralExpression) -> visitClassLiteralExpression -> visitDoubleColonExpression -> visitExpression -> visitKtElement -> visitElement
+visitClassOrObject(KtClassOrObject) -> visitClassOrObject -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitCollectionLiteralExpression(KtCollectionLiteralExpression) -> visitCollectionLiteralExpression -> visitExpression -> visitKtElement -> visitElement
+visitConstantExpression(KtConstantExpression) -> visitConstantExpression -> visitExpression -> visitKtElement -> visitElement
+visitConstructorCalleeExpression(KtConstructorCalleeExpression) -> visitConstructorCalleeExpression -> visitKtElement -> visitElement
+visitConstructorDelegationCall(KtConstructorDelegationCall) -> visitConstructorDelegationCall -> visitKtElement -> visitElement
+visitContextReceiverList(KtContextReceiverList) -> visitContextReceiverList -> visitKtElement -> visitElement
+visitContinueExpression(KtContinueExpression) -> visitContinueExpression -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitDeclaration(KtDeclaration) -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitDelegatedSuperTypeEntry(KtDelegatedSuperTypeEntry) -> visitDelegatedSuperTypeEntry -> visitSuperTypeListEntry -> visitKtElement -> visitElement
+visitDestructuringDeclaration(KtDestructuringDeclaration) -> visitDestructuringDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitDestructuringDeclarationEntry(KtDestructuringDeclarationEntry) -> visitDestructuringDeclarationEntry -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitDoWhileExpression(KtDoWhileExpression) -> visitDoWhileExpression -> visitLoopExpression -> visitExpression -> visitKtElement -> visitElement
+visitDotQualifiedExpression(KtDotQualifiedExpression) -> visitDotQualifiedExpression -> visitQualifiedExpression -> visitExpression -> visitKtElement -> visitElement
+visitDoubleColonExpression(KtDoubleColonExpression) -> visitDoubleColonExpression -> visitExpression -> visitKtElement -> visitElement
+visitDynamicType(KtDynamicType) -> visitDynamicType -> visitTypeElement -> visitKtElement -> visitElement
+visitEnumEntry(KtEnumEntry) -> visitEnumEntry -> visitClass -> visitClassOrObject -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitEscapeStringTemplateEntry(KtEscapeStringTemplateEntry) -> visitEscapeStringTemplateEntry -> visitStringTemplateEntry -> visitKtElement -> visitElement
+visitExpression(KtExpression) -> visitExpression -> visitKtElement -> visitElement
+visitExpressionWithLabel(KtExpressionWithLabel) -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitFileAnnotationList(KtFileAnnotationList) -> visitFileAnnotationList -> visitKtElement -> visitElement
+visitFinallySection(KtFinallySection) -> visitFinallySection -> visitKtElement -> visitElement
+visitForExpression(KtForExpression) -> visitForExpression -> visitLoopExpression -> visitExpression -> visitKtElement -> visitElement
+visitFunctionType(KtFunctionType) -> visitFunctionType -> visitTypeElement -> visitKtElement -> visitElement
+visitIfExpression(KtIfExpression) -> visitIfExpression -> visitExpression -> visitKtElement -> visitElement
+visitImportAlias(KtImportAlias) -> visitImportAlias -> visitKtElement -> visitElement
+visitImportDirective(KtImportDirective) -> visitImportDirective -> visitKtElement -> visitElement
+visitImportList(KtImportList) -> visitImportList -> visitKtElement -> visitElement
+visitInitializerList(KtInitializerList) -> visitInitializerList -> visitKtElement -> visitElement
+visitIntersectionType(KtIntersectionType) -> visitIntersectionType -> visitTypeElement -> visitKtElement -> visitElement
+visitIsExpression(KtIsExpression) -> visitIsExpression -> visitExpression -> visitKtElement -> visitElement
+visitKtCommonFile(KtCommonFile) -> visitKtCommonFile -> visitFile
+visitKtElement(KtElement) -> visitKtElement -> visitElement
+visitKtFile(KtFile) -> visitKtFile -> visitFile
+visitLabeledExpression(KtLabeledExpression) -> visitLabeledExpression -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitLambdaExpression(KtLambdaExpression) -> visitLambdaExpression -> visitExpression -> visitKtElement -> visitElement
+visitLiteralStringTemplateEntry(KtLiteralStringTemplateEntry) -> visitLiteralStringTemplateEntry -> visitStringTemplateEntry -> visitKtElement -> visitElement
+visitLoopExpression(KtLoopExpression) -> visitLoopExpression -> visitExpression -> visitKtElement -> visitElement
+visitModifierList(KtModifierList) -> visitModifierList -> visitKtElement -> visitElement
+visitNamedDeclaration(KtNamedDeclaration) -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitNamedFunction(KtNamedFunction) -> visitNamedFunction -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitNullableType(KtNullableType) -> visitNullableType -> visitTypeElement -> visitKtElement -> visitElement
+visitObjectDeclaration(KtObjectDeclaration) -> visitObjectDeclaration -> visitClassOrObject -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitObjectLiteralExpression(KtObjectLiteralExpression) -> visitObjectLiteralExpression -> visitExpression -> visitKtElement -> visitElement
+visitPackageDirective(KtPackageDirective) -> visitPackageDirective -> visitKtElement -> visitElement
+visitParameter(KtParameter) -> visitParameter -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitParameterList(KtParameterList) -> visitParameterList -> visitKtElement -> visitElement
+visitParenthesizedExpression(KtParenthesizedExpression) -> visitParenthesizedExpression -> visitExpression -> visitKtElement -> visitElement
+visitPostfixExpression(KtPostfixExpression) -> visitPostfixExpression -> visitUnaryExpression -> visitExpression -> visitKtElement -> visitElement
+visitPrefixExpression(KtPrefixExpression) -> visitPrefixExpression -> visitUnaryExpression -> visitExpression -> visitKtElement -> visitElement
+visitPrimaryConstructor(KtPrimaryConstructor) -> visitPrimaryConstructor -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitProperty(KtProperty) -> visitProperty -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitPropertyAccessor(KtPropertyAccessor) -> visitPropertyAccessor -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitPropertyDelegate(KtPropertyDelegate) -> visitPropertyDelegate -> visitKtElement -> visitElement
+visitQualifiedExpression(KtQualifiedExpression) -> visitQualifiedExpression -> visitExpression -> visitKtElement -> visitElement
+visitReferenceExpression(KtReferenceExpression) -> visitReferenceExpression -> visitExpression -> visitKtElement -> visitElement
+visitReturnExpression(KtReturnExpression) -> visitReturnExpression -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitSafeQualifiedExpression(KtSafeQualifiedExpression) -> visitSafeQualifiedExpression -> visitQualifiedExpression -> visitExpression -> visitKtElement -> visitElement
+visitScript(KtScript) -> visitScript -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitScriptInitializer(KtScriptInitializer) -> visitScriptInitializer -> visitAnonymousInitializer -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitSecondaryConstructor(KtSecondaryConstructor) -> visitSecondaryConstructor -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitSelfType(KtSelfType) -> visitSelfType -> visitTypeElement -> visitKtElement -> visitElement
+visitSimpleNameExpression(KtSimpleNameExpression) -> visitSimpleNameExpression -> visitReferenceExpression -> visitExpression -> visitKtElement -> visitElement
+visitSimpleNameStringTemplateEntry(KtSimpleNameStringTemplateEntry) -> visitSimpleNameStringTemplateEntry -> visitStringTemplateEntryWithExpression -> visitStringTemplateEntry -> visitKtElement -> visitElement
+visitStringTemplateEntry(KtStringTemplateEntry) -> visitStringTemplateEntry -> visitKtElement -> visitElement
+visitStringTemplateEntryWithExpression(KtStringTemplateEntryWithExpression) -> visitStringTemplateEntryWithExpression -> visitStringTemplateEntry -> visitKtElement -> visitElement
+visitStringTemplateExpression(KtStringTemplateExpression) -> visitStringTemplateExpression -> visitExpression -> visitKtElement -> visitElement
+visitSuperExpression(KtSuperExpression) -> visitSuperExpression -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitSuperTypeCallEntry(KtSuperTypeCallEntry) -> visitSuperTypeCallEntry -> visitSuperTypeListEntry -> visitKtElement -> visitElement
+visitSuperTypeEntry(KtSuperTypeEntry) -> visitSuperTypeEntry -> visitSuperTypeListEntry -> visitKtElement -> visitElement
+visitSuperTypeList(KtSuperTypeList) -> visitSuperTypeList -> visitKtElement -> visitElement
+visitSuperTypeListEntry(KtSuperTypeListEntry) -> visitSuperTypeListEntry -> visitKtElement -> visitElement
+visitThisExpression(KtThisExpression) -> visitThisExpression -> visitExpressionWithLabel -> visitExpression -> visitKtElement -> visitElement
+visitThrowExpression(KtThrowExpression) -> visitThrowExpression -> visitExpression -> visitKtElement -> visitElement
+visitTryExpression(KtTryExpression) -> visitTryExpression -> visitExpression -> visitKtElement -> visitElement
+visitTypeAlias(KtTypeAlias) -> visitTypeAlias -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitTypeArgumentList(KtTypeArgumentList) -> visitTypeArgumentList -> visitKtElement -> visitElement
+visitTypeConstraint(KtTypeConstraint) -> visitTypeConstraint -> visitKtElement -> visitElement
+visitTypeConstraintList(KtTypeConstraintList) -> visitTypeConstraintList -> visitKtElement -> visitElement
+visitTypeElement(KtTypeElement) -> visitTypeElement -> visitKtElement -> visitElement
+visitTypeParameter(KtTypeParameter) -> visitTypeParameter -> visitNamedDeclaration -> visitDeclaration -> visitExpression -> visitKtElement -> visitElement
+visitTypeParameterList(KtTypeParameterList) -> visitTypeParameterList -> visitKtElement -> visitElement
+visitTypeProjection(KtTypeProjection) -> visitTypeProjection -> visitKtElement -> visitElement
+visitTypeReference(KtTypeReference) -> visitTypeReference -> visitKtElement -> visitElement
+visitUnaryExpression(KtUnaryExpression) -> visitUnaryExpression -> visitExpression -> visitKtElement -> visitElement
+visitUserType(KtUserType) -> visitUserType -> visitTypeElement -> visitKtElement -> visitElement
+visitValueArgumentList(KtValueArgumentList) -> visitValueArgumentList -> visitKtElement -> visitElement
+visitWhenConditionInRange(KtWhenConditionInRange) -> visitWhenConditionInRange -> visitKtElement -> visitElement
+visitWhenConditionIsPattern(KtWhenConditionIsPattern) -> visitWhenConditionIsPattern -> visitKtElement -> visitElement
+visitWhenConditionWithExpression(KtWhenConditionWithExpression) -> visitWhenConditionWithExpression -> visitKtElement -> visitElement
+visitWhenEntry(KtWhenEntry) -> visitWhenEntry -> visitKtElement -> visitElement
+visitWhenExpression(KtWhenExpression) -> visitWhenExpression -> visitExpression -> visitKtElement -> visitElement
+visitWhileExpression(KtWhileExpression) -> visitWhileExpression -> visitLoopExpression -> visitExpression -> visitKtElement -> visitElement
+
+# Visitor subclasses & Rule visit hooks
+
+[org.jetbrains.kotlin.psi.KtVisitorVoid extends org.jetbrains.kotlin.psi.KtVisitor]
+  visitAnnotatedExpression(Lorg/jetbrains/kotlin/psi/KtAnnotatedExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitAnnotatedExpression
+  visitAnnotatedExpression(Lorg/jetbrains/kotlin/psi/KtAnnotatedExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitAnnotatedExpression
+  visitAnnotation(Lorg/jetbrains/kotlin/psi/KtAnnotation;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitAnnotation
+  visitAnnotation(Lorg/jetbrains/kotlin/psi/KtAnnotation;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitAnnotation
+  visitAnnotationEntry(Lorg/jetbrains/kotlin/psi/KtAnnotationEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitAnnotationEntry
+  visitAnnotationEntry(Lorg/jetbrains/kotlin/psi/KtAnnotationEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitAnnotationEntry
+  visitAnonymousInitializer(Lorg/jetbrains/kotlin/psi/KtAnonymousInitializer;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitAnonymousInitializer
+  visitAnonymousInitializer(Lorg/jetbrains/kotlin/psi/KtAnonymousInitializer;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitAnonymousInitializer
+  visitArgument(Lorg/jetbrains/kotlin/psi/KtValueArgument;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitArgument
+  visitArgument(Lorg/jetbrains/kotlin/psi/KtValueArgument;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitArgument
+  visitArrayAccessExpression(Lorg/jetbrains/kotlin/psi/KtArrayAccessExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitArrayAccessExpression
+  visitArrayAccessExpression(Lorg/jetbrains/kotlin/psi/KtArrayAccessExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitArrayAccessExpression
+  visitBinaryExpression(Lorg/jetbrains/kotlin/psi/KtBinaryExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitBinaryExpression
+  visitBinaryExpression(Lorg/jetbrains/kotlin/psi/KtBinaryExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitBinaryExpression
+  visitBinaryWithTypeRHSExpression(Lorg/jetbrains/kotlin/psi/KtBinaryExpressionWithTypeRHS;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitBinaryWithTypeRHSExpression
+  visitBinaryWithTypeRHSExpression(Lorg/jetbrains/kotlin/psi/KtBinaryExpressionWithTypeRHS;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitBinaryWithTypeRHSExpression
+  visitBlockExpression(Lorg/jetbrains/kotlin/psi/KtBlockExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitBlockExpression
+  visitBlockExpression(Lorg/jetbrains/kotlin/psi/KtBlockExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitBlockExpression
+  visitBlockStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtBlockStringTemplateEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitBlockStringTemplateEntry
+  visitBlockStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtBlockStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitBlockStringTemplateEntry
+  visitBreakExpression(Lorg/jetbrains/kotlin/psi/KtBreakExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitBreakExpression
+  visitBreakExpression(Lorg/jetbrains/kotlin/psi/KtBreakExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitBreakExpression
+  visitCallExpression(Lorg/jetbrains/kotlin/psi/KtCallExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitCallExpression
+  visitCallExpression(Lorg/jetbrains/kotlin/psi/KtCallExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitCallExpression
+  visitCallableReferenceExpression(Lorg/jetbrains/kotlin/psi/KtCallableReferenceExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitCallableReferenceExpression
+  visitCallableReferenceExpression(Lorg/jetbrains/kotlin/psi/KtCallableReferenceExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitCallableReferenceExpression
+  visitCatchSection(Lorg/jetbrains/kotlin/psi/KtCatchClause;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitCatchSection
+  visitCatchSection(Lorg/jetbrains/kotlin/psi/KtCatchClause;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitCatchSection
+  visitClass(Lorg/jetbrains/kotlin/psi/KtClass;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitClass
+  visitClass(Lorg/jetbrains/kotlin/psi/KtClass;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitClass
+  visitClassBody(Lorg/jetbrains/kotlin/psi/KtClassBody;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitClassBody
+  visitClassBody(Lorg/jetbrains/kotlin/psi/KtClassBody;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitClassBody
+  visitClassInitializer(Lorg/jetbrains/kotlin/psi/KtClassInitializer;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitClassInitializer
+  visitClassInitializer(Lorg/jetbrains/kotlin/psi/KtClassInitializer;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitClassInitializer
+  visitClassLiteralExpression(Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitClassLiteralExpression
+  visitClassLiteralExpression(Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitClassLiteralExpression
+  visitClassOrObject(Lorg/jetbrains/kotlin/psi/KtClassOrObject;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitClassOrObject
+  visitClassOrObject(Lorg/jetbrains/kotlin/psi/KtClassOrObject;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitClassOrObject
+  visitCollectionLiteralExpression(Lorg/jetbrains/kotlin/psi/KtCollectionLiteralExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitCollectionLiteralExpression
+  visitCollectionLiteralExpression(Lorg/jetbrains/kotlin/psi/KtCollectionLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitCollectionLiteralExpression
+  visitConstantExpression(Lorg/jetbrains/kotlin/psi/KtConstantExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitConstantExpression
+  visitConstantExpression(Lorg/jetbrains/kotlin/psi/KtConstantExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitConstantExpression
+  visitConstructorCalleeExpression(Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitConstructorCalleeExpression
+  visitConstructorCalleeExpression(Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitConstructorCalleeExpression
+  visitConstructorDelegationCall(Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitConstructorDelegationCall
+  visitConstructorDelegationCall(Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitConstructorDelegationCall
+  visitContextReceiverList(Lorg/jetbrains/kotlin/psi/KtContextReceiverList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitContextReceiverList
+  visitContinueExpression(Lorg/jetbrains/kotlin/psi/KtContinueExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitContinueExpression
+  visitContinueExpression(Lorg/jetbrains/kotlin/psi/KtContinueExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitContinueExpression
+  visitDeclaration(Lorg/jetbrains/kotlin/psi/KtDeclaration;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDeclaration
+  visitDeclaration(Lorg/jetbrains/kotlin/psi/KtDeclaration;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDeclaration
+  visitDelegatedSuperTypeEntry(Lorg/jetbrains/kotlin/psi/KtDelegatedSuperTypeEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDelegatedSuperTypeEntry
+  visitDelegatedSuperTypeEntry(Lorg/jetbrains/kotlin/psi/KtDelegatedSuperTypeEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDelegatedSuperTypeEntry
+  visitDestructuringDeclaration(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclaration;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDestructuringDeclaration
+  visitDestructuringDeclaration(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclaration;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDestructuringDeclaration
+  visitDestructuringDeclarationEntry(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDestructuringDeclarationEntry
+  visitDestructuringDeclarationEntry(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDestructuringDeclarationEntry
+  visitDoWhileExpression(Lorg/jetbrains/kotlin/psi/KtDoWhileExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDoWhileExpression
+  visitDoWhileExpression(Lorg/jetbrains/kotlin/psi/KtDoWhileExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDoWhileExpression
+  visitDotQualifiedExpression(Lorg/jetbrains/kotlin/psi/KtDotQualifiedExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDotQualifiedExpression
+  visitDotQualifiedExpression(Lorg/jetbrains/kotlin/psi/KtDotQualifiedExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDotQualifiedExpression
+  visitDoubleColonExpression(Lorg/jetbrains/kotlin/psi/KtDoubleColonExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDoubleColonExpression
+  visitDoubleColonExpression(Lorg/jetbrains/kotlin/psi/KtDoubleColonExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDoubleColonExpression
+  visitDynamicType(Lorg/jetbrains/kotlin/psi/KtDynamicType;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitDynamicType
+  visitDynamicType(Lorg/jetbrains/kotlin/psi/KtDynamicType;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitDynamicType
+  visitEnumEntry(Lorg/jetbrains/kotlin/psi/KtEnumEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitEnumEntry
+  visitEnumEntry(Lorg/jetbrains/kotlin/psi/KtEnumEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitEnumEntry
+  visitEscapeStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtEscapeStringTemplateEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitEscapeStringTemplateEntry
+  visitEscapeStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtEscapeStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitEscapeStringTemplateEntry
+  visitExpression(Lorg/jetbrains/kotlin/psi/KtExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitExpression
+  visitExpression(Lorg/jetbrains/kotlin/psi/KtExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitExpression
+  visitExpressionWithLabel(Lorg/jetbrains/kotlin/psi/KtExpressionWithLabel;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitExpressionWithLabel
+  visitExpressionWithLabel(Lorg/jetbrains/kotlin/psi/KtExpressionWithLabel;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitExpressionWithLabel
+  visitFinallySection(Lorg/jetbrains/kotlin/psi/KtFinallySection;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitFinallySection
+  visitFinallySection(Lorg/jetbrains/kotlin/psi/KtFinallySection;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitFinallySection
+  visitForExpression(Lorg/jetbrains/kotlin/psi/KtForExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitForExpression
+  visitForExpression(Lorg/jetbrains/kotlin/psi/KtForExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitForExpression
+  visitFunctionType(Lorg/jetbrains/kotlin/psi/KtFunctionType;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitFunctionType
+  visitFunctionType(Lorg/jetbrains/kotlin/psi/KtFunctionType;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitFunctionType
+  visitIfExpression(Lorg/jetbrains/kotlin/psi/KtIfExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitIfExpression
+  visitIfExpression(Lorg/jetbrains/kotlin/psi/KtIfExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitIfExpression
+  visitImportAlias(Lorg/jetbrains/kotlin/psi/KtImportAlias;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitImportAlias
+  visitImportDirective(Lorg/jetbrains/kotlin/psi/KtImportDirective;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitImportDirective
+  visitImportDirective(Lorg/jetbrains/kotlin/psi/KtImportDirective;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitImportDirective
+  visitImportList(Lorg/jetbrains/kotlin/psi/KtImportList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitImportList
+  visitImportList(Lorg/jetbrains/kotlin/psi/KtImportList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitImportList
+  visitInitializerList(Lorg/jetbrains/kotlin/psi/KtInitializerList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitInitializerList
+  visitInitializerList(Lorg/jetbrains/kotlin/psi/KtInitializerList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitInitializerList
+  visitIntersectionType(Lorg/jetbrains/kotlin/psi/KtIntersectionType;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitIntersectionType
+  visitIntersectionType(Lorg/jetbrains/kotlin/psi/KtIntersectionType;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitIntersectionType
+  visitIsExpression(Lorg/jetbrains/kotlin/psi/KtIsExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitIsExpression
+  visitIsExpression(Lorg/jetbrains/kotlin/psi/KtIsExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitIsExpression
+  visitKtElement(Lorg/jetbrains/kotlin/psi/KtElement;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitKtElement
+  visitKtElement(Lorg/jetbrains/kotlin/psi/KtElement;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitKtElement
+  visitKtFile(Lorg/jetbrains/kotlin/psi/KtFile;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitKtFile
+  visitKtFile(Lorg/jetbrains/kotlin/psi/KtFile;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitKtFile
+  visitLabeledExpression(Lorg/jetbrains/kotlin/psi/KtLabeledExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitLabeledExpression
+  visitLabeledExpression(Lorg/jetbrains/kotlin/psi/KtLabeledExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitLabeledExpression
+  visitLambdaExpression(Lorg/jetbrains/kotlin/psi/KtLambdaExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitLambdaExpression
+  visitLambdaExpression(Lorg/jetbrains/kotlin/psi/KtLambdaExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitLambdaExpression
+  visitLiteralStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtLiteralStringTemplateEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitLiteralStringTemplateEntry
+  visitLiteralStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtLiteralStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitLiteralStringTemplateEntry
+  visitLoopExpression(Lorg/jetbrains/kotlin/psi/KtLoopExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitLoopExpression
+  visitLoopExpression(Lorg/jetbrains/kotlin/psi/KtLoopExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitLoopExpression
+  visitModifierList(Lorg/jetbrains/kotlin/psi/KtModifierList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitModifierList
+  visitModifierList(Lorg/jetbrains/kotlin/psi/KtModifierList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitModifierList
+  visitNamedDeclaration(Lorg/jetbrains/kotlin/psi/KtNamedDeclaration;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitNamedDeclaration
+  visitNamedDeclaration(Lorg/jetbrains/kotlin/psi/KtNamedDeclaration;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitNamedDeclaration
+  visitNamedFunction(Lorg/jetbrains/kotlin/psi/KtNamedFunction;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitNamedFunction
+  visitNamedFunction(Lorg/jetbrains/kotlin/psi/KtNamedFunction;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitNamedFunction
+  visitNullableType(Lorg/jetbrains/kotlin/psi/KtNullableType;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitNullableType
+  visitNullableType(Lorg/jetbrains/kotlin/psi/KtNullableType;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitNullableType
+  visitObjectDeclaration(Lorg/jetbrains/kotlin/psi/KtObjectDeclaration;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitObjectDeclaration
+  visitObjectDeclaration(Lorg/jetbrains/kotlin/psi/KtObjectDeclaration;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitObjectDeclaration
+  visitObjectLiteralExpression(Lorg/jetbrains/kotlin/psi/KtObjectLiteralExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitObjectLiteralExpression
+  visitObjectLiteralExpression(Lorg/jetbrains/kotlin/psi/KtObjectLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitObjectLiteralExpression
+  visitPackageDirective(Lorg/jetbrains/kotlin/psi/KtPackageDirective;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitPackageDirective
+  visitPackageDirective(Lorg/jetbrains/kotlin/psi/KtPackageDirective;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitPackageDirective
+  visitParameter(Lorg/jetbrains/kotlin/psi/KtParameter;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitParameter
+  visitParameter(Lorg/jetbrains/kotlin/psi/KtParameter;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitParameter
+  visitParameterList(Lorg/jetbrains/kotlin/psi/KtParameterList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitParameterList
+  visitParameterList(Lorg/jetbrains/kotlin/psi/KtParameterList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitParameterList
+  visitParenthesizedExpression(Lorg/jetbrains/kotlin/psi/KtParenthesizedExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitParenthesizedExpression
+  visitParenthesizedExpression(Lorg/jetbrains/kotlin/psi/KtParenthesizedExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitParenthesizedExpression
+  visitPostfixExpression(Lorg/jetbrains/kotlin/psi/KtPostfixExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitPostfixExpression
+  visitPostfixExpression(Lorg/jetbrains/kotlin/psi/KtPostfixExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitPostfixExpression
+  visitPrefixExpression(Lorg/jetbrains/kotlin/psi/KtPrefixExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitPrefixExpression
+  visitPrefixExpression(Lorg/jetbrains/kotlin/psi/KtPrefixExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitPrefixExpression
+  visitPrimaryConstructor(Lorg/jetbrains/kotlin/psi/KtPrimaryConstructor;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitPrimaryConstructor
+  visitPrimaryConstructor(Lorg/jetbrains/kotlin/psi/KtPrimaryConstructor;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitPrimaryConstructor
+  visitProperty(Lorg/jetbrains/kotlin/psi/KtProperty;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitProperty
+  visitProperty(Lorg/jetbrains/kotlin/psi/KtProperty;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitProperty
+  visitPropertyAccessor(Lorg/jetbrains/kotlin/psi/KtPropertyAccessor;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitPropertyAccessor
+  visitPropertyAccessor(Lorg/jetbrains/kotlin/psi/KtPropertyAccessor;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitPropertyAccessor
+  visitPropertyDelegate(Lorg/jetbrains/kotlin/psi/KtPropertyDelegate;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitPropertyDelegate
+  visitPropertyDelegate(Lorg/jetbrains/kotlin/psi/KtPropertyDelegate;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitPropertyDelegate
+  visitQualifiedExpression(Lorg/jetbrains/kotlin/psi/KtQualifiedExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitQualifiedExpression
+  visitQualifiedExpression(Lorg/jetbrains/kotlin/psi/KtQualifiedExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitQualifiedExpression
+  visitReferenceExpression(Lorg/jetbrains/kotlin/psi/KtReferenceExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitReferenceExpression
+  visitReferenceExpression(Lorg/jetbrains/kotlin/psi/KtReferenceExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitReferenceExpression
+  visitReturnExpression(Lorg/jetbrains/kotlin/psi/KtReturnExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitReturnExpression
+  visitReturnExpression(Lorg/jetbrains/kotlin/psi/KtReturnExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitReturnExpression
+  visitSafeQualifiedExpression(Lorg/jetbrains/kotlin/psi/KtSafeQualifiedExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSafeQualifiedExpression
+  visitSafeQualifiedExpression(Lorg/jetbrains/kotlin/psi/KtSafeQualifiedExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSafeQualifiedExpression
+  visitScript(Lorg/jetbrains/kotlin/psi/KtScript;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitScript
+  visitScript(Lorg/jetbrains/kotlin/psi/KtScript;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitScript
+  visitScriptInitializer(Lorg/jetbrains/kotlin/psi/KtScriptInitializer;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitScriptInitializer
+  visitScriptInitializer(Lorg/jetbrains/kotlin/psi/KtScriptInitializer;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitScriptInitializer
+  visitSecondaryConstructor(Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSecondaryConstructor
+  visitSecondaryConstructor(Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSecondaryConstructor
+  visitSelfType(Lorg/jetbrains/kotlin/psi/KtSelfType;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSelfType
+  visitSelfType(Lorg/jetbrains/kotlin/psi/KtSelfType;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSelfType
+  visitSimpleNameExpression(Lorg/jetbrains/kotlin/psi/KtSimpleNameExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSimpleNameExpression
+  visitSimpleNameExpression(Lorg/jetbrains/kotlin/psi/KtSimpleNameExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSimpleNameExpression
+  visitSimpleNameStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtSimpleNameStringTemplateEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSimpleNameStringTemplateEntry
+  visitSimpleNameStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtSimpleNameStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSimpleNameStringTemplateEntry
+  visitStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitStringTemplateEntry
+  visitStringTemplateEntry(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitStringTemplateEntry
+  visitStringTemplateEntryWithExpression(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntryWithExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitStringTemplateEntryWithExpression
+  visitStringTemplateEntryWithExpression(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntryWithExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitStringTemplateEntryWithExpression
+  visitStringTemplateExpression(Lorg/jetbrains/kotlin/psi/KtStringTemplateExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitStringTemplateExpression
+  visitStringTemplateExpression(Lorg/jetbrains/kotlin/psi/KtStringTemplateExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitStringTemplateExpression
+  visitSuperExpression(Lorg/jetbrains/kotlin/psi/KtSuperExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSuperExpression
+  visitSuperExpression(Lorg/jetbrains/kotlin/psi/KtSuperExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSuperExpression
+  visitSuperTypeCallEntry(Lorg/jetbrains/kotlin/psi/KtSuperTypeCallEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSuperTypeCallEntry
+  visitSuperTypeCallEntry(Lorg/jetbrains/kotlin/psi/KtSuperTypeCallEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSuperTypeCallEntry
+  visitSuperTypeEntry(Lorg/jetbrains/kotlin/psi/KtSuperTypeEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSuperTypeEntry
+  visitSuperTypeEntry(Lorg/jetbrains/kotlin/psi/KtSuperTypeEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSuperTypeEntry
+  visitSuperTypeList(Lorg/jetbrains/kotlin/psi/KtSuperTypeList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSuperTypeList
+  visitSuperTypeList(Lorg/jetbrains/kotlin/psi/KtSuperTypeList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSuperTypeList
+  visitSuperTypeListEntry(Lorg/jetbrains/kotlin/psi/KtSuperTypeListEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitSuperTypeListEntry
+  visitSuperTypeListEntry(Lorg/jetbrains/kotlin/psi/KtSuperTypeListEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitSuperTypeListEntry
+  visitThisExpression(Lorg/jetbrains/kotlin/psi/KtThisExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitThisExpression
+  visitThisExpression(Lorg/jetbrains/kotlin/psi/KtThisExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitThisExpression
+  visitThrowExpression(Lorg/jetbrains/kotlin/psi/KtThrowExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitThrowExpression
+  visitThrowExpression(Lorg/jetbrains/kotlin/psi/KtThrowExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitThrowExpression
+  visitTryExpression(Lorg/jetbrains/kotlin/psi/KtTryExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTryExpression
+  visitTryExpression(Lorg/jetbrains/kotlin/psi/KtTryExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTryExpression
+  visitTypeAlias(Lorg/jetbrains/kotlin/psi/KtTypeAlias;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeAlias
+  visitTypeAlias(Lorg/jetbrains/kotlin/psi/KtTypeAlias;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeAlias
+  visitTypeArgumentList(Lorg/jetbrains/kotlin/psi/KtTypeArgumentList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeArgumentList
+  visitTypeArgumentList(Lorg/jetbrains/kotlin/psi/KtTypeArgumentList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeArgumentList
+  visitTypeConstraint(Lorg/jetbrains/kotlin/psi/KtTypeConstraint;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeConstraint
+  visitTypeConstraint(Lorg/jetbrains/kotlin/psi/KtTypeConstraint;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeConstraint
+  visitTypeConstraintList(Lorg/jetbrains/kotlin/psi/KtTypeConstraintList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeConstraintList
+  visitTypeConstraintList(Lorg/jetbrains/kotlin/psi/KtTypeConstraintList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeConstraintList
+  visitTypeParameter(Lorg/jetbrains/kotlin/psi/KtTypeParameter;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeParameter
+  visitTypeParameter(Lorg/jetbrains/kotlin/psi/KtTypeParameter;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeParameter
+  visitTypeParameterList(Lorg/jetbrains/kotlin/psi/KtTypeParameterList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeParameterList
+  visitTypeParameterList(Lorg/jetbrains/kotlin/psi/KtTypeParameterList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeParameterList
+  visitTypeProjection(Lorg/jetbrains/kotlin/psi/KtTypeProjection;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeProjection
+  visitTypeProjection(Lorg/jetbrains/kotlin/psi/KtTypeProjection;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeProjection
+  visitTypeReference(Lorg/jetbrains/kotlin/psi/KtTypeReference;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitTypeReference
+  visitTypeReference(Lorg/jetbrains/kotlin/psi/KtTypeReference;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitTypeReference
+  visitUnaryExpression(Lorg/jetbrains/kotlin/psi/KtUnaryExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitUnaryExpression
+  visitUnaryExpression(Lorg/jetbrains/kotlin/psi/KtUnaryExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitUnaryExpression
+  visitUserType(Lorg/jetbrains/kotlin/psi/KtUserType;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitUserType
+  visitUserType(Lorg/jetbrains/kotlin/psi/KtUserType;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitUserType
+  visitValueArgumentList(Lorg/jetbrains/kotlin/psi/KtValueArgumentList;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitValueArgumentList
+  visitValueArgumentList(Lorg/jetbrains/kotlin/psi/KtValueArgumentList;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitValueArgumentList
+  visitWhenConditionInRange(Lorg/jetbrains/kotlin/psi/KtWhenConditionInRange;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitWhenConditionInRange
+  visitWhenConditionInRange(Lorg/jetbrains/kotlin/psi/KtWhenConditionInRange;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitWhenConditionInRange
+  visitWhenConditionIsPattern(Lorg/jetbrains/kotlin/psi/KtWhenConditionIsPattern;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitWhenConditionIsPattern
+  visitWhenConditionIsPattern(Lorg/jetbrains/kotlin/psi/KtWhenConditionIsPattern;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitWhenConditionIsPattern
+  visitWhenConditionWithExpression(Lorg/jetbrains/kotlin/psi/KtWhenConditionWithExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitWhenConditionWithExpression
+  visitWhenConditionWithExpression(Lorg/jetbrains/kotlin/psi/KtWhenConditionWithExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitWhenConditionWithExpression
+  visitWhenEntry(Lorg/jetbrains/kotlin/psi/KtWhenEntry;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitWhenEntry
+  visitWhenEntry(Lorg/jetbrains/kotlin/psi/KtWhenEntry;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitWhenEntry
+  visitWhenExpression(Lorg/jetbrains/kotlin/psi/KtWhenExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitWhenExpression
+  visitWhenExpression(Lorg/jetbrains/kotlin/psi/KtWhenExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitWhenExpression
+  visitWhileExpression(Lorg/jetbrains/kotlin/psi/KtWhileExpression;)V -> KtVisitorVoid.$$$reportNull$$$0, KtVisitor.visitWhileExpression
+  visitWhileExpression(Lorg/jetbrains/kotlin/psi/KtWhileExpression;Ljava/lang/Void;)Ljava/lang/Void; -> KtVisitorVoid.$$$reportNull$$$0, KtVisitorVoid.visitWhileExpression
+
+[org.jetbrains.kotlin.psi.KtTreeVisitor extends org.jetbrains.kotlin.psi.KtVisitor]
+  visitKtElement(Lorg/jetbrains/kotlin/psi/KtElement;Ljava/lang/Object;)Ljava/lang/Void; -> KtTreeVisitor.$$$reportNull$$$0, KtElement.acceptChildren
+  visitKtFile(Lorg/jetbrains/kotlin/psi/KtFile;Ljava/lang/Object;)Ljava/lang/Void; -> KtTreeVisitor.$$$reportNull$$$0, KtVisitor.visitKtFile, KtFile.acceptChildren
+
+[org.jetbrains.kotlin.psi.KtTreeVisitorVoid extends org.jetbrains.kotlin.psi.KtVisitorVoid]
+  visitElement(Lcom/intellij/psi/PsiElement;)V -> KtTreeVisitorVoid.$$$reportNull$$$0, PsiElement.acceptChildren
+
+[io.gitlab.arturbosch.detekt.api.DetektVisitor extends org.jetbrains.kotlin.psi.KtTreeVisitorVoid]
+
+[io.gitlab.arturbosch.detekt.api.Rule extends io.gitlab.arturbosch.detekt.api.BaseRule]
+  visitCondition(Lorg/jetbrains/kotlin/psi/KtFile;)Z -> Intrinsics.checkNotNullParameter, Rule.getActive, Rule.shouldRunOnGivenFile, Rule.getRuleId, Rule.getAliases, Rule.getRuleSetId$detekt_api, SuppressionsKt.isSuppressedBy

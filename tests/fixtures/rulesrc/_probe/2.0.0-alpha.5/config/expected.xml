@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="config-src/Classes.kt">
+	<error line="3" column="18" severity="info" message="CfgSeverityFromSet:CfgSkip" source="detekt.CfgSeverityFromSet" />
+	<error line="5" column="7" severity="info" message="CfgSeverityFromSet:Plain" source="detekt.CfgSeverityFromSet" />
+	<error line="8" column="7" severity="info" message="CfgSeverityFromSet:SuppressedByAlias" source="detekt.CfgSeverityFromSet" />
+	<error line="11" column="7" severity="info" message="CfgSeverityFromSet:Annotated" source="detekt.CfgSeverityFromSet" />
+	<error line="14" column="7" severity="info" message="CfgSeverityFromSet:SuppressedBySetAndId" source="detekt.CfgSeverityFromSet" />
+	<error line="20" column="7" severity="info" message="CfgSeverityFromSet:SuppressedByDefaultAlias" source="detekt.CfgSeverityFromSet" />
+	<error line="3" column="18" severity="warning" message="CfgSeverityOwn:CfgSkip" source="detekt.CfgSeverityOwn" />
+	<error line="5" column="7" severity="warning" message="CfgSeverityOwn:Plain" source="detekt.CfgSeverityOwn" />
+	<error line="8" column="7" severity="warning" message="CfgSeverityOwn:SuppressedByAlias" source="detekt.CfgSeverityOwn" />
+	<error line="11" column="7" severity="warning" message="CfgSeverityOwn:Annotated" source="detekt.CfgSeverityOwn" />
+	<error line="14" column="7" severity="warning" message="CfgSeverityOwn:SuppressedBySetAndId" source="detekt.CfgSeverityOwn" />
+	<error line="20" column="7" severity="warning" message="CfgSeverityOwn:SuppressedByDefaultAlias" source="detekt.CfgSeverityOwn" />
+	<error line="3" column="18" severity="info" message="CfgAliases:CfgSkip" source="detekt.CfgAliases" />
+	<error line="5" column="7" severity="info" message="CfgAliases:Plain" source="detekt.CfgAliases" />
+	<error line="11" column="7" severity="info" message="CfgAliases:Annotated" source="detekt.CfgAliases" />
+	<error line="14" column="7" severity="info" message="CfgAliases:SuppressedBySetAndId" source="detekt.CfgAliases" />
+	<error line="20" column="7" severity="info" message="CfgAliases:SuppressedByDefaultAlias" source="detekt.CfgAliases" />
+	<error line="3" column="18" severity="info" message="CfgIgnoreAnnotated:CfgSkip" source="detekt.CfgIgnoreAnnotated" />
+	<error line="5" column="7" severity="info" message="CfgIgnoreAnnotated:Plain" source="detekt.CfgIgnoreAnnotated" />
+	<error line="8" column="7" severity="info" message="CfgIgnoreAnnotated:SuppressedByAlias" source="detekt.CfgIgnoreAnnotated" />
+	<error line="14" column="7" severity="info" message="CfgIgnoreAnnotated:SuppressedBySetAndId" source="detekt.CfgIgnoreAnnotated" />
+	<error line="20" column="7" severity="info" message="CfgIgnoreAnnotated:SuppressedByDefaultAlias" source="detekt.CfgIgnoreAnnotated" />
+	<error line="3" column="18" severity="info" message="CfgExcludes:CfgSkip" source="detekt.CfgExcludes" />
+	<error line="5" column="7" severity="info" message="CfgExcludes:Plain" source="detekt.CfgExcludes" />
+	<error line="8" column="7" severity="info" message="CfgExcludes:SuppressedByAlias" source="detekt.CfgExcludes" />
+	<error line="11" column="7" severity="info" message="CfgExcludes:Annotated" source="detekt.CfgExcludes" />
+	<error line="14" column="7" severity="info" message="CfgExcludes:SuppressedBySetAndId" source="detekt.CfgExcludes" />
+	<error line="20" column="7" severity="info" message="CfgExcludes:SuppressedByDefaultAlias" source="detekt.CfgExcludes" />
+	<error line="3" column="18" severity="info" message="CfgClassReporter:CfgSkip" source="detekt.CfgClassReporter" />
+	<error line="5" column="7" severity="info" message="CfgClassReporter:Plain" source="detekt.CfgClassReporter" />
+	<error line="8" column="7" severity="info" message="CfgClassReporter:SuppressedByAlias" source="detekt.CfgClassReporter" />
+	<error line="11" column="7" severity="info" message="CfgClassReporter:Annotated" source="detekt.CfgClassReporter" />
+	<error line="20" column="7" severity="info" message="CfgClassReporter:SuppressedByDefaultAlias" source="detekt.CfgClassReporter" />
+	<error line="3" column="18" severity="info" message="CfgDefaultAlias:CfgSkip" source="detekt.CfgDefaultAlias" />
+	<error line="5" column="7" severity="info" message="CfgDefaultAlias:Plain" source="detekt.CfgDefaultAlias" />
+	<error line="8" column="7" severity="info" message="CfgDefaultAlias:SuppressedByAlias" source="detekt.CfgDefaultAlias" />
+	<error line="11" column="7" severity="info" message="CfgDefaultAlias:Annotated" source="detekt.CfgDefaultAlias" />
+	<error line="14" column="7" severity="info" message="CfgDefaultAlias:SuppressedBySetAndId" source="detekt.CfgDefaultAlias" />
+	<error line="20" column="7" severity="info" message="CfgDefaultAlias:SuppressedByDefaultAlias" source="detekt.CfgDefaultAlias" />
+	<error line="3" column="18" severity="error" message="CfgNoSetActive:CfgSkip" source="detekt.CfgNoSetActive" />
+	<error line="5" column="7" severity="error" message="CfgNoSetActive:Plain" source="detekt.CfgNoSetActive" />
+	<error line="8" column="7" severity="error" message="CfgNoSetActive:SuppressedByAlias" source="detekt.CfgNoSetActive" />
+	<error line="11" column="7" severity="error" message="CfgNoSetActive:Annotated" source="detekt.CfgNoSetActive" />
+	<error line="14" column="7" severity="error" message="CfgNoSetActive:SuppressedBySetAndId" source="detekt.CfgNoSetActive" />
+	<error line="17" column="7" severity="error" message="CfgNoSetActive:SuppressedBySet" source="detekt.CfgNoSetActive" />
+	<error line="20" column="7" severity="error" message="CfgNoSetActive:SuppressedByDefaultAlias" source="detekt.CfgNoSetActive" />
+</file>
+<file name="config-src/Excluded.kt">
+	<error line="3" column="7" severity="info" message="CfgSeverityFromSet:InExcludedFile" source="detekt.CfgSeverityFromSet" />
+	<error line="3" column="7" severity="warning" message="CfgSeverityOwn:InExcludedFile" source="detekt.CfgSeverityOwn" />
+	<error line="3" column="7" severity="info" message="CfgAliases:InExcludedFile" source="detekt.CfgAliases" />
+	<error line="3" column="7" severity="info" message="CfgIgnoreAnnotated:InExcludedFile" source="detekt.CfgIgnoreAnnotated" />
+	<error line="3" column="7" severity="info" message="CfgClassReporter:InExcludedFile" source="detekt.CfgClassReporter" />
+	<error line="3" column="7" severity="info" message="CfgDefaultAlias:InExcludedFile" source="detekt.CfgDefaultAlias" />
+	<error line="3" column="7" severity="error" message="CfgNoSetActive:InExcludedFile" source="detekt.CfgNoSetActive" />
+</file>
+</checkstyle>

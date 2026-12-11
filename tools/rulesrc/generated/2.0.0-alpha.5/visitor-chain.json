@@ -1,0 +1,1079 @@
+{
+  "version": "2.0.0-alpha.5",
+  "ktVisitorMethods": [
+    {
+      "method": "visitAnnotatedExpression",
+      "paramSimple": "KtAnnotatedExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtAnnotatedExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitAnnotatedExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitAnnotation",
+      "paramSimple": "KtAnnotation",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtAnnotation",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitAnnotation", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitAnnotationEntry",
+      "paramSimple": "KtAnnotationEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtAnnotationEntry",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitAnnotationEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitAnnotationUseSiteTarget",
+      "paramSimple": "KtAnnotationUseSiteTarget",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtAnnotationUseSiteTarget",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitAnnotationUseSiteTarget", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitAnonymousInitializer",
+      "paramSimple": "KtAnonymousInitializer",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtAnonymousInitializer",
+      "delegatesTo": ["visitDeclaration"],
+      "chain": ["visitAnonymousInitializer", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitArgument",
+      "paramSimple": "KtValueArgument",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtValueArgument",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitArgument", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitArrayAccessExpression",
+      "paramSimple": "KtArrayAccessExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtArrayAccessExpression",
+      "delegatesTo": ["visitReferenceExpression"],
+      "chain": ["visitArrayAccessExpression", "visitReferenceExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitBackingField",
+      "paramSimple": "KtBackingField",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtBackingField",
+      "delegatesTo": ["visitDeclaration"],
+      "chain": ["visitBackingField", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitBinaryExpression",
+      "paramSimple": "KtBinaryExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtBinaryExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitBinaryExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitBinaryWithTypeRHSExpression",
+      "paramSimple": "KtBinaryExpressionWithTypeRHS",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtBinaryExpressionWithTypeRHS",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitBinaryWithTypeRHSExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitBlockExpression",
+      "paramSimple": "KtBlockExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtBlockExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitBlockExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitBlockStringTemplateEntry",
+      "paramSimple": "KtBlockStringTemplateEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtBlockStringTemplateEntry",
+      "delegatesTo": ["visitStringTemplateEntryWithExpression"],
+      "chain": ["visitBlockStringTemplateEntry", "visitStringTemplateEntryWithExpression", "visitStringTemplateEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitBreakExpression",
+      "paramSimple": "KtBreakExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtBreakExpression",
+      "delegatesTo": ["visitExpressionWithLabel"],
+      "chain": ["visitBreakExpression", "visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitCallExpression",
+      "paramSimple": "KtCallExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtCallExpression",
+      "delegatesTo": ["visitReferenceExpression"],
+      "chain": ["visitCallExpression", "visitReferenceExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitCallableReferenceExpression",
+      "paramSimple": "KtCallableReferenceExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtCallableReferenceExpression",
+      "delegatesTo": ["visitDoubleColonExpression"],
+      "chain": ["visitCallableReferenceExpression", "visitDoubleColonExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitCatchSection",
+      "paramSimple": "KtCatchClause",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtCatchClause",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitCatchSection", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitClass",
+      "paramSimple": "KtClass",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtClass",
+      "delegatesTo": ["visitClassOrObject"],
+      "chain": ["visitClass", "visitClassOrObject", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitClassBody",
+      "paramSimple": "KtClassBody",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtClassBody",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitClassBody", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitClassInitializer",
+      "paramSimple": "KtClassInitializer",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtClassInitializer",
+      "delegatesTo": ["visitAnonymousInitializer"],
+      "chain": ["visitClassInitializer", "visitAnonymousInitializer", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitClassLiteralExpression",
+      "paramSimple": "KtClassLiteralExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtClassLiteralExpression",
+      "delegatesTo": ["visitDoubleColonExpression"],
+      "chain": ["visitClassLiteralExpression", "visitDoubleColonExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitClassOrObject",
+      "paramSimple": "KtClassOrObject",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtClassOrObject",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitClassOrObject", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitCollectionLiteralExpression",
+      "paramSimple": "KtCollectionLiteralExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtCollectionLiteralExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitCollectionLiteralExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitCompanionBlock",
+      "paramSimple": "KtCompanionBlock",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtCompanionBlock",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitCompanionBlock", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitConstantExpression",
+      "paramSimple": "KtConstantExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtConstantExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitConstantExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitConstructor",
+      "paramSimple": "KtConstructor",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtConstructor",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitConstructor", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitConstructorCalleeExpression",
+      "paramSimple": "KtConstructorCalleeExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtConstructorCalleeExpression",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitConstructorCalleeExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitConstructorDelegationCall",
+      "paramSimple": "KtConstructorDelegationCall",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtConstructorDelegationCall",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitConstructorDelegationCall", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitContextParameterList",
+      "paramSimple": "KtContextParameterList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtContextParameterList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitContextParameterList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitContextReceiver",
+      "paramSimple": "KtContextReceiver",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtContextReceiver",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitContextReceiver", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitContextReceiverList",
+      "paramSimple": "KtContextReceiverList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtContextReceiverList",
+      "delegatesTo": [],
+      "chain": ["visitContextReceiverList"]
+    },
+    {
+      "method": "visitContinueExpression",
+      "paramSimple": "KtContinueExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtContinueExpression",
+      "delegatesTo": ["visitExpressionWithLabel"],
+      "chain": ["visitContinueExpression", "visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDeclaration",
+      "paramSimple": "KtDeclaration",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDeclaration",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDelegatedSuperTypeEntry",
+      "paramSimple": "KtDelegatedSuperTypeEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry",
+      "delegatesTo": ["visitSuperTypeListEntry"],
+      "chain": ["visitDelegatedSuperTypeEntry", "visitSuperTypeListEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDestructuringDeclaration",
+      "paramSimple": "KtDestructuringDeclaration",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDestructuringDeclaration",
+      "delegatesTo": ["visitDeclaration"],
+      "chain": ["visitDestructuringDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDestructuringDeclarationEntry",
+      "paramSimple": "KtDestructuringDeclarationEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDestructuringDeclarationEntry",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitDestructuringDeclarationEntry", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDoWhileExpression",
+      "paramSimple": "KtDoWhileExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDoWhileExpression",
+      "delegatesTo": ["visitLoopExpression"],
+      "chain": ["visitDoWhileExpression", "visitLoopExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDotQualifiedExpression",
+      "paramSimple": "KtDotQualifiedExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDotQualifiedExpression",
+      "delegatesTo": ["visitQualifiedExpression"],
+      "chain": ["visitDotQualifiedExpression", "visitQualifiedExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDoubleColonExpression",
+      "paramSimple": "KtDoubleColonExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDoubleColonExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitDoubleColonExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitDynamicType",
+      "paramSimple": "KtDynamicType",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtDynamicType",
+      "delegatesTo": ["visitTypeElement"],
+      "chain": ["visitDynamicType", "visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitEnumEntry",
+      "paramSimple": "KtEnumEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtEnumEntry",
+      "delegatesTo": ["visitClass"],
+      "chain": ["visitEnumEntry", "visitClass", "visitClassOrObject", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitEscapeStringTemplateEntry",
+      "paramSimple": "KtEscapeStringTemplateEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry",
+      "delegatesTo": ["visitStringTemplateEntry"],
+      "chain": ["visitEscapeStringTemplateEntry", "visitStringTemplateEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitExpression",
+      "paramSimple": "KtExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtExpression",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitExpressionWithLabel",
+      "paramSimple": "KtExpressionWithLabel",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitFileAnnotationList",
+      "paramSimple": "KtFileAnnotationList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtFileAnnotationList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitFileAnnotationList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitFinallySection",
+      "paramSimple": "KtFinallySection",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtFinallySection",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitFinallySection", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitForExpression",
+      "paramSimple": "KtForExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtForExpression",
+      "delegatesTo": ["visitLoopExpression"],
+      "chain": ["visitForExpression", "visitLoopExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitFunctionType",
+      "paramSimple": "KtFunctionType",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtFunctionType",
+      "delegatesTo": ["visitTypeElement"],
+      "chain": ["visitFunctionType", "visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitIfExpression",
+      "paramSimple": "KtIfExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtIfExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitIfExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitImportAlias",
+      "paramSimple": "KtImportAlias",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtImportAlias",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitImportAlias", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitImportDirective",
+      "paramSimple": "KtImportDirective",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtImportDirective",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitImportDirective", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitImportList",
+      "paramSimple": "KtImportList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtImportList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitImportList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitInitializerList",
+      "paramSimple": "KtInitializerList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtInitializerList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitInitializerList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitIntersectionType",
+      "paramSimple": "KtIntersectionType",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtIntersectionType",
+      "delegatesTo": ["visitTypeElement"],
+      "chain": ["visitIntersectionType", "visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitIsExpression",
+      "paramSimple": "KtIsExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtIsExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitIsExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitKtCommonFile",
+      "paramSimple": "KtCommonFile",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtCommonFile",
+      "delegatesTo": ["visitFile"],
+      "chain": ["visitKtCommonFile", "visitFile"]
+    },
+    {
+      "method": "visitKtElement",
+      "paramSimple": "KtElement",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtElement",
+      "delegatesTo": ["visitElement"],
+      "chain": ["visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitKtFile",
+      "paramSimple": "KtFile",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtFile",
+      "delegatesTo": ["visitFile"],
+      "chain": ["visitKtFile", "visitFile"]
+    },
+    {
+      "method": "visitLabeledExpression",
+      "paramSimple": "KtLabeledExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtLabeledExpression",
+      "delegatesTo": ["visitExpressionWithLabel"],
+      "chain": ["visitLabeledExpression", "visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitLambdaExpression",
+      "paramSimple": "KtLambdaExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtLambdaExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitLambdaExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitLiteralStringTemplateEntry",
+      "paramSimple": "KtLiteralStringTemplateEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry",
+      "delegatesTo": ["visitStringTemplateEntry"],
+      "chain": ["visitLiteralStringTemplateEntry", "visitStringTemplateEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitLoopExpression",
+      "paramSimple": "KtLoopExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtLoopExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitLoopExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitModifierList",
+      "paramSimple": "KtModifierList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtModifierList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitModifierList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitNamedDeclaration",
+      "paramSimple": "KtNamedDeclaration",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtNamedDeclaration",
+      "delegatesTo": ["visitDeclaration"],
+      "chain": ["visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitNamedFunction",
+      "paramSimple": "KtNamedFunction",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtNamedFunction",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitNamedFunction", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitNullableType",
+      "paramSimple": "KtNullableType",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtNullableType",
+      "delegatesTo": ["visitTypeElement"],
+      "chain": ["visitNullableType", "visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitObjectDeclaration",
+      "paramSimple": "KtObjectDeclaration",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtObjectDeclaration",
+      "delegatesTo": ["visitClassOrObject"],
+      "chain": ["visitObjectDeclaration", "visitClassOrObject", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitObjectLiteralExpression",
+      "paramSimple": "KtObjectLiteralExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtObjectLiteralExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitObjectLiteralExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitPackageDirective",
+      "paramSimple": "KtPackageDirective",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtPackageDirective",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitPackageDirective", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitParameter",
+      "paramSimple": "KtParameter",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtParameter",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitParameter", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitParameterList",
+      "paramSimple": "KtParameterList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtParameterList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitParameterList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitParenthesizedExpression",
+      "paramSimple": "KtParenthesizedExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtParenthesizedExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitParenthesizedExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitPostfixExpression",
+      "paramSimple": "KtPostfixExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtPostfixExpression",
+      "delegatesTo": ["visitUnaryExpression"],
+      "chain": ["visitPostfixExpression", "visitUnaryExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitPrefixExpression",
+      "paramSimple": "KtPrefixExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtPrefixExpression",
+      "delegatesTo": ["visitUnaryExpression"],
+      "chain": ["visitPrefixExpression", "visitUnaryExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitPrimaryConstructor",
+      "paramSimple": "KtPrimaryConstructor",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtPrimaryConstructor",
+      "delegatesTo": ["visitConstructor"],
+      "chain": ["visitPrimaryConstructor", "visitConstructor", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitProperty",
+      "paramSimple": "KtProperty",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtProperty",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitProperty", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitPropertyAccessor",
+      "paramSimple": "KtPropertyAccessor",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtPropertyAccessor",
+      "delegatesTo": ["visitDeclaration"],
+      "chain": ["visitPropertyAccessor", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitPropertyDelegate",
+      "paramSimple": "KtPropertyDelegate",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtPropertyDelegate",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitPropertyDelegate", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitQualifiedExpression",
+      "paramSimple": "KtQualifiedExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtQualifiedExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitQualifiedExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitReferenceExpression",
+      "paramSimple": "KtReferenceExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtReferenceExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitReferenceExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitReturnExpression",
+      "paramSimple": "KtReturnExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtReturnExpression",
+      "delegatesTo": ["visitExpressionWithLabel"],
+      "chain": ["visitReturnExpression", "visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSafeQualifiedExpression",
+      "paramSimple": "KtSafeQualifiedExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSafeQualifiedExpression",
+      "delegatesTo": ["visitQualifiedExpression"],
+      "chain": ["visitSafeQualifiedExpression", "visitQualifiedExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitScript",
+      "paramSimple": "KtScript",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtScript",
+      "delegatesTo": ["visitDeclaration"],
+      "chain": ["visitScript", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitScriptInitializer",
+      "paramSimple": "KtScriptInitializer",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtScriptInitializer",
+      "delegatesTo": ["visitAnonymousInitializer"],
+      "chain": ["visitScriptInitializer", "visitAnonymousInitializer", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSecondaryConstructor",
+      "paramSimple": "KtSecondaryConstructor",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSecondaryConstructor",
+      "delegatesTo": ["visitConstructor"],
+      "chain": ["visitSecondaryConstructor", "visitConstructor", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSelfType",
+      "paramSimple": "KtSelfType",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSelfType",
+      "delegatesTo": ["visitTypeElement"],
+      "chain": ["visitSelfType", "visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSimpleNameExpression",
+      "paramSimple": "KtSimpleNameExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSimpleNameExpression",
+      "delegatesTo": ["visitReferenceExpression"],
+      "chain": ["visitSimpleNameExpression", "visitReferenceExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSimpleNameStringTemplateEntry",
+      "paramSimple": "KtSimpleNameStringTemplateEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSimpleNameStringTemplateEntry",
+      "delegatesTo": ["visitStringTemplateEntryWithExpression"],
+      "chain": ["visitSimpleNameStringTemplateEntry", "visitStringTemplateEntryWithExpression", "visitStringTemplateEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitStringInterpolationPrefix",
+      "paramSimple": "KtStringInterpolationPrefix",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtStringInterpolationPrefix",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitStringInterpolationPrefix", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitStringTemplateEntry",
+      "paramSimple": "KtStringTemplateEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtStringTemplateEntry",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitStringTemplateEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitStringTemplateEntryWithExpression",
+      "paramSimple": "KtStringTemplateEntryWithExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression",
+      "delegatesTo": ["visitStringTemplateEntry"],
+      "chain": ["visitStringTemplateEntryWithExpression", "visitStringTemplateEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitStringTemplateExpression",
+      "paramSimple": "KtStringTemplateExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtStringTemplateExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitStringTemplateExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSuperExpression",
+      "paramSimple": "KtSuperExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSuperExpression",
+      "delegatesTo": ["visitExpressionWithLabel"],
+      "chain": ["visitSuperExpression", "visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSuperTypeCallEntry",
+      "paramSimple": "KtSuperTypeCallEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSuperTypeCallEntry",
+      "delegatesTo": ["visitSuperTypeListEntry"],
+      "chain": ["visitSuperTypeCallEntry", "visitSuperTypeListEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSuperTypeEntry",
+      "paramSimple": "KtSuperTypeEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSuperTypeEntry",
+      "delegatesTo": ["visitSuperTypeListEntry"],
+      "chain": ["visitSuperTypeEntry", "visitSuperTypeListEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSuperTypeList",
+      "paramSimple": "KtSuperTypeList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSuperTypeList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitSuperTypeList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitSuperTypeListEntry",
+      "paramSimple": "KtSuperTypeListEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtSuperTypeListEntry",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitSuperTypeListEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitThisExpression",
+      "paramSimple": "KtThisExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtThisExpression",
+      "delegatesTo": ["visitExpressionWithLabel"],
+      "chain": ["visitThisExpression", "visitExpressionWithLabel", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitThrowExpression",
+      "paramSimple": "KtThrowExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtThrowExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitThrowExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTryExpression",
+      "paramSimple": "KtTryExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTryExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitTryExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeAlias",
+      "paramSimple": "KtTypeAlias",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeAlias",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitTypeAlias", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeArgumentList",
+      "paramSimple": "KtTypeArgumentList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeArgumentList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeArgumentList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeConstraint",
+      "paramSimple": "KtTypeConstraint",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeConstraint",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeConstraint", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeConstraintList",
+      "paramSimple": "KtTypeConstraintList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeConstraintList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeConstraintList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeElement",
+      "paramSimple": "KtTypeElement",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeElement",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeParameter",
+      "paramSimple": "KtTypeParameter",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeParameter",
+      "delegatesTo": ["visitNamedDeclaration"],
+      "chain": ["visitTypeParameter", "visitNamedDeclaration", "visitDeclaration", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeParameterList",
+      "paramSimple": "KtTypeParameterList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeParameterList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeParameterList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeProjection",
+      "paramSimple": "KtTypeProjection",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeProjection",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeProjection", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitTypeReference",
+      "paramSimple": "KtTypeReference",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtTypeReference",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitTypeReference", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitUnaryExpression",
+      "paramSimple": "KtUnaryExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtUnaryExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitUnaryExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitUserType",
+      "paramSimple": "KtUserType",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtUserType",
+      "delegatesTo": ["visitTypeElement"],
+      "chain": ["visitUserType", "visitTypeElement", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitValueArgumentList",
+      "paramSimple": "KtValueArgumentList",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtValueArgumentList",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitValueArgumentList", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitWhenConditionInRange",
+      "paramSimple": "KtWhenConditionInRange",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtWhenConditionInRange",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitWhenConditionInRange", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitWhenConditionIsPattern",
+      "paramSimple": "KtWhenConditionIsPattern",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtWhenConditionIsPattern",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitWhenConditionIsPattern", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitWhenConditionWithExpression",
+      "paramSimple": "KtWhenConditionWithExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtWhenConditionWithExpression",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitWhenConditionWithExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitWhenEntry",
+      "paramSimple": "KtWhenEntry",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtWhenEntry",
+      "delegatesTo": ["visitKtElement"],
+      "chain": ["visitWhenEntry", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitWhenExpression",
+      "paramSimple": "KtWhenExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtWhenExpression",
+      "delegatesTo": ["visitExpression"],
+      "chain": ["visitWhenExpression", "visitExpression", "visitKtElement", "visitElement"]
+    },
+    {
+      "method": "visitWhileExpression",
+      "paramSimple": "KtWhileExpression",
+      "paramFqn": "org.jetbrains.kotlin.psi.KtWhileExpression",
+      "delegatesTo": ["visitLoopExpression"],
+      "chain": ["visitWhileExpression", "visitLoopExpression", "visitExpression", "visitKtElement", "visitElement"]
+    }
+  ],
+  "visitorSubclasses": {
+    "org.jetbrains.kotlin.psi.KtVisitorVoid": {
+      "superclass": "org.jetbrains.kotlin.psi.KtVisitor",
+      "methods": [
+        {"name": "visitAnnotatedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnnotatedExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitAnnotatedExpression"]},
+        {"name": "visitAnnotatedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnnotatedExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitAnnotatedExpression"]},
+        {"name": "visitAnnotation", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnnotation;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitAnnotation"]},
+        {"name": "visitAnnotation", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnnotation;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitAnnotation"]},
+        {"name": "visitAnnotationEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnnotationEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitAnnotationEntry"]},
+        {"name": "visitAnnotationEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnnotationEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitAnnotationEntry"]},
+        {"name": "visitAnonymousInitializer", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnonymousInitializer;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitAnonymousInitializer"]},
+        {"name": "visitAnonymousInitializer", "desc": "(Lorg/jetbrains/kotlin/psi/KtAnonymousInitializer;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitAnonymousInitializer"]},
+        {"name": "visitArgument", "desc": "(Lorg/jetbrains/kotlin/psi/KtValueArgument;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitArgument"]},
+        {"name": "visitArgument", "desc": "(Lorg/jetbrains/kotlin/psi/KtValueArgument;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitArgument"]},
+        {"name": "visitArrayAccessExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtArrayAccessExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitArrayAccessExpression"]},
+        {"name": "visitArrayAccessExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtArrayAccessExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitArrayAccessExpression"]},
+        {"name": "visitBinaryExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBinaryExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitBinaryExpression"]},
+        {"name": "visitBinaryExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBinaryExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitBinaryExpression"]},
+        {"name": "visitBinaryWithTypeRHSExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBinaryExpressionWithTypeRHS;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitBinaryWithTypeRHSExpression"]},
+        {"name": "visitBinaryWithTypeRHSExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBinaryExpressionWithTypeRHS;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitBinaryWithTypeRHSExpression"]},
+        {"name": "visitBlockExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBlockExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitBlockExpression"]},
+        {"name": "visitBlockExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBlockExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitBlockExpression"]},
+        {"name": "visitBlockStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtBlockStringTemplateEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitBlockStringTemplateEntry"]},
+        {"name": "visitBlockStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtBlockStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitBlockStringTemplateEntry"]},
+        {"name": "visitBreakExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBreakExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitBreakExpression"]},
+        {"name": "visitBreakExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtBreakExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitBreakExpression"]},
+        {"name": "visitCallExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtCallExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitCallExpression"]},
+        {"name": "visitCallExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtCallExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitCallExpression"]},
+        {"name": "visitCallableReferenceExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtCallableReferenceExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitCallableReferenceExpression"]},
+        {"name": "visitCallableReferenceExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtCallableReferenceExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitCallableReferenceExpression"]},
+        {"name": "visitCatchSection", "desc": "(Lorg/jetbrains/kotlin/psi/KtCatchClause;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitCatchSection"]},
+        {"name": "visitCatchSection", "desc": "(Lorg/jetbrains/kotlin/psi/KtCatchClause;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitCatchSection"]},
+        {"name": "visitClass", "desc": "(Lorg/jetbrains/kotlin/psi/KtClass;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitClass"]},
+        {"name": "visitClass", "desc": "(Lorg/jetbrains/kotlin/psi/KtClass;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitClass"]},
+        {"name": "visitClassBody", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassBody;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitClassBody"]},
+        {"name": "visitClassBody", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassBody;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitClassBody"]},
+        {"name": "visitClassInitializer", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassInitializer;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitClassInitializer"]},
+        {"name": "visitClassInitializer", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassInitializer;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitClassInitializer"]},
+        {"name": "visitClassLiteralExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitClassLiteralExpression"]},
+        {"name": "visitClassLiteralExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitClassLiteralExpression"]},
+        {"name": "visitClassOrObject", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassOrObject;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitClassOrObject"]},
+        {"name": "visitClassOrObject", "desc": "(Lorg/jetbrains/kotlin/psi/KtClassOrObject;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitClassOrObject"]},
+        {"name": "visitCollectionLiteralExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtCollectionLiteralExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitCollectionLiteralExpression"]},
+        {"name": "visitCollectionLiteralExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtCollectionLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitCollectionLiteralExpression"]},
+        {"name": "visitCompanionBlock", "desc": "(Lorg/jetbrains/kotlin/psi/KtCompanionBlock;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitCompanionBlock"]},
+        {"name": "visitCompanionBlock", "desc": "(Lorg/jetbrains/kotlin/psi/KtCompanionBlock;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitCompanionBlock"]},
+        {"name": "visitConstantExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstantExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitConstantExpression"]},
+        {"name": "visitConstantExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstantExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitConstantExpression"]},
+        {"name": "visitConstructor", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstructor;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitConstructor"]},
+        {"name": "visitConstructor", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstructor;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitConstructor"]},
+        {"name": "visitConstructorCalleeExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitConstructorCalleeExpression"]},
+        {"name": "visitConstructorCalleeExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitConstructorCalleeExpression"]},
+        {"name": "visitConstructorDelegationCall", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitConstructorDelegationCall"]},
+        {"name": "visitConstructorDelegationCall", "desc": "(Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitConstructorDelegationCall"]},
+        {"name": "visitContextParameterList", "desc": "(Lorg/jetbrains/kotlin/psi/KtContextParameterList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitContextParameterList"]},
+        {"name": "visitContextParameterList", "desc": "(Lorg/jetbrains/kotlin/psi/KtContextParameterList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitContextParameterList"]},
+        {"name": "visitContextReceiver", "desc": "(Lorg/jetbrains/kotlin/psi/KtContextReceiver;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitContextReceiver"]},
+        {"name": "visitContextReceiver", "desc": "(Lorg/jetbrains/kotlin/psi/KtContextReceiver;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitContextReceiver"]},
+        {"name": "visitContextReceiverList", "desc": "(Lorg/jetbrains/kotlin/psi/KtContextReceiverList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitContextReceiverList"]},
+        {"name": "visitContextReceiverList", "desc": "(Lorg/jetbrains/kotlin/psi/KtContextReceiverList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitContextReceiverList"]},
+        {"name": "visitContinueExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtContinueExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitContinueExpression"]},
+        {"name": "visitContinueExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtContinueExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitContinueExpression"]},
+        {"name": "visitDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtDeclaration;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDeclaration"]},
+        {"name": "visitDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtDeclaration;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDeclaration"]},
+        {"name": "visitDelegatedSuperTypeEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtDelegatedSuperTypeEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDelegatedSuperTypeEntry"]},
+        {"name": "visitDelegatedSuperTypeEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtDelegatedSuperTypeEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDelegatedSuperTypeEntry"]},
+        {"name": "visitDestructuringDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclaration;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDestructuringDeclaration"]},
+        {"name": "visitDestructuringDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclaration;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDestructuringDeclaration"]},
+        {"name": "visitDestructuringDeclarationEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDestructuringDeclarationEntry"]},
+        {"name": "visitDestructuringDeclarationEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDestructuringDeclarationEntry"]},
+        {"name": "visitDoWhileExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtDoWhileExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDoWhileExpression"]},
+        {"name": "visitDoWhileExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtDoWhileExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDoWhileExpression"]},
+        {"name": "visitDotQualifiedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtDotQualifiedExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDotQualifiedExpression"]},
+        {"name": "visitDotQualifiedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtDotQualifiedExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDotQualifiedExpression"]},
+        {"name": "visitDoubleColonExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtDoubleColonExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDoubleColonExpression"]},
+        {"name": "visitDoubleColonExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtDoubleColonExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDoubleColonExpression"]},
+        {"name": "visitDynamicType", "desc": "(Lorg/jetbrains/kotlin/psi/KtDynamicType;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitDynamicType"]},
+        {"name": "visitDynamicType", "desc": "(Lorg/jetbrains/kotlin/psi/KtDynamicType;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitDynamicType"]},
+        {"name": "visitEnumEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtEnumEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitEnumEntry"]},
+        {"name": "visitEnumEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtEnumEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitEnumEntry"]},
+        {"name": "visitEscapeStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtEscapeStringTemplateEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitEscapeStringTemplateEntry"]},
+        {"name": "visitEscapeStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtEscapeStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitEscapeStringTemplateEntry"]},
+        {"name": "visitExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitExpression"]},
+        {"name": "visitExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitExpression"]},
+        {"name": "visitExpressionWithLabel", "desc": "(Lorg/jetbrains/kotlin/psi/KtExpressionWithLabel;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitExpressionWithLabel"]},
+        {"name": "visitExpressionWithLabel", "desc": "(Lorg/jetbrains/kotlin/psi/KtExpressionWithLabel;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitExpressionWithLabel"]},
+        {"name": "visitFinallySection", "desc": "(Lorg/jetbrains/kotlin/psi/KtFinallySection;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitFinallySection"]},
+        {"name": "visitFinallySection", "desc": "(Lorg/jetbrains/kotlin/psi/KtFinallySection;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitFinallySection"]},
+        {"name": "visitForExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtForExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitForExpression"]},
+        {"name": "visitForExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtForExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitForExpression"]},
+        {"name": "visitFunctionType", "desc": "(Lorg/jetbrains/kotlin/psi/KtFunctionType;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitFunctionType"]},
+        {"name": "visitFunctionType", "desc": "(Lorg/jetbrains/kotlin/psi/KtFunctionType;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitFunctionType"]},
+        {"name": "visitIfExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtIfExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitIfExpression"]},
+        {"name": "visitIfExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtIfExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitIfExpression"]},
+        {"name": "visitImportAlias", "desc": "(Lorg/jetbrains/kotlin/psi/KtImportAlias;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitImportAlias"]},
+        {"name": "visitImportDirective", "desc": "(Lorg/jetbrains/kotlin/psi/KtImportDirective;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitImportDirective"]},
+        {"name": "visitImportDirective", "desc": "(Lorg/jetbrains/kotlin/psi/KtImportDirective;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitImportDirective"]},
+        {"name": "visitImportList", "desc": "(Lorg/jetbrains/kotlin/psi/KtImportList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitImportList"]},
+        {"name": "visitImportList", "desc": "(Lorg/jetbrains/kotlin/psi/KtImportList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitImportList"]},
+        {"name": "visitInitializerList", "desc": "(Lorg/jetbrains/kotlin/psi/KtInitializerList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitInitializerList"]},
+        {"name": "visitInitializerList", "desc": "(Lorg/jetbrains/kotlin/psi/KtInitializerList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitInitializerList"]},
+        {"name": "visitIntersectionType", "desc": "(Lorg/jetbrains/kotlin/psi/KtIntersectionType;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitIntersectionType"]},
+        {"name": "visitIntersectionType", "desc": "(Lorg/jetbrains/kotlin/psi/KtIntersectionType;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitIntersectionType"]},
+        {"name": "visitIsExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtIsExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitIsExpression"]},
+        {"name": "visitIsExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtIsExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitIsExpression"]},
+        {"name": "visitKtElement", "desc": "(Lorg/jetbrains/kotlin/psi/KtElement;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitKtElement"]},
+        {"name": "visitKtElement", "desc": "(Lorg/jetbrains/kotlin/psi/KtElement;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitKtElement"]},
+        {"name": "visitKtFile", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitKtFile"]},
+        {"name": "visitKtFile", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitKtFile"]},
+        {"name": "visitLabeledExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtLabeledExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitLabeledExpression"]},
+        {"name": "visitLabeledExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtLabeledExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitLabeledExpression"]},
+        {"name": "visitLambdaExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtLambdaExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitLambdaExpression"]},
+        {"name": "visitLambdaExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtLambdaExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitLambdaExpression"]},
+        {"name": "visitLiteralStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtLiteralStringTemplateEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitLiteralStringTemplateEntry"]},
+        {"name": "visitLiteralStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtLiteralStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitLiteralStringTemplateEntry"]},
+        {"name": "visitLoopExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtLoopExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitLoopExpression"]},
+        {"name": "visitLoopExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtLoopExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitLoopExpression"]},
+        {"name": "visitModifierList", "desc": "(Lorg/jetbrains/kotlin/psi/KtModifierList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitModifierList"]},
+        {"name": "visitModifierList", "desc": "(Lorg/jetbrains/kotlin/psi/KtModifierList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitModifierList"]},
+        {"name": "visitNamedDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtNamedDeclaration;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitNamedDeclaration"]},
+        {"name": "visitNamedDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtNamedDeclaration;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitNamedDeclaration"]},
+        {"name": "visitNamedFunction", "desc": "(Lorg/jetbrains/kotlin/psi/KtNamedFunction;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitNamedFunction"]},
+        {"name": "visitNamedFunction", "desc": "(Lorg/jetbrains/kotlin/psi/KtNamedFunction;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitNamedFunction"]},
+        {"name": "visitNullableType", "desc": "(Lorg/jetbrains/kotlin/psi/KtNullableType;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitNullableType"]},
+        {"name": "visitNullableType", "desc": "(Lorg/jetbrains/kotlin/psi/KtNullableType;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitNullableType"]},
+        {"name": "visitObjectDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtObjectDeclaration;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitObjectDeclaration"]},
+        {"name": "visitObjectDeclaration", "desc": "(Lorg/jetbrains/kotlin/psi/KtObjectDeclaration;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitObjectDeclaration"]},
+        {"name": "visitObjectLiteralExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtObjectLiteralExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitObjectLiteralExpression"]},
+        {"name": "visitObjectLiteralExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtObjectLiteralExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitObjectLiteralExpression"]},
+        {"name": "visitPackageDirective", "desc": "(Lorg/jetbrains/kotlin/psi/KtPackageDirective;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitPackageDirective"]},
+        {"name": "visitPackageDirective", "desc": "(Lorg/jetbrains/kotlin/psi/KtPackageDirective;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitPackageDirective"]},
+        {"name": "visitParameter", "desc": "(Lorg/jetbrains/kotlin/psi/KtParameter;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitParameter"]},
+        {"name": "visitParameter", "desc": "(Lorg/jetbrains/kotlin/psi/KtParameter;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitParameter"]},
+        {"name": "visitParameterList", "desc": "(Lorg/jetbrains/kotlin/psi/KtParameterList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitParameterList"]},
+        {"name": "visitParameterList", "desc": "(Lorg/jetbrains/kotlin/psi/KtParameterList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitParameterList"]},
+        {"name": "visitParenthesizedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtParenthesizedExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitParenthesizedExpression"]},
+        {"name": "visitParenthesizedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtParenthesizedExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitParenthesizedExpression"]},
+        {"name": "visitPostfixExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtPostfixExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitPostfixExpression"]},
+        {"name": "visitPostfixExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtPostfixExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitPostfixExpression"]},
+        {"name": "visitPrefixExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtPrefixExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitPrefixExpression"]},
+        {"name": "visitPrefixExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtPrefixExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitPrefixExpression"]},
+        {"name": "visitPrimaryConstructor", "desc": "(Lorg/jetbrains/kotlin/psi/KtPrimaryConstructor;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitPrimaryConstructor"]},
+        {"name": "visitPrimaryConstructor", "desc": "(Lorg/jetbrains/kotlin/psi/KtPrimaryConstructor;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitPrimaryConstructor"]},
+        {"name": "visitProperty", "desc": "(Lorg/jetbrains/kotlin/psi/KtProperty;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitProperty"]},
+        {"name": "visitProperty", "desc": "(Lorg/jetbrains/kotlin/psi/KtProperty;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitProperty"]},
+        {"name": "visitPropertyAccessor", "desc": "(Lorg/jetbrains/kotlin/psi/KtPropertyAccessor;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitPropertyAccessor"]},
+        {"name": "visitPropertyAccessor", "desc": "(Lorg/jetbrains/kotlin/psi/KtPropertyAccessor;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitPropertyAccessor"]},
+        {"name": "visitPropertyDelegate", "desc": "(Lorg/jetbrains/kotlin/psi/KtPropertyDelegate;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitPropertyDelegate"]},
+        {"name": "visitPropertyDelegate", "desc": "(Lorg/jetbrains/kotlin/psi/KtPropertyDelegate;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitPropertyDelegate"]},
+        {"name": "visitQualifiedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtQualifiedExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitQualifiedExpression"]},
+        {"name": "visitQualifiedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtQualifiedExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitQualifiedExpression"]},
+        {"name": "visitReferenceExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtReferenceExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitReferenceExpression"]},
+        {"name": "visitReferenceExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtReferenceExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitReferenceExpression"]},
+        {"name": "visitReturnExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtReturnExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitReturnExpression"]},
+        {"name": "visitReturnExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtReturnExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitReturnExpression"]},
+        {"name": "visitSafeQualifiedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtSafeQualifiedExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSafeQualifiedExpression"]},
+        {"name": "visitSafeQualifiedExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtSafeQualifiedExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSafeQualifiedExpression"]},
+        {"name": "visitScript", "desc": "(Lorg/jetbrains/kotlin/psi/KtScript;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitScript"]},
+        {"name": "visitScript", "desc": "(Lorg/jetbrains/kotlin/psi/KtScript;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitScript"]},
+        {"name": "visitScriptInitializer", "desc": "(Lorg/jetbrains/kotlin/psi/KtScriptInitializer;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitScriptInitializer"]},
+        {"name": "visitScriptInitializer", "desc": "(Lorg/jetbrains/kotlin/psi/KtScriptInitializer;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitScriptInitializer"]},
+        {"name": "visitSecondaryConstructor", "desc": "(Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSecondaryConstructor"]},
+        {"name": "visitSecondaryConstructor", "desc": "(Lorg/jetbrains/kotlin/psi/KtSecondaryConstructor;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSecondaryConstructor"]},
+        {"name": "visitSelfType", "desc": "(Lorg/jetbrains/kotlin/psi/KtSelfType;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSelfType"]},
+        {"name": "visitSelfType", "desc": "(Lorg/jetbrains/kotlin/psi/KtSelfType;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSelfType"]},
+        {"name": "visitSimpleNameExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtSimpleNameExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSimpleNameExpression"]},
+        {"name": "visitSimpleNameExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtSimpleNameExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSimpleNameExpression"]},
+        {"name": "visitSimpleNameStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSimpleNameStringTemplateEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSimpleNameStringTemplateEntry"]},
+        {"name": "visitSimpleNameStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSimpleNameStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSimpleNameStringTemplateEntry"]},
+        {"name": "visitStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitStringTemplateEntry"]},
+        {"name": "visitStringTemplateEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitStringTemplateEntry"]},
+        {"name": "visitStringTemplateEntryWithExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntryWithExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitStringTemplateEntryWithExpression"]},
+        {"name": "visitStringTemplateEntryWithExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtStringTemplateEntryWithExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitStringTemplateEntryWithExpression"]},
+        {"name": "visitStringTemplateExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtStringTemplateExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitStringTemplateExpression"]},
+        {"name": "visitStringTemplateExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtStringTemplateExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitStringTemplateExpression"]},
+        {"name": "visitSuperExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSuperExpression"]},
+        {"name": "visitSuperExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSuperExpression"]},
+        {"name": "visitSuperTypeCallEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeCallEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSuperTypeCallEntry"]},
+        {"name": "visitSuperTypeCallEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeCallEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSuperTypeCallEntry"]},
+        {"name": "visitSuperTypeEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSuperTypeEntry"]},
+        {"name": "visitSuperTypeEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSuperTypeEntry"]},
+        {"name": "visitSuperTypeList", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSuperTypeList"]},
+        {"name": "visitSuperTypeList", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSuperTypeList"]},
+        {"name": "visitSuperTypeListEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeListEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitSuperTypeListEntry"]},
+        {"name": "visitSuperTypeListEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtSuperTypeListEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitSuperTypeListEntry"]},
+        {"name": "visitThisExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtThisExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitThisExpression"]},
+        {"name": "visitThisExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtThisExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitThisExpression"]},
+        {"name": "visitThrowExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtThrowExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitThrowExpression"]},
+        {"name": "visitThrowExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtThrowExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitThrowExpression"]},
+        {"name": "visitTryExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtTryExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTryExpression"]},
+        {"name": "visitTryExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtTryExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTryExpression"]},
+        {"name": "visitTypeAlias", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeAlias;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeAlias"]},
+        {"name": "visitTypeAlias", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeAlias;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeAlias"]},
+        {"name": "visitTypeArgumentList", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeArgumentList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeArgumentList"]},
+        {"name": "visitTypeArgumentList", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeArgumentList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeArgumentList"]},
+        {"name": "visitTypeConstraint", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeConstraint;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeConstraint"]},
+        {"name": "visitTypeConstraint", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeConstraint;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeConstraint"]},
+        {"name": "visitTypeConstraintList", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeConstraintList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeConstraintList"]},
+        {"name": "visitTypeConstraintList", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeConstraintList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeConstraintList"]},
+        {"name": "visitTypeParameter", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeParameter;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeParameter"]},
+        {"name": "visitTypeParameter", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeParameter;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeParameter"]},
+        {"name": "visitTypeParameterList", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeParameterList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeParameterList"]},
+        {"name": "visitTypeParameterList", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeParameterList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeParameterList"]},
+        {"name": "visitTypeProjection", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeProjection;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeProjection"]},
+        {"name": "visitTypeProjection", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeProjection;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeProjection"]},
+        {"name": "visitTypeReference", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeReference;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitTypeReference"]},
+        {"name": "visitTypeReference", "desc": "(Lorg/jetbrains/kotlin/psi/KtTypeReference;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitTypeReference"]},
+        {"name": "visitUnaryExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtUnaryExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitUnaryExpression"]},
+        {"name": "visitUnaryExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtUnaryExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitUnaryExpression"]},
+        {"name": "visitUserType", "desc": "(Lorg/jetbrains/kotlin/psi/KtUserType;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitUserType"]},
+        {"name": "visitUserType", "desc": "(Lorg/jetbrains/kotlin/psi/KtUserType;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitUserType"]},
+        {"name": "visitValueArgumentList", "desc": "(Lorg/jetbrains/kotlin/psi/KtValueArgumentList;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitValueArgumentList"]},
+        {"name": "visitValueArgumentList", "desc": "(Lorg/jetbrains/kotlin/psi/KtValueArgumentList;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitValueArgumentList"]},
+        {"name": "visitWhenConditionInRange", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenConditionInRange;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitWhenConditionInRange"]},
+        {"name": "visitWhenConditionInRange", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenConditionInRange;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitWhenConditionInRange"]},
+        {"name": "visitWhenConditionIsPattern", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenConditionIsPattern;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitWhenConditionIsPattern"]},
+        {"name": "visitWhenConditionIsPattern", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenConditionIsPattern;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitWhenConditionIsPattern"]},
+        {"name": "visitWhenConditionWithExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenConditionWithExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitWhenConditionWithExpression"]},
+        {"name": "visitWhenConditionWithExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenConditionWithExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitWhenConditionWithExpression"]},
+        {"name": "visitWhenEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenEntry;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitWhenEntry"]},
+        {"name": "visitWhenEntry", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenEntry;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitWhenEntry"]},
+        {"name": "visitWhenExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitWhenExpression"]},
+        {"name": "visitWhenExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhenExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitWhenExpression"]},
+        {"name": "visitWhileExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhileExpression;)V", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitor.visitWhileExpression"]},
+        {"name": "visitWhileExpression", "desc": "(Lorg/jetbrains/kotlin/psi/KtWhileExpression;Ljava/lang/Void;)Ljava/lang/Void;", "calls": ["KtVisitorVoid.$$$reportNull$$$0", "KtVisitorVoid.visitWhileExpression"]}
+      ]
+    },
+    "org.jetbrains.kotlin.psi.KtTreeVisitor": {
+      "superclass": "org.jetbrains.kotlin.psi.KtVisitor",
+      "methods": [
+        {"name": "visitKtElement", "desc": "(Lorg/jetbrains/kotlin/psi/KtElement;Ljava/lang/Object;)Ljava/lang/Void;", "calls": ["KtTreeVisitor.$$$reportNull$$$0", "KtElement.acceptChildren"]},
+        {"name": "visitKtFile", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;Ljava/lang/Object;)Ljava/lang/Void;", "calls": ["KtTreeVisitor.$$$reportNull$$$0", "KtVisitor.visitKtFile", "KtFile.acceptChildren"]}
+      ]
+    },
+    "org.jetbrains.kotlin.psi.KtTreeVisitorVoid": {
+      "superclass": "org.jetbrains.kotlin.psi.KtVisitorVoid",
+      "methods": [
+        {"name": "visitElement", "desc": "(Lcom/intellij/psi/PsiElement;)V", "calls": ["KtTreeVisitorVoid.$$$reportNull$$$0", "PsiElement.acceptChildren"]}
+      ]
+    },
+    "dev.detekt.api.DetektVisitor": {
+      "superclass": "org.jetbrains.kotlin.psi.KtTreeVisitorVoid",
+      "methods": [
+      ]
+    },
+    "dev.detekt.api.Rule": {
+      "superclass": "dev.detekt.api.DetektVisitor",
+      "methods": [
+        {"name": "postVisit", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;)V", "calls": ["Intrinsics.checkNotNullParameter"]},
+        {"name": "preVisit", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;)V", "calls": ["Intrinsics.checkNotNullParameter"]},
+        {"name": "visit", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;)V", "calls": ["Intrinsics.checkNotNullParameter", "KtFile.accept"]},
+        {"name": "visitFile", "desc": "(Lorg/jetbrains/kotlin/psi/KtFile;Lorg/jetbrains/kotlin/config/LanguageVersionSettings;)Ljava/util/List;", "calls": ["Intrinsics.checkNotNullParameter", "List.clear", "Rule.setLanguageVersionSettings", "Rule.preVisit", "Rule.visit", "Rule.postVisit"]}
+      ]
+    }
+  }
+}

@@ -32,6 +32,9 @@ macro_rules! run_options {
                          dependencies (`*` = all app modules; greenlight.toml: [lint] app-modules)
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
+  --rule-sources DIR     A detekt rule module read from its Kotlin source ([detekt] rule-sources;
+                         may repeat). Its active rules are listed in warnings: no source rule runs
+                         in this release (`greenlight rules --sources`)
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
                          (default: from the model `greenlight model` wrote)
@@ -281,9 +284,15 @@ Options:
         ),
         "rules" => "\
 Usage: greenlight rules [--unported] [--json] [--rules PACK] [--plugin LIB]
+       greenlight rules --sources [--not-running] [--json | --format detekt-yml] [--rule-sources DIR]
 
 List every rule greenlight knows of: its origin (detekt, lint, ktlint, custom), rule set, whether
 it is implemented and whether it is on by default.
+
+With --sources, list the project's own detekt rules read from source ([detekt] rule-sources): rule
+set, id, detekt API generation (1.x / 2.x), status under the project's detekt configuration, and
+the first construct known to keep the rule from running. No source rule runs in this release:
+every active one is \"not run: source execution arrives in v0.3.0\".
 
 Options:
   --unported             Only the rules that are not run natively, with the reason
@@ -292,6 +301,11 @@ Options:
                          aliases, default_excludes (with --unported: id, origin, set, reason)
   --rules PACK           Include the rules of a custom rule pack (may repeat)
   --plugin LIB           Include the rules of a rule plugin (may repeat)
+  --sources              The rules of [detekt] rule-sources (and --rule-sources DIR), with their status
+  --not-running          With --sources: only the rules the detekt run is still needed for
+  --format detekt-yml    With --sources --not-running: the detekt configuration that runs exactly
+                         those rules, and the [import] lines that bring its report back
+  --source-subset        The allow-list source rules are admitted against (empty in this release)
 ",
         "explain" => "\
 Usage: greenlight explain RULE [--json] [--rules PACK] [--plugin LIB]
@@ -433,6 +447,18 @@ struct Args {
     sources: crate::targets::Sources,
     /// `--app-modules`: scope lint findings to these app modules and their transitive dependencies.
     app_modules: Vec<String>,
+    /// `--rule-sources DIR`: detekt rule modules to read from source, as `[detekt] rule-sources`.
+    rule_sources: Vec<String>,
+    /// `rules --sources`: the inventory of the rule sources.
+    sources_inventory: bool,
+    /// `rules --sources --not-running`: only the rules the detekt run is still needed for.
+    not_running: bool,
+    /// `rules --sources --format detekt-yml`: the hand-off configuration.
+    detekt_yml: bool,
+    /// `rules --source-subset`: the allow-list source rules are admitted against.
+    source_subset: bool,
+    /// `dump --psi-members`: reserved for the PSI view's member dump (v0.3.0).
+    psi_members: bool,
     rest: Vec<String>,
 }
 
@@ -489,6 +515,12 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         explicit_root: None,
         sources: Default::default(),
         app_modules: Vec::new(),
+        rule_sources: Vec::new(),
+        sources_inventory: false,
+        not_running: false,
+        detekt_yml: false,
+        source_subset: false,
+        psi_members: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -523,9 +555,19 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--import-ktlint" => a.import_ktlint.push(PathBuf::from(value()?)),
             "--format" => {
                 let v = value()?;
-                a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
-                a.format_given = true;
+                if v == "detekt-yml" {
+                    // `rules --sources --not-running --format detekt-yml`: not a report format.
+                    a.detekt_yml = true;
+                } else {
+                    a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
+                    a.format_given = true;
+                }
             }
+            "--rule-sources" => a.rule_sources.extend(split_globs(&value()?)),
+            "--sources" => a.sources_inventory = true,
+            "--not-running" => a.not_running = true,
+            "--source-subset" => a.source_subset = true,
+            "--psi-members" => a.psi_members = true,
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
             "--classpath" => a.classpath.push(PathBuf::from(value()?)),
@@ -565,6 +607,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             }
         }
         i += 1;
+    }
+    if (a.detekt_yml || a.not_running) && !a.sources_inventory {
+        return Err("--not-running and --format detekt-yml go with `greenlight rules --sources`".into());
     }
     Ok(a)
 }
@@ -661,6 +706,7 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     if cfg.require_model && !cfg.types_enabled {
         return Err("require-model with types turned off ([types] enabled = false): without types the model is not read".into());
     }
+    cfg.rule_sources.extend(a.rule_sources.iter().cloned());
     cfg.rule_packs.extend(a.rule_packs.iter().cloned());
     cfg.plugins.extend(a.plugins.iter().cloned());
     for p in &cfg.plugins {
@@ -857,6 +903,10 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         } else {
             crate::model::apply(&mut engine.cfg);
         }
+    }
+    // `require-rule-sources = true`: an active source rule that does not run fails the run.
+    if let Some(e) = engine.rule_sources.as_ref().and_then(|s| s.strict_failure(&engine.cfg)) {
+        return Err(e);
     }
     if engine.cfg.require_model && engine.cfg.model.is_none() {
         // A model that is absent, unreadable or older than the build files is never attached.
@@ -1212,7 +1262,50 @@ fn unported_json(o: Origin, set: &str, id: &str, reason: &str, out: &mut String)
     out.push('}');
 }
 
+/// `rules --sources`: the project's detekt rules read from source, each with its status under
+/// the project's configuration; `--not-running --format detekt-yml`: the hand-off for the rules
+/// the detekt run is still needed for.
+fn cmd_rule_sources(a: &Args) -> Result<i32, String> {
+    if a.rest.len() > 1 {
+        return Err("rules --sources takes one ROOT directory at most".into());
+    }
+    let cfg = build_config(a, &a.root)?;
+    if cfg.rule_sources.is_empty() {
+        return Err("rules --sources: no rule sources: set `[detekt] rule-sources = [\"path/to/detekt-rules\"]` in greenlight.toml or pass --rule-sources DIR (`greenlight init` finds `detektPlugins(project(...))`)".into());
+    }
+    // A pack's or plugin's rule of the same set and id runs in a source rule's place.
+    let mut registry = crate::rules::Registry::all();
+    for p in &cfg.plugins {
+        registry.checks.push(Box::new(crate::plugin::load(p)?));
+    }
+    for p in &cfg.rule_packs {
+        let pack = crate::custom::load(p)?;
+        registry.kt.extend(pack.kt);
+        registry.checks.extend(pack.checks);
+    }
+    let sources = crate::rulesrc::RuleSources::load(&cfg, &registry.metas());
+    let out = if a.detekt_yml {
+        if !a.not_running {
+            return Err("--format detekt-yml writes the configuration for the rules that do not run: pass --not-running with it".into());
+        }
+        crate::rulesrc::handoff::detekt_yml(&sources, &cfg)
+    } else if a.json {
+        crate::rulesrc::render_json(&sources, a.not_running)
+    } else {
+        crate::rulesrc::render_text(&sources, a.not_running)
+    };
+    emit(a, &out)?;
+    Ok(0)
+}
+
 fn cmd_rules(a: &Args) -> Result<i32, String> {
+    if a.source_subset {
+        print_out(&crate::rulesrc::render_subset());
+        return Ok(0);
+    }
+    if a.sources_inventory {
+        return cmd_rule_sources(a);
+    }
     let infos = rule_infos(a)?;
     let known: Vec<(&'static crate::rules::RuleMeta, bool)> = infos.iter().map(|r| (r.meta, r.implemented)).collect();
     let origin = origin_name;
@@ -1669,6 +1762,10 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     let mut f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
     f.script = ws.script;
     let mut out = String::new();
+    if a.psi_members {
+        // The hook for the PSI view's member dump (`tests/rulesrc/members/*.members`).
+        return Err(format!("dump --psi-members: the PSI view is not in this release ({})", crate::rulesrc::NOT_IN_THIS_RELEASE));
+    }
     if a.psi {
         out = crate::rules::ktlint::psi_ast::dump(&f);
     } else if a.leaves {
