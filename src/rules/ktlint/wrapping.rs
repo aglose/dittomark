@@ -145,7 +145,10 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let max_line = super::spacing2_util::max_line_length(out);
+        let before = out.raw.len();
         let mut cx = WrapCtx { max_line, target: Target::Sink(out) };
+        // The leaf ktlint visits for an arrow or a closing quote.
+        let mut visited = None;
         match f.tree.k(n) {
             K::Block => block(f, n, &mut cx),
             K::SuperTypeList => super_type_list(f, n, &mut cx),
@@ -154,10 +157,20 @@ impl KtRule for Rule {
             K::FunctionLiteral | K::WhenEntry => {
                 if let Some(a) = super::tree_util::first_own(f, n, T::Arrow) {
                     arrow(f, n, a, &mut cx);
+                    visited = Some(a);
                 }
             }
-            K::StringTemplate => closing_quote(f, n, &mut cx),
+            K::StringTemplate => {
+                closing_quote(f, n, &mut cx);
+                visited = last_tok(f, n);
+            }
             _ => {}
+        }
+        if let Some(t) = visited {
+            let tok = f.tok(t);
+            for r in &mut out.raw[before..] {
+                r.alt = (tok.start, tok.end);
+            }
         }
     }
 
