@@ -138,6 +138,9 @@ fun main() {
     t("listOfNotNull.1") { listOfNotNull(1, null, 2) }
     t("listOfNotNull.single") { listOfNotNull(null as Int?) }
     t("listOfNotNull.single.value") { listOfNotNull(5 as Int?) }
+    t("setOfNotNull.1") { setOfNotNull(3, null, 1, 3) }
+    t("setOfNotNull.single") { setOfNotNull(null as Int?) }
+    t("setOfNotNull.single.value") { setOfNotNull(5 as Int?) }
     t("mutableListOf.1") { mutableListOf(1, 2) }
     t("mutableListOf.empty") { mutableListOf<Int>() }
     t("mutableListOf.independent") { run { val a = mutableListOf(1); val b = mutableListOf(1); a.add(2); b } }

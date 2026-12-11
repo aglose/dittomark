@@ -200,6 +200,10 @@ fun main() {
     t("minByOrNull.1") { sequenceOf("aa", "c", "bb").minByOrNull { it.length } }
     t("maxBy.1") { sequenceOf("a", "ccc", "bb").maxBy { it.length } }
     t("minBy.1") { sequenceOf("aa", "c", "bb").minBy { it.length } }
+    t("maxOfOrNull.1") { sequenceOf("a", "ccc", "bb").maxOfOrNull { it.length } }
+    t("maxOfOrNull.empty") { emptySequence<String>().maxOfOrNull { it.length } }
+    t("minOfOrNull.1") { sequenceOf("a", "ccc", "bb").minOfOrNull { it.length } }
+    t("minOfOrNull.empty") { emptySequence<String>().minOfOrNull { it.length } }
     t("maxOf.1") { sequenceOf("a", "ccc", "bb").maxOf { it.length } }
     t("minOf.1") { sequenceOf("aa", "c", "bb").minOf { it.length } }
     t("groupBy.1") { sequenceOf(1, 2, 3, 4, 5).groupBy { it % 2 } }

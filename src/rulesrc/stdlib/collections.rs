@@ -1203,7 +1203,7 @@ fn min_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     extreme_by(h, &a, "minBy", Ordering::Less, false)
 }
 
-fn extreme_of(h: &mut dyn Host, a: &Args<'_>, what: &str, want: Ordering) -> Res<Value> {
+fn extreme_of(h: &mut dyn Host, a: &Args<'_>, what: &str, want: Ordering, or_null: bool) -> Res<Value> {
     let r = recv(h, a, what)?;
     let f = lam(h, a, 0, what)?;
     let mut it = iter(h, &r)?;
@@ -1222,15 +1222,27 @@ fn extreme_of(h: &mut dyn Host, a: &Args<'_>, what: &str, want: Ordering) -> Res
             }
         });
     }
-    best.ok_or_else(|| nsee(h, "List is empty."))
+    match best {
+        Some(b) => Ok(b),
+        None if or_null => Ok(Value::Null),
+        None => Err(nsee(h, "List is empty.")),
+    }
+}
+
+fn max_of_or_null(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    extreme_of(h, &a, "maxOfOrNull", Ordering::Greater, true)
+}
+
+fn min_of_or_null(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    extreme_of(h, &a, "minOfOrNull", Ordering::Less, true)
 }
 
 fn max_of(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
-    extreme_of(h, &a, "maxOf", Ordering::Greater)
+    extreme_of(h, &a, "maxOf", Ordering::Greater, false)
 }
 
 fn min_of(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
-    extreme_of(h, &a, "minOf", Ordering::Less)
+    extreme_of(h, &a, "minOf", Ordering::Less, false)
 }
 
 fn group_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1610,6 +1622,8 @@ pub fn register(t: &mut Table) {
     ext(IS, "minBy", 1, 1, min_by).inl().add(t);
     ext(IS, "maxOf", 1, 1, max_of).inl().add(t);
     ext(IS, "minOf", 1, 1, min_of).inl().add(t);
+    ext(IS, "maxOfOrNull", 1, 1, max_of_or_null).inl().add(t);
+    ext(IS, "minOfOrNull", 1, 1, min_of_or_null).inl().add(t);
     ext(IS, "groupBy", 1, 2, group_by).inl().add(t);
     ext(ISC, "associate", 1, 1, associate).inl().add(t);
     ext(ISC, "associateBy", 1, 2, associate_by).inl().add(t);

@@ -229,6 +229,12 @@ maxBy.1: "ccc"
 maxBy.empty: !NoSuchElementException
 minBy.1: "c"
 minBy.empty: !NoSuchElementException
+maxOfOrNull.1: 3
+maxOfOrNull.empty: null
+maxOfOrNull.ties: "bb"
+minOfOrNull.1: 1
+minOfOrNull.empty: null
+maxOfOrNull.set: 18
 maxOf.1: 3
 maxOf.empty: !NoSuchElementException
 minOf.1: 1

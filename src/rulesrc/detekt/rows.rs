@@ -584,7 +584,7 @@ pub fn register(t: &mut Table) {
     for (i, (name, ..)) in DEBTS.iter().enumerate() {
         r(H::Debt, name, Constant, a(0), debt_const, Verified, "1.x Debt constant (v1-module, probe goldens)").gens(v1).data(i as u32).add(t);
     }
-    r(H::Debt, "Debt", Constructor, Arity::range(0, 3), debt_new, Unverified, "Debt(days, hours, mins)").params(&["days", "hours", "mins"]).gens(v1).add(t);
+    r(H::Debt, "Debt", Constructor, Arity::range(0, 3), debt_new, Verified, "1.x Debt(days, hours, mins), positional and named (v1-module probe: Debt(0, 0, 5), Debt(mins = 5); the real detekt accepts them and reports the same)").params(&["days", "hours", "mins"]).gens(v1).add(t);
 
     // RuleSet, RuleSetId, RuleName.
     r(H::RuleSetId, "RuleSetId", Constructor, a(1), rule_set_id_new, Verified, "2.x RuleSetId(value): every 2.x provider").gens(v2).add(t);

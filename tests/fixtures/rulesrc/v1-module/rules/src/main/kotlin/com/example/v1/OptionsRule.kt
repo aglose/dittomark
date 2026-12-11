@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.psi.KtFile
 
 /** Reports once per file with each option read as a rule of the 1.x API reads it. */
 class OptionsRule(config: Config = Config.empty) : Rule(config) {
-    override val issue = Issue("Options", Severity.CodeSmell, "Options.", Debt.FIVE_MINS)
+    override val issue = Issue("Options", Severity.CodeSmell, "Options.", Debt(mins = 5))
 
     private val label: String by config("from-code")
     private val count: Int by config(3)

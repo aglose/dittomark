@@ -33,22 +33,22 @@ then restore this header. Run on 2026-12-10 (v0.3.0 integration, `run::EXECUTION
 
 ## With the table as it stands on this branch
 
-46 repos, 50 modules, 325 rules: **153 admitted (47.1%)**, 172 refused.
+46 repos, 50 modules, 325 rules: **155 admitted (47.7%)**, 170 refused.
 
 Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
 | typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
-| unknown-member | 35 | AChep__keyguard-app: `calleeExpression` (unknown-member:calleeExpression) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/ComposeFreeSource.kt:101:33 via visitDotQualifiedExpression > referencedName |
+| unknown-member | 32 | AChep__keyguard-app: `calleeExpression` (unknown-member:calleeExpression) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/ComposeFreeSource.kt:101:33 via visitDotQualifiedExpression > referencedName |
 | psi-mutation | 20 | Faire__faire-detekt-rules: `Rule.autoCorrect` (psi-mutation) at src/main/kotlin/com/faire/detekt/rules/UseSetInsteadOfListToSet.kt:40:9 via visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression |
 | unknown-class | 18 | appKODE__detekt-rules-compose: `ModifierHeightWithTextAnalyzer (another module)` (unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer) at detekt1/src/main/kotlin/ru/kode/detekt/rule/compose/ModifierHeightWithText.kt:10:26 |
 | comment-navigation | 8 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
 | io-env | 3 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
 | nested-visitor | 3 | santimattius__structured-coroutines: `object : visitor` (nested-visitor) at detekt-rules/src/main/kotlin/io/github/santimattius/structured/detekt/rules/LoopWithoutYieldRule.kt:167:26 via visitForExpression > checkLoop > checksIsActive |
+| syntax | 3 | ProtonVPN__android-app: `*INJECT_SCOPE_ANNOTATIONS` (syntax:spread argument) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:49:44 |
 | reflection | 2 | airbnb__viaduct: `member::class` (reflection) at build-logic/common/src/main/kotlin/detekt/ApiAnnotationConflictRule.kt:41:67 via visitClassOrObject > reportConflict |
-| syntax | 2 | RBusarow__Dispatch: `inner class Matcher` (syntax:inner class) at dispatch-detekt/src/main/java/dispatch/detekt/rules/HardCodedDispatcher.kt:181:3 via visitImportDirective > matches |
 | try-catch | 2 | Ivy-Apps__detekt-explicit: `try { … }` (try-catch) at src/main/kotlin/com/github/ivy/explicit/util/Message.kt:17:26 via visitNamedFunction > failureMessage > functionSignature |
 | unknown-hook | 2 | DataDog__dd-sdk-android: `override fun visitResolvedFunctionCall` (unknown-hook:visitResolvedFunctionCall) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/UnsafeThirdPartyFunctionCall.kt:86:18 |
 | hash-order | 1 | garfiec__Librechat-Mobile: `HashMap` (hash-order) at detekt-rules/src/main/kotlin/com/garfiec/librechat/detekt/AccountScopedDaoRule.kt:166:33 |
@@ -80,7 +80,6 @@ Top refusal reasons (kind with its detail):
 | `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.TopLevelComposableFunctionsAnalyzer` | 2 |
 | `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.UnnecessaryLayoutWrapperAnalyzer` | 2 |
 | `unknown-hook:visitResolvedFunctionCall` | 2 |
-| `unknown-member:Debt.Debt` | 2 |
 | `unknown-member:calleeExpression` | 2 |
 | `unknown-member:chars` | 2 |
 | `unknown-member:isOverride` | 2 |
@@ -89,7 +88,9 @@ Top refusal reasons (kind with its detail):
 | `hash-order` | 1 |
 | `regex-captures` | 1 |
 | `static-dispatch` | 1 |
+| `syntax:spread argument` | 1 |
 | `unknown-member:Entity.Companion` | 1 |
+| `unknown-member:Name.isSpecial` | 1 |
 | `unknown-member:PsiElement.getChildrenOfType` | 1 |
 | `unknown-member:PsiTreeUtil.findChildOfType` | 1 |
 | `unknown-member:ThresholdedCodeSmell()` | 1 |
@@ -98,7 +99,6 @@ Top refusal reasons (kind with its detail):
 | `unknown-member:arguments` | 1 |
 | `unknown-member:config` | 1 |
 | `unknown-member:containingNonLocalDeclaration` | 1 |
-| `unknown-member:empty` | 1 |
 
 Every refusal:
 
@@ -160,7 +160,7 @@ MartinStyk__apk-analyzer apkanalyzer > AppFunctionKDocRequired: `docComment` (co
 MartinStyk__apk-analyzer apkanalyzer > NoRawTimeQuantity: `nameAsSafeName` (unknown-member:nameAsSafeName) at build-logic/detekt-rules/src/main/kotlin/sk/styk/martin/apkanalyzer/detektrules/RawQuantityRules.kt:109:72 via NoRawTimeQuantity() > RawQuantityRule() > visitParameter > reportRawQuantity
 MartinStyk__apk-analyzer apkanalyzer > NoRawByteSize: `nameAsSafeName` (unknown-member:nameAsSafeName) at build-logic/detekt-rules/src/main/kotlin/sk/styk/martin/apkanalyzer/detektrules/RawQuantityRules.kt:109:72 via NoRawByteSize() > RawQuantityRule() > visitParameter > reportRawQuantity
 MateriiApps__Gloom Gloom > ModifierLastAtCallSite: `argumentIndex` (unknown-member:argumentIndex) at lint/rules/src/main/kotlin/gloom/rules/ModifierLastAtCallSite.kt:60:25
-ProtonVPN__android-app ProtonVPN > MissingInjectScope: `Debt.Debt` (unknown-member:Debt.Debt) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:41:9
+ProtonVPN__android-app ProtonVPN > MissingInjectScope: `*INJECT_SCOPE_ANNOTATIONS` (syntax:spread argument) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:49:44
 RBusarow__Dispatch dispatch > AndroidXLifecycleScope: `inner class Matcher` (syntax:inner class) at dispatch-detekt/src/main/java/dispatch/detekt/rules/HardCodedDispatcher.kt:181:3 via visitImportDirective > matches
 RBusarow__Dispatch dispatch > HardCodedDispatcher: `inner class Matcher` (syntax:inner class) at dispatch-detekt/src/main/java/dispatch/detekt/rules/HardCodedDispatcher.kt:181:3 via HardCodedDispatcher() > Matcher()
 SkyHanniStudios__SkyHanni CompatRules > MinecraftCompat: `path` (unknown-member:path) at detekt/src/main/kotlin/compat/MinecraftCompat.kt:26:59 via visitProperty > shouldIgnore
@@ -177,8 +177,7 @@ SkyHanniStudios__SkyHanni RepoRules > RepoPatternRegexTestFailed: `rule factory 
 SkyHanniStudios__SkyHanni RepoRules > RepoPatternRegexTestMissing: `rule factory captures the provider's state` (provider) at detekt/src/main/kotlin/repo/RepoRuleSetProvider.kt:21:60
 SkyHanniStudios__SkyHanni RepoRules > RepoPatternUnnamedGroup: `rule factory captures the provider's state` (provider) at detekt/src/main/kotlin/repo/RepoRuleSetProvider.kt:22:56
 SkyHanniStudios__SkyHanni RepoRules > RepoPatternPassesShapeRequirement: `rule factory captures the provider's state` (provider) at detekt/src/main/kotlin/repo/RepoRuleSetProvider.kt:23:66
-UnitTestBot__usvm usvm > NestedCallArguments: `maxOfOrNull` (unknown-member:maxOfOrNull) at usvm-detekt-rules/src/main/kotlin/org/usvm/detekt/NestedCallArguments.kt:54:10 via visitCallExpression > argumentCallDepth
-VKCOM__vkid-android-sdk ui-tests > TestClassNamingRule: `Debt.Debt` (unknown-member:Debt.Debt) at sdk/core/detekt-rules/src/main/kotlin/com/vk/id/detekt/uitests/TestClassNamingRule.kt:17:16
+VKCOM__vkid-android-sdk ui-tests > TestClassNamingRule: `Name.isSpecial` (unknown-member:Name.isSpecial) at sdk/core/detekt-rules/src/main/kotlin/com/vk/id/detekt/uitests/TestClassNamingRule.kt:27:36
 VKCOM__vkid-android-sdk ui-tests > TestMethodNamingRule: `ThresholdedCodeSmell(…)` (unknown-member:ThresholdedCodeSmell()) at sdk/core/detekt-rules/src/main/kotlin/com/vk/id/detekt/uitests/TestMethodNamingRule.kt:51:17
 VKCOM__vkompose vkompose > NonSkippableComposable: `@RequiresTypeResolution` (typed) at rules/detekt/src/main/kotlin/com/vk/detekt/compose/NonSkippableComposable.kt:17:1
 VKCOM__vkompose vkompose > ParamsComparedByRef: `@RequiresTypeResolution` (typed) at rules/detekt/src/main/kotlin/com/vk/detekt/compose/ParamsComparedByRef.kt:19:1
@@ -232,7 +231,6 @@ aws__aws-toolkit-jetbrains CustomDetektRules > LazyLog: `RequiresAnalysisApi` (t
 cashapp__misk detektive > AnnotatePublicApisWithJvmOverloads: `RequiresAnalysisApi` (typed) at detektive/src/main/kotlin/cash/detektive/javacompat/AnnotatePublicApisWithJvmOverloads.kt:30:3
 divkit__divkit divkit > deprecated-api: `@RequiresTypeResolution` (typed) at json-builder/kotlin/lint-rules/src/main/kotlin/com/yandex/divkit/detekt/rule/DeprecatedApiRule.kt:34:1
 garfiec__Librechat-Mobile librechat > AccountScopedDao: `HashMap` (hash-order) at detekt-rules/src/main/kotlin/com/garfiec/librechat/detekt/AccountScopedDaoRule.kt:166:33
-getknit__knit knit > BarePeriodicLoop: `setOfNotNull` (unknown-member:setOfNotNull) at detekt-rules/src/main/kotlin/app/getknit/knit/detekt/BarePeriodicLoop.kt:145:16 via visitWhileExpression > leaves > leavesThrough > labelsOf
 greenart7c3__Amber amber > NoComments: `URI` (io-env) at tools/detekt-rules/src/main/kotlin/com/greenart7c3/nostrsigner/tools/detekt/NoComments.kt:19:9
 hbmartin__hbmartin-detekt-rules HbmartinRuleSet > AvoidFirstOrLastOnList: `@RequiresTypeResolution` (typed) at src/main/kotlin/me/haroldmartin/detektrules/AvoidFirstOrLastOnList.kt:43:1
 hbmartin__hbmartin-detekt-rules HbmartinRuleSet > AvoidMutableCollections: `@RequiresTypeResolution` (typed) at src/main/kotlin/me/haroldmartin/detektrules/AvoidMutableCollections.kt:67:1
@@ -295,7 +293,7 @@ By repo:
 | RBusarow__Dispatch | 1 | 2 | 0 |
 | RevenueCat__purchases-android | 1 | 3 | 3 |
 | SkyHanniStudios__SkyHanni | 1 | 19 | 5 |
-| UnitTestBot__usvm | 1 | 2 | 1 |
+| UnitTestBot__usvm | 1 | 2 | 2 |
 | VKCOM__vkid-android-sdk | 1 | 3 | 1 |
 | VKCOM__vkompose | 1 | 2 | 0 |
 | airbnb__viaduct | 1 | 4 | 1 |
@@ -310,7 +308,7 @@ By repo:
 | divkit__divkit | 2 | 2 | 1 |
 | element-hq__element-x-android | 1 | 2 | 2 |
 | garfiec__Librechat-Mobile | 1 | 4 | 3 |
-| getknit__knit | 1 | 2 | 1 |
+| getknit__knit | 1 | 2 | 2 |
 | greenart7c3__Amber | 1 | 1 | 0 |
 | hbmartin__hbmartin-detekt-rules | 1 | 15 | 5 |
 | inovait__kotlinova | 1 | 1 | 0 |

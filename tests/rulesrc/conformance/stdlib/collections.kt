@@ -290,6 +290,12 @@ fun main() {
     t("maxBy.empty") { emptyList<String>().maxBy { it.length } }
     t("minBy.1") { listOf("aa", "c", "bb").minBy { it.length } }
     t("minBy.empty") { emptyList<String>().minBy { it.length } }
+    t("maxOfOrNull.1") { listOf("a", "ccc", "bb").maxOfOrNull { it.length } }
+    t("maxOfOrNull.empty") { emptyList<String>().maxOfOrNull { it.length } }
+    t("maxOfOrNull.ties") { listOf("aa", "bb").maxOfOrNull { it } }
+    t("minOfOrNull.1") { listOf("a", "ccc", "bb").minOfOrNull { it.length } }
+    t("minOfOrNull.empty") { emptyList<String>().minOfOrNull { it.length } }
+    t("maxOfOrNull.set") { setOf(2, 9, 4).maxOfOrNull { it * 2 } }
     t("maxOf.1") { listOf("a", "ccc", "bb").maxOf { it.length } }
     t("maxOf.empty") { emptyList<String>().maxOf { it.length } }
     t("minOf.1") { listOf("aa", "c", "bb").minOf { it.length } }

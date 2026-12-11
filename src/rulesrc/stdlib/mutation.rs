@@ -499,6 +499,11 @@ fn list_of_not_null(_h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     Ok(Value::list(args_vec(&a).into_iter().filter(|v| !v.is_null()).collect()))
 }
 
+fn set_of_not_null(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    let kept: Vec<Value> = args_vec(&a).into_iter().filter(|v| !v.is_null()).collect();
+    new_set(h, kept, true)
+}
+
 fn set_of(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     new_set(h, args_vec(&a), true)
 }
@@ -608,6 +613,7 @@ pub fn register(t: &mut Table) {
     top(COLLECTIONS, "listOf", 0, u8::MAX, list_of).d("a read-only list").add(t);
     top(COLLECTIONS, "emptyList", 0, 0, list_of).add(t);
     top(COLLECTIONS, "listOfNotNull", 1, u8::MAX, list_of_not_null).add(t);
+    top(COLLECTIONS, "setOfNotNull", 1, u8::MAX, set_of_not_null).d("insertion ordered (LinkedHashSet)").add(t);
     top(COLLECTIONS, "mutableListOf", 0, u8::MAX, mutable_list_of).add(t);
     top(COLLECTIONS, "arrayListOf", 0, u8::MAX, mutable_list_of).add(t);
     top(COLLECTIONS, "setOf", 0, u8::MAX, set_of).d("insertion ordered (LinkedHashSet)").add(t);

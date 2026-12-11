@@ -139,6 +139,10 @@ maxByOrNull.1: "ccc"
 minByOrNull.1: "c"
 maxBy.1: "ccc"
 minBy.1: "c"
+maxOfOrNull.1: 3
+maxOfOrNull.empty: null
+minOfOrNull.1: 1
+minOfOrNull.empty: null
 maxOf.1: 3
 minOf.1: 1
 groupBy.1: map{1=[1, 3, 5], 0=[2, 4]}

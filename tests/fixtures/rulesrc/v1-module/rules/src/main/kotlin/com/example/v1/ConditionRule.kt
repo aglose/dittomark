@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 
 /** Only files in the `app` package are visited: `visitCondition` is `super && ...`. */
 class ConditionRule(config: Config = Config.empty) : Rule(config) {
-    override val issue = Issue("Condition", Severity.Style, "Functions in app files.", Debt.FIVE_MINS)
+    override val issue = Issue("Condition", Severity.Style, "Functions in app files.", Debt(0, 0, 5))
 
     override fun visitCondition(root: KtFile): Boolean =
         super.visitCondition(root) && root.packageFqName.asString() == "app"
