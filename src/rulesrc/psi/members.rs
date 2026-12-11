@@ -167,13 +167,16 @@ fn g_virtual_file_path(cx: &FileCx<'_>, _n: PsiId) -> V {
 
 /// The file's absolute path: the project root greenlight was given joined with the file's path.
 /// detekt's is the input path made absolute without resolving symbolic links, so the two differ
-/// when the root was reached through a link (`docs/KNOWN-GAPS.md`).
+/// when the root was reached through a link (`docs/KNOWN-GAPS.md`). A virtual file's path
+/// always separates with `/`, on Windows too (`C:/work/A.kt`).
 fn absolute(cx: &FileCx<'_>) -> String {
-    let root = cx.f.root.trim_end_matches('/');
-    if root.is_empty() {
-        return cx.f.path.to_string();
+    let root = cx.f.root.trim_end_matches(['/', '\\']);
+    let path = if root.is_empty() { cx.f.path.to_string() } else { format!("{root}/{}", cx.f.path) };
+    if cfg!(windows) {
+        path.replace('\\', "/")
+    } else {
+        path
     }
-    format!("{root}/{}", cx.f.path)
 }
 fn g_package_fq_name(cx: &FileCx<'_>, _n: PsiId) -> V {
     let q = q(cx);

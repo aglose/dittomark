@@ -483,7 +483,18 @@ fn check_probe(version: &str) -> Vec<String> {
     for (label, rules, src, config, upon, all, expected_xml, baseline) in runs {
         let name = format!("_probe {label} ({version})");
         let root = probe_project(version, label, rules, src, config, upon, all);
-        let expected = oracle::read_detekt(&expected_xml, &root).unwrap();
+        let mut expected = oracle::read_detekt(&expected_xml, &root).unwrap();
+        // `ProbeStateful` prints the shape of `virtualFilePath` (`abs:` when it starts with `/`),
+        // recorded on a Unix host; on Windows the path starts with a drive letter, so only the
+        // rest of the message is compared there.
+        let host_neutral = |m: &mut String| {
+            if cfg!(windows) {
+                if let Some(i) = m.find(" vfPath=") {
+                    m.truncate(i);
+                }
+            }
+        };
+        expected.iter_mut().for_each(|e| host_neutral(&mut e.msg));
         // The probe ran with `--disable-default-rulesets`: only the module's rules.
         let mut engine = engine(&root);
         for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
@@ -491,7 +502,8 @@ fn check_probe(version: &str) -> Vec<String> {
                 st.active = false;
             }
         }
-        let run = engine.run();
+        let mut run = engine.run();
+        run.findings.iter_mut().for_each(|f| host_neutral(&mut f.msg));
         failures.extend(differences(&run, &expected, &name));
         let warnings = engine.cfg.rulesrc_session.warnings();
         if !warnings.is_empty() {
