@@ -795,6 +795,8 @@ pub fn scan(cfg: &mut Config) {
     };
     let mut groovy_dirs: Vec<String> = Vec::new();
     let mut parsed: HashSet<String> = HashSet::new();
+    // The dependencies of a parsed script that sets nothing of lint's.
+    let mut parsed_deps: HashMap<String, Vec<String>> = HashMap::new();
     // Each module's script read and, where it may set lint's options, parsed: on several threads,
     // since a large build has hundreds. The results are taken in module order below.
     for (dir, read) in walked {
@@ -835,10 +837,13 @@ pub fn scan(cfg: &mut Config) {
             }
             up = parent_dir(d);
         }
-        let deps = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
+        let deps: Vec<String> = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
         let scope = LintScope { dir: dir.clone(), opts: script.opts, xml, deps };
         if !scope.opts.is_empty() || !scope.xml.is_empty() || !scope.deps.is_empty() && scope.opts.check_dependencies == Some(true) {
             found.scopes.push(scope);
+        } else if !scope.deps.is_empty() {
+            // Its dependencies still count, for a module that checks its own (below).
+            parsed_deps.insert(dir.clone(), scope.deps);
         }
     }
     // Layer resolved `android.lint {}` options and `project_deps` from `.greenlight/model`, covering
@@ -907,13 +912,17 @@ pub fn scan(cfg: &mut Config) {
     // dependencies (no `lint` in them): read those too, for the project(...) lines.
     if !cfg.lint_app_modules.is_empty() || found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
         for dir in &modules {
-            if parsed.contains(dir) {
-                continue;
-            }
-            let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else { continue };
-            let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
-            let script = read_script(&src, dir, &file);
-            let deps: Vec<String> = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
+            let deps: Vec<String> = if parsed.contains(dir) {
+                match parsed_deps.remove(dir) {
+                    Some(d) => d,
+                    None => continue,
+                }
+            } else {
+                let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else { continue };
+                let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+                let script = read_script(&src, dir, &file);
+                script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect()
+            };
             if deps.is_empty() {
                 continue;
             }
@@ -1016,6 +1025,9 @@ pub struct Effective {
     xml: Vec<XmlConfig>,
     /// Baseline files, root-relative, the covering module's first.
     baselines: Vec<String>,
+    /// The module that checks this one as a dependency (`checkDependencies = true`) and its
+    /// baseline, if it has one: that baseline names this module's files relative to this module.
+    cover: Option<(String, String)>,
     dir: String,
 }
 
@@ -1241,7 +1253,8 @@ impl<'a> Resolver<'a> {
         if !self.cfg.lint_issues.is_empty() {
             xml.push(XmlConfig { dir: String::new(), issues: Arc::new(self.cfg.lint_issues.clone()), global: true });
         }
-        self.effs.push(Effective { opts, xml, baselines, dir: dir.clone() });
+        let cover = cover.and_then(|a| a.opts.baseline.clone().map(|b| (a.dir.clone(), b)));
+        self.effs.push(Effective { opts, xml, baselines, cover, dir: dir.clone() });
         self.by_dir.insert(dir, self.effs.len() - 1);
         self.effs.len() - 1
     }
@@ -1320,13 +1333,9 @@ fn norm_mod_dir(dir: &str) -> String {
     if dir == "." { String::new() } else { dir.trim_matches('/').to_string() }
 }
 
-/// The set of module directories reachable from `[lint] app-modules` / `--app-modules` (each
-/// selected app module plus its transitive project dependencies). `None` when no app-module
-/// scoping is configured, or when `"*"` is requested and no app module is known yet.
-pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
-    if !cfg.lint_enabled || cfg.lint_app_modules.is_empty() {
-        return None;
-    }
+/// Which module directories each module directory depends on directly: `project(":x")` /
+/// `projects.x` in the build scripts that were read (`scan`) and the model's `project-deps`.
+fn dependency_edges(cfg: &Config) -> HashMap<String, Vec<String>> {
     let mut deps: HashMap<String, Vec<String>> = HashMap::new();
     for s in &cfg.lint_found.scopes {
         if !s.deps.is_empty() {
@@ -1355,6 +1364,108 @@ pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
             }
         }
     }
+    deps
+}
+
+/// The build's modules and which depends on which.
+#[derive(Default)]
+pub struct ModuleGraph {
+    /// The module directories, relative to the root (`""` for the root project), sorted.
+    modules: Vec<String>,
+    deps: HashMap<String, Vec<String>>,
+}
+
+impl ModuleGraph {
+    /// Of a configuration whose build scripts were read (`scan`).
+    pub fn of(cfg: &Config) -> ModuleGraph {
+        let mut modules = cfg.lint_found.modules.clone();
+        modules.sort();
+        ModuleGraph { modules, deps: dependency_edges(cfg) }
+    }
+
+    /// Of the build at `root`, read here: every module's `project(…)` lines and, if the project
+    /// has a current one, the model's `project-deps`. For a caller that has only the root (a
+    /// baseline's entries are matched without the run's configuration).
+    pub fn scan(root: &Path) -> ModuleGraph {
+        let mut cfg = Config::new(root.to_path_buf());
+        crate::model::apply_model_only(&mut cfg, None);
+        // Every module's dependencies, not only those of the modules that set lint's options.
+        cfg.lint_app_modules = vec!["*".into()];
+        scan(&mut cfg);
+        ModuleGraph::of(&cfg)
+    }
+
+    /// The module directories, relative to the root, sorted.
+    pub fn modules(&self) -> &[String] {
+        &self.modules
+    }
+
+    /// The module directory a file (a path relative to the root) is in: the nearest one above it.
+    pub fn owner(&self, rel: &str) -> &str {
+        let mut d = rel.rsplit_once('/').map_or("", |(d, _)| d);
+        loop {
+            if let Ok(i) = self.modules.binary_search_by(|m| m.as_str().cmp(d)) {
+                return &self.modules[i];
+            }
+            match parent_dir(d) {
+                Some(p) => d = p,
+                None => return "",
+            }
+        }
+    }
+
+    /// Whether the module at `from` depends on the one at `to`, directly or through others.
+    pub fn depends_on(&self, from: &str, to: &str) -> bool {
+        let mut seen: HashSet<&str> = HashSet::new();
+        let mut stack = vec![from];
+        while let Some(d) = stack.pop() {
+            if !seen.insert(d) {
+                continue;
+            }
+            for dep in self.deps.get(d).into_iter().flatten() {
+                if dep == to {
+                    return true;
+                }
+                stack.push(dep);
+            }
+        }
+        false
+    }
+}
+
+/// The modules that check their dependencies (`checkDependencies = true`), each with the modules
+/// it depends on, directly or through others: lint analyses those in the checking module's own
+/// run, as part of that module (its minSdkVersion, its desugaring, its resources).
+pub fn covers(cfg: &Config) -> Vec<(String, Vec<String>)> {
+    if !cfg.lint_enabled {
+        return Vec::new();
+    }
+    let graph = ModuleGraph::of(cfg);
+    let mut out = Vec::new();
+    for s in cfg.lint_found.scopes.iter().filter(|s| s.opts.check_dependencies == Some(true)) {
+        let mut reached: Vec<String> = Vec::new();
+        let mut stack: Vec<&str> = vec![s.dir.as_str()];
+        while let Some(d) = stack.pop() {
+            for dep in graph.deps.get(d).into_iter().flatten() {
+                if *dep != s.dir && !reached.contains(dep) {
+                    reached.push(dep.clone());
+                    stack.push(dep);
+                }
+            }
+        }
+        out.push((s.dir.clone(), reached));
+    }
+    out
+}
+
+/// The set of module directories reachable from `[lint] app-modules` / `--app-modules` (each
+/// selected app module plus its transitive project dependencies). `None` when no app-module
+/// scoping is configured, or when `"*"` is requested and no app module is known yet.
+pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
+    if !cfg.lint_enabled || cfg.lint_app_modules.is_empty() {
+        return None;
+    }
+    let deps = dependency_edges(cfg);
     let mut seeds: Vec<String> = Vec::new();
     let wildcard_only = cfg.lint_app_modules.iter().all(|s| matches!(s.trim(), "*" | "all"));
     for raw in &cfg.lint_app_modules {
@@ -1428,20 +1539,38 @@ pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
     Some(reached)
 }
 
+/// A lint baseline entry that held a finding of the run (`apply`): the baseline file
+/// (root-relative), the issue, the file the entry names (root-relative, as `oracle::read_lint`
+/// reads it) and the entry's message. `baseline --import` reports these entries as held by the
+/// module's own baseline, which every run reads.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Held {
+    pub baseline: String,
+    pub id: String,
+    pub file: String,
+    pub msg: String,
+}
+
 /// Apply the options to a run's findings (sorted by file, line and column): drop what the options
-/// turn off, give each lint finding its severity, and drop what a baseline names. Findings of
-/// other tools pass through.
-pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> Vec<Finding> {
+/// turn off, give each lint finding its severity, and drop what a baseline names (the entries
+/// that did so are the second answer). Findings of other tools pass through.
+pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> (Vec<Finding>, Vec<Held>) {
     let play = in_play(cfg);
     let app_filter = app_reachable_dirs(cfg);
     if !play && app_filter.is_none() {
-        return findings;
+        return (findings, Vec::new());
     }
+    let mut held: Vec<Held> = Vec::new();
     let mut r = Resolver::new(cfg);
-    // Baseline entries still unused, per baseline file and issue/file: list of (raw msg, norm msg).
-    let mut left: HashMap<(String, String, String), Vec<(String, String)>> = HashMap::new();
+    // Baseline entries still unused, per baseline file and issue/file: their messages.
+    let mut left: HashMap<(String, String, String), Vec<String>> = HashMap::new();
+    // Per baseline file and issue: the files its entries name, in the baseline's order.
+    let mut named: HashMap<(String, String), Vec<String>> = HashMap::new();
     let mut loaded: HashSet<String> = HashSet::new();
     let mut out = Vec::with_capacity(findings.len());
+    // Findings no entry names by its own path, in a module another one checks as a dependency:
+    // (place in `out`, that module's baseline). Looked at again below.
+    let mut in_dependency: Vec<(usize, String)> = Vec::new();
     for mut f in findings {
         let meta = metas[f.rule as usize];
         if meta.origin != Origin::Lint {
@@ -1494,32 +1623,77 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
         }
         f.severity = Some(res.severity);
         let baselines = eff.baselines.clone();
+        let cover = eff.cover.clone().filter(|(dir, _)| *dir != eff.dir);
         let mut taken = false;
-        let norm_msg = crate::baseline_import::norm_lint_message(&f.msg);
         for b in baselines {
             if loaded.insert(b.clone()) {
                 for e in r.baseline(&b).iter() {
-                    let norm = crate::baseline_import::norm_lint_message(&e.msg);
-                    left.entry((b.clone(), e.rule.clone(), e.file.clone())).or_default().push((e.msg.clone(), norm));
+                    let files = named.entry((b.clone(), e.rule.clone())).or_default();
+                    if !files.contains(&e.file) {
+                        files.push(e.file.clone());
+                    }
+                    left.entry((b.clone(), e.rule.clone(), e.file.clone())).or_default().push(e.msg.clone());
                 }
             }
-            if let Some(entries) = left.get_mut(&(b, meta.id.to_string(), rel.to_string())) {
-                let pos = entries
-                    .iter()
-                    .position(|(raw, _)| raw == &f.msg)
-                    .or_else(|| entries.iter().position(|(_, norm)| norm == &norm_msg));
-                if let Some(idx) = pos {
-                    entries.swap_remove(idx);
+            if let Some(entries) = left.get_mut(&(b.clone(), meta.id.to_string(), rel.to_string())) {
+                if let Some(idx) = entry_for(entries, meta.id, &f.msg) {
+                    let msg = entries.swap_remove(idx);
+                    held.push(Held { baseline: b, id: meta.id.to_string(), file: rel.to_string(), msg });
                     taken = true;
                     break;
                 }
             }
         }
         if !taken {
+            if let Some((_, baseline)) = cover {
+                in_dependency.push((out.len(), baseline));
+            }
             out.push(f);
         }
     }
-    out
+    // The baseline of a module that checks its dependencies names a dependency's file relative
+    // to the dependency (`src/main/…`, which read from the baseline's own module is a file of
+    // that module): lint takes any reported file whose path ends with the entry's
+    // (`LintBaseline.isSamePathSuffix`). After the entries that name a file by its own path have
+    // taken their findings, an entry left over takes a finding of a dependency so named.
+    let mut dropped: HashSet<usize> = HashSet::new();
+    for (at, baseline) in in_dependency {
+        let f = &out[at];
+        let id = metas[f.rule as usize].id;
+        let rel = files[f.file as usize].rel.as_str();
+        let Some(candidates) = named.get(&(baseline.clone(), id.to_string())) else { continue };
+        // Where the baseline's relative paths were read from (`oracle::read_lint`): its own directory.
+        let dir = baseline.rsplit_once('/').map_or("", |(d, _)| d);
+        for file in candidates {
+            let in_module = if dir.is_empty() { Some(file.as_str()) } else { file.strip_prefix(dir).and_then(|r| r.strip_prefix('/')) };
+            let Some(in_module) = in_module.filter(|p| !p.is_empty()) else { continue };
+            if rel.len() <= in_module.len() || !rel.ends_with(in_module) || rel.as_bytes()[rel.len() - in_module.len() - 1] != b'/' {
+                continue;
+            }
+            let Some(entries) = left.get_mut(&(baseline.clone(), id.to_string(), file.clone())) else { continue };
+            if let Some(idx) = entry_for(entries, id, &f.msg) {
+                let msg = entries.swap_remove(idx);
+                held.push(Held { baseline: baseline.clone(), id: id.to_string(), file: file.clone(), msg });
+                dropped.insert(at);
+                break;
+            }
+        }
+    }
+    if !dropped.is_empty() {
+        let mut at = 0;
+        out.retain(|_| {
+            at += 1;
+            !dropped.contains(&(at - 1))
+        });
+    }
+    (out, held)
+}
+
+/// The baseline entry (one of `entries`, the messages of those still unused for the finding's
+/// issue and file) that holds a finding with the message `msg`: one with that very message, else
+/// one lint reads as the same (`LintBaseline.sameMessage`).
+fn entry_for(entries: &[String], id: &str, msg: &str) -> Option<usize> {
+    entries.iter().position(|old| old == msg).or_else(|| entries.iter().position(|old| crate::baseline_import::same_message(id, msg, old)))
 }
 
 /// Give a lint error in a module whose lint was told not to abort on errors
@@ -1637,7 +1811,7 @@ android {
 
     fn eff(o: LintOptions, xml: &str, sev: Option<Option<Severity>>) -> Effective {
         let issues = if xml.is_empty() { Vec::new() } else { vec![LintIssue { id: xml.to_string(), severity: sev, ignore_paths: Vec::new(), ignore_regexps: Vec::new(), options: Vec::new() }] };
-        Effective { opts: o, xml: vec![XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }], baselines: Vec::new(), dir: String::new() }
+        Effective { opts: o, xml: vec![XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }], baselines: Vec::new(), cover: None, dir: String::new() }
     }
 
     fn sev(e: &Effective, m: &RuleMeta) -> Option<Severity> {
@@ -1720,7 +1894,7 @@ android {
                 XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }
             })
             .collect();
-        Effective { opts: LintOptions::default(), xml, baselines: Vec::new(), dir: String::new() }
+        Effective { opts: LintOptions::default(), xml, baselines: Vec::new(), cover: None, dir: String::new() }
     }
 
     #[test]
@@ -1823,4 +1997,12 @@ android {
         assert_eq!((e.option_bool("X", "b"), e.option_bool("X", "f"), e.option_bool("X", "bad"), e.option_bool("X", "none")), (Some(true), Some(false), None, None));
         assert_eq!((e.option_int("X", "i"), e.option_int("X", "neg"), e.option_int("X", "nan"), e.option_int("X", "none")), (Some(42), Some(-3), None, None));
     }
+    #[test]
+    fn a_baseline_entry_takes_its_own_message_first_then_one_lint_reads_alike() {
+        let entries = vec!["Call requires API level 29 (current min is 21): `a.B#c`".to_string(), "Call requires API level 29 (current min is 26): `a.B#c`".to_string()];
+        assert_eq!(entry_for(&entries, "NewApi", "Call requires API level 29 (current min is 26): `a.B#c`"), Some(1));
+        assert_eq!(entry_for(&entries[..1], "NewApi", "Call requires API level 29 (current min is 26): `a.B#c`"), Some(0));
+        assert_eq!(entry_for(&entries[..1], "NewApi", "Call requires API level 29 (current min is 26): `a.B#d`"), None);
+    }
+
 }

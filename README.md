@@ -481,9 +481,15 @@ Entries for rules that greenlight does not run (not ported, or off in this confi
 lost: they are kept in the baseline as they are, in a `#pending` section at its end, and hold the
 findings of those rules, each tool's way, as soon as the rules run. `greenlight baseline` without
 `--import` keeps them while the rule still does not run. The report (printed, or written by
-`--output FILE`) counts the entries read, matched, kept and matched nothing, and lists the last, with
-what greenlight reports in a file of that name: they are code that was fixed since, or something
-greenlight misses. Importing again adds to the baseline file; delete it to start afresh.
+`--output FILE`) counts the entries read, matched, kept and matched nothing, and gives a reason for
+each kept entry (not ported, off in this configuration, needs types, Java source, or already held by
+the module's own lint baseline, which every run reads and which is therefore not copied) and for each
+entry that matched nothing (file gone, file out of scope, the rule needs the libraries' types and the
+run has none, code changed, a different signature or message, or greenlight misses it), with what
+greenlight reports in a file of that name. A lint baseline written by an app that checks its
+dependencies (`checkDependencies = true`, `dependencies="true"` in the file) names a dependency's
+files by their path in that module; those entries hold the findings of the modules the app depends
+on. Importing again adds to the baseline file; delete it to start afresh.
 
 ## GitHub Action
 

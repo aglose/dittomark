@@ -1,0 +1,3 @@
+int bool abc_action_bar_embed_tabs 0x0
+int dimen abc_action_bar_default_height_material 0x0
+int dimen abc_action_bar_stacked_max_height 0x0

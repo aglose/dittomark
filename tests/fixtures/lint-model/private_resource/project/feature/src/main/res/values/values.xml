@@ -1,0 +1,4 @@
+<resources>
+    <bool name="abc_action_bar_embed_tabs">true</bool>
+    <dimen name="own">@dimen/abc_action_bar_stacked_max_height</dimen>
+</resources>

@@ -16,6 +16,8 @@
 //   lint-list       <project path> <name> <space-separated ids>    (disable/enable/checkOnly/...)
 //   lint-file       <project path> <lintConfig|baseline> <file>
 //   vector-support  <project path> <true|false>                    (vectorDrawables.useSupportLibrary)
+//   desugar         <project path> <true|false> <space-separated group:name:version>
+//                   (compileOptions.isCoreLibraryDesugaringEnabled, the coreLibraryDesugaring dependencies)
 //   src-dir         <project path> <set> <java|kotlin|res|assets|manifest> <path>
 //   detekt-config   <project path> <task> <file>
 //   detekt-include  <project path> <task> <glob>
@@ -463,6 +465,21 @@ gradle.projectsEvaluated { g ->
                     def vs = prop(prop(android.defaultConfig, "vectorDrawables"), "useSupportLibrary")
                     if (vs instanceof Boolean) {
                         emit("vector-support", projPath, vs)
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    // Core library desugaring as the configured build has it: a convention plugin's
+                    // setting is as visible here as the module's own.
+                    def desugar = asBool(prop(android, "compileOptions"), "coreLibraryDesugaringEnabled")
+                    if (desugar != null) {
+                        def libs = []
+                        def dc = p.configurations.findByName("coreLibraryDesugaring")
+                        if (dc != null) {
+                            dc.allDependencies.each { d ->
+                                if (d.group != null && d.name != null) { libs.add(d.group + ":" + d.name + ":" + (d.version ?: "")) }
+                            }
+                        }
+                        emit("desugar", projPath, desugar, libs.unique().sort().join(" "))
                     }
                 } catch (Throwable ignored) {}
                 try {

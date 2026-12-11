@@ -413,6 +413,8 @@ struct RawModule {
     build_config_fields: Vec<GeneratedField>,
     lint: crate::lintopts::LintOptions,
     vector_support_lib: Option<bool>,
+    desugaring: Option<bool>,
+    desugaring_libs: Vec<String>,
     source_dirs: Vec<super::SourceDir>,
     detekt: Vec<super::DetektModel>,
 }
@@ -536,6 +538,13 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             (Some("vector-support"), 3) => {
                 if let Ok(v) = f[2].parse::<bool>() {
                     modules.entry(f[1]).or_default().vector_support_lib = Some(v);
+                }
+            }
+            (Some("desugar"), n) if n >= 3 => {
+                if let Ok(v) = f[2].parse::<bool>() {
+                    let m = modules.entry(f[1]).or_default();
+                    m.desugaring = Some(v);
+                    m.desugaring_libs = f.get(3).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
                 }
             }
             (Some("src-dir"), 5) => {
@@ -683,6 +692,8 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 build_config_fields: m.build_config_fields,
                 lint: m.lint,
                 vector_support_lib: m.vector_support_lib,
+                desugaring: m.desugaring,
+                desugaring_libs: m.desugaring_libs,
                 source_dirs: m.source_dirs,
                 detekt: m.detekt,
             }
@@ -812,6 +823,18 @@ mod tests {
         assert!(err.contains("Gradle wrapper not found"), "{err}");
 
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn read_raw_parses_the_desugar_record() {
+        // As the init script writes it: the libraries joined by spaces, an empty field for none.
+        let raw = "module\t:app\t/p/app\nmodule\t:lib\t/p/lib\ndesugar\t:app\ttrue\tcom.android.tools:desugar_jdk_libs_nio:2.1.5\ndesugar\t:lib\tfalse\t\n";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let by = |p: &str| m.modules.iter().find(|x| x.path == p).unwrap();
+        assert_eq!(by(":app").desugaring, Some(true));
+        assert_eq!(by(":app").desugaring_libs, vec!["com.android.tools:desugar_jdk_libs_nio:2.1.5"]);
+        assert_eq!(by(":lib").desugaring, Some(false));
+        assert!(by(":lib").desugaring_libs.is_empty());
     }
 
     #[test]

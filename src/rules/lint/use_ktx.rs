@@ -34,9 +34,11 @@
 //! arguments) cannot be placed, the block is not reported.
 //!
 //! Both kinds skip a file that already declares (or imports from elsewhere) the extension's name
-//! (`definesConflictingSymbol`). lint's `require-present` option (on by default) wants the
-//! extension's class on the classpath; greenlight cannot see the classpath and takes it as present
-//! (androidx.core, which carries these extensions, is a dependency of nearly every Android app).
+//! (`definesConflictingSymbol`). lint's `require-present` option (on by default; `lint.xml` may
+//! set it) wants the extension's class (`androidx.core.net.UriKt`, ...) on the classpath of the
+//! module the file is in (the Android Gradle plugin analyses each module with its own classpath);
+//! greenlight looks it up in the module's compile classpaths of `.greenlight/model`, or on the
+//! `--classpath` libraries, and reports nothing where it has neither.
 
 use super::tile_service_activity::types::{self, Ty};
 use crate::rules::prelude::*;
@@ -54,6 +56,10 @@ pub static USE_KTX: RuleMeta = RuleMeta {
 };
 
 pub static ISSUES: &[&RuleMeta] = &[&USE_KTX];
+
+/// A suggestion, judged in `finish` once the module's classpath is known: `a` = the message,
+/// `b` = the class that holds the extension (`require-present` looks for it).
+const SUGGESTION: u16 = 1;
 
 /// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
@@ -87,6 +93,8 @@ struct Entry {
     package: &'static str,
     extension_class: &'static str,
     property: bool,
+    /// The JVM class of the extension, in `package` (`extensionJvmClass`).
+    jvm_class: &'static str,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -99,25 +107,26 @@ const fn e(
     package: &'static str,
     extension_class: &'static str,
     property: bool,
+    jvm_class: &'static str,
 ) -> Entry {
-    Entry { method, class, args, receiver_arg, extension, package, extension_class, property }
+    Entry { method, class, args, receiver_arg, extension, package, extension_class, property, jvm_class }
 }
 
 static ENTRIES: &[Entry] = &[
-    e(b"parse", "android.net.Uri", 1, Some(0), "toUri", "androidx.core.net", "String", false),
-    e(b"getTrimmedLength", "android.text.TextUtils", 1, Some(0), "trimmedLength", "androidx.core.text", "CharSequence", false),
-    e(b"isDigitsOnly", "android.text.TextUtils", 1, Some(0), "isDigitsOnly", "androidx.core.text", "CharSequence", false),
-    e(b"fromHtml", "androidx.core.text.HtmlCompat", 4, Some(0), "parseAsHtml", "androidx.core.text", "String", false),
-    e(b"toHtml", "androidx.core.text.HtmlCompat", 2, Some(0), "toHtml", "androidx.core.text", "Spanned", false),
-    e(b"htmlEncode", "android.text.TextUtils", 1, Some(0), "htmlEncode", "androidx.core.text", "String", false),
-    e(b"getLayoutDirectionFromLocale", "android.text.TextUtils", 1, Some(0), "layoutDirection", "androidx.core.text", "Locale", true),
-    e(b"createBitmap", "android.graphics.Bitmap", 3, None, "createBitmap", "androidx.core.graphics", "", false),
-    e(b"createScaledBitmap", "android.graphics.Bitmap", 4, Some(0), "scale", "androidx.core.graphics", "Bitmap", false),
-    e(b"ColorDrawable", "android.graphics.drawable.ColorDrawable", 1, Some(0), "toDrawable", "androidx.core.graphics.drawable", "Int", false),
-    e(b"parseColor", "android.graphics.Color", 1, Some(0), "toColorInt", "androidx.core.graphics", "String", false),
-    e(b"toArgb", "android.graphics.Color", 1, Some(0), "toColorInt", "androidx.core.graphics", "Long", false),
-    e(b"findNavController", "androidx.navigation.Navigation", 2, Some(0), "findNavController", "androidx.navigation", "Activity", false),
-    e(b"findNavController", "androidx.navigation.Navigation", 1, Some(0), "findNavController", "androidx.navigation", "View", false),
+    e(b"parse", "android.net.Uri", 1, Some(0), "toUri", "androidx.core.net", "String", false, "UriKt"),
+    e(b"getTrimmedLength", "android.text.TextUtils", 1, Some(0), "trimmedLength", "androidx.core.text", "CharSequence", false, "CharSequenceKt"),
+    e(b"isDigitsOnly", "android.text.TextUtils", 1, Some(0), "isDigitsOnly", "androidx.core.text", "CharSequence", false, "CharSequenceKt"),
+    e(b"fromHtml", "androidx.core.text.HtmlCompat", 4, Some(0), "parseAsHtml", "androidx.core.text", "String", false, "HtmlKt"),
+    e(b"toHtml", "androidx.core.text.HtmlCompat", 2, Some(0), "toHtml", "androidx.core.text", "Spanned", false, "HtmlKt"),
+    e(b"htmlEncode", "android.text.TextUtils", 1, Some(0), "htmlEncode", "androidx.core.text", "String", false, "StringKt"),
+    e(b"getLayoutDirectionFromLocale", "android.text.TextUtils", 1, Some(0), "layoutDirection", "androidx.core.text", "Locale", true, "LocaleKt"),
+    e(b"createBitmap", "android.graphics.Bitmap", 3, None, "createBitmap", "androidx.core.graphics", "", false, "BitmapKt"),
+    e(b"createScaledBitmap", "android.graphics.Bitmap", 4, Some(0), "scale", "androidx.core.graphics", "Bitmap", false, "BitmapKt"),
+    e(b"ColorDrawable", "android.graphics.drawable.ColorDrawable", 1, Some(0), "toDrawable", "androidx.core.graphics.drawable", "Int", false, "ColorDrawableKt"),
+    e(b"parseColor", "android.graphics.Color", 1, Some(0), "toColorInt", "androidx.core.graphics", "String", false, "ColorKt"),
+    e(b"toArgb", "android.graphics.Color", 1, Some(0), "toColorInt", "androidx.core.graphics", "Long", false, "ColorKt"),
+    e(b"findNavController", "androidx.navigation.Navigation", 2, Some(0), "findNavController", "androidx.navigation", "Activity", false, "ActivityKt"),
+    e(b"findNavController", "androidx.navigation.Navigation", 1, Some(0), "findNavController", "androidx.navigation", "View", false, "ViewKt"),
 ];
 
 #[derive(Default)]
@@ -143,6 +152,89 @@ impl LintCheck for Check {
         }
         check_call(f, n, name, out);
     }
+
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn wants_model(&self) -> bool {
+        true
+    }
+
+    /// `require-present` looks the extension's class up on the libraries.
+    fn reads_classpath(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        if !out.is_enabled(&USE_KTX) {
+            return;
+        }
+        let facts = p.own(SUGGESTION);
+        if facts.is_empty() {
+            return;
+        }
+        // The libraries each file is judged against: its module's main compile classpaths (all of
+        // them, for a test source), else the run's `--classpath`. One opened per distinct list.
+        let mut opened: Vec<(Vec<std::path::PathBuf>, crate::classpath::Classpath)> = Vec::new();
+        for fact in facts {
+            let class = p.str(fact.b);
+            if !require_present(p, fact.file) {
+                out.report(&USE_KTX, fact, p.str(fact.a).to_string());
+                continue;
+            }
+            let libs = libraries_of(p, fact.file);
+            if libs.is_empty() {
+                continue;
+            }
+            let at = match opened.iter().position(|(l, _)| *l == libs) {
+                Some(i) => i,
+                None => {
+                    let cp = crate::classpath::Classpath::open_cached(&libs, None);
+                    opened.push((libs, cp));
+                    opened.len() - 1
+                }
+            };
+            // `findClass`: a file facade (`UriKt`) is a class to lint.
+            let (package, simple) = class.rsplit_once('.').unwrap_or(("", class));
+            if opened[at].1.has_classifier(package, simple) {
+                out.report(&USE_KTX, fact, p.str(fact.a).to_string());
+            }
+        }
+    }
+}
+
+/// lint's `require-present` option of `UseKtx` for the file's module (`lint.xml`), default true.
+fn require_present(p: &Project, file: u32) -> bool {
+    p.lint_option(file, "UseKtx", "require-present").is_none_or(|v| v.trim() != "false")
+}
+
+/// The libraries a file of the project compiles against, for `require-present`: its module's
+/// compile classpaths in the model (the main ones, or all of them for a test source), else the
+/// run's `--classpath`. Empty where neither says.
+fn libraries_of(p: &Project, file: u32) -> Vec<std::path::PathBuf> {
+    if let Some(model) = p.model.as_deref() {
+        let dir = if p.modules.is_empty() { "" } else { p.modules.get(p.module(file) as usize).map(String::as_str).unwrap_or("") };
+        if let Some(m) = model.find_module(dir).filter(|m| !m.classpaths.is_empty()) {
+            let test = p.in_test_sources(file);
+            let mut libs: Vec<std::path::PathBuf> = Vec::new();
+            for (name, ids) in &m.classpaths {
+                if !test && (name.contains("Test") || name.starts_with("test")) {
+                    continue;
+                }
+                for &i in ids {
+                    if let Some(a) = model.artifacts.get(i) {
+                        if !libs.contains(&a.path) {
+                            libs.push(a.path.clone());
+                        }
+                    }
+                }
+            }
+            libs.sort();
+            return libs;
+        }
+    }
+    p.classpath.clone()
 }
 
 /// `createMessage`.
@@ -210,7 +302,7 @@ fn check_call(f: &KtFile, n: u32, name: &[u8], out: &mut Sink) {
     }
     // `context.getLocation(replacedElement)`: the qualified call, else the call.
     let at = parent.map_or(f.span(n).0, |q| f.span(q).0);
-    out.report(&USE_KTX, n, at, message(en.extension_class, en.extension, en.property, en.package));
+    out.fact(SUGGESTION, n, at, message(en.extension_class, en.extension, en.property, en.package).as_bytes(), format!("{}.{}", en.package, en.jvm_class).as_bytes(), b"", 0);
 }
 
 /// `analyze(it) { it.isDefinitelyNotNull }`, where the file decides it.
@@ -586,7 +678,7 @@ fn check_edit(f: &KtFile, start: u32, out: &mut Sink) {
         return;
     }
     // `getCallLocation(startCall, includeReceiver = true, includeArguments = true)`.
-    out.report(&USE_KTX, start, f.span(q).0, message("SharedPreferences", "edit", false, "androidx.core.content.edit"));
+    out.fact(SUGGESTION, start, f.span(q).0, message("SharedPreferences", "edit", false, "androidx.core.content.edit").as_bytes(), b"androidx.core.content.SharedPreferencesKt", b"", 0);
 }
 
 fn is_callee(f: &KtFile, name_ref: u32) -> bool {

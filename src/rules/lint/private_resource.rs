@@ -115,7 +115,8 @@ impl LintCheck for Check {
         } else {
             return;
         };
-        out.fact(KT_REF, n, f.span(name_node).0, ty, name, foreign_pkg, 0);
+        // lint's location is the whole reference (`R.string.name`, `pkg.R.string.name`).
+        out.fact(KT_REF, n, f.span(n).0, ty, name, foreign_pkg, 0);
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
@@ -255,14 +256,17 @@ impl LintCheck for Check {
             local_defs.entry(m).or_default().insert((ty, name));
         }
 
-        let defined_in_module_or_deps = |m: u32, ty: &str, name: &str| -> bool {
-            let mut stack = vec![m];
+        // Whether module `m` (with `itself`), or a module it depends on, directly or through
+        // others, defines the resource.
+        let defined_in = |m: u32, itself: bool, ty: &str, name: &str| -> bool {
+            let key = (ty.to_string(), name.to_string());
+            let mut stack: Vec<u32> = if itself { vec![m] } else { p.module_info.get(m as usize).map(|mi| mi.dependencies.clone()).unwrap_or_default() };
             let mut seen = HashSet::new();
             while let Some(cur) = stack.pop() {
                 if !seen.insert(cur) {
                     continue;
                 }
-                if local_defs.get(&cur).is_some_and(|s| s.contains(&(ty.to_string(), name.to_string()))) {
+                if local_defs.get(&cur).is_some_and(|s| s.contains(&key)) {
                     return true;
                 }
                 if let Some(mi) = p.module_info.get(cur as usize) {
@@ -271,6 +275,13 @@ impl LintCheck for Check {
             }
             false
         };
+        let defined_in_module_or_deps = |m: u32, ty: &str, name: &str| defined_in(m, true, ty, name);
+        // `Project.getResourceVisibility`: the module's lookup is made of every library it depends
+        // on, and the Android library modules it depends on are among them, with every resource
+        // they define public (they declare none private). So what such a module defines is no
+        // module's private resource (measured with AGP 9.3.2: a layout's reference to a library's
+        // private resource that a dependency module also defines is not reported).
+        let public_in_deps = |m: u32, ty: &str, name: &str| defined_in(m, false, ty, name);
 
         // Deliberate `tools:override="true"` value declarations in each module.
         let mut deliberate_overrides: HashMap<u32, HashSet<(String, String)>> = HashMap::new();
@@ -312,7 +323,7 @@ impl LintCheck for Check {
             let (ty, raw_name) = (p.str(fact.a), p.str(fact.b));
             let fname = String::from_utf8_lossy(&field_name(raw_name.as_bytes())).into_owned();
             if let Some(lib) = vis.private_in(ty, &fname) {
-                if is_deliberate_override(m, ty, &fname) {
+                if is_deliberate_override(m, ty, &fname) || public_in_deps(m, ty, &fname) {
                     continue;
                 }
                 let (line, col) = ((fact.n >> 32) as u32, fact.n as u32);
@@ -328,7 +339,7 @@ impl LintCheck for Check {
             let m = p.module(fact.file);
             let Some(Some(vis)) = vis_by_module.get(m as usize) else { continue };
             let (ty, name) = (p.str(fact.a), p.str(fact.b));
-            if let Some(lib) = vis.private_in(ty, name) {
+            if let Some(lib) = vis.private_in(ty, name).filter(|_| !public_in_deps(m, ty, name)) {
                 let (line, col) = ((fact.n >> 32) as u32, fact.n as u32);
                 out.report_at(&PRIVATE_RESOURCE, fact.file, line, col, override_msg(ty, name, lib));
             }
@@ -344,7 +355,7 @@ impl LintCheck for Check {
             let (ty, raw_name) = (p.str(fact.a), p.str(fact.b));
             let fname = String::from_utf8_lossy(&field_name(raw_name.as_bytes())).into_owned();
             if let Some(lib) = vis.private_in(ty, &fname) {
-                if is_deliberate_override(m, ty, &fname) {
+                if is_deliberate_override(m, ty, &fname) || public_in_deps(m, ty, &fname) {
                     continue;
                 }
                 let (line, col) = ((fact.n >> 32) as u32, fact.n as u32);
@@ -365,6 +376,13 @@ impl LintCheck for Check {
             let is_foreign = !r_pkg.is_empty()
                 && !mod_pkgs.values().any(|pkgs| pkgs.contains(r_pkg));
             if !is_foreign && defined_in_module_or_deps(m, ty, name) {
+                continue;
+            }
+            // `filterIncident` (lint run by the Android Gradle plugin, module by module): the main
+            // project, or one of the modules it depends on, defining the resource drops it
+            // (`referencedInMain`, `LOCAL_DEPENDENCIES`). The main project is the module, or each
+            // one that checks it as a dependency (`checkDependencies`): reported if one would.
+            if p.main_modules(fact.file).into_iter().all(|main| defined_in_module_or_deps(main, ty, name)) {
                 continue;
             }
             out.report(&PRIVATE_RESOURCE, fact, usage_msg(ty, name, lib));
@@ -393,7 +411,7 @@ impl LintCheck for Check {
             let Some(ty) = folder_resource_type(folder) else { continue };
             let base = lint_base_name(file_name);
             let fname = String::from_utf8_lossy(&field_name(base.as_bytes())).into_owned();
-            if let Some(lib) = vis.private_in(ty, &fname) {
+            if let Some(lib) = vis.private_in(ty, &fname).filter(|_| !public_in_deps(m, ty, &fname)) {
                 if !out.ignored_at_file(&PRIVATE_RESOURCE, file_idx) {
                     out.report_file(&PRIVATE_RESOURCE, file_idx, override_msg(ty, &fname, lib));
                 }

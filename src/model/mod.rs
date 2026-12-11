@@ -24,6 +24,10 @@
 //! placeholder   <scope>  <name>  <value>      of the module above: a `manifestPlaceholders` entry
 //! res-value     <scope>  <type>  <name>  <value>   of the module above: a `resValue(type, name, value)`
 //! build-config-field  <scope>  <type>  <name>  <value>   of the module above: a `buildConfigField`
+//! desugar       <true|false>  <libraries>     of the module above: whether core library desugaring
+//!                                             is on (`compileOptions.isCoreLibraryDesugaringEnabled`)
+//!                                             and its `coreLibraryDesugaring` dependencies
+//!                                             (`group:name:version`, space-separated; may be absent)
 //! failed        <project path and what> <why> something Gradle could not resolve
 //! ```
 //!
@@ -209,6 +213,12 @@ pub struct Module {
     pub lint: crate::lintopts::LintOptions,
     /// `android.defaultConfig.vectorDrawables.useSupportLibrary`, if known.
     pub vector_support_lib: Option<bool>,
+    /// `android.compileOptions.isCoreLibraryDesugaringEnabled` of the configured build (so a
+    /// convention plugin's setting too); `None` for a module that is not Android's, or a model
+    /// written before the `desugar` record.
+    pub desugaring: Option<bool>,
+    /// The `coreLibraryDesugaring` dependencies, as `group:name:version`.
+    pub desugaring_libs: Vec<String>,
     /// Android `sourceSets` directories and manifests.
     pub source_dirs: Vec<SourceDir>,
     /// Module-level detekt extension/task configuration.
@@ -582,6 +592,12 @@ impl Model {
                     let v: bool = field(1)?.parse().map_err(|_| bad())?;
                     m.modules.last_mut().ok_or_else(bad)?.vector_support_lib = Some(v);
                 }
+                "desugar" => {
+                    let v: bool = field(1)?.parse().map_err(|_| bad())?;
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    md.desugaring = Some(v);
+                    md.desugaring_libs = f.get(2).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                }
                 "src-dir" => {
                     let sd = SourceDir { set: field(1)?.to_string(), kind: field(2)?.to_string(), path: field(3)?.to_string() };
                     m.modules.last_mut().ok_or_else(bad)?.source_dirs.push(sd);
@@ -834,6 +850,13 @@ impl Model {
             }
             if let Some(v) = m.vector_support_lib {
                 out.push_str(&format!("vector-support\t{v}\n"));
+            }
+            if let Some(v) = m.desugaring {
+                if m.desugaring_libs.is_empty() {
+                    out.push_str(&format!("desugar\t{v}\n"));
+                } else {
+                    out.push_str(&format!("desugar\t{v}\t{}\n", m.desugaring_libs.join(" ")));
+                }
             }
             for sd in &m.source_dirs {
                 out.push_str(&format!("src-dir\t{}\t{}\t{}\n", sd.set, sd.kind, rel_or_port(&sd.path)));
@@ -1736,4 +1759,30 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(legacy_parsed.modules[0].target_sdk, Some(34));
         assert_eq!(legacy_parsed.modules[0].compile_sdk, None);
     }
+    #[test]
+    fn the_desugar_record_round_trips() {
+        let module = |path: &str, on: bool, libs: &[&str]| Module {
+            path: path.into(),
+            dir: path.trim_start_matches(':').into(),
+            desugaring: Some(on),
+            desugaring_libs: libs.iter().map(|l| l.to_string()).collect(),
+            ..Module::default()
+        };
+        let m = Model {
+            key: "00112233445566778899aabbccddeeff".into(),
+            modules: vec![module(":app", true, &["com.android.tools:desugar_jdk_libs:2.1.5"]), module(":lib", false, &[]), Module { path: ":plain".into(), dir: "plain".into(), ..Module::default() }],
+            ..Model::default()
+        };
+        let homes = portable::Homes::none();
+        let text = m.write_with(&homes);
+        assert!(text.contains("desugar\ttrue\tcom.android.tools:desugar_jdk_libs:2.1.5\n"), "{text}");
+        assert!(text.contains("desugar\tfalse\n"), "{text}");
+        let parsed = Model::parse_with(&text, &homes).unwrap();
+        assert_eq!(parsed.modules[0].desugaring, Some(true));
+        assert_eq!(parsed.modules[0].desugaring_libs, vec!["com.android.tools:desugar_jdk_libs:2.1.5"]);
+        assert_eq!((parsed.modules[1].desugaring, parsed.modules[1].desugaring_libs.len()), (Some(false), 0));
+        // A model written before the record (or a module that is not Android's) says nothing.
+        assert_eq!(parsed.modules[2].desugaring, None);
+    }
+
 }

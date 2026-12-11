@@ -86,10 +86,17 @@ pub struct Project<'a> {
     pub module_info: Vec<ModuleInfo>,
     /// lint's command-line layout: the root's `project.properties` says `android.library=true`.
     pub android_library: bool,
+    /// Per module (index as in `modules`): the modules that check it as a dependency (`lint {
+    /// checkDependencies = true }` on a module that depends on it, directly or through others).
+    /// lint analyses its files in those modules' runs, as part of them: see `main_modules`.
+    pub lint_covers: Vec<Vec<u32>>,
     /// The parsed project model (`.greenlight/model`), when available.
     pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// The run's library classpath, when available.
     pub classpath: Vec<std::path::PathBuf>,
+    /// lint's options for each module (`lint.xml` and the build's `lint { }`): see `lint_option`.
+    #[allow(clippy::type_complexity)]
+    lint_options: Option<Box<dyn Fn(&str, &str, &str) -> Option<String> + Send + Sync + 'a>>,
     facts: Vec<Fact>,
     declared: HashSet<u64, IdHash>,
     /// Per file: its rank in lint's visiting order (`lint_rank`).
@@ -148,8 +155,10 @@ impl<'a> Project<'a> {
             target_sdk: None,
             module_info: modules.iter().map(|_| ModuleInfo::default()).collect(),
             android_library: false,
+            lint_covers: Vec::new(),
             model: None,
             classpath: Vec::new(),
+            lint_options: None,
             facts,
             declared,
             rank,
@@ -457,6 +466,48 @@ impl<'a> Project<'a> {
     /// a check noted it with `out.mention`. Never wrong when it says no.
     pub fn mentioned(&self, name: &[u8]) -> bool {
         self.mentions.contains(&crate::rules::name_hash(name))
+    }
+
+    /// Note which modules check which as a dependency: `covers` is `lintopts::covers`' answer (a
+    /// checking module's directory and those of the modules it depends on).
+    pub(crate) fn set_lint_covers(&mut self, covers: &[(String, Vec<String>)]) {
+        let index = |dir: &String| self.modules.iter().position(|m| m == dir).map(|i| i as u32);
+        let mut by_module: Vec<Vec<u32>> = vec![Vec::new(); self.modules.len()];
+        for (checker, reached) in covers {
+            let Some(c) = index(checker) else { continue };
+            for m in reached.iter().filter_map(index) {
+                if m != c && !by_module[m as usize].contains(&c) {
+                    by_module[m as usize].push(c);
+                }
+            }
+        }
+        self.lint_covers = by_module;
+    }
+
+    /// Read lint's options (`lint_option`) from the run's configuration.
+    pub(crate) fn set_lint_options(&mut self, cfg: &'a crate::config::Config) {
+        let r = std::sync::Mutex::new(crate::lintopts::Resolver::new(cfg));
+        self.lint_options = Some(Box::new(move |rel, id, name| r.lock().ok()?.option(rel, id, name)));
+    }
+
+    /// The value of option `name` of lint issue `id` where `file` is (`<option name value>` of an
+    /// `<issue>` in the `lint.xml` files that apply to its module: `lintopts::Resolver::option`).
+    /// `None` when none sets it, or the run has no configuration to read.
+    pub fn lint_option(&self, file: u32, id: &str, name: &str) -> Option<String> {
+        (self.lint_options.as_ref()?)(self.path(file), id, name)
+    }
+
+    /// lint's "main project" for a file's findings: the module whose lint run reports them. A
+    /// module that checks its dependencies (`checkDependencies = true`) reports the findings of
+    /// the modules it depends on, judged against its own build (its minSdkVersion, its
+    /// desugaring, its resources); several may check one module. A module no other checks is
+    /// its own main project.
+    pub fn main_modules(&self, file: u32) -> Vec<u32> {
+        let m = self.module(file);
+        match self.lint_covers.get(m as usize) {
+            Some(c) if !c.is_empty() => c.clone(),
+            _ => vec![m],
+        }
     }
 
     /// The module a file belongs to, as an index into `modules`.

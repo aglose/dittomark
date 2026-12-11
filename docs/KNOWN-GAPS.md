@@ -57,6 +57,33 @@ tools, run off the pull request path) still catches.
     UastImplementation** (`lint_impl/basic`): the fixtures hold a `build.gradle.kts`, which lint
     9.6's command line refuses ("is a Gradle project"); they need a `./gradlew lint` run.
 
+## A module that other modules check as a dependency (v0.2.4)
+
+lint run by the Android Gradle plugin on a module with `checkDependencies = true` (the "main
+project") judges the files of the modules it depends on as its own. greenlight follows it for the
+checks measured against AGP 9.3.2 (`tests/fixtures/lint-model/check_dependencies`,
+`private_resource`):
+
+- **NewApi / InlinedApi** (and `UnusedAttribute` the same way, not measured): the module's own minSdkVersion and version checks
+  decide whether a use is found at all; the main project's minSdkVersion and core library
+  desugaring then decide whether it is reported, and its minSdkVersion is the message's "current
+  min" when higher (`filterIncident`). A module several apps check is reported if one of them would
+  report it. A module that also runs its own lint task is not judged a second time by its own
+  options. Core library desugaring comes from the model's `desugar` record (so a convention
+  plugin's setting counts), else from the module's build script text.
+- **D8 backports** are lint's bundled list (`DesugaredMethodLookup.defaultDesugaredMethods`,
+  `src/rules/lint/d8_backports.txt`). The Android Gradle plugin gives lint the build's own D8 list,
+  which may hold methods this one does not: a call of such a method could be reported where lint
+  is silent. Which classes core library desugaring covers is still greenlight's own list
+  (`is_core_lib_desugared_api`), not the build's `desugar_jdk_libs` configuration.
+- **PrivateResource**: what a dependency module defines is public in the modules that depend on it
+  (all of its resources; a module declaring `<public>` resources is not modelled), and a Kotlin
+  reference the main project's dependency closure defines is not reported. Kotlin references are
+  located at the whole `R.type.name` expression.
+- **UseKtx** (`require-present`): a suggestion is reported only where the extension's class is on
+  the module's compile classpath in the model, or on `--classpath`; without either nothing is
+  reported (a miss).
+
 ## Misses recorded by the w7 audit
 
 - **Wakelock flow messages.** lint's `ControlFlowGraph` visits an `if` before its condition,
@@ -249,9 +276,22 @@ them); the fixture test allows misses there and nothing else.
 - **detekt** looks a finding up by file *name* in the module's baseline, so does greenlight; a
   module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
   baseline's own.
-- **lint** prefers an exact id, message and path match, and falls back to lint's normalized
-  `sameMessage` comparison (stripping quotes/backticks, collapsing whitespace, trimming trailing
-  periods); an issue's second and later locations are not modelled. Positioned (`line > 0`)
+- **lint** prefers an exact id, message and path match, and falls back to lint's
+  `LintBaseline.sameMessage` (ported issue by issue: `NewApi` and friends match on the symbols in
+  backticks and ignore the levels, and so on; a third-party detector's own `sameMessage` is not
+  called), then to quote/whitespace/trailing-period normalization. lint tries `sameMessage` only
+  when no entry of the whole baseline has the exact message; greenlight tries it per file, so it
+  may hold a finding lint reports (a miss, never an extra). An issue's second and later locations
+  are not modelled. A baseline written by a module that checks its dependencies
+  (`dependencies="true"`) names a dependency's file by its path in that module (`src/main/...`):
+  such an entry holds a finding in a module the baseline's module depends on, directly or through
+  others (read from the build scripts and the model's `project-deps`), after the entries that
+  name a file by its own path. The import report sorts what it kept (lint's own baseline already
+  holds it in every run and it is not copied; Java source; needs types; off; not ported) and what
+  matched nothing (file gone; file out of scope; the rule needs the libraries' types and the run
+  has none; code changed, judged by whether a line still reads like `errorLine1`; another
+  signature or message; greenlight misses it). The reasons are greenlight's reading of the run
+  and the disk, not the real tool's. Positioned (`line > 0`)
   duplicates within one file are deduplicated on read and multiple variant baselines in the same
   module scope take the per-scope multiset union.
 - **ktlint** paths are read relative to the module, then to the root; an absolute path is
@@ -288,7 +328,10 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
 - `lintConfig` is read as a `lint.xml` after the module's own; where lint puts it relative to the
   `lint.xml` of the directories above is not known.
 - The baseline matches on issue, file and message (preferring exact message and falling back to
-  `sameMessage` quote/whitespace normalization). Entries that match nothing (lint's
+  lint's `sameMessage`, then quote/whitespace normalization), and, for the baseline of a module
+  that checks its dependencies, a dependency's file by its path in that module (measured:
+  `modules-check-dependencies-baseline`). With several modules checking one module, only the
+  first one's baseline is read for its files. Entries that match nothing (lint's
   `LintBaselineFixed`) are not reported.
 - `checkOnly` was checked with severity lists only; with a `lint.xml` severity it is untested.
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option

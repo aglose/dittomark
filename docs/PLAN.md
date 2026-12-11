@@ -132,6 +132,21 @@ the order below.
    `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and the three `retain` checks); `ContextCastToActivity`
    was measured silent with `activity-compose 1.13.0`, and `[import]` covers anything unported.
 
+8. **v0.2.4 batch 1, typed lint over-reports and lint baselines** (from an adopter's evaluation;
+   reproduced with AGP 9.3.2 and the lint 9.4.0 command line). **Done:** `NewApi` / `InlinedApi` /
+   `UnusedAttribute` judged per main project (`checkDependencies`), the model's `desugar` record,
+   `ApiDetector`'s D8 backports, benign constants and version-check exits through `when` and an
+   exiting `else`, `PrivateResource` over the dependency closure (its first real-oracle fixture),
+   `UseKtx`'s `require-present`, `UnsafeOptInUsage*`'s `lint.xml` `opt-in` option, lint's
+   `sameMessage` in both baseline matchers, `dependencies="true"` baselines matched against
+   dependency modules, and an import report that gives a reason for each entry kept or unmatched.
+   Measured: the scratch project `agp1` (two apps checking five modules) goes from 11 findings
+   with 6 over-reports to the 8 the two real lint runs make, and the app's baseline holds all 7
+   of its entries. HomeSafe's app baseline (170 entries, 162 of them naming dependency modules'
+   files) holds 68 in the run, up from 8; the 102 left are rules that need the types of KMP
+   modules the model does not resolve (`UnsafeOptInUsageError` 96). See KNOWN-GAPS.md ("A module
+   that other modules check as a dependency").
+
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work and fix mode (#26 is done: #113).
 

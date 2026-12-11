@@ -822,7 +822,7 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
 
 /// An empty report, in the format asked for, for a targeted run with no file to check.
 fn nothing_to_check(a: &Args) -> Result<i32, String> {
-    let run = Run { files: Vec::new(), findings: Vec::new(), stats: Default::default(), metas: Vec::new(), severities: Vec::new() };
+    let run = Run { files: Vec::new(), findings: Vec::new(), stats: Default::default(), metas: Vec::new(), severities: Vec::new(), lint_held: Vec::new() };
     emit(a, &report::render(&run, None, report_format(a)))?;
     if !a.quiet {
         eprintln!("greenlight: no files to check");
@@ -993,7 +993,36 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
         }
         if !a.import.is_empty() {
-            let report = crate::baseline_import::import(&run, &root, &a.import, &path, &active)?;
+            // What the run says of each rule, for the report's reasons.
+            // A check that reads the libraries outside the second pass (`UseKtx`'s
+            // `require-present`) needs them as much.
+            let mut typed = engine.registry.typed();
+            let mut at = engine.registry.kt.len();
+            for c in &engine.registry.checks {
+                let n = c.issues().len();
+                if c.reads_classpath() {
+                    typed[at..at + n].iter_mut().for_each(|t| *t = true);
+                }
+                at += n;
+            }
+            let no_libraries = engine.cfg.classpath.is_empty() && engine.cfg.model.is_none();
+            let status = |o: Origin, id: &str| {
+                use crate::baseline_import::RuleStatus;
+                let Some(i) = engine.metas.iter().position(|m| m.origin == o && m.id == id) else { return RuleStatus::NotPorted };
+                let typed = typed.get(i).copied().unwrap_or(false);
+                if engine.states[i].active {
+                    if typed && no_libraries {
+                        RuleStatus::RunsWithoutTypes
+                    } else {
+                        RuleStatus::Runs
+                    }
+                } else if typed && engine.any_types_off() {
+                    RuleStatus::TypesOff
+                } else {
+                    RuleStatus::Off
+                }
+            };
+            let report = crate::baseline_import::import_with(&run, &root, &a.import, &path, &active, &status)?;
             emit(a, &report.text)?;
             return Ok(0);
         }
@@ -1598,6 +1627,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             severities: engine.metas.iter().zip(&engine.states).map(|(m, s)| s.severity.unwrap_or(m.severity)).collect(),
             findings: Vec::new(),
             stats: Default::default(),
+            lint_held: Vec::new(),
         }
     } else {
         engine.run()
