@@ -1329,7 +1329,13 @@ pub(super) fn fix_class_signature(
                 let ws_before = |t: u32| -> Option<Leaf> {
                     prev_leaf_of_tok(f, tree.tok_start[t as usize]).filter(|l| l.is_ws())
                 };
-                if types.len() == 1 {
+                // After the parameters' white space is corrected the constructor is multiline when
+                // its parameters are wrapped.
+                let multiline_after = if c.params.is_empty() { None } else { Some(wrap) };
+                let moved = cls_move_super_type_call(f, supp, &c, list, &types, multiline_after, &child_ind, edits);
+                if moved {
+                    // The super types' white space is corrected with the move.
+                } else if types.len() == 1 {
                     let start = f.span(first).0;
                     if wrap {
                         if let Some(w) = ws_before(first) {
@@ -1378,29 +1384,8 @@ pub(super) fn fix_class_signature(
                         }
                     }
                 }
-                for &t in &types {
-                    if tree.k(t) != K::SuperTypeCallEntry {
-                        continue;
-                    }
-                    let Some(args) = tree.child(t, K::ValueArgumentList) else { continue };
-                    let a = tree.tok_start[args as usize];
-                    if a == 0 {
-                        continue;
-                    }
-                    let (gs, ge) = (f.tok(a - 1).end, f.tok(a).start);
-                    let mut cur = line::leaf_at(f, gs);
-                    while let Some(l) = cur {
-                        if l.start(f) >= ge {
-                            break;
-                        }
-                        if let Leaf::Ws(s, e) = l {
-                            if !supp.suppressed(s, "standard:class-signature") {
-                                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
-                            }
-                            break;
-                        }
-                        cur = next_leaf(f, l);
-                    }
+                if !moved {
+                    cls_super_type_call_ws(f, supp, &types, edits);
                 }
             }
         }
@@ -1415,6 +1400,144 @@ pub(super) fn fix_class_signature(
             }
         }
     }
+}
+
+/// "No whitespace expected": the white space between a super type call's type and its arguments.
+fn cls_super_type_call_ws(f: &KtFile, supp: &Suppressions, types: &[u32], edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for &t in types {
+        if tree.k(t) != K::SuperTypeCallEntry {
+            continue;
+        }
+        let Some(args) = tree.child(t, K::ValueArgumentList) else { continue };
+        let a = tree.tok_start[args as usize];
+        if a == 0 {
+            continue;
+        }
+        let (gs, ge) = (f.tok(a - 1).end, f.tok(a).start);
+        let mut cur = line::leaf_at(f, gs);
+        while let Some(l) = cur {
+            if l.start(f) >= ge {
+                break;
+            }
+            if let Leaf::Ws(s, e) = l {
+                if !supp.suppressed(s, "standard:class-signature") {
+                    edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+                }
+                break;
+            }
+            cur = next_leaf(f, l);
+        }
+    }
+}
+
+/// "Super type call must be first super type": ktlint moves the first super type call of a list
+/// that does not start with one before the first super type, without the white space before it,
+/// and the comma before the call between the two. It then corrects the white space of the super
+/// types in the order they had: the one that was first as the first (a single space after a
+/// multiline constructor, else a line of its own), the call as one of the others. `true` when
+/// the list is rewritten here (or left alone, where ktlint's move breaks the file).
+#[allow(clippy::too_many_arguments)]
+fn cls_move_super_type_call(
+    f: &KtFile,
+    supp: &Suppressions,
+    c: &ClsSig,
+    list: u32,
+    types: &[u32],
+    multiline_after: Option<bool>,
+    child_ind: &str,
+    edits: &mut Vec<Edit>,
+) -> bool {
+    const ID: &str = "standard:class-signature";
+    let tree = f.tree;
+    let Some(&first) = types.first() else { return false };
+    if tree.k(first) == K::SuperTypeCallEntry {
+        return false;
+    }
+    let Some(&call) = types.iter().find(|&&t| tree.k(t) == K::SuperTypeCallEntry) else { return false };
+    let (cs, ce) = f.span(call);
+    if supp.suppressed(cs, ID) {
+        return false;
+    }
+    let (fs, _) = f.span(first);
+    let (_, le) = f.span(list);
+    // The comma before the call: the nearest of the list's own.
+    let Some(comma) = own_toks(f, list).filter(|&t| f.tok(t).kind == T::Comma && f.tok(t).start < cs).last() else { return false };
+    let (ks, ke) = (f.tok(comma).start, f.tok(comma).end);
+    // The white space right before the call goes.
+    let call_leaf = line::leaf_at(f, cs);
+    let ws_start = match call_leaf.and_then(|l| prev_leaf(f, l)) {
+        Some(Leaf::Ws(s, e)) if e == cs => s,
+        _ => cs,
+    };
+    // A line comment between the comma and the call would then comment out what follows the
+    // call (docs/KNOWN-GAPS.md): the list is left as it is.
+    if f.lexed.comments.iter().any(|cm| cm.end == ws_start && cm.start >= ke && cm.kind == CommentKind::Line) {
+        return true;
+    }
+    let ws_before = |t: u32| -> Option<Leaf> { prev_leaf_of_tok(f, tree.tok_start[t as usize]).filter(|l| l.is_ws()) };
+    // The corrections inside the pieces that move: the other super types' white space, and the
+    // white space inside the calls.
+    let mut inner: Vec<Edit> = Vec::new();
+    for &t in types {
+        if t == first || t == call {
+            continue;
+        }
+        let start = f.span(t).0;
+        if ws_without_nl_or_none(f, ws_before(t)) && !supp.suppressed(start, ID) {
+            upsert_ws_before(f, start, child_ind.to_string(), &mut inner);
+        }
+    }
+    cls_super_type_call_ws(f, supp, types, &mut inner);
+    inner.sort_by_key(|e| (e.start, e.end));
+    let render = |a: u32, b: u32| -> String {
+        let (a, b) = (a as usize, b as usize);
+        let mut out = String::new();
+        let mut at = a;
+        for e in inner.iter().filter(|e| e.start >= a && e.end <= b) {
+            if e.start < at {
+                continue;
+            }
+            out.push_str(&String::from_utf8_lossy(&f.src[at..e.start]));
+            out.push_str(&e.replacement);
+            at = e.end;
+        }
+        out.push_str(&String::from_utf8_lossy(&f.src[at..b]));
+        out
+    };
+    // The white space before the list: now the call's, which is not the first of the super
+    // types as ktlint goes through them.
+    let list_ws = ws_before(first);
+    let region_start = list_ws.map_or(fs, |w| w.start(f));
+    let mut new = String::new();
+    if ws_without_nl_or_none(f, list_ws) {
+        new.push_str(child_ind);
+    } else if let Some(w) = list_ws {
+        new.push_str(&String::from_utf8_lossy(w.text(f)));
+    }
+    new.push_str(&render(cs, ce));
+    new.push(',');
+    // The super type that was first: no white space before it after the move.
+    let multiline = multiline_after.unwrap_or_else(|| {
+        c.vpl.and_then(|v| last_own(f, v, T::RPar)).is_some_and(|r| {
+            let mut p = prev_leaf_of_tok(f, r);
+            while let Some(l) = p {
+                if !l.is_comment() {
+                    break;
+                }
+                p = prev_leaf(f, l);
+            }
+            p.is_some_and(|l| l.is_ws_with_newline(f))
+        })
+    });
+    if !supp.suppressed(fs, ID) {
+        new.push_str(if multiline { " " } else { child_ind });
+    }
+    new.push_str(&render(fs, ks));
+    new.push_str(&render(ke, ws_start));
+    new.push_str(&render(ce, le));
+    edits.push(Edit { start: region_start as usize, end: le as usize, replacement: new });
+    true
 }
 
 // ---------------------------------------------------------------------------------------------
