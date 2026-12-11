@@ -451,6 +451,39 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
 - `#pending` entries match findings imported from a deep-tier report (`[import]`), and
   unmatched entries for rules only covered by an imported report stay pending rather than stale.
 
+## Two jobs, one baseline (`--imported-only`, `rules --lint-handoff`)
+
+Plan and measurements: `docs/TWO-TIER-CI-PLAN.md`.
+
+- **Partial reports.** If the deep job reads some modules' lint reports and not others, the entries
+  of the missing modules are counted as gone. `--require-imports` catches a missing file, not a
+  report that covers fewer modules than before; that would need lint to say which files it checked.
+- **A report must be of the checkout being checked.** A finding is recognised by the line the
+  report points at; a report of an older commit does not line up.
+- **Lint's time.** The hand-off skips detectors, not lint's parsing and type analysis: the deep job
+  is as slow as the APK job's lint step, less the skipped detectors (about half or more of a
+  module's `lintDebug` on Element X).
+- **An older lint.** The generated ids are lint 9.6's; a lint that lacks one reports
+  `UnknownIssueId` for it (29 ids on Element X with lint 9.3.2). `--import-lint` does not drop them,
+  as that would change what it reports for projects that do not use the hand-off.
+- **Not hooked by the init script, or not tried:** the Kotlin Multiplatform Android library plugin
+  (lint runs every check there), AGP 7.x, `com.android.dynamic-feature`, `com.android.test`.
+- **A lint baseline in the build** stays in effect under the hand-off (`lint.baseline = null` throws
+  in AGP 9.6.0-alpha02); take it over with `baseline --import` and remove it.
+- **Baselines from 0.3.0 and earlier** have no `@lint` / `@detekt` / `@ktlint` markers, so their
+  imported entries are judged like any other until a run with the reports rewrites them
+  (`baseline --import-lint ...`, or `baseline --imported-only` with the same flags).
+- **What the hand-off gives up.** A check greenlight runs is skipped in lint everywhere, so lint's
+  findings that greenlight misses for it (the misses this file lists, such as `Wakelock`'s flow,
+  `WrongThread`, `ThreadConstraint`, the Compose runtime checks) are reported by neither job unless
+  the id is kept with `--keep` or `--keep-typed`. The generator keeps the checks of Kotlin sources
+  whole when the project has `.java` files and those of build scripts when a module has a Groovy
+  `build.gradle`, as greenlight reads neither; it cannot keep only the Java files' share.
+- **Flavored and JVM modules.** `lintDebug` does not run in a module with product flavors
+  (`lint<Flavor>Debug`) or in a `com.android.lint` JVM module (`lint`); the deep job must name
+  those tasks, and `--require-imports` does not notice a module that wrote no report.
+- **`greenlight init`** does not print the hand-off command when it finds lint set up.
+
 ## Code to consolidate
 
 Not wrong, but copied: three private Compose helper modules; `uast_visits` vs `uast_times`

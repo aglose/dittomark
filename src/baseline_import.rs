@@ -639,7 +639,7 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
     for i in 0..run.findings.len() {
         if avail[i] {
             let m = run.metas[run.findings[i].rule as usize];
-            if m.set == "imported" {
+            if m.set == crate::import::SET {
                 has_imported.insert((m.origin, m.id));
             }
         }

@@ -25,6 +25,41 @@ pub fn glob_match(pattern: &[u8], path: &[u8]) -> bool {
     matches(pattern, path)
 }
 
+/// Whether a path names a glob (it has a `*`, `?` or `{`) rather than one file.
+pub fn is_glob(s: &str) -> bool {
+    s.contains(['*', '?', '{'])
+}
+
+/// The files a glob matches, sorted. It is read as written, relative to the current directory
+/// unless absolute; the walk starts at the directory before its first wildcard.
+pub fn expand(pattern: &str) -> Vec<std::path::PathBuf> {
+    let b = pattern.as_bytes();
+    let first = b.iter().position(|c| matches!(c, b'*' | b'?' | b'{')).unwrap_or(b.len());
+    let base = &pattern[..b[..first].iter().rposition(|&c| c == b'/').map_or(0, |p| p + 1)];
+    let depth = if pattern.contains("**") { usize::MAX } else { pattern[base.len()..].matches('/').count() + 1 };
+    let mut out = Vec::new();
+    let start = if base.is_empty() { "." } else { base };
+    walk(std::path::Path::new(start), base, depth, pattern, &mut out);
+    out.sort();
+    out
+}
+
+fn walk(dir: &std::path::Path, prefix: &str, depth: usize, pattern: &str, out: &mut Vec<std::path::PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let rel = format!("{prefix}{name}");
+        let Ok(ty) = e.file_type() else { continue };
+        if ty.is_dir() {
+            if depth > 1 {
+                walk(&e.path(), &format!("{rel}/"), depth - 1, pattern, out);
+            }
+        } else if glob_match(pattern.as_bytes(), rel.as_bytes()) {
+            out.push(std::path::PathBuf::from(rel));
+        }
+    }
+}
+
 fn matches(p: &[u8], s: &[u8]) -> bool {
     let (mut pi, mut si) = (0usize, 0usize);
     // Where to resume after the last `*` or `**`: (pattern index after it, string index, crosses `/`).

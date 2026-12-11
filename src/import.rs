@@ -16,6 +16,14 @@ use crate::rules::{Origin, RuleMeta, Severity};
 use std::collections::HashMap;
 use std::path::Path;
 
+/// The rule set of the rules `merge` makes for a report's findings.
+pub const SET: &str = "imported";
+
+/// The tool whose report a finding of this rule was taken from; `None` for greenlight's own rules.
+pub fn imported_from(meta: &RuleMeta) -> Option<Origin> {
+    (meta.set == SET && meta.origin != Origin::Custom).then_some(meta.origin)
+}
+
 /// Add a report's findings to a run. Returns how many were added.
 pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, native: &dyn Fn(&str) -> bool) -> usize {
     let mut file_index: HashMap<String, u32> = run.files.iter().enumerate().map(|(i, f)| (f.rel.clone(), i as u32)).collect();
@@ -62,7 +70,7 @@ pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, n
             let meta: &'static RuleMeta = Box::leak(Box::new(RuleMeta {
                 id: Box::leak(e.rule.clone().into_boxed_str()),
                 origin,
-                set: "imported",
+                set: SET,
                 default_active: true,
                 severity,
                 default_excludes: &[],

@@ -184,6 +184,9 @@ pub struct Config {
     pub detekt_text: String,
     pub import_lint: Vec<PathBuf>,
     pub import_ktlint: Vec<PathBuf>,
+    /// `[import] required = true` or `--require-imports`: a named report that does not exist, or
+    /// a flag's glob that matches nothing, is an error instead of being skipped.
+    pub require_imports: bool,
     /// Things in the configuration greenlight read but cannot honour, to be shown to the user.
     pub warnings: Vec<String>,
     /// lint's minSdkVersion: from the configuration or `--min-sdk`, else the project's
@@ -310,6 +313,7 @@ impl Config {
             only_sets: Vec::new(),
             rule_sources: Vec::new(),
             require_rule_sources: false,
+            require_imports: false,
             rule_sources_off: Vec::new(),
             rule_source_sets: Vec::new(),
             rule_source_configs: Default::default(),
@@ -498,6 +502,7 @@ impl Config {
                 ("lint", k) if cfg.set_lint_option(k, value) => {}
                 ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
+                ("import", "required") => cfg.require_imports = toml_bool(value).ok_or_else(|| format!("{}:{}: [import] required must be true or false", path.display(), n + 1))?,
                 ("import", "ktlint") => cfg.import_ktlint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("lint", "config") => {
                     let p = cfg.root.join(toml_str(value));

@@ -88,12 +88,20 @@ macro_rules! baseline_options {
 macro_rules! report_options {
     () => {
         "  --strict               Also fail if the baseline holds findings that are gone
-  --import-lint FILE     Also take findings from a real lint XML report (may repeat)
-  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
-  --import-ktlint FILE   Also take findings from a real ktlint checkstyle or SARIF report (may repeat)
+  --import-lint FILE     Also take findings from a real lint XML report (may repeat; FILE may be a glob,
+                         expanded from the current directory, sorted)
+  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat; a glob likewise)
+  --import-ktlint FILE   Also take findings from a real ktlint checkstyle or SARIF report (may repeat; a glob likewise)
+  --require-imports      Exit 2 when a named report does not exist or a glob matches nothing, instead of
+                         skipping it (or `[import] required = true`); identical findings of several
+                         reports count once
   --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
+  --imported-only        Report and gate only the findings taken from those reports (or [import]'s):
+                         greenlight's own rules still run, as the merge needs them, but their
+                         findings are not reported and their baseline entries are held; only the
+                         entries marked as imported are judged (exit 2 with no report named)
 "
     };
 }
@@ -165,7 +173,8 @@ Usage:
   greenlight baseline [ROOT] [options]   Write the baseline from the current findings, or with
                                      --import GLOB, from the baselines of detekt, lint and ktlint
   greenlight rules [--unported] [--json] List every rule, and whether it is implemented (or only those
-                                     that are not, with the reason); --json for a machine-readable list
+                                     that are not, with the reason); --json for a machine-readable list;
+                                     --lint-handoff for the skip list of a Gradle lint run
   greenlight explain RULE [--json]       What one rule is: origin, rule set, default, whether it needs types
   greenlight parity [ROOT] [options]     Compare with detekt's / lint's own reports
   greenlight model [ROOT]                Ask Gradle for the compile classpaths the type rules read
@@ -211,6 +220,10 @@ such rule is on, only those files are read. Of the other files, only what those 
 depend on is worked out. Baseline entries of other files are neither matched nor counted as gone
 (--strict does not fail on them).
 
+With --imported-only, only the findings of the reports named (--import-lint, [import]) are
+reported and gated, for a CI job that builds the project and runs the real tools, while another
+job runs greenlight alone against the same baseline.
+
 Options:
 ",
             run_options!(),
@@ -236,6 +249,12 @@ while preserving all other files' entries. Exits 0 once written, 2 on an error.
 Options:
   --prune                Remove only stale entries whose findings no longer exist (never add new ones)
   --update               Refresh baseline entries only for the targeted PATHs / changed files
+  --import-lint FILE     Also take findings from a real lint XML report (may repeat; --import-detekt
+                         and --import-ktlint likewise): their entries are marked as imported, and a
+                         run that reads no report of their tool keeps them as they are
+  --imported-only        Rewrite only the entries of the tools whose reports were read, from those
+                         reports, keeping greenlight's own entries as they are (exit 2 with no
+                         report named, or with --prune, --update or --import)
 ",
             run_options!(),
             baseline_options!(),
@@ -296,6 +315,8 @@ Options:
         "rules" => "\
 Usage: greenlight rules [--unported] [--json] [--rules PACK] [--plugin LIB]
        greenlight rules --sources [--not-running] [--json | --format detekt-yml] [--rule-sources DIR]
+       greenlight rules --lint-handoff [ROOT] [--format init-script|gradle-kts|ids] [--no-types]
+                        [--keep-typed] [--keep ID,...] [--output FILE]
 
 List every rule greenlight knows of: its origin (detekt, lint, ktlint, custom), rule set, whether
 it is implemented and whether it is on by default.
@@ -305,6 +326,18 @@ set, id, detekt API generation (1.x / 2.x), status under the project's detekt co
 the first construct known to keep the rule from running. An active rule greenlight admits
 \"runs\"; one it refuses is \"not run\" with the construct, its place and why (keep those in the
 detekt run: --not-running --format detekt-yml).
+
+With --lint-handoff, print the lint issues `check` runs natively under the project's configuration
+(greenlight.toml, lint.xml, the build's lint options, .greenlight/model) as a skip list for the
+Gradle lint run of a second CI job, so lint runs only the issues greenlight does not have. The
+init script (the default; `./gradlew lintDebug -I FILE`) disables them in every Android module
+and sets abortOnError = false; its comments say where the reports go and how `check
+--import-lint` reads them back. The checks of libraries' lint.jars are skipped only in the modules
+the model says have those lint.jars. An issue greenlight would not report everywhere lint would
+stays with lint: one that is off, one that needs the libraries or the model when there are none,
+one held where the model is out of date, the minSdk checks while minSdk is not known, the checks
+of Kotlin sources when the project has .java files, and those of build scripts when it has a
+Groovy build.gradle. Make the list with the model and classpath the job running `check` has.
 
 Options:
   --unported             Only the rules that are not run natively, with the reason
@@ -320,6 +353,16 @@ Options:
                          those rules, and the [import] lines that bring its report back
   --source-subset        The allow-list source rules are admitted against: rows per table, with
                          those not yet proven (pending) and those refused on purpose
+  --lint-handoff         The lint issues greenlight runs, as a skip list for Gradle lint
+  --format FORMAT        With --lint-handoff: init-script (a Gradle init script, the default),
+                         gradle-kts (an android { lint { } } block), or ids (one per line)
+  --no-types             With --lint-handoff: the checks that need types (or read the libraries)
+                         stay with lint, for a fast job that runs with --no-types; likewise with
+                         [types] enabled = false
+  --keep-typed           With --lint-handoff: the checks that need types stay with lint too, so
+                         its report fills the places they are silent
+  --keep ID,...          With --lint-handoff: these issues stay with lint
+  --output FILE          With --lint-handoff: write to FILE instead of standard output
 ",
         "explain" => "\
 Usage: greenlight explain RULE [--json] [--rules PACK] [--plugin LIB]
@@ -418,6 +461,7 @@ struct Args {
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
     import_ktlint: Vec<PathBuf>,
+    require_imports: bool,
     format: Format,
     /// `--format` was given: then GITHUB_ACTIONS does not switch text to github annotations.
     format_given: bool,
@@ -455,6 +499,8 @@ struct Args {
     prune: bool,
     /// `baseline --update`: refresh entries only for targeted paths/files, keeping other files untouched.
     update: bool,
+    /// `--imported-only`: report, gate and write only the findings taken from reports.
+    imported_only: bool,
     /// `rules --json`, `explain --json`, `parity --json`: print JSON.
     json: bool,
     /// `init --force`: replace an existing `greenlight.toml`.
@@ -475,6 +521,13 @@ struct Args {
     detekt_yml: bool,
     /// `rules --source-subset`: the allow-list source rules are admitted against.
     source_subset: bool,
+    /// `rules --lint-handoff`: the lint issues greenlight checks, as a skip list for Gradle lint.
+    lint_handoff: bool,
+    /// `rules --lint-handoff --format ...`: `init-script`, `gradle-kts`, `ids` (or `lint-xml`, refused).
+    handoff_format: Option<String>,
+    /// `rules --lint-handoff --keep-typed`, `--keep ID,...`: leave those in the lint run.
+    keep_typed: bool,
+    keep: Vec<String>,
     /// `dump --psi-members`: the PSI view's member dump (`tests/rulesrc/members`).
     psi_members: bool,
     /// `dump --psi-members --api 1`: detekt 1.x's compiler (default 2).
@@ -505,6 +558,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
         import_ktlint: Vec::new(),
+        require_imports: false,
         format: Format::Text,
         format_given: false,
         output: None,
@@ -531,6 +585,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         stale_model: None,
         prune: false,
         update: false,
+        imported_only: false,
         json: false,
         force: false,
         explicit_root: None,
@@ -541,6 +596,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         not_running: false,
         detekt_yml: false,
         source_subset: false,
+        lint_handoff: false,
+        handoff_format: None,
+        keep_typed: false,
+        keep: Vec::new(),
         psi_members: false,
         psi_api: None,
         rest: Vec::new(),
@@ -580,6 +639,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
                 if v == "detekt-yml" {
                     // `rules --sources --not-running --format detekt-yml`: not a report format.
                     a.detekt_yml = true;
+                } else if matches!(v.as_str(), "init-script" | "gradle-kts" | "ids" | "lint-xml") {
+                    // `rules --lint-handoff --format ...`.
+                    a.handoff_format = Some(v);
                 } else {
                     a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
                     a.format_given = true;
@@ -589,6 +651,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--sources" => a.sources_inventory = true,
             "--not-running" => a.not_running = true,
             "--source-subset" => a.source_subset = true,
+            "--lint-handoff" => a.lint_handoff = true,
+            "--keep-typed" => a.keep_typed = true,
+            "--keep" => a.keep.extend(value()?.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty())),
             "--psi-members" => a.psi_members = true,
             "--api" => a.psi_api = Some(value()?),
             "--output" => a.output = Some(PathBuf::from(value()?)),
@@ -618,6 +683,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             }
             "--prune" => a.prune = true,
             "--update" => a.update = true,
+            "--imported-only" => a.imported_only = true,
+            "--require-imports" => a.require_imports = true,
             "--json" => a.json = true,
             "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
@@ -638,6 +705,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     }
     if (a.detekt_yml || a.not_running) && !a.sources_inventory {
         return Err("--not-running and --format detekt-yml go with `greenlight rules --sources`".into());
+    }
+    if (a.handoff_format.is_some() || a.keep_typed || !a.keep.is_empty()) && !a.lint_handoff {
+        return Err("--keep-typed, --keep and --format init-script|gradle-kts|ids go with `greenlight rules --lint-handoff`".into());
     }
     Ok(a)
 }
@@ -761,9 +831,22 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
         crate::custom::load(p)?;
     }
     PACKS_US.store(t_packs.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
-    cfg.import_lint.extend(a.import_lint.iter().cloned());
-    cfg.import_detekt.extend(a.import_detekt.iter().cloned());
-    cfg.import_ktlint.extend(a.import_ktlint.iter().cloned());
+    cfg.require_imports |= a.require_imports;
+    // The flags' paths are the current directory's; a glob among them is expanded there.
+    for (flags, into, flag) in [(&a.import_lint, &mut cfg.import_lint, "--import-lint"), (&a.import_detekt, &mut cfg.import_detekt, "--import-detekt"), (&a.import_ktlint, &mut cfg.import_ktlint, "--import-ktlint")] {
+        for p in flags {
+            let text = p.to_string_lossy();
+            if !crate::glob::is_glob(&text) {
+                into.push(p.clone());
+                continue;
+            }
+            let found = crate::glob::expand(&text);
+            if found.is_empty() && cfg.require_imports {
+                return Err(format!("{flag} {text}: the glob matches no report (--require-imports)"));
+            }
+            into.extend(found);
+        }
+    }
     Ok(cfg)
 }
 
@@ -942,6 +1025,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         if (a.prune || a.update) && !a.import.is_empty() {
             return Err("baseline: --import cannot be combined with --prune or --update".into());
         }
+        if a.imported_only && (a.prune || a.update || !a.import.is_empty()) {
+            return Err("baseline: --imported-only cannot be combined with --prune, --update or --import".into());
+        }
     }
     let scope = if write_baseline && !a.prune && !a.update {
         // A full baseline is the whole project's: one written from some files would drop the others'.
@@ -965,6 +1051,11 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     let mut cfg = build_config(a, &scope.root)?;
     let t_cfg = Instant::now();
+    // The reports as named: a flag's glob that matches nothing is skipped below, as a missing file is.
+    let named = !a.import_lint.is_empty() || !a.import_detekt.is_empty() || !a.import_ktlint.is_empty();
+    if a.imported_only && !named && cfg.import_detekt.is_empty() && cfg.import_lint.is_empty() && cfg.import_ktlint.is_empty() {
+        return Err("--imported-only needs a report to take findings from: pass --import-lint, --import-detekt or --import-ktlint, or name them in [import]".into());
+    }
     cfg.targets = targets.clone().map(std::sync::Arc::new);
     cfg.last_run = std::env::var_os("GREENLIGHT_SEM_REPEAT").is_none();
     if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
@@ -1057,14 +1148,30 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
     let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let root = engine.cfg.root.clone();
+    // The tools a report was read of: the baseline's entries imported from another tool's report
+    // are held, neither matched nor gone, and a rewrite carries them.
+    let mut read: Vec<Origin> = Vec::new();
+    let mut seen: std::collections::HashSet<(u8, String, String, u32, u32, String)> = std::collections::HashSet::new();
     for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint), (&engine.cfg.import_ktlint, Origin::Ktlint)] {
-        for p in paths.iter().filter(|p| p.is_file()) {
-            let found = match origin {
+        for p in paths.iter() {
+            if !p.is_file() {
+                if engine.cfg.require_imports {
+                    return Err(format!("{}: the report does not exist (--require-imports)", p.display()));
+                }
+                continue;
+            }
+            let mut found = match origin {
                 Origin::Detekt => oracle::read_detekt(p, &root)?,
                 Origin::Lint => oracle::read_lint(p, &root, Some(""))?,
                 Origin::Ktlint => oracle::read_ktlint(p, &root)?,
                 Origin::Custom => continue,
             };
+            // The same finding in two reports (a module's report named twice, a glob over
+            // overlapping files) counts once; distinct findings of one place stay.
+            found.retain(|e| seen.insert((origin as u8, e.rule.clone(), e.file.clone(), e.line, e.col, e.msg.clone())));
+            if !read.contains(&origin) {
+                read.push(origin);
+            }
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
                 eprintln!("greenlight: {n} findings taken from {}", p.display());
@@ -1086,11 +1193,22 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in greenlight.toml")?;
+        if a.imported_only {
+            // Only the entries of the reports read are rewritten: greenlight's own stay as they are,
+            // so rules that did not run (types off, a stale model) lose nothing.
+            let mut b = if path.exists() { Baseline::load(&path)? } else { Baseline::default() };
+            let n = b.rewrite_imported(&run, &read, &|f, r| !typed_off(f, r));
+            b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            if !a.quiet {
+                eprintln!("greenlight: wrote {n} imported findings to {} ({} entries in all)", path.display(), b.count + b.pending.len());
+            }
+            return Ok(0);
+        }
         // Likewise the rules withheld where the model is out of date: a baseline written from this
         // run (other than by --prune, which keeps them) would drop their entries there.
         if !a.prune && engine.any_stale_held() && path.exists() {
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| !a.update || t.contains(file));
-            if Baseline::load(&path)?.holds_any(&|f, r| targeted(f) && engine.stale_held_for(f, r)) {
+            if Baseline::load(&path)?.holds_any(&|f, r| targeted(f) && engine.stale_held_for(f, r), &read) {
                 return Err(format!(
                     "{}: holds findings of rules that are not judged in the modules {} is out of date for; run `greenlight model`, then write the baseline",
                     path.display(),
@@ -1104,7 +1222,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             }
             let mut b = Baseline::load(&path)?;
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let removed = b.prune(&run, &root, &active, &|file, rule| !typed_off(file, rule) && targeted(file), targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
+            let removed = b.prune(&run, &root, &active, &|file, rule| !typed_off(file, rule) && targeted(file), &read, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
             b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
             if !a.quiet {
                 eprintln!("greenlight: pruned {removed} stale baseline entries ({} remaining) in {}", b.count + b.pending.len(), path.display());
@@ -1114,10 +1232,10 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         if a.update {
             if let Some(t) = &targets {
                 let mut b = if path.exists() { Baseline::load(&path)? } else { Baseline::default() };
-                if engine.any_types_off() && b.holds_any(&|f, r| t.contains(f) && typed_off(f, r)) {
+                if engine.any_types_off() && b.holds_any(&|f, r| t.contains(f) && typed_off(f, r), &read) {
                     return Err(format!("{}: holds findings of rules that need types in targeted files, which are off (--no-types or [types] enabled = false); update the baseline with types on", path.display()));
                 }
-                let (written, total) = b.update_targeted(&run, &root, &active, &|f| t.contains(f));
+                let (written, total) = b.update_targeted(&run, &root, &active, &|f| t.contains(f), &read);
                 b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
                 if !a.quiet {
                     eprintln!("greenlight: updated {written} findings in targeted files ({total} total) in {}", path.display());
@@ -1125,7 +1243,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
                 return Ok(0);
             }
         }
-        if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off) {
+        if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off, &read) {
             // Writing it from this run would drop them.
             return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
         }
@@ -1164,9 +1282,15 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             return Ok(0);
         }
         let keep = Baseline::carried(&path, &active);
-        let n = Baseline::write_keeping(&run, &path, &keep).map_err(|e| format!("{}: {e}", path.display()))?;
+        // An unreadable baseline is overwritten, as it was before imported entries were carried.
+        let old = Baseline::load(&path).ok();
+        let (n, held) = Baseline::write_keeping(&run, &path, &keep, old.as_ref(), &read).map_err(|e| format!("{}: {e}", path.display()))?;
         if !a.quiet {
-            eprintln!("greenlight: wrote {} findings to {}", n, path.display());
+            if held > 0 {
+                eprintln!("greenlight: wrote {} findings to {}, keeping {held} entries of reports this run did not read", n, path.display());
+            } else {
+                eprintln!("greenlight: wrote {} findings to {}", n, path.display());
+            }
         }
         return Ok(0);
     }
@@ -1176,16 +1300,29 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             // Entries of rules that did not run, or of files a targeted run does not report on, are
             // held: neither matched nor gone.
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
-            b.diff_pending(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool))
+            let judged = |file: &str, rule: &str| !typed_off(file, rule) && targeted(file);
+            // `--imported-only`: matched as the full run matches, but greenlight's own entries are held.
+            let (fresh, stale) = if a.imported_only { b.diff_imported(&run, &judged, &read) } else { b.diff_judging(&run, &judged, &read) };
+            b.diff_pending_judging(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool), !a.imported_only)
         }
         _ => ((0..run.findings.len()).collect(), 0),
     };
+    // `--imported-only`: greenlight's own findings are neither reported nor gated.
+    let imported = |i: &usize| crate::import::imported_from(run.metas[run.findings[*i].rule as usize]).is_some();
+    let (fresh, total) = if a.imported_only { (fresh.into_iter().filter(imported).collect(), (0..run.findings.len()).filter(imported).count()) } else { (fresh, run.findings.len()) };
     emit(a, &report::render(&run, Some(&fresh), report_format(a)))?;
     // An error fails the run, except one lint was told not to abort on (`abortOnError = false`).
     let errors = crate::lintopts::failing(&run, &engine.cfg, &fresh);
     if !a.quiet {
-        let held = run.findings.len() - fresh.len();
+        let held = total - fresh.len();
+        // A rewrite without the reports carries their entries: the hint names the flags.
+        let drop = if a.imported_only {
+            "`greenlight baseline --imported-only` with the same --import-* flags"
+        } else if !a.import_lint.is_empty() || !a.import_detekt.is_empty() || !a.import_ktlint.is_empty() {
+            "`greenlight baseline` with the same --import-* flags"
+        } else {
+            "`greenlight baseline`"
+        };
         eprintln!(
             "greenlight: {} new finding{} ({} error{}), {} in the baseline{}",
             fresh.len(),
@@ -1193,7 +1330,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             errors,
             if errors == 1 { "" } else { "s" },
             held,
-            if stale > 0 { format!(", {stale} baseline entries no longer found (run `greenlight baseline` to drop them)") } else { String::new() },
+            if stale > 0 { format!(", {stale} baseline entries no longer found (run {drop} to drop them)") } else { String::new() },
         );
     }
     if errors > 0 || (a.strict && stale > 0) {
@@ -1464,6 +1601,47 @@ fn cmd_rule_sources(a: &Args) -> Result<i32, String> {
     Ok(0)
 }
 
+/// `rules --lint-handoff`: the lint issues `check` runs under this configuration (the project's
+/// greenlight.toml, lint.xml, lint options and model), as a skip list for the Gradle lint run.
+fn cmd_lint_handoff(a: &Args) -> Result<i32, String> {
+    if a.rest.len() > 1 {
+        return Err("rules --lint-handoff takes one ROOT directory at most".into());
+    }
+    let format = crate::lint_handoff::Format::parse(a.handoff_format.as_deref().unwrap_or("init-script"))?;
+    let mut cfg = build_config(a, &a.root)?;
+    // As `check` reads it: the model's lint options, minSdk and lint.jars decide too.
+    if let Some((_, Some(m), _)) = crate::model::read_for(&mut cfg) {
+        if cfg.model.is_none() {
+            cfg.model = Some(m);
+        }
+    }
+    let mut engine = Engine::new(cfg);
+    if !engine.config_errors.is_empty() {
+        for e in &engine.config_errors {
+            eprintln!("greenlight: invalid configuration: {e}");
+        }
+        return Ok(2);
+    }
+    let judges = engine.judges_from_model();
+    crate::model::settle(&mut engine.cfg, judges)?;
+    for w in &engine.cfg.warnings {
+        eprintln!("greenlight: warning: {w}");
+    }
+    let opts = crate::lint_handoff::Options { keep_typed: a.keep_typed, keep: a.keep.clone() };
+    let h = crate::lint_handoff::plan(&engine, &opts);
+    if format == crate::lint_handoff::Format::Ids && !a.quiet {
+        // The other formats carry these as comments.
+        for n in &h.notes {
+            eprintln!("greenlight: note: {n}");
+        }
+        if !h.by_module.is_empty() {
+            eprintln!("greenlight: note: the checks of libraries' lint.jars greenlight checks per module are not in this list (--format init-script has them)");
+        }
+    }
+    emit(a, &crate::lint_handoff::render(&h, format))?;
+    Ok(0)
+}
+
 fn cmd_rules(a: &Args) -> Result<i32, String> {
     if a.source_subset {
         print_out(&crate::rulesrc::render_subset());
@@ -1471,6 +1649,9 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
     }
     if a.sources_inventory {
         return cmd_rule_sources(a);
+    }
+    if a.lint_handoff {
+        return cmd_lint_handoff(a);
     }
     let infos = rule_infos(a)?;
     let known: Vec<(&'static crate::rules::RuleMeta, bool)> = infos.iter().map(|r| (r.meta, r.implemented)).collect();
@@ -1797,7 +1978,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| crate::rulesrc::run::origin_is(m, o) && m.id == id && st.active);
             let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
+            // No report joins this run: imported entries are held.
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file), &[]);
             let (fresh, _) = b.diff_pending(&run, &root, &active_origin, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
             let mut is_fresh = vec![false; run.findings.len()];
             for &i in &fresh {
