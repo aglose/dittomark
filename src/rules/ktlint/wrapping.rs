@@ -32,6 +32,8 @@ impl Rule {
 pub(super) enum WrapFix {
     After(u32),
     Before(u32),
+    /// A line break before the token, indented as the line with the offset (`parentIndentOf`).
+    BeforeIndentOf(u32, u32),
     BeforeOffset(u32),
     RawClose(u32, u32),
     /// The end of the fixes of one node (or parenthesis): see `fix::site_break`.
@@ -220,7 +222,9 @@ fn block(f: &KtFile, b: u32, cx: &mut WrapCtx) {
 fn block_after(f: &KtFile, b: u32, cx: &mut WrapCtx) {
     let Some((lbrace, rbrace)) = block_braces(f, b) else { return };
     if !ws_nl(f, prev_leaf_of_tok(f, rbrace)) && has_nl(f, f.tok(lbrace).start, f.tok(rbrace).end) {
-        before(f, rbrace, cx);
+        // `parentIndentOf(block)`: the indent of the line the block's parent starts on.
+        let parent = f.tree.parent_of(b).map_or(f.tok(lbrace).start, |p| f.span(p).0);
+        cx.emit(f.tok(rbrace).start - 1, format!("Missing newline before \"{}\"", tok_str(f, rbrace)), WrapFix::BeforeIndentOf(rbrace, parent));
     }
 }
 

@@ -1592,6 +1592,13 @@ pub(super) fn fix_wrapping(f: &KtFile, props: &Props, supp: &Suppressions, edits
                 seen_before.push(t);
                 upsert_ws_before(f, f.tok(t).start, indent20(f, f.tok(t).start), edits);
             }
+            WrapFix::BeforeIndentOf(t, at) => {
+                if supp.suppressed(f.tok(t).start - 1, "standard:wrapping") || seen_before.contains(&t) {
+                    continue;
+                }
+                seen_before.push(t);
+                upsert_ws_before(f, f.tok(t).start, indent20(f, at), edits);
+            }
             WrapFix::BeforeOffset(off) => {
                 if supp.suppressed(off, "standard:wrapping") || seen_off.contains(&off) {
                     continue;
