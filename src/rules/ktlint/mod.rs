@@ -271,6 +271,16 @@ fn execution(props: &Props, key: &str) -> Option<bool> {
 
 /// Whether ktlint runs a rule on a file with these properties (`RuleExecutionRuleFilter`, then
 /// `RunAfterRuleFilter` for the rules that run only after another one is loaded and enabled).
+/// The line length the rules other than `max-line-length` keep to: `max_line_length`, or no limit
+/// when `standard:max-line-length` does not run, whether its own property or its rule set's
+/// (`ktlint_standard = disabled`) turns it off.
+pub fn wrapping_max_line_length(props: &Props) -> i32 {
+    if !enabled(props, "standard:max-line-length") {
+        return i32::MAX;
+    }
+    EcView { props }.max_line_length()
+}
+
 pub fn enabled(props: &Props, id: &str) -> bool {
     enabled_with_default(props, id, true)
 }

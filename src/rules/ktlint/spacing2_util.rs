@@ -30,13 +30,9 @@ pub fn length_until_newline(f: &KtFile, l: Leaf, forward: bool) -> u32 {
 }
 
 /// The line length other rules keep to (`EditorConfig.maxLineLength()`): `max_line_length`, or no
-/// limit when `standard:max-line-length` is turned off.
+/// limit when `standard:max-line-length` does not run.
 pub fn max_line_length(out: &crate::rules::Sink) -> i32 {
-    let ec = super::props(out);
-    if ec.get("ktlint_standard_max-line-length").is_some_and(|v| v.eq_ignore_ascii_case("disabled")) {
-        return i32::MAX;
-    }
-    ec.max_line_length()
+    super::wrapping_max_line_length(super::props(out).props)
 }
 
 /// Where a node starts and ends in the compiler's tree: with the comments its parser binds to it

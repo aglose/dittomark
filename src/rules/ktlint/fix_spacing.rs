@@ -8,17 +8,13 @@ use super::enum_wrapping::indent20;
 use super::fix::{upsert_ws_after, upsert_ws_before, Edit};
 use super::spacing2_util::length_until_newline;
 use super::util::*;
-use super::{EcView, Suppressions};
+use super::Suppressions;
 use crate::editorconfig::Props;
 use crate::kotlin::{KtFile, K, T};
 use crate::rules::psi::psi_start;
 
 fn max_line_length_for(props: &Props) -> i32 {
-    let ec = EcView { props };
-    if ec.get("ktlint_standard_max-line-length").is_some_and(|v| v.eq_ignore_ascii_case("disabled")) {
-        return i32::MAX;
-    }
-    ec.max_line_length()
+    super::wrapping_max_line_length(props)
 }
 
 pub(super) fn fix_function_return_type_spacing(

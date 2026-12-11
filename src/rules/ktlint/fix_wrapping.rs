@@ -26,11 +26,7 @@ use crate::kotlin::{KtFile, Soft, K, T};
 use crate::rules::psi::psi_start;
 
 fn max_line_length_for(props: &Props) -> i32 {
-    let ec = EcView { props };
-    if ec.get("ktlint_standard_max-line-length").is_some_and(|v| v.eq_ignore_ascii_case("disabled")) {
-        return i32::MAX;
-    }
-    ec.max_line_length()
+    super::wrapping_max_line_length(props)
 }
 
 // ---------------------------------------------------------------------------------------------
