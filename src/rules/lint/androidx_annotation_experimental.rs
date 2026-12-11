@@ -565,7 +565,7 @@ fn compute_marker_info(cx: &mut Typed, ann_fq: &str) -> Option<MarkerInfo> {
 /// Direct annotations on class `fq` (project source or library).
 fn own_class_annotations(cx: &mut Typed, fq: &str) -> Vec<Arc<Ann>> {
     match cx.sem.class(fq) {
-        Some(Cls::Proj(id)) => decl_resolved_anns(cx, id),
+        Some(Cls::Proj(id)) => cx.written_anns(id, |cx| decl_resolved_anns(cx, id)).to_vec(),
         Some(Cls::Lib(l)) => {
             if l.origin == cp::Origin::Builtin {
                 return Vec::new();

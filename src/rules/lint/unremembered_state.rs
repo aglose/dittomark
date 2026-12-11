@@ -32,7 +32,6 @@
 use super::composable::in_composition;
 use super::composable_state_flow_value::inherits;
 use super::types::{Callee, Origin as AnnOrigin, Typed};
-use crate::rules::android::imported;
 use crate::rules::prelude::*;
 use crate::rules::psi::callee_name;
 use crate::sem::ty::{self, Ty};
@@ -127,7 +126,7 @@ impl LintCheck for Check {
                 let written = written.trim_matches('`');
                 let name = written.as_bytes();
                 // An import alias: the declaration's own name is the import's last segment.
-                let real = imported(f, name).and_then(|p| p.rsplit(|&b| b == b'.').next()).and_then(|r| std::str::from_utf8(r).ok());
+                let real = cx.imported(name).and_then(|p| p.rsplit(|&b| b == b'.').next()).and_then(|r| std::str::from_utf8(r).ok());
                 // A value called (`box()`) is a call of its `invoke`, which may carry the marker.
                 let factory = cx.may_be_annotated(written, MARKERS)
                     || real.is_some_and(|r| r != written && cx.may_be_annotated(r, MARKERS))

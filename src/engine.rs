@@ -128,6 +128,22 @@ impl Stats {
     }
 }
 
+/// Where a run's time went, for `check --stats` (`Engine::time_rules`): wall times of the
+/// passes, each `[[detekt.sets]]` run's, and per rule the time of its second-pass and project
+/// parts, summed over the threads.
+#[derive(Default, Clone, Debug)]
+pub struct Timings {
+    /// The first pass (listing, reading, parsing, the rules of one file), wall.
+    pub pass_one_us: u64,
+    /// The project checks, with the project they look at, wall.
+    pub project_us: u64,
+    /// Per rule (the run's numbering), microseconds of its second-pass and project parts. A lint
+    /// check's time is its first issue's.
+    pub rule_us: Vec<u64>,
+    /// Each `[[detekt.sets]]` run: its `include`, and its wall time.
+    pub sets: Vec<(String, u64)>,
+}
+
 /// A piece of work: a directory to list, or a few files to check.
 enum Task {
     Dir(String),
@@ -303,6 +319,9 @@ pub struct Engine {
     sets_stale_held: Vec<Vec<&'static str>>,
     /// Whether a rule on needs types or reads the model or the classpath (`judges_from_model`).
     any_model_judged: bool,
+    /// `time_rules`: whether the run keeps `timings`.
+    timing: bool,
+    timings: Mutex<Timings>,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
     /// With `[detekt] type-resolution = "auto"`: the detekt rules on that detekt runs only with
@@ -1117,6 +1136,8 @@ impl Engine {
             stale_held,
             sets_stale_held,
             any_model_judged,
+            timing: false,
+            timings: Mutex::new(Timings::default()),
             narrow: false,
             lint_on,
             detekt_types_only,
@@ -1233,6 +1254,17 @@ impl Engine {
                 });
         let run_lint = !self.lint_sem_active.is_empty() && (has_cp || self.any_lint_sem_no_cp);
         (run_detekt, run_lint)
+    }
+
+    /// Keep where the run's time goes (`timings`), at the cost of a clock read around each rule
+    /// of the second pass and each project check.
+    pub fn time_rules(&mut self, on: bool) {
+        self.timing = on;
+    }
+
+    /// Where the last `run`'s time went, when `time_rules` asked for it.
+    pub fn timings(&self) -> Timings {
+        self.timings.lock().unwrap().clone()
     }
 
     /// Whether a rule on judges from `.greenlight/model` or the libraries it names, so that a
@@ -1374,8 +1406,21 @@ impl Engine {
             // Each set is its own detekt run, as the real tool's separate runs are: its rules see
             // its files and nothing else, so what looks across files (the second pass) does too.
             for i in 0..self.cfg.detekt_sets.len() {
-                let sub = Engine::new(self.cfg.detekt_set_config(i));
+                let t = std::time::Instant::now();
+                let mut sub = Engine::new(self.cfg.detekt_set_config(i));
+                sub.timing = self.timing;
                 merge_run(&mut run, sub.withhold_stale(sub.run_one()));
+                if self.timing {
+                    let s = sub.timings();
+                    let mut me = self.timings.lock().unwrap();
+                    me.sets.push((self.cfg.detekt_sets[i].include.join(", "), t.elapsed().as_micros() as u64));
+                    // Its rules' time, under the main run's numbering.
+                    for (r, us) in s.rule_us.iter().enumerate().filter(|(_, &us)| us > 0) {
+                        if let Some(at) = self.metas.iter().position(|m| m.origin == sub.metas[r].origin && m.id == sub.metas[r].id) {
+                            me.rule_us[at] += us;
+                        }
+                    }
+                }
             }
         }
         run
@@ -1394,6 +1439,10 @@ impl Engine {
 
     /// One run over the files this engine's configuration takes.
     fn run_one(&self) -> Run {
+        let t_one = std::time::Instant::now();
+        if self.timing {
+            *self.timings.lock().unwrap() = Timings { rule_us: vec![0; self.metas.len()], ..Timings::default() };
+        }
         let threads = self.threads();
         let want_assets = !self.project_checks.is_empty();
         let queue = Queue { state: Mutex::new(QueueState { tasks: vec![Task::Dir(String::new())], active: 0 }), ready: Condvar::new() };
@@ -1490,6 +1539,9 @@ impl Engine {
         };
         modules.sort();
         let has_version_catalog = self.cfg.root.join("gradle/libs.versions.toml").is_file();
+        if self.timing {
+            self.timings.lock().unwrap().pass_one_us = t_one.elapsed().as_micros() as u64;
+        }
         self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden, parsed)
     }
 
@@ -1687,13 +1739,19 @@ impl Engine {
                             // is waiting for.
                             std::mem::forget(std::mem::take(&mut w.sem_cache));
                         }
-                        (w.findings, w.sink.facts, w.stats, sem)
+                        (w.findings, w.sink.facts, w.stats, sem, w.rule_ns)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, facts, ws, s) = h.join().expect("worker panicked");
+                let (f, facts, ws, s, rule_ns) = h.join().expect("worker panicked");
+                if !rule_ns.is_empty() {
+                    let mut t = self.timings.lock().unwrap();
+                    for (us, ns) in t.rule_us.iter_mut().zip(&rule_ns) {
+                        *us += ns / 1000;
+                    }
+                }
                 findings.extend(f);
                 if !facts.facts.is_empty() {
                     fact_bufs.push(facts);
@@ -1806,7 +1864,11 @@ impl Engine {
             let keep_file = |file: u32| keep.get(file as usize).copied().unwrap_or(true);
             findings.retain(|f| metas[f.rule as usize].origin != Origin::Lint || keep_file(to_view(f.file)));
             if !self.project_checks.is_empty() {
+                let t = std::time::Instant::now();
                 let mut more = self.finish(&mut project);
+                if self.timing {
+                    self.timings.lock().unwrap().project_us = t.elapsed().as_micros() as u64;
+                }
                 more.retain(|f| keep_file(f.file));
                 if !hidden.is_empty() {
                     for f in &mut more {
@@ -1833,6 +1895,7 @@ impl Engine {
         for &ci in &self.project_checks {
             let check = &self.registry.checks[ci as usize];
             project.owner = ci;
+            let t = self.timing.then(std::time::Instant::now);
             let files = project.files;
             let excluded = |rule: u16, file: u32| !file_on(&self.states[rule as usize], files[file as usize].rel.as_bytes());
             let mut sink = ProjectSink {
@@ -1844,6 +1907,9 @@ impl Engine {
                 excluded: &excluded,
             };
             check.finish(&project, &mut sink);
+            if let Some(t) = t {
+                self.timings.lock().unwrap().rule_us[self.issue_base[ci as usize] as usize] += t.elapsed().as_micros() as u64;
+            }
             for f in sink.findings {
                 let st = &self.states[f.rule as usize];
                 let rel = project.files[f.file as usize].rel.as_bytes();
@@ -2128,6 +2194,8 @@ struct Worker<'e> {
     hidden: Vec<u32>,
     /// Which ktlint rules each `.editorconfig` property set runs.
     kt_exec: crate::rules::ktlint::Execution,
+    /// `Engine::time_rules`: per rule, nanoseconds in the second pass (else empty).
+    rule_ns: Vec<u64>,
 }
 
 impl<'e> Worker<'e> {
@@ -2152,6 +2220,7 @@ impl<'e> Worker<'e> {
             projects: HashMap::new(),
             hidden: Vec::new(),
             kt_exec: Default::default(),
+            rule_ns: if engine.timing { vec![0; engine.metas.len()] } else { Vec::new() },
         }
     }
 
@@ -2239,10 +2308,20 @@ impl<'e> Worker<'e> {
         let first_fact = self.sink.facts.facts.len();
         {
             let mut cx = crate::sem::Sem::new(&kf, world, fs, &mut self.sem_cache);
+            // `Engine::time_rules`: each rule's share, at a clock read per call.
+            let timing = e.timing;
+            let rule_ns = &mut self.rule_ns;
+            let mut timed = |rule: usize, t: Option<std::time::Instant>| {
+                if let Some(t) = t {
+                    rule_ns[rule] += t.elapsed().as_nanos() as u64;
+                }
+            };
             for &r in &e.sem_file_rules {
                 if self.on[r as usize] {
                     self.sink.rule = r;
+                    let t = timing.then(std::time::Instant::now);
                     e.registry.kt[r as usize].sem_file(&mut cx, &mut self.sink);
+                    timed(r as usize, t);
                 }
             }
             let kinds = &tree.kind;
@@ -2266,7 +2345,9 @@ impl<'e> Worker<'e> {
                 for &r in &e.sem_dispatch[kinds[n] as usize] {
                     if self.on[r as usize] {
                         self.sink.rule = r;
+                        let t = timing.then(std::time::Instant::now);
                         e.registry.kt[r as usize].sem_node(&mut cx, n as u32, &mut self.sink);
+                        timed(r as usize, t);
                     }
                 }
             }
@@ -2275,14 +2356,18 @@ impl<'e> Worker<'e> {
                 for &ci in &e.lint_sem_file {
                     if self.check_on[ci as usize] {
                         enter(&mut self.sink, e, ci);
+                        let t = timing.then(std::time::Instant::now);
                         e.registry.checks[ci as usize].sem_file(&mut lx, &mut self.sink);
+                        timed(e.issue_base[ci as usize] as usize, t);
                     }
                 }
                 for n in 0..kinds.len() {
                     for &ci in &e.lint_sem_dispatch[kinds[n] as usize] {
                         if self.check_on[ci as usize] {
                             enter(&mut self.sink, e, ci);
+                            let t = timing.then(std::time::Instant::now);
                             e.registry.checks[ci as usize].sem_node(&mut lx, n as u32, &mut self.sink);
+                            timed(e.issue_base[ci as usize] as usize, t);
                         }
                     }
                 }

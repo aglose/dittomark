@@ -787,10 +787,37 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
             );
         }
         let names = ["library", "lambda", "receiver", "supertype", "import", "overload", "unsupported", "unresolved"];
+        // (Printed after the timings below.)
         let parts: Vec<String> = names.iter().zip(m.unknown.iter()).filter(|(_, n)| **n > 0).map(|(w, n)| format!("{w} {n}")).collect();
         if !parts.is_empty() {
             eprintln!("greenlight: unknown answers by cause: {}", parts.join(", "));
         }
+    }
+    print_timings(&engine.timings(), engine, s.sem_world_us + s.sem_pass_us);
+}
+
+/// `--stats`: where the time went, pass by pass, and the rules that took most of it.
+fn print_timings(t: &crate::engine::Timings, engine: &Engine, second_us: u64) {
+    if t.rule_us.is_empty() {
+        return;
+    }
+    let ms = |us: u64| us as f64 / 1e3;
+    let mut parts = vec![format!("pass one {:.1} ms", ms(t.pass_one_us))];
+    if second_us > 0 {
+        parts.push(format!("second pass {:.1} ms", ms(second_us)));
+    }
+    if t.project_us > 0 {
+        parts.push(format!("project checks {:.1} ms", ms(t.project_us)));
+    }
+    for (include, us) in &t.sets {
+        parts.push(format!("[[detekt.sets]] {include}: {:.1} ms", ms(*us)));
+    }
+    eprintln!("greenlight: time: {}", parts.join(", "));
+    let mut rules: Vec<(usize, u64)> = t.rule_us.iter().copied().enumerate().filter(|&(_, us)| us >= 1000).collect();
+    rules.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    if !rules.is_empty() {
+        let top: Vec<String> = rules.iter().take(10).map(|&(r, us)| format!("{} {:.1} ms", engine.metas[r].id, ms(us))).collect();
+        eprintln!("greenlight: slowest rules (their second-pass and project parts, summed over the threads): {}", top.join(", "));
     }
 }
 
@@ -886,6 +913,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         // A model that is absent, unreadable or older than the build files is never attached.
         return Err(format!("--require-model: {}", crate::model::problem(&engine.cfg.root)));
     }
+    engine.time_rules(a.stats);
     let t1 = Instant::now();
     let mut run = engine.run();
     let t2 = Instant::now();

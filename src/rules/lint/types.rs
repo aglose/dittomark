@@ -301,6 +301,8 @@ pub struct Cache {
     classes: FxMap<Box<str>, Option<Rc<Vec<Rc<Group>>>>>,
     /// An annotation class's own annotations.
     metas: FxMap<Box<str>, Option<Rc<Vec<Arc<Ann>>>>>,
+    /// The annotations written on a project declaration, resolved (`Typed::written_anns`).
+    written_anns: FxMap<DeclId, Rc<Vec<Arc<Ann>>>>,
     /// The names within reach of some annotations, by the list asked with (its address: the
     /// lists are constants of the checks).
     reach: Vec<(usize, Arc<cp::AnnotatedNames>, Arc<ProjectNames>)>,
@@ -313,6 +315,8 @@ pub struct Typed<'s, 'a> {
     cfg: &'a Config,
     cache: &'s mut Cache,
     test_source: Option<bool>,
+    /// The file's imports, read once (`imports`).
+    imports: Option<Vec<crate::rules::android::Import<'a>>>,
 }
 
 /// A type's class, for telling overloads apart. `None`: a type parameter, or not known.
@@ -542,7 +546,29 @@ pub fn callees_of(sem: &mut Sem, call: u32) -> Result<Vec<Callee>, Why> {
 impl<'s, 'a> Typed<'s, 'a> {
     pub fn new(sem: &'s mut Sem<'a>, shared: &'a Shared, cfg: &'a Config, cache: &'s mut Cache) -> Typed<'s, 'a> {
         let f = sem.f;
-        Typed { sem, f, shared, cfg, cache, test_source: None }
+        Typed { sem, f, shared, cfg, cache, test_source: None, imports: None }
+    }
+
+    /// The file's imports (`android::imports`), read the first time a check asks.
+    pub fn imports(&mut self) -> &[crate::rules::android::Import<'a>] {
+        let f = self.f;
+        self.imports.get_or_insert_with(|| crate::rules::android::imports(f).collect())
+    }
+
+    /// `android::imported`, from `imports`.
+    pub fn imported(&mut self, simple: &[u8]) -> Option<&'a [u8]> {
+        self.imports().iter().find(|i| !i.star && i.local_name() == simple).map(|i| i.path)
+    }
+
+    /// The annotations written on the project declaration `id`, as `make` resolves them, made
+    /// once per worker: they do not depend on the file that asks.
+    pub fn written_anns(&mut self, id: crate::sem::stub::DeclId, make: impl FnOnce(&mut Typed<'s, 'a>) -> Vec<Arc<Ann>>) -> Rc<Vec<Arc<Ann>>> {
+        if let Some(a) = self.cache.written_anns.get(&id) {
+            return a.clone();
+        }
+        let a = Rc::new(make(self));
+        self.cache.written_anns.insert(id, a.clone());
+        a
     }
 
     /// Whether the file is in a test source set (`JavaContext.isTestSource`).

@@ -16,7 +16,6 @@
 
 use super::composable::in_composition;
 use super::types::Typed;
-use crate::rules::android::imports;
 use crate::rules::prelude::*;
 use crate::sem::SigKind;
 
@@ -55,10 +54,10 @@ fn unquote(t: &[u8]) -> &[u8] {
 /// import alias of a declaration so named. Not when the name is an import alias written only in
 /// backticks (``import kotlinx.coroutines.launch as `go` ``): lint reports no call through such
 /// an alias, even one named like the declaration (the oracle).
-fn may_name(f: &KtFile, name: &[u8]) -> bool {
+fn may_name(imports: &[crate::rules::android::Import], name: &[u8]) -> bool {
     let name = unquote(name);
     let (mut ticked, mut plain) = (false, false);
-    for i in imports(f) {
+    for i in imports {
         let Some(alias) = i.alias else { continue };
         if unquote(alias) != name {
             continue;
@@ -88,7 +87,7 @@ impl LintCheck for Check {
         let f = cx.f;
         let tree = f.tree;
         let Some(callee) = tree.first_child(call).filter(|&c| tree.k(c) == K::NameRef) else { return };
-        if !may_name(f, f.text(callee)) {
+        if !may_name(cx.imports(), f.text(callee)) {
             return;
         }
         let name = cx.for_all_callees(call, |_, c| {

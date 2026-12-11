@@ -515,6 +515,18 @@ fn require_model_fails_without_a_fresh_model() {
 }
 
 #[test]
+fn stats_say_where_the_time_went() {
+    let o = run(&["check", s(&typed_fixture()), "--only", TYPED_RULE, "--no-baseline", "--stats", "--format", "json"]);
+    assert!(code(&o) < 2, "{}", stderr(&o));
+    let err = stderr(&o);
+    let time = err.lines().find(|l| l.starts_with("greenlight: time: pass one ")).unwrap_or_else(|| panic!("{err}"));
+    assert!(time.contains(" ms, second pass "), "{time}");
+    // Without --stats, nothing of it.
+    let quiet = run(&["check", s(&typed_fixture()), "--only", TYPED_RULE, "--no-baseline", "--format", "json"]);
+    assert!(!stderr(&quiet).contains("greenlight: time:"), "{}", stderr(&quiet));
+}
+
+#[test]
 fn a_stale_model_holds_its_modules_or_fails_the_run_by_policy() {
     use greenlight::model::Module;
     let dir = temp_dir("stale-model");
