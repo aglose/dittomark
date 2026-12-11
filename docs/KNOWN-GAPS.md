@@ -172,6 +172,40 @@ them); the fixture test allows misses there and nothing else.
   manifests (`java.srcDirs`, `kotlin.srcDirs`, `res.srcDirs`, `assets.srcDirs`, `manifest.srcFile`)
   inside the project root are discovered and mapped to their owning module and source set.
 
+## ktlint `fix` (against `ktlint -F`, ktlint 1.8.0, all rules on)
+
+Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repositories; HomeSafe,
+1,289 files): 1, 1 and 25 files differ.
+
+- **Output that does not parse is not copied.** In three cases `ktlint -F` writes code the compiler
+  rejects; greenlight leaves that code as it was (and corrects the rest of the file):
+  - `try-catch-finally-spacing` joins a `catch` to the `}` before it when a line comment sits
+    between them, which puts the `catch` inside the comment (`} // why catch (e: E) {`);
+  - the same with a `finally` after a line comment;
+  - `class-signature` moves the first super type call to the front of the super type list without
+    the line comment before it, and the comma that followed the call lands in that comment
+    (`A // why,`), leaving two super types without a comma between them.
+  The Element X file `CertificateVerifier.kt` is the first case.
+- **Wrapping decided on a passing line length.** ktlint visits each node once per run and decides
+  what to wrap on the file as the rules before it (and the nodes before it in the same rule) left
+  it, including lines that are too long only for a moment (`multiline-expression-wrapping`
+  indenting what follows a wrapped named argument one level too deep until `indent` runs).
+  greenlight reproduces this for `binary-expression-wrapping` and `wrapping`, but not every
+  interplay of `argument-list-wrapping`, `chain-method-continuation`, `multiline-expression-wrapping`
+  and `function-literal`: an inner argument list wrapped where ktlint leaves it (or the reverse),
+  or a call chain not split where ktlint splits it. This is all 25 HomeSafe files and the one
+  other (`RawQuantityRules.kt`). Correcting a rerun's sites only once, as ktlint does, made more
+  files differ, not fewer: the fixers still rely on later rounds for corrections ktlint makes in
+  the same visit.
+- **A comment moved off an annotated local declaration's line.** For `val a = 1 // c` followed by
+  an annotated declaration, `spacing-between-declarations-with-annotations` puts the comment on a
+  line of its own; ktlint's `indent` still sees it inside the first declaration and indents it one
+  level deeper (which `ktlint` then reports). greenlight indents it as its own line.
+- A doc comment link with a dot that no name follows (`[a.]`, `` `R.string.[pkg.]name` ``,
+  `@param a.`) makes ktlint reject the file ("Not a valid Kotlin file"); greenlight does the same,
+  reading links as the compiler's KDoc lexer of Kotlin 2.4 does (ktlint embeds 2.2.21), except that
+  a link between backticks counts too, as it does in 2.2.21.
+
 ## Parser
 
 - On invalid code only: `::Exception()` and a catch with two parameters recover differently from
