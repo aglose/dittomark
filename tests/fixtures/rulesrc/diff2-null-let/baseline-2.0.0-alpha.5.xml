@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NullLet:Sample.kt:Holder$val nullable: Int? = null</ID>
+    <ID>NullLet:Sample.kt:Holder$var counter = 0</ID>
+    <ID>NullLet:Sample.kt:val anonymous = fun(x: Int): Int = x + 1</ID>
+    <ID>NullLet:Sample.kt:val inferred = 1</ID>
+    <ID>NullLet:Sample.kt:val literal = object : Runnable { override fun run() {} }</ID>
+    <ID>NullLet:Sample.kt:val other: String = ""</ID>
+    <ID>NullLet:Sample.kt:val typed: Int = 2</ID>
+    <ID>OrEmptyName:Sample.kt:&lt;no name provided&gt; : Runnable</ID>
+    <ID>OrEmptyName:Sample.kt:&lt;no name provided&gt;$override fun run</ID>
+    <ID>OrEmptyName:Sample.kt:Named</ID>
+    <ID>OrEmptyName:Sample.kt:fun: Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -847,7 +847,7 @@ pub fn register(t: &mut Table) {
     ext(any_cs, "isNotBlank", 0, 0, is_not_blank).add(t);
     ext(&[B::Any], "isNullOrEmpty", 0, 0, is_null_or_empty).d("String?, Collection?, Map?").add(t);
     ext(&[B::Any], "isNullOrBlank", 0, 0, is_null_or_blank).add(t);
-    ext(&[B::Any], "orEmpty", 0, 0, or_empty).d("a null receiver stops: its static type is unknown").add(t);
+    ext(&[B::Any], "orEmpty", 0, 0, or_empty).d("a null receiver stops: its static type is unknown (the evaluator answers `psiElement.name.orEmpty()`)").add(t);
     ext(&[B::Any], "ifEmpty", 1, 1, if_empty).inl().add(t);
     ext(any_cs, "ifBlank", 1, 1, if_blank).inl().add(t);
     ext(any_cs, "startsWith", 1, 3, starts_with).p(&["prefix", "ignoreCase"]).d("String or Char; (prefix, ignoreCase) or (prefix, startIndex, ignoreCase)").add(t);

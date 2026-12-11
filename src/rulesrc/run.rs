@@ -325,14 +325,18 @@ pub fn to_raw_checked(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Result<Raw, S
     let (f, view) = (cx.f, cx.view);
     let known = |n: u32, what: &str| if view.has(n) { Ok(n) } else { Err(format!("{what} is not an element of the file")) };
     let anchor = |n: u32| view.k_anchor(n).ok_or_else(|| "an element with no node in greenlight's tree to suppress or sign by".to_string());
+    // A script is signed by its text, which the compiler's `KtScript` takes to the end of the
+    // file (white space after its last declaration too): the node of greenlight's tree ends at
+    // the last token (`DeclNames:1st.kts:class InScript ` in a baseline).
+    let script = psi::classes::by_name("KtScript");
+    let own_sig = |e: u32| if view.k_node(e).is_some() && script.is_none_or(|s| view.class(e) != s) { NO_SIG } else { view.byte_range(e) };
     // The element the finding is about (suppression), its byte offset or line and column, and
     // what names it in a baseline.
     let (about, off, line_col, mut sig) = match &r.at {
         ReportAt::Element { element, offset } => {
             let e = known(*element, "the entity's element")?;
             let off = offset_of(view, f.src.len(), view.byte_range(e).0, *offset)?;
-            let sig = if view.k_node(e).is_some() { NO_SIG } else { view.byte_range(e) };
-            (e, off, None, sig)
+            (e, off, None, own_sig(e))
         }
         ReportAt::Name { decl } => {
             let d = known(*decl, "the declaration")?;
@@ -345,8 +349,7 @@ pub fn to_raw_checked(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Result<Raw, S
         }
         ReportAt::LineCol { element, line, col } => {
             let e = known(*element, "the entity's element")?;
-            let sig = if view.k_node(e).is_some() { NO_SIG } else { view.byte_range(e) };
-            (e, view.byte_range(e).0, Some((*line, *col)), sig)
+            (e, view.byte_range(e).0, Some((*line, *col)), own_sig(e))
         }
         ReportAt::PackageOrFirstDecl => {
             // `file.packageDirective ?: file.firstChild ?: file`; the signature is the file's.

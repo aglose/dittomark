@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/Sample.kt">
+	<error line="3" column="1" severity="error" message="inferred: untyped=true run=true take=none unless=none also=none apply=none" source="detekt.NullLet" />
+	<error line="5" column="1" severity="error" message="typed: untyped=false run=false take=Int unless=Int also=Int apply=Int" source="detekt.NullLet" />
+	<error line="7" column="1" severity="error" message="other: untyped=false run=false take=String unless=String also=String apply=String" source="detekt.NullLet" />
+	<error line="10" column="5" severity="error" message="nullable: untyped=false run=false take=Int? unless=Int? also=Int? apply=Int?" source="detekt.NullLet" />
+	<error line="11" column="5" severity="error" message="counter: untyped=true run=true take=none unless=none also=none apply=none" source="detekt.NullLet" />
+	<error line="14" column="1" severity="error" message="anonymous: untyped=true run=true take=none unless=none also=none apply=none" source="detekt.NullLet" />
+	<error line="14" column="17" severity="error" message="function &apos;&apos;" source="detekt.OrEmptyName" />
+	<error line="16" column="1" severity="error" message="literal: untyped=true run=true take=none unless=none also=none apply=none" source="detekt.NullLet" />
+	<error line="16" column="15" severity="error" message="object &apos;&apos; has 0 characters" source="detekt.OrEmptyName" />
+	<error line="17" column="5" severity="error" message="function &apos;run&apos;" source="detekt.OrEmptyName" />
+	<error line="20" column="1" severity="error" message="object &apos;Named&apos; has 5 characters" source="detekt.OrEmptyName" />
+</file>
+</checkstyle>

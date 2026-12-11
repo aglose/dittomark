@@ -158,7 +158,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -169,6 +169,29 @@ fn element_x_style_rules_report_what_detekt_reports() {
 #[test]
 fn a_2x_module_matches_detekt_alpha_7_and_alpha_5() {
     case("v2-module");
+}
+
+#[test]
+fn a_project_extension_named_report_is_called_with_an_element_and_a_message() {
+    // 2.x `Rule.report` takes one Finding: `report(element, message)` is the project's extension
+    // (differential gate: MartinStyk/apk-analyzer's `Psi.kt`).
+    case("diff2-ext-report");
+}
+
+#[test]
+fn scope_functions_run_on_a_null_receiver() {
+    // `null.let { it == null }` is valid Kotlin: the scope functions are extensions of `T`
+    // (differential gate: MartinStyk/apk-analyzer's `typeReference?.baseTypeName().let { ... }`);
+    // `declaration.name.orEmpty()` of a PSI element with no name is the empty String.
+    case("diff2-null-let");
+}
+
+#[test]
+fn the_names_the_compiler_gives_companions_and_scripts_are_its_own() {
+    // An unnamed companion object is `Companion` in a class body and has no name at the top
+    // level; a script's name is made from its file's (`1st.kts` is `_1st`): the differential gate's
+    // extras (MartinStyk/apk-analyzer over detekt's own fixtures).
+    case("diff2-psi-names");
 }
 
 #[test]

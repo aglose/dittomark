@@ -35,7 +35,8 @@
 //!   (`in`), `plus`, `minus`, `plusAssign`, `minusAssign`, `rangeTo`, `component1..5`,
 //!   `compareTo`, `iterator`-free iteration via [`util::iter`].
 //! - Nullable receivers: `orEmpty` on a null of unknown static type stops (`String?` and
-//!   `List?` cannot be told apart without types); `isNullOrEmpty` / `isNullOrBlank` / `toString` /
+//!   `List?` cannot be told apart without types; the evaluator answers `element.name.orEmpty()` of a
+//!   PSI element itself: `getName()` is a `String?`); `isNullOrEmpty` / `isNullOrBlank` / `toString` /
 //!   `let` / `takeIf` ... are rows of `Any` and accept null.
 
 #![allow(dead_code)]

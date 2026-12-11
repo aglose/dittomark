@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>DeclNames:1st.kts:class InScript </ID>
+    <ID>DeclNames:Top.kt:&lt;no name provided&gt;</ID>
+    <ID>DeclNames:Top.kt:&lt;no name provided&gt; : Runnable</ID>
+    <ID>DeclNames:Top.kt:Outer</ID>
+    <ID>DeclNames:Top.kt:Outer$Companion</ID>
+    <ID>DeclNames:Top.kt:Outer.Inner$Named</ID>
+    <ID>DeclNames:Top.kt:Plain</ID>
+    <ID>DeclNames:Top.kt:val literal = object : Runnable { override fun run() {} }</ID>
+    <ID>DeclNames:my-script.kts:val x = 1 </ID>
+  </CurrentIssues>
+</SmellBaseline>

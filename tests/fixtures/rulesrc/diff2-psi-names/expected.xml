@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/1st.kts">
+	<error line="1" column="1" severity="error" message="top level &apos;_1st&apos; is _1st" source="detekt.DeclNames" />
+</file>
+<file name="src/main/kotlin/Top.kt">
+	<error line="1" column="1" severity="error" message="object &apos;null&apos; companion=true" source="detekt.DeclNames" />
+	<error line="1" column="1" severity="error" message="top level &apos;&apos; is null" source="detekt.DeclNames" />
+	<error line="3" column="1" severity="error" message="top level &apos;Outer&apos; is Outer" source="detekt.DeclNames" />
+	<error line="4" column="5" severity="error" message="object &apos;Companion&apos; companion=true" source="detekt.DeclNames" />
+	<error line="7" column="9" severity="error" message="object &apos;Named&apos; companion=true" source="detekt.DeclNames" />
+	<error line="11" column="1" severity="error" message="object &apos;Plain&apos; companion=false" source="detekt.DeclNames" />
+	<error line="11" column="1" severity="error" message="top level &apos;Plain&apos; is Plain" source="detekt.DeclNames" />
+	<error line="13" column="1" severity="error" message="top level &apos;literal&apos; is literal" source="detekt.DeclNames" />
+	<error line="13" column="15" severity="error" message="object &apos;null&apos; companion=false" source="detekt.DeclNames" />
+</file>
+<file name="src/main/kotlin/my-script.kts">
+	<error line="1" column="1" severity="error" message="top level &apos;My_script&apos; is My_script" source="detekt.DeclNames" />
+</file>
+</checkstyle>
