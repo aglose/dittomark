@@ -190,8 +190,14 @@ them); the fixture test allows misses there and nothing else.
   classpaths give their `lint-jar` and manifest records, which library-module checks read, so the
   findings would change); the second artifact view only when the first is empty (the providers are
   stored by the configuration cache, and a lazy fallback is not known to stay lazy there);
-  isolated projects; the library cache keyed per archive (its answers, "no such class" among them,
-  are over the whole classpath; a per-archive store is a redesign); `model --only-stale`.
+  isolated projects (the init script would have to configure each project from
+  `gradle.lifecycle` hooks, and whether AGP's variant configurations exist by then was not
+  established; `model` still turns them off); the library cache keyed per archive (its answers,
+  "no such class" among them, are over the whole classpath; a per-archive store is a redesign);
+  `model --only-stale`.
+- Under the build's configuration cache (Element X), Gradle resolves the classpaths while it
+  stores the cache, during configuration: `model`'s timing line then shows a long configuration
+  and almost no resolution.
 
 ## Parser
 
