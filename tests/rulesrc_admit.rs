@@ -80,7 +80,10 @@ fn language_fixtures_are_admitted_as_committed() {
     assert!(!names.is_empty());
     for name in names {
         let dir = lang.join(&name);
-        let l = load(&dir, &["."], &AssumeRows);
+        // `MODULES`: the module directories of a fixture of several (default: the fixture itself).
+        let modules = std::fs::read_to_string(dir.join("MODULES")).unwrap_or_else(|_| ".".into());
+        let modules: Vec<&str> = modules.split_whitespace().collect();
+        let l = load(&dir, &modules, &AssumeRows);
         assert!(l.inventory.rule_count() > 0, "{name}: no rule found");
         check(&dir.join("expected-admission.txt"), &render(&l));
         check(&dir.join("expected-ir.txt"), &ir(&l));

@@ -75,7 +75,19 @@ pub fn load(root: &Path, dirs: &[String]) -> Loaded {
 /// partition, a test's fake table).
 pub fn load_with(root: &Path, dirs: &[String], rows: &dyn Rows) -> Loaded {
     let (inventory, indexes) = super::discover::discover_indexed(root, dirs);
-    let modules = inventory.modules.iter().zip(&indexes).map(|(m, idx)| load_module(m, idx.as_ref(), rows)).collect();
+    // Each module is lowered alone: a name another module declares is refused, not assumed.
+    let pkgs: Vec<Vec<String>> = indexes.iter().map(|i| {
+        let mut p: Vec<String> = i.iter().flat_map(|i| i.files.iter().map(|f| f.package.clone())).filter(|p| !p.is_empty()).collect();
+        p.sort();
+        p.dedup();
+        p
+    }).collect();
+    let modules = inventory.modules.iter().zip(&indexes).enumerate().map(|(k, (m, idx))| {
+        let mut foreign: Vec<String> = pkgs.iter().enumerate().filter(|&(j, _)| j != k).flat_map(|(_, p)| p.iter().cloned()).collect();
+        foreign.sort();
+        foreign.dedup();
+        load_module(m, idx.as_ref(), rows, &foreign)
+    }).collect();
     Loaded { inventory, modules }
 }
 
@@ -86,10 +98,10 @@ fn module_gen(m: &SourceModule) -> Option<ApiGen> {
     gens.all(|g| g == first).then_some(first)
 }
 
-fn load_module(m: &SourceModule, idx: Option<&ModuleIndex>, rows: &dyn Rows) -> LoadedModule {
+fn load_module(m: &SourceModule, idx: Option<&ModuleIndex>, rows: &dyn Rows, foreign: &[String]) -> LoadedModule {
     let gen = module_gen(m);
     let lowered = match idx {
-        Some(idx) => lower::lower_with(gen, idx, rows),
+        Some(idx) => lower::lower_in(gen, idx, rows, foreign),
         None => Lowered::default(),
     };
     let sets = m.rule_sets.iter().map(|s| load_set(&lowered, idx, s, rows)).collect();

@@ -116,7 +116,15 @@ pub fn lower(gen: Option<ApiGen>, idx: &ModuleIndex) -> Lowered {
 /// Lower a module against a view of the builtin table (a test's fake table, or
 /// `admit::AssumeRows` for the language-only partition).
 pub fn lower_with(gen: Option<ApiGen>, idx: &ModuleIndex, rows: &dyn Rows) -> Lowered {
+    lower_in(gen, idx, rows, &[])
+}
+
+/// [`lower_with`] for a module loaded beside others: `foreign` are the packages the other modules
+/// of the same load declare. Their code is not lowered here, so a name imported from one is
+/// `unknown-class` / `unknown-member` (never taken for a library name by `AssumeRows`).
+pub fn lower_in(gen: Option<ApiGen>, idx: &ModuleIndex, rows: &dyn Rows, foreign: &[String]) -> Lowered {
     let mut lw = Lw::new(gen, idx, rows);
+    lw.foreign = foreign.iter().filter(|p| !idx.files.iter().any(|f| &f.package == *p)).cloned().collect();
     lw.run();
     let class_in_bad_file = idx.classes.iter().map(|c| lw.bad[c.file as usize]).collect();
     Lowered { program: lw.p, class_ids: lw.cid, providers: lw.providers, class_in_bad_file }
@@ -419,6 +427,8 @@ struct Lw<'a> {
     fun_nodes: HashMap<FunId, (u32, u32)>,
     /// Declared functions' parameters: whether each has a default.
     fun_defaults: HashMap<FunId, Vec<bool>>,
+    /// Packages only other modules of the load declare.
+    foreign: Vec<String>,
 }
 
 type R<T> = Result<T, Refusal>;
@@ -427,7 +437,7 @@ impl<'a> Lw<'a> {
     fn new(gen: Option<ApiGen>, idx: &'a ModuleIndex, rows: &'a dyn Rows) -> Lw<'a> {
         let p = Program { gen, files: idx.files.iter().map(|f| Arc::from(f.rel.as_str())).collect(), ..Program::default() };
         let bad = idx.files.iter().map(|f| f.ws.syntax_errors > 0 || f.ws.tree.len() == 0).collect();
-        Lw { idx, gen: gen.unwrap_or(ApiGen::V2), rows, p, syms: HashMap::new(), bad, cid: vec![None; idx.classes.len()], cm: Vec::new(), by_fq: HashMap::new(), tops: Vec::new(), top_props: Vec::new(), jobs: Vec::new(), providers: Vec::new(), bad_names: Vec::new(), nodes: Vec::new(), fun_nodes: HashMap::new(), fun_defaults: HashMap::new() }
+        Lw { idx, gen: gen.unwrap_or(ApiGen::V2), rows, p, syms: HashMap::new(), bad, cid: vec![None; idx.classes.len()], cm: Vec::new(), by_fq: HashMap::new(), tops: Vec::new(), top_props: Vec::new(), jobs: Vec::new(), providers: Vec::new(), bad_names: Vec::new(), nodes: Vec::new(), fun_nodes: HashMap::new(), fun_defaults: HashMap::new(), foreign: Vec::new() }
     }
 
     fn sym(&mut self, s: &str) -> Sym {
@@ -2158,7 +2168,14 @@ impl Lw<'_> {
     /// The package an explicit import of `name` names (`import a.b.f` -> `a.b`).
     fn explicit_pkg(&self, file: u32, name: &str) -> Option<String> {
         let imp = self.idx.file(file).imports.iter().find(|i| !i.star && i.local_name() == name)?;
-        imp.path.rsplit_once('.').map(|(p, _)| p.to_string())
+        imp.path.rsplit_once('.').map(|(p, _)| p.to_string()).filter(|p| !self.foreign.contains(p))
+    }
+
+    /// The import path of `name` when it names a declaration of another module of the load.
+    fn foreign_import(&self, file: u32, name: &str) -> Option<String> {
+        let imp = self.idx.file(file).imports.iter().find(|i| !i.star && i.local_name() == name)?;
+        let (pkg, _) = imp.path.rsplit_once('.')?;
+        self.foreign.iter().any(|p| p == pkg).then(|| imp.path.clone())
     }
 
     /// Whether a name could be a value here (so `a.b` is not a type path).
@@ -2365,6 +2382,9 @@ impl Lw<'_> {
 
     /// The refusal of a library constructor no row has.
     fn unknown_ctor(&self, cx: &Cx, n: u32, name: &str) -> Refusal {
+        if let Some(fq) = self.foreign_import(cx.file, name) {
+            return self.refusal(RefusalKind::UnknownClass(fq), format!("{name}(…) (another module)"), cx.file, n);
+        }
         if let Some(k) = admit::known_refusal(name) {
             return self.refusal(k, name, cx.file, n);
         }
@@ -2375,6 +2395,12 @@ impl Lw<'_> {
     fn unknown(&self, cx: &Cx, n: u32, name: &str, owner: Option<&str>) -> Refusal {
         if self.bad_names.iter().any(|b| b == name) {
             return self.refusal(RefusalKind::SyntaxError, name, cx.file, n);
+        }
+        if owner.is_none() {
+            if let Some(fq) = self.foreign_import(cx.file, name) {
+                let kind = if name.starts_with(|c: char| c.is_ascii_uppercase()) { RefusalKind::UnknownClass(fq) } else { RefusalKind::UnknownMember(fq) };
+                return self.refusal(kind, format!("{name} (another module)"), cx.file, n);
+            }
         }
         if let Some(k) = admit::known_refusal(name) {
             return self.refusal(k, name, cx.file, n);

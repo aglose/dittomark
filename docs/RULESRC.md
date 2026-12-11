@@ -382,7 +382,9 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
   1.x `R(config)` are `Factory::Ctor`; `{ c -> R(c, x) }` and 1.x `R(config, x)` a
   `Factory::Fun`; a factory reading the provider's state is refused `provider`) and
   `class_in_bad_file: Vec<bool>`; `Lowered::factory(provider, rule)`. New functions
-  `lower_with(gen, idx, rows: &dyn admit::Rows)`, `render(&Program)` / `expr_text` (the IR as
+  `lower_with(gen, idx, rows: &dyn admit::Rows)`, `lower_in(gen, idx, rows, foreign)` (`foreign`:
+  packages only other modules of the load declare; a name imported from one is refused
+  `unknown-class` / `unknown-member`), `render(&Program)` / `expr_text` (the IR as
   text, for goldens), `NO_FUN` (the loop owner of frames with no function). The evaluator
   conventions lowering follows are in `lower.rs`'s module docs.
 - `admit.rs`: the `Rows` trait (the table as lowering and admission see it) with `TableRows`
@@ -391,7 +393,8 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
   `known_refusal(name)` (names refused on purpose when no row covers them), `is_sub` (library
   hierarchies), `is_rule_class`, `expr_children`. `admit_rule` / `admit_provider` keep their
   signatures (`Factory::Ctor`, the real table).
-- `load.rs`: `load_with(root, dirs, rows)`. A rule's own refusal comes first, then `identity`,
+- `load.rs`: `load_with(root, dirs, rows)` (each module lowered with `lower_in`, the other
+  modules' packages foreign). A rule's own refusal comes first, then `identity`,
   then `provider` (the provider's refusal, `via` its class).
 - Refusal kinds: a helper's refusal keeps its own kind with the path in `via`
   (`try-catch … via visitClass > failureMessage`), so `reaches` is not produced; nor is

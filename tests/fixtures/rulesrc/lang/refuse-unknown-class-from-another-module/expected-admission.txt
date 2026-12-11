@@ -1,0 +1,3 @@
+rules fx provider FxProvider: admitted
+rules fx > FxRule: refused `NameAnalyzer (another module)` (unknown-class:fx.shared.NameAnalyzer) at rules/src/main/kotlin/fx/Fx.kt:22:28
+rules fx > FxHelperRule: refused `isShouty (another module)` (unknown-member:fx.shared.isShouty) at rules/src/main/kotlin/fx/Fx.kt:33:13
