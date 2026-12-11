@@ -141,9 +141,9 @@ Kotlin source, works out each rule's status under the detekt configuration as de
 plugin's rule (measured by the probe rule sets in `tools/rulesrc/`), warns about every active
 rule, and hands the rules that do not run to a detekt run (`rules --sources --not-running
 --format detekt-yml`); `require-rule-sources`, `rule-sources-off` and `init`'s detection go with
-it. Over the 46-repository corpus of 309 rule classes it finds every rule the providers register
-(318: the survey's 309, plus appKODE's 17 1.x rules the survey left out, less one class no
-provider registers). No source rule runs yet: the PSI view, loader and evaluator (WP05-11, 13,
+it. Over the 46-repository corpus of 309 rule classes it finds every rule the providers register,
+with no id left unread (325: the survey's 309, plus appKODE's 17 1.x rules the survey left out,
+less one class no provider registers; `tools/rulesrc/CORPUS-INVENTORY.md`). No source rule runs yet: the PSI view, loader and evaluator (WP05-11, 13,
 14) are v0.3.0's, on the interfaces frozen in `src/rulesrc/{spec,ir,value,psi,allow,eval}.rs`.
 
 ## Rounds

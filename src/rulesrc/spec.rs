@@ -65,6 +65,21 @@ pub enum IdFrom {
     Unknown,
 }
 
+impl IdFrom {
+    /// As `rules --sources --json` writes it.
+    pub fn name(self) -> &'static str {
+        match self {
+            IdFrom::ClassName => "class-name",
+            IdFrom::RuleName => "rule-name",
+            IdFrom::ProviderKey => "provider-key",
+            IdFrom::IssueClassName => "issue-class-name",
+            IdFrom::IssueLiteral => "issue-literal",
+            IdFrom::RuleId => "rule-id",
+            IdFrom::Unknown => "unknown",
+        }
+    }
+}
+
 /// The default of an option, where the source states one greenlight can read.
 #[derive(Clone, PartialEq, Debug)]
 pub enum OptionDefault {

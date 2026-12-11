@@ -85,7 +85,7 @@ fn rules_sources_lists_each_rule_with_its_status_and_says_none_runs() {
     let o = run(&["rules", "--sources", "--json", s(&root)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     let json = stdout(&o);
-    assert!(json.contains("\"set\":\"ExampleRules\",\"id\":\"NoRunCatching\",\"class\":\"NoRunCatching\",\"api\":\"2.x\""), "{json}");
+    assert!(json.contains("\"set\":\"ExampleRules\",\"id\":\"NoRunCatching\",\"id_from\":\"class-name\",\"class\":\"NoRunCatching\",\"api\":\"2.x\""), "{json}");
     assert!(json.contains("\"status\":\"not-run\",\"reason\":\"not run: source execution arrives in v0.3.0\",\"runs\":false"), "{json}");
 
     // Only the rules the detekt run is still needed for, and the configuration for that run.

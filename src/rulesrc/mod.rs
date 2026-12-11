@@ -410,10 +410,11 @@ pub fn render_json(s: &RuleSources, not_running: bool) -> String {
             Activation::Unknown(_) => "null",
         };
         out.push_str(&format!(
-            "{{\"source\":{},\"set\":{},\"id\":{},\"class\":{},\"api\":{},\"file\":{},\"line\":{},\"provider\":{},\"active\":{active},\"status\":{},\"reason\":{},\"runs\":{}",
+            "{{\"source\":{},\"set\":{},\"id\":{},\"id_from\":{},\"class\":{},\"api\":{},\"file\":{},\"line\":{},\"provider\":{},\"active\":{active},\"status\":{},\"reason\":{},\"runs\":{}",
             q(&module.dir),
             opt(&set.id),
             opt(&rule.id),
+            q(rule.id_from.name()),
             q(&rule.class),
             q(rule.api.name()),
             q(&rule.loc.file),
