@@ -272,6 +272,8 @@ fn psi_view_of_a_1x_file_with_context_parameters_is_skipped() {
     let _ = std::fs::remove_dir_all(&dir);
     assert!(v2.is_ok(), "{v2:?}");
     assert!(v1.is_err_and(|e| e.contains("source rules skip it")));
+}
+
 /// How many files of a tree the 1.x view skips and why (`GL_TREE=<dir>`; `cargo test --release
 /// --test rulesrc_psi v1_skips -- --ignored --nocapture`): the files greenlight parses without
 /// error that the 1.23 view does not model (source rules do not run on them: under-reporting),
