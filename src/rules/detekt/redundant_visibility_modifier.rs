@@ -18,7 +18,9 @@ pub static META: RuleMeta = RuleMeta {
 };
 
 #[derive(Default)]
-pub struct Rule;
+pub struct Rule {
+    alpha5: bool,
+}
 
 /// Whether a modifier list has `public` and `internal` among its own tokens (the ones not inside
 /// an annotation), in one pass.
@@ -97,6 +99,10 @@ impl KtRule for Rule {
         &META
     }
 
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
+    }
+
     fn kinds(&self) -> &'static [K] {
         &[K::ModifierList]
     }
@@ -130,7 +136,8 @@ impl KtRule for Rule {
                 if is_local_class(f, class) || f.has_modifier(class, Soft::Private) {
                     let msg = format!("The `internal` modifier on {} is redundant and should be removed.", psi_name(f, owner));
                     out.at(owner, start, msg);
-                } else if matches!(kind, K::PrimaryConstructor | K::SecondaryConstructor)
+                } else if !self.alpha5
+                    && matches!(kind, K::PrimaryConstructor | K::SecondaryConstructor)
                     && f.has_modifier(class, Soft::Internal)
                     && !f.has_annotation(owner, &[b"PublishedApi"])
                 {
@@ -170,5 +177,37 @@ impl KtRule for Rule {
                 _ => {}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kotlin::KtWorkspace;
+    use crate::rules::detekt_versions::DetektVersion;
+
+    #[test]
+    fn alpha5_allows_internal_constructor_in_internal_class() {
+        let src = "internal class A internal constructor()\n";
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+
+        let run = |version: DetektVersion| -> usize {
+            let mut rule = Rule::default();
+            let mut cfg = RuleConfig::empty();
+            cfg.detekt_version = version;
+            rule.configure(&cfg);
+            let mut sink = Sink::new();
+            for n in 0..f.tree.len() {
+                if rule.kinds().contains(&f.tree.k(n)) {
+                    rule.node(&f, n, &mut sink);
+                }
+            }
+            sink.raw.len()
+        };
+
+        assert_eq!(run(DetektVersion::Alpha7), 1);
+        assert_eq!(run(DetektVersion::Alpha5), 0);
     }
 }

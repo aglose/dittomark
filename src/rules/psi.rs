@@ -299,9 +299,19 @@ pub fn innermost_at(f: &KtFile, t: u32) -> u32 {
     n
 }
 
+/// Whether `n` is a brace-less `if` without an `else` (`if (c) stmt // comment`): in Kotlin PSI,
+/// such an `if` keeps a plain trailing comment on its last line.
+fn is_braceless_if_without_else(f: &KtFile, n: u32) -> bool {
+    let tree = f.tree;
+    if tree.k(n) != K::If || tree.child(n, K::Else).is_some() {
+        return false;
+    }
+    tree.child(n, K::Then).and_then(|t| tree.first_child(t)).is_some_and(|b| tree.k(b) != K::Block)
+}
+
 /// The innermost declaration that ends with token `t` and takes the comments trailing it
-/// (`TrailingCommentsBinder`, which every declaration with a preceding binder has, and an import
-/// directive).
+/// (`TrailingCommentsBinder`, which every declaration with a preceding binder has, an import
+/// directive, and a brace-less `if` without `else`).
 pub fn trailing_binder_at(f: &KtFile, t: u32) -> Option<u32> {
     let tree = f.tree;
     if tree.len() == 0 {
@@ -309,7 +319,7 @@ pub fn trailing_binder_at(f: &KtFile, t: u32) -> Option<u32> {
     }
     let mut n = innermost_at(f, t);
     while tree.tok_end[n as usize] == t + 1 {
-        if tree.k(n) == K::ImportDirective || comment_binder(f, n) != Binds::Nothing {
+        if tree.k(n) == K::ImportDirective || comment_binder(f, n) != Binds::Nothing || is_braceless_if_without_else(f, n) {
             return Some(n);
         }
         n = tree.parent_of(n)?;
@@ -340,8 +350,9 @@ pub fn trailing_end(f: &KtFile, from: u32, limit: u32) -> u32 {
 /// if a line break comes before it or it sits right against the code before it, and then so is
 /// everything after it; a blank line ends the search. Nothing at all is on offer when an
 /// enclosing element starts at the same token (a function that is a call's argument, say): that
-/// element's edge is placed first and takes no comments; nor when an empty element (an error, an
-/// empty branch) sits at that token, as in `if (a)⏎ /** doc */ fun f() {}`. A lambda's body is
+/// element's edge is placed first and takes no comments; nor when an empty element (an empty
+/// branch) sits at that token, as in `if (a)⏎ /** doc */ fun f() {}`. An empty error element does
+/// not count: the compiler ties it to the code before it (`val a = 1 /** doc */ val b = 2`). A lambda's body is
 /// the exception: it takes every comment before its first statement, and the statement may then
 /// bind them. See [`comment_binder`] for which nodes take which comments.
 pub fn psi_start(f: &KtFile, n: u32) -> u32 {
@@ -371,7 +382,9 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
             }
             continue;
         }
-        if s == t {
+        // (An empty error element is tied to the left, `PsiBuilderImpl.error`: it sits against
+        // the code before it, and the comments after it are still on offer.)
+        if s == t && tree.k(i) != K::Error {
             return first;
         }
     }

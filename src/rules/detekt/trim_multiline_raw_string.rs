@@ -19,14 +19,23 @@ pub static META: RuleMeta = RuleMeta {
 
 pub struct Rule {
     trimming_methods: Vec<String>,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { trimming_methods: Vec::new() };
+        let mut r = Rule { trimming_methods: Vec::new(), alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
+}
+
+/// detekt 2.0.0-alpha.5's test for a raw string, which later releases replaced with
+/// `!isSingleQuoted()`: `text.startsWith("\"\"\"") && text.endsWith("\"\"\"")`. A string with an
+/// interpolation prefix (`$"""`, `$$"""`) and one that is never closed are not raw strings to it.
+pub(super) fn is_alpha5_raw_string(f: &KtFile, s: u32) -> bool {
+    let text = f.text(s);
+    text.starts_with(b"\"\"\"") && text.ends_with(b"\"\"\"")
 }
 
 /// detekt's `isRawStringWithLineBreak`: a `"""` string with a line break in its literal text (one
@@ -87,6 +96,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.trimming_methods = cfg.list("trimmingMethods", &["trimIndent", "trimMargin"]);
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -94,6 +104,9 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if self.alpha5 && !is_alpha5_raw_string(f, n) {
+            return;
+        }
         if is_raw_string_with_line_break(f, n) && !is_trimmed(f, n, &self.trimming_methods) && !is_expected_as_constant(f, n) {
             out.node(f, n, "Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`");
         }

@@ -288,7 +288,14 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   alpha.5's `maxDestructuringEntries` of 3) as well as alpha.5's rule behaviour for
   `UnusedPrivateProperty` (no "only used as constructor parameter" report; non-`val`/`var`
   constructor parameters checked as `Constructor parameter ... is unused.`) and `UnusedParameter`
-  (skipped on constructor parameters; syntactic per-function reference check). Rules alpha.5 does
+  (skipped on constructor parameters; syntactic per-function reference check),
+  `CognitiveComplexMethod` (an object literal's functions count toward the enclosing function),
+  `OutdatedDocumentation` (one finding per declaration naming the first mismatch; a type parameter
+  is a plain `@param`; an `override` constructor property is documented like any other),
+  `RedundantVisibilityModifier` (an `internal` constructor of an `internal` class is not reported)
+  and `TrimMultilineRawString` / `MultilineRawStringIndentation` (a raw string is one whose text
+  starts and ends with `"""`, so `$"""` strings and unclosed ones are skipped); the
+  `*-alpha5` fixtures carry alpha.5's own output. Rules alpha.5 does
   not have (`EqualsWithHashCodeUseSameFields`, `OneTopLevelClassOrObjectPerFile` among the ported
   ones) do not run. Any other rules whose own behaviour changed between alpha.5 and alpha.7 still
   behave as in alpha.7. alpha.6 and other alphas are not supported; legacy 1.x signatures are
@@ -349,7 +356,12 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   the parameter list). A ktlint wrapper rule's finding is named by the leaf at ktlint's offset
   (`root.findElementAt(offset)`): a token, the white space between two (one space, once detekt
   has collapsed it), or a leaf of a doc comment (`/**`) inside the declaration the comment is
-  bound to (`tests/fixtures/baseline-wrapper` holds detekt's baseline for these). A few
+  bound to (`tests/fixtures/baseline-wrapper` holds detekt's baseline for these). detekt
+  2.0.0-alpha.5 instead names it by the node the ktlint rule was visiting when it emitted
+  (`Entity.from(node.psi)`); each wrapper finding carries that node too (`Sink::sig_visiting` /
+  `visiting_leaf`), and `baseline --import` tries both names
+  (`tests/fixtures/baseline-wrapper-alpha5` holds alpha.5's baseline: 130 of 130 held). alpha.6
+  emits the same way per its source but was not run. A few
   malformed-code shapes (a doc comment that never ends before a loop
   body, a declaration after a stray block) are still named otherwise than detekt names them.
 - **Build scripts under a model.** When `.greenlight/model` has a detekt task made for build

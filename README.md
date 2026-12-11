@@ -336,7 +336,11 @@ build-upon-default-config = false       # default: the main setting
 A set is a detekt run of its own, as the real tool's second run is:
 
 - **Which set a file is in.** The first set (in the order written) one of whose `include` globs
-  matches the file takes it, and no other set does. The main run checks the files no set takes.
+  matches the file takes it, and no other set does. The main run checks the files no set takes,
+  except Gradle build scripts once a set's `include` names them (a glob ending in `.gradle.kts`):
+  a script no set takes (the root `build.gradle.kts` and `settings.gradle.kts` under
+  `include = ["*/**/build.gradle.kts"]`) is left unchecked, as a build whose `detekt` tasks
+  cover only source sets and module scripts leaves it.
   First match wins so that a narrow set written before a broad one overrides it, and because the
   order a person reads the file in is the order greenlight applies it. A set that takes no file (no
   match, or the earlier sets took everything it matches) is an error, as is one with no `include`

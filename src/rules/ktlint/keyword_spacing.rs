@@ -83,11 +83,18 @@ impl KtRule for Rule {
                 let tk = f.tok(kw);
                 let text = String::from_utf8_lossy(tk.text(f.src));
                 out.ktlint(tk.start, format!("Unexpected spacing after \"{text}\""));
+                // ktlint emits it while visiting the keyword.
+                out.visiting_leaf(tk.start, tk.end);
             }
             return;
         }
         let Some(t) = first_tok(f, n) else { return };
+        let before = out.raw.len();
         keyword(f, t, out);
         no_newline_before(f, t, false, out);
+        let tk = f.tok(t);
+        for r in &mut out.raw[before..] {
+            r.alt = (tk.start, tk.end);
+        }
     }
 }

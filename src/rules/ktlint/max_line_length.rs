@@ -86,6 +86,8 @@ impl KtRule for Rule {
             }
             if let Some(off) = advance(f.src, start, max + 1) {
                 out.ktlint(off as u32, format!("Exceeded max line length ({max})"));
+                // ktlint emits it while visiting the line's last leaf.
+                out.visiting_leaf(l.start(f), l.end(f));
             }
         }
     }

@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="64" column="5" severity="error" message="The `internal` modifier on inDelegate is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="69" column="5" severity="error" message="The `internal` modifier on inParenDelegate is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="73" column="5" severity="error" message="The `internal` modifier on inSuperArg is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="78" column="9" severity="error" message="The `internal` modifier on inSuperLambda is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="84" column="9" severity="error" message="The `internal` modifier on inEntryArg is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="89" column="13" severity="error" message="The `internal` modifier on inEntryLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="97" column="9" severity="error" message="The `internal` modifier on inPrivInEnum is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="103" column="9" severity="error" message="The `internal` modifier on inDelegationArg is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="108" column="13" severity="error" message="The `internal` modifier on inCtorBody is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="114" column="5" severity="error" message="The `internal` modifier on inCtorDefault is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="118" column="13" severity="error" message="The `internal` modifier on twoDeep is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="117" column="9" severity="error" message="The `internal` modifier on nested is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="120" column="9" severity="error" message="The `internal` modifier on oneDeep is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="125" column="13" severity="error" message="The `internal` modifier on inGetterExpr is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="131" column="17" severity="error" message="The `internal` modifier on inSetter is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="138" column="13" severity="error" message="The `internal` modifier on inInit is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="140" column="17" severity="error" message="The `internal` modifier on inLocalCompanion is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="139" column="13" severity="error" message="The `internal` modifier on Companion is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="146" column="9" severity="error" message="The `internal` modifier on inExprBody is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="151" column="60" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="151" column="39" severity="error" message="The `internal` modifier on PrivInCompanion is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="152" column="13" severity="error" message="The `internal` modifier on Deep is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="159" column="9" severity="error" message="The `internal` modifier on inPrivateCompanion is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="163" column="9" severity="error" message="The `internal` modifier on inPrivInner is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="164" column="9" severity="error" message="The `internal` modifier on toString is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="165" column="9" severity="error" message="The `internal` modifier on hashCode is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="166" column="9" severity="error" message="The `internal` modifier on abs is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="167" column="9" severity="error" message="The `internal` modifier on late is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="168" column="9" severity="error" message="The `internal` modifier on C is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="169" column="9" severity="error" message="The `internal` modifier on sus is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="170" column="9" severity="error" message="The `internal` modifier on inl is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="171" column="9" severity="error" message="The `internal` modifier on plus is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="172" column="9" severity="error" message="The `internal` modifier on inf is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="173" column="9" severity="error" message="The `internal` modifier on tail is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="174" column="9" severity="error" message="The `internal` modifier on ext is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="175" column="9" severity="error" message="The `internal` modifier on extFun is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="176" column="9" severity="error" message="The `internal` modifier on extProp is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="177" column="9" severity="error" message="The `internal` modifier on withAccessors is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="180" column="9" severity="error" message="The `internal` modifier on betweenAnnotations is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="181" column="9" severity="error" message="The `internal` modifier on onNextLine is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="190" column="5" severity="error" message="The `internal` modifier on annotatedInternal is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="212" column="5" severity="error" message="The `internal` modifier on run is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="218" column="5" severity="error" message="The `internal` modifier on inPrivateProp is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="223" column="9" severity="error" message="The `internal` modifier on inPrivateFun is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="232" column="5" severity="error" message="The `internal` modifier on blankLineAfterComment is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="234" column="5" severity="error" message="The `internal` modifier on twoComments is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="238" column="5" severity="error" message="The `internal` modifier on blockSameLine is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="240" column="5" severity="error" message="The `internal` modifier on blockAbove is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="243" column="5" severity="error" message="The `internal` modifier on docWithBlank is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="247" column="5" severity="error" message="The `internal` modifier on docThenPlain is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="252" column="5" severity="error" message="The `internal` modifier on plainThenDoc is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="256" column="5" severity="error" message="The `internal` modifier on afterTrailing is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="258" column="43" severity="error" message="The `internal` modifier on sameLineAfterBlock is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="260" column="5" severity="error" message="The `internal` modifier on commentAfterAnnotation is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="263" column="5" severity="error" message="The `internal` modifier on docAnnotated is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="265" column="5" severity="error" message="The `internal` modifier on commentInsideModifiers is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="267" column="5" severity="error" message="The `internal` modifier on CommentedClass is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="270" column="5" severity="error" message="The `internal` modifier on null is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="273" column="5" severity="error" message="The `internal` modifier on Comments is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="276" column="5" severity="error" message="The `internal` modifier on CommentedObject is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="279" column="5" severity="error" message="The `internal` modifier on CommentedAlias is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="282" column="5" severity="error" message="The `internal` modifier on commentedProperty is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="287" column="5" severity="error" message="The `internal` modifier on firstAfterTrailing is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="290" column="29" severity="error" message="The `internal` modifier on gluedComment is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="294" column="5" severity="error" message="The `internal` modifier on A is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="297" column="5" severity="error" message="The `internal` modifier on B is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="299" column="5" severity="error" message="The `internal` modifier on C is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="303" column="5" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="305" column="5" severity="error" message="The `internal` modifier on b is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="307" column="5" severity="error" message="The `internal` modifier on c is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="309" column="5" severity="error" message="The `internal` modifier on d is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="310" column="5" severity="error" message="The `internal` modifier on e is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="312" column="5" severity="error" message="The `internal` modifier on f is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="314" column="5" severity="error" message="The `internal` modifier on g is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="317" column="36" severity="error" message="The `internal` modifier on CtorComments is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="320" column="1" severity="error" message="The `internal` modifier on CtorComments2 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="322" column="29" severity="error" message="The `internal` modifier on CtorComments3 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="426" column="36" severity="error" message="The `internal` modifier on afterGluedTrailing is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="427" column="16" severity="error" message="The `internal` modifier on afterSemicolon is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="428" column="16" severity="error" message="The `internal` modifier on afterDocTrailing is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="430" column="5" severity="error" message="The `internal` modifier on afterTwoTrailing is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="432" column="5" severity="error" message="The `internal` modifier on afterTrailingThenLine is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="437" column="5" severity="error" message="The `internal` modifier on afterTwoOnBrace is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="441" column="5" severity="error" message="The `internal` modifier on afterBraceThenLine is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="446" column="5" severity="error" message="The `internal` modifier on twoBlocksOneLine is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="449" column="5" severity="error" message="The `internal` modifier on twoBlocksSameLine is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="453" column="5" severity="error" message="The `internal` modifier on gapBetweenComments is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="457" column="5" severity="error" message="The `internal` modifier on afterTrailingAndAbove is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="462" column="19" severity="error" message="The `internal` modifier on B is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="462" column="44" severity="error" message="The `internal` modifier on C is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="463" column="5" severity="error" message="The `internal` modifier on D is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="464" column="44" severity="error" message="The `internal` modifier on f is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="467" column="33" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="467" column="53" severity="error" message="The `internal` modifier on b is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="467" column="91" severity="error" message="The `internal` modifier on c is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="467" column="127" severity="error" message="The `internal` modifier on d is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="334" column="22" severity="error" message="Local is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="343" column="24" severity="error" message="Inner is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="344" column="29" severity="error" message="AnnClass is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="345" column="35" severity="error" message="X is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="345" column="23" severity="error" message="En is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="326" column="14" severity="error" message="Pub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="328" column="16" severity="error" message="v is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="331" column="20" severity="error" message="local is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="332" column="20" severity="error" message="localVar is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="335" column="24" severity="error" message="inLocal is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="339" column="24" severity="error" message="inLambda is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="340" column="24" severity="error" message="inLambdaVal is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="330" column="16" severity="error" message="f is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="350" column="25" severity="error" message="abs is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="351" column="21" severity="error" message="open is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="356" column="7" severity="error" message="NextLinePub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="358" column="22" severity="error" message="CommentPub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="360" column="19" severity="error" message="AnnPub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="362" column="19" severity="error" message="AnnPub2 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="365" column="16" severity="error" message="nested is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="370" column="20" severity="error" message="inGetter is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="371" column="20" severity="error" message="inGetterFun is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="376" column="16" severity="error" message="inDelegate is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="381" column="16" severity="error" message="inDefault is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="382" column="16" severity="error" message="inDefaultVal is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="403" column="21" severity="error" message="ExpectPub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="405" column="21" severity="error" message="ActualPub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="407" column="20" severity="error" message="ValuePub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="409" column="23" severity="error" message="ExternalPub is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="420" column="18" severity="error" message="Back Ticked Class is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="412" column="16" severity="error" message="inObject is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="413" column="16" severity="error" message="inObjectVal is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="414" column="16" severity="error" message="inObjectVar is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="415" column="22" severity="error" message="CONST is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="416" column="25" severity="error" message="late is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="417" column="23" severity="error" message="ext is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="418" column="16" severity="error" message="back ticked name is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="419" column="16" severity="error" message="back ticked val is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+</file>
+<file name="Cases.kt">
+	<error line="142" column="5" severity="error" message="The `internal` modifier on InternalClass is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="143" column="5" severity="error" message="The `internal` modifier on internalFunction is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="144" column="5" severity="error" message="The `internal` modifier on internalProperty is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="145" column="5" severity="error" message="The `internal` modifier on InternalObject is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="146" column="5" severity="error" message="The `internal` modifier on InternalInterface is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="147" column="5" severity="error" message="The `internal` modifier on InternalAlias is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="148" column="5" severity="error" message="The `internal` modifier on withSetter is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="151" column="5" severity="error" message="The `internal` modifier on documentedInternal is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="154" column="5" severity="error" message="The `internal` modifier on commentedInternal is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="157" column="5" severity="error" message="The `internal` modifier on annotatedInternal is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="160" column="5" severity="error" message="The `internal` modifier on internal is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="162" column="5" severity="error" message="The `internal` modifier on back ticked is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="163" column="5" severity="error" message="The `internal` modifier on both is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="166" column="49" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="166" column="70" severity="error" message="The `internal` modifier on b is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="166" column="91" severity="error" message="The `internal` modifier on c is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="166" column="28" severity="error" message="The `internal` modifier on PrivateClass is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="167" column="5" severity="error" message="The `internal` modifier on PrivateClass is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="168" column="5" severity="error" message="The `internal` modifier on Named is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="169" column="5" severity="error" message="The `internal` modifier on null is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="170" column="5" severity="error" message="The `internal` modifier on null is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="177" column="5" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="180" column="5" severity="error" message="The `internal` modifier on b is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="181" column="17" severity="error" message="The `internal` modifier on c is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="182" column="5" severity="error" message="The `internal` modifier on d is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="187" column="1" severity="error" message="The `internal` modifier on PrivateCommentedConstructor is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="189" column="43" severity="error" message="The `internal` modifier on PrivateAnnotatedConstructor is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="192" column="5" severity="error" message="The `internal` modifier on PrivateWithSecondary is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="195" column="5" severity="error" message="The `internal` modifier on PrivateWithSecondary is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="198" column="5" severity="error" message="The `internal` modifier on PrivateWithSecondary is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="203" column="5" severity="error" message="The `internal` modifier on ONE is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="208" column="5" severity="error" message="The `internal` modifier on member is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="212" column="5" severity="error" message="The `internal` modifier on f is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="215" column="32" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="217" column="44" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="274" column="38" severity="error" message="The `internal` modifier on a is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="274" column="17" severity="error" message="The `internal` modifier on Local is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="275" column="9" severity="error" message="The `internal` modifier on f is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="276" column="9" severity="error" message="The `internal` modifier on p is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="278" column="13" severity="error" message="The `internal` modifier on g is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="277" column="9" severity="error" message="The `internal` modifier on Nested is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="280" column="9" severity="error" message="The `internal` modifier on Inner is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="285" column="9" severity="error" message="The `internal` modifier on other is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="289" column="13" severity="error" message="The `internal` modifier on inLambda is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="296" column="5" severity="error" message="The `internal` modifier on inTopLevelLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="302" column="9" severity="error" message="The `internal` modifier on inLazyLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="308" column="5" severity="error" message="The `internal` modifier on inArgumentLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="313" column="9" severity="error" message="The `internal` modifier on inLambda2 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="319" column="5" severity="error" message="The `internal` modifier on inExpressionBody is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="324" column="5" severity="error" message="The `internal` modifier on inDefault is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="330" column="9" severity="error" message="The `internal` modifier on inMemberLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="336" column="13" severity="error" message="The `internal` modifier on inGetterLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="341" column="13" severity="error" message="The `internal` modifier on inInit is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="347" column="13" severity="error" message="The `internal` modifier on inMember is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="353" column="9" severity="error" message="The `internal` modifier on inSuperArg is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="358" column="9" severity="error" message="The `internal` modifier on inDelegate is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="367" column="5" severity="error" message="The `internal` modifier on Companion is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="377" column="9" severity="error" message="The `internal` modifier on Companion is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="384" column="9" severity="error" message="The `internal` modifier on inEnumArg is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="391" column="9" severity="error" message="The `internal` modifier on inPrimaryDefault is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="52" column="18" severity="error" message="PublicNested is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="58" column="22" severity="error" message="PublicNestedInterface is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="21" column="16" severity="error" message="f is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="23" column="16" severity="error" message="str is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="25" column="16" severity="error" message="both is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="28" column="25" severity="error" message="late is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="31" column="16" severity="error" message="documented is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="34" column="36" severity="error" message="annotated is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="36" column="23" severity="error" message="extension is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="37" column="23" severity="error" message="extensionProperty is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="38" column="20" severity="error" message="generic is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="39" column="16" severity="error" message="back ticked is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="44" column="20" severity="error" message="inCompanion is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="45" column="26" severity="error" message="CONSTANT is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="49" column="20" severity="error" message="inObject is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="54" column="24" severity="error" message="localFun is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="53" column="20" severity="error" message="deep is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="63" column="14" severity="error" message="PublicClass is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="67" column="18" severity="error" message="PublicInterface is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="68" column="16" severity="error" message="f is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="69" column="16" severity="error" message="p is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="73" column="16" severity="error" message="inPublicObject is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="77" column="12" severity="error" message="ONE is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="76" column="19" severity="error" message="PublicEnum is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="79" column="20" severity="error" message="inEntry is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="83" column="25" severity="error" message="PublicAnnotation is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="85" column="19" severity="error" message="PublicData is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="87" column="21" severity="error" message="PublicSealed is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="89" column="23" severity="error" message="PublicAbstract is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="91" column="22" severity="error" message="PublicFunInterface is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="92" column="16" severity="error" message="run is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="96" column="14" severity="error" message="PublicAnnotated is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="99" column="14" severity="error" message="PublicDocumented is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="101" column="14" severity="error" message="Public Back Ticked is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="105" column="18" severity="error" message="LocalPublic is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="108" column="20" severity="error" message="other is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="109" column="20" severity="error" message="p is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="117" column="22" severity="error" message="InGetter is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="122" column="18" severity="error" message="InLambda is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="123" column="20" severity="error" message="inLambdaClass is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="131" column="16" severity="error" message="other is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="135" column="16" severity="error" message="localPublic is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="163" column="25" severity="error" message="both is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+</file>
+</checkstyle>

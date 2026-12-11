@@ -1,0 +1,136 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:Wrapped.kt:Wrapped.Inner$(1, 2)</ID>
+    <ID>ArgumentListWrapping:chains.kt:Chains$(1111111111, 2222222222, 3333333333, 4444444444, 5555555555, 6666666666, 77777777)</ID>
+    <ID>BinaryExpressionWrapping:Wrapped.kt:Wrapped$first + second</ID>
+    <ID>BinaryExpressionWrapping:Wrapped.kt:Wrapped$first + second == other.first + other.second</ID>
+    <ID>BinaryExpressionWrapping:Wrapped.kt:Wrapped$first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second</ID>
+    <ID>BinaryExpressionWrapping:Wrapped.kt:Wrapped$other.first + other.second</ID>
+    <ID>BinaryExpressionWrapping:chains.kt:Chains$"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" + a</ID>
+    <ID>BlankLineBeforeDeclaration:Visits.kt:Visits$fun bar</ID>
+    <ID>BlankLineBeforeDeclaration:Visits.kt:Visits$fun foo</ID>
+    <ID>BlankLineBeforeDeclaration:chains.kt:Chains$fun longLine2: List&lt;Int&gt;</ID>
+    <ID>BracesOnIfStatements:Wrapped.kt:Wrapped$else</ID>
+    <ID>BracesOnIfStatements:Wrapped.kt:Wrapped$if</ID>
+    <ID>CascadingCallWrapping:chains.kt:Chains$plus(1)</ID>
+    <ID>ChainMethodContinuation:chains.kt:Chains$.</ID>
+    <ID>ChainMethodContinuation:chains.kt:Chains$?.</ID>
+    <ID>ClassOrdering:Visits.kt:Visits$val t: suspend() -&gt; Unit = {}</ID>
+    <ID>ClassOrdering:Visits.kt:Visits$var prop: Int = 0 get () = field set (value) { field = value }</ID>
+    <ID>ClassOrdering:Wrapped.kt:Wrapped$val text: String = if (first &gt; second) { "first" } else { "second" }</ID>
+    <ID>CommentWrapping:Visits.kt:Visits$/* block comment */</ID>
+    <ID>CommentWrapping:Visits.kt:Visits$/* c */</ID>
+    <ID>EmptyCatchBlock:Visits.kt:Visits${ }</ID>
+    <ID>EmptyFinallyBlock:Visits.kt:Visits${ }</ID>
+    <ID>ExpressionBodySyntax:Wrapped.kt:Wrapped$return first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second</ID>
+    <ID>Filename:chains.kt:demo.more.chains.kt</ID>
+    <ID>FinalNewline:NoNewline.kt:demo.more.NoNewline.kt</ID>
+    <ID>FunKeywordSpacing:Wrapped.kt:Wrapped.Inner$fun</ID>
+    <ID>FunctionExpressionBody:Wrapped.kt:Wrapped${ return first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second }</ID>
+    <ID>FunctionExpressionBody:Wrapped.kt:{ return a + b }</ID>
+    <ID>FunctionNameMinLength:chains.kt:Empty$fun x</ID>
+    <ID>FunctionSignature:chains.kt:Chains$fun longLine2: List&lt;Int&gt;</ID>
+    <ID>FunctionSignature:chains.kt:Chains$fun longLine: String</ID>
+    <ID>FunctionTypeModifierSpacing:Visits.kt:Visits$suspend</ID>
+    <ID>IfElseWrapping:Visits.kt:Visits$/** in then */</ID>
+    <ID>IfElseWrapping:Wrapped.kt:Wrapped$if (first &gt; second) { "first" } else { "second" }</ID>
+    <ID>ImportOrdering:chains.kt:import kotlin.math.max import kotlin.math.max import kotlin.math.min import kotlin.collections.List</ID>
+    <ID>Indentation:Visits.kt:Visits$ </ID>
+    <ID>Kdoc:Visits.kt:Visits$/** doc */</ID>
+    <ID>Kdoc:Visits.kt:Visits$/** doc after arrow */</ID>
+    <ID>Kdoc:Visits.kt:Visits$/** in then */</ID>
+    <ID>Kdoc:Wrapped.kt:/** * A doc comment that belongs to nothing. */</ID>
+    <ID>Kdoc:Wrapped.kt:Wrapped$/** A doc comment inside the body that belongs to nothing. */</ID>
+    <ID>Kdoc:chains.kt:Chains$/** Not allowed here. */</ID>
+    <ID>KdocWrapping:Visits.kt:Visits$/** doc */</ID>
+    <ID>KdocWrapping:Visits.kt:Visits$/** doc after arrow */</ID>
+    <ID>KdocWrapping:Visits.kt:Visits$/** in then */</ID>
+    <ID>MagicNumber:chains.kt:Chains$1111111111</ID>
+    <ID>MagicNumber:chains.kt:Chains$2222222222</ID>
+    <ID>MagicNumber:chains.kt:Chains$3333333333</ID>
+    <ID>MagicNumber:chains.kt:Chains$4444444444</ID>
+    <ID>MagicNumber:chains.kt:Chains$5555555555</ID>
+    <ID>MagicNumber:chains.kt:Chains$6666666666</ID>
+    <ID>MagicNumber:chains.kt:Chains$77777777</ID>
+    <ID>MaxLineLength:Wrapped.kt:Wrapped$fun</ID>
+    <ID>MaxLineLength:chains.kt:Chains$fun longLine2: List&lt;Int&gt;</ID>
+    <ID>MaxLineLength:chains.kt:Chains$fun longLine: String</ID>
+    <ID>MaximumLineLength:Wrapped.kt:Wrapped$}</ID>
+    <ID>MaximumLineLength:chains.kt:Chains$)</ID>
+    <ID>MaximumLineLength:chains.kt:Chains$// trailing comment</ID>
+    <ID>MultilineExpressionWrapping:Visits.kt:Visits$""" text """.trimIndent()</ID>
+    <ID>MultilineExpressionWrapping:Wrapped.kt:Wrapped$first + second</ID>
+    <ID>MultilineExpressionWrapping:Wrapped.kt:Wrapped.Inner$listOf(1, 2)</ID>
+    <ID>MultilineExpressionWrapping:chains.kt:Chains$a!!.trim() ?.length!!.plus(1).minus(2)</ID>
+    <ID>MultilineRawStringIndentation:Visits.kt:Visits$""" text """</ID>
+    <ID>NewLineAtEndOfFile:NoNewline.kt:demo.more.NoNewline.kt</ID>
+    <ID>NoConsecutiveComments:Wrapped.kt:Wrapped$/**</ID>
+    <ID>NoEmptyFirstLineInClassBody:Wrapped.kt:Wrapped${ val total = first + second /** A doc comment inside the body that belongs to nothing. */ /** Bound to the function. */ fun compare(other: Wrapped): Boolean { return first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second } val text: String = if (first &gt; second) { "first" } else { "second" } object Inner { fun twoSpaces() = listOf(1, 2) } }</ID>
+    <ID>NoEmptyFirstLineInClassBody:Wrapped.kt:Wrapped.Inner${ fun twoSpaces() = listOf(1, 2) }</ID>
+    <ID>NoEmptyFirstLineInClassBody:chains.kt:Chains${ val a: String? = null fun safe(): Int? = a?.trim().also { println(it) }?.length?.plus(1)?.let { it + 1 } fun plain(): Int = a!!.trim() ?.length!!.plus(1).minus(2) fun longLine(): String = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" + a // trailing comment fun longLine2(): List&lt;Int&gt; = listOf(1111111111, 2222222222, 3333333333, 4444444444, 5555555555, 6666666666, 77777777) fun lambdas() { val f = { x: Int -&gt; x + 1 } listOf(1).map { y -&gt; y }.filter { it &gt; 0 } f(max(1, 2)) } fun kdocInside() { /** Not allowed here. */ println("x") } }</ID>
+    <ID>NoEmptyFirstLineInClassBody:chains.kt:Empty${ fun x() = Unit }</ID>
+    <ID>NoMultipleSpaces:Wrapped.kt:Wrapped.Inner$ </ID>
+    <ID>NoUnusedImports:chains.kt:demo.more.chains.kt</ID>
+    <ID>NoUnusedImports:chains.kt:import kotlin.math.max</ID>
+    <ID>ParameterListWrapping:Wrapped.kt:Wrapped$(other: Wrapped)</ID>
+    <ID>SpacingAroundCurly:Visits.kt:Visits${</ID>
+    <ID>SpacingAroundKeyword:Visits.kt:Visits$catch</ID>
+    <ID>SpacingAroundKeyword:Visits.kt:Visits$finally</ID>
+    <ID>SpacingAroundKeyword:Visits.kt:Visits$get</ID>
+    <ID>SpacingAroundKeyword:Visits.kt:Visits$set</ID>
+    <ID>SpacingAroundKeyword:Visits.kt:Visits$try</ID>
+    <ID>SpacingBetweenDeclarationsWithComments:Visits.kt:Visits$// comment</ID>
+    <ID>StatementWrapping:Visits.kt:Visits$/* c */ foo(x)</ID>
+    <ID>StatementWrapping:Visits.kt:Visits$/** doc after arrow */ y</ID>
+    <ID>StatementWrapping:Visits.kt:Visits${ field = value }</ID>
+    <ID>StatementWrapping:Wrapped.kt:Wrapped${ "first" }</ID>
+    <ID>StatementWrapping:Wrapped.kt:Wrapped${ "second" }</ID>
+    <ID>StatementWrapping:Wrapped.kt:Wrapped${ return first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second }</ID>
+    <ID>StatementWrapping:Wrapped.kt:{ return a + b }</ID>
+    <ID>StatementWrapping:chains.kt:Chains$it &gt; 0</ID>
+    <ID>StatementWrapping:chains.kt:Chains$x + 1</ID>
+    <ID>StringTemplateIndent:Visits.kt:Visits$""" text """</ID>
+    <ID>SwallowedException:Visits.kt:Visits$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Visits.kt:Visits$e: Exception</ID>
+    <ID>TrailingCommaOnCallSite:Wrapped.kt:Wrapped.Inner$(1, 2)</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$1111111111</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$2222222222</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$3333333333</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$4444444444</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$5555555555</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$6666666666</ID>
+    <ID>UnderscoresInNumericLiterals:chains.kt:Chains$77777777</ID>
+    <ID>UndocumentedPublicClass:Visits.kt:Visits</ID>
+    <ID>UndocumentedPublicClass:Wrapped.kt:Wrapped$Inner</ID>
+    <ID>UndocumentedPublicClass:chains.kt:Empty</ID>
+    <ID>UndocumentedPublicFunction:NoNewline.kt:fun noNewline</ID>
+    <ID>UndocumentedPublicFunction:Visits.kt:Visits$fun bar</ID>
+    <ID>UndocumentedPublicFunction:Visits.kt:Visits$fun comments</ID>
+    <ID>UndocumentedPublicFunction:Visits.kt:Visits$fun foo</ID>
+    <ID>UndocumentedPublicFunction:Visits.kt:Visits$fun indent</ID>
+    <ID>UndocumentedPublicFunction:Wrapped.kt:Wrapped.Inner$fun twoSpaces</ID>
+    <ID>UndocumentedPublicFunction:Wrapped.kt:fun topLevel: Int</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Chains$fun kdocInside</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Chains$fun lambdas</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Chains$fun longLine2: List&lt;Int&gt;</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Chains$fun longLine: String</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Chains$fun plain: Int</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Chains$fun safe: Int?</ID>
+    <ID>UndocumentedPublicFunction:chains.kt:Empty$fun x</ID>
+    <ID>UndocumentedPublicProperty:Visits.kt:Visits$val t: suspend() -&gt; Unit = {}</ID>
+    <ID>UndocumentedPublicProperty:Visits.kt:Visits$var prop: Int = 0 get () = field set (value) { field = value }</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val first: Int</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val second: Int</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val text: String = if (first &gt; second) { "first" } else { "second" }</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val total = first + second</ID>
+    <ID>UndocumentedPublicProperty:chains.kt:Chains$val a: String? = null</ID>
+    <ID>Wrapping:Wrapped.kt:Wrapped${ return first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second }</ID>
+    <ID>Wrapping:Wrapped.kt:Wrapped.Inner$(</ID>
+    <ID>Wrapping:Wrapped.kt:{ return a + b }</ID>
+    <ID>Wrapping:chains.kt:Chains$-&gt;</ID>
+    <ID>Wrapping:chains.kt:Chains$it &gt; 0</ID>
+    <ID>Wrapping:chains.kt:Chains$x + 1</ID>
+  </CurrentIssues>
+</SmellBaseline>

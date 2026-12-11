@@ -36,6 +36,8 @@ impl KtRule for Rule {
         let single = matches!(prev_leaf_of_tok(f, first), Some(l @ Leaf::Ws(..)) if l.text(f) == b" ");
         if !single {
             out.ktlint(f.tok(first).start, "Expected a single space between the modifier list and the function type");
+            // ktlint emits it while visiting the modifier list.
+            out.sig_visiting(list);
         }
     }
 }

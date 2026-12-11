@@ -3,7 +3,7 @@
 //! detekt source: detekt-rules-standard-library/src/main/kotlin/dev/detekt/rules/standardlibrary/MultilineRawStringIndentation.kt
 //! Default options: {"indentSize": 4, "trimmingMethods": ["trimIndent", "trimMargin"]}
 
-use super::trim_multiline_raw_string::{is_raw_string_with_line_break, is_trimmed};
+use super::trim_multiline_raw_string::{is_alpha5_raw_string, is_raw_string_with_line_break, is_trimmed};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -21,11 +21,12 @@ pub static META: RuleMeta = RuleMeta {
 pub struct Rule {
     indent_size: i64,
     trimming_methods: Vec<String>,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { indent_size: 4, trimming_methods: Vec::new() };
+        let mut r = Rule { indent_size: 4, trimming_methods: Vec::new(), alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -86,6 +87,7 @@ impl KtRule for Rule {
     fn configure(&mut self, cfg: &RuleConfig) {
         self.indent_size = cfg.int("indentSize", 4);
         self.trimming_methods = cfg.list("trimmingMethods", &["trimIndent", "trimMargin"]);
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -93,6 +95,9 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if self.alpha5 && !is_alpha5_raw_string(f, n) {
+            return;
+        }
         if !is_raw_string_with_line_break(f, n) || !is_trimmed(f, n, &self.trimming_methods) {
             return;
         }

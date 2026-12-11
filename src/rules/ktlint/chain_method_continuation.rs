@@ -161,6 +161,7 @@ impl KtRule for Rule {
             false
         };
         let exceeds = exceeds_max_line_length(f, &ce, max);
+        let before = out.raw.len();
         for &op in &ce.ops {
             if is_java_class_reference(f, op) || is_reference_expression(f, op) {
                 continue;
@@ -200,6 +201,11 @@ impl KtRule for Rule {
                     out.ktlint(l.start(f) - 1, format!("Unexpected newline after '{}'", tok_str(f, op)));
                 }
             }
+        }
+        // ktlint emits them all while visiting the chain's first operator.
+        let first = f.tok(ce.ops[0]);
+        for r in &mut out.raw[before..] {
+            r.alt = (first.start, first.end);
         }
     }
 }
