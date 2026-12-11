@@ -165,8 +165,14 @@ rule, and hands the rules that do not run to a detekt run (`rules --sources --no
 --format detekt-yml`); `require-rule-sources`, `rule-sources-off` and `init`'s detection go with
 it. Over the 46-repository corpus of 309 rule classes it finds every rule the providers register,
 with no id left unread (325: the survey's 309, plus appKODE's 17 1.x rules the survey left out,
-less one class no provider registers; `tools/rulesrc/CORPUS-INVENTORY.md`). No source rule runs yet: the PSI view, loader and evaluator (WP05-11, 13,
-14) are v0.3.0's, on the interfaces frozen in `src/rulesrc/{spec,ir,value,psi,allow,eval}.rs`.
+less one class no provider registers; `tools/rulesrc/CORPUS-INVENTORY.md`). v0.3.0 runs them: the PSI view, loader, evaluator,
+stdlib and detekt shim (WP05-11, 13, 14, `docs/RULESRC.md`) admit a rule whole when every row it
+reaches is proven, and run it in-process. 93 of the corpus's 325 rules are admitted
+(`tools/rulesrc/CORPUS-PARTITION.md`); every end-to-end case (`tests/rulesrc.rs`: 2.x on alpha.5
+and alpha.7, 1.x on 1.23.8, `.kts` scripts, `[[detekt.sets]]`, suppression and configuration,
+the probe goldens) matches detekt's report and baseline exactly, and Element X's two rules run
+from `tests/detekt-rules`. Next: the refusals that cost the most rules (`Regex`, unproven PSI
+members, helpers in other modules; `docs/KNOWN-GAPS.md`).
 
 ## Rounds
 

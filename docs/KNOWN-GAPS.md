@@ -326,9 +326,31 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
 
 ## Rule sources (`[detekt] rule-sources`)
 
-- **No source rule runs** (v0.2.4). Every active rule is a miss until v0.3.0; `check` warns about
-  each, `require-rule-sources = true` fails on them, and `rules --sources --not-running --format
-  detekt-yml` hands them to a detekt run. Nothing is over-reported, since nothing is reported.
+- **What runs** (v0.3.0): a rule admitted whole over its call graph, every row it reaches
+  verified. Of the 325 rules of the 46-repository corpus, 93 are admitted
+  (`tools/rulesrc/CORPUS-PARTITION.md`); the others are listed with their first blocker by
+  `rules --sources` and handed to detekt (`--not-running --format detekt-yml`). The largest
+  refusals: type resolution (69 rules), `Regex(…)` (26: no Java regex engine), PSI mutation /
+  autocorrect (17), helpers in another module not listed in `rule-sources` (18), comment
+  navigation (7), and PSI members not yet proven against the compiler (`calleeExpression` on
+  some receivers, `KtElement.containingClass`, `Name.identifier`, `asName`, `isAncestor`,
+  `primaryConstructorParameters`, `textOffset`, ...).
+- Admission does not type receivers: a member call on a value lowering cannot type (a property
+  read, a call result) needs every row of that name and arity to be verified, so one unproven
+  row of a common name refuses every rule calling it (`contains`, `toString` and `isEmpty` were
+  such names until their PSI rows were proven).
+- `KtFile.name` (1.x) and `virtualFilePath` are the project root greenlight was given joined
+  with the file's path; detekt's is the input path made absolute without resolving symbolic
+  links, so a rule printing them differs when greenlight was given a resolved path and detekt a
+  link (`/tmp` vs `/private/tmp`).
+- Language subset: `try`/`catch`, anonymous functions (`fun(x) = …`), inner classes, spread
+  arguments, lone surrogate escapes in strings (`"\uDE00"`), mutable state in an `object` or
+  companion, and exception constructors other than `error(…)` / `require` / `check` are
+  refused at their place. A companion `const val` read initialises the companion first (Kotlin
+  inlines the constant and does not): a difference only for a companion whose `init` has side
+  effects visible to the rule, which no corpus rule has
+  (`tests/rulesrc/conformance/lang/classes_subset.kt`).
+- No published rule jar is run, only rule modules with their sources in the repository.
 - Discovery reads constants only. A rule set id, rule id or alias set that is computed
   (`System.getenv`, a function call) is shown as not read and counts as possibly on (handed off,
   fails strict mode). Option defaults that are expressions are shown as written.
@@ -339,8 +361,8 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   unknown.
 - detekt 1.23.8 fails the whole run on an `aliases:` list under a plugin's rule
   (`PROBE-FINDINGS.md` section 8); greenlight reads the list for any custom-origin rule.
-- A custom-origin rule's default severity is its own (a pack's `severity:`, `warning`), not the
-  detekt generation's (1.x `warning`, 2.x `error`) until source rules run.
+- A pack's custom-origin rule's default severity is its own (a pack's `severity:`, `warning`),
+  not the detekt generation's; a source rule's is the generation's (1.x `warning`, 2.x `error`).
 - `init` maps a project path to its directory as Gradle's default layout does; a
   `project(":x").projectDir = file(…)` in `settings.gradle(.kts)` is not followed (the project is
   named in a comment instead).

@@ -439,14 +439,26 @@ rule-sources-off = []                   # rule ids to keep out of greenlight
 to `detektPlugins` (in any of the forms `project(":x")`, `project(path = ":x")`,
 `project(mapOf("path" to ":x"))`, `projects.x.y`). `--rule-sources DIR` adds one for a run.
 
-**No source rule runs in this release.** Running them is v0.3.0's work. What v0.2.4 does:
+greenlight runs the rules it can match exactly, in-process, over every file detekt would check
+(the main run and each `[[detekt.sets]]` run), and reports each finding with detekt's file, line,
+column, message, severity and baseline signature. A rule it cannot match exactly is not run, and
+says why:
 
 - `greenlight rules --sources` lists every rule the modules register: rule set, id, detekt API
-  generation (1.x or 2.x), its status under the project's detekt configuration, and the first
-  construct known to keep it from running (in this release, only a rule that needs type
-  resolution says why: `RequiresAnalysisApi`, `@RequiresTypeResolution`, `bindingContext`). An
-  active rule's status is `not run: source execution arrives in v0.3.0`. `--json` gives the same
-  as objects, with each rule's options and their defaults.
+  generation (1.x or 2.x), and its status under the project's detekt configuration: `runs`,
+  `off: …`, or `not run: <the first construct that keeps it from running> at file:line:col`
+  (with the call path from the rule when it is in a helper). `--json` gives the same as objects,
+  with each rule's options and their defaults.
+- A rule is not run when it needs type resolution (`RequiresAnalysisApi`,
+  `@RequiresTypeResolution`, `bindingContext`), navigates comments or whitespace, autocorrects
+  or changes the PSI, keeps state shared across files, does I/O, reflection or concurrency,
+  uses a Kotlin construct outside the verified subset (`try`/`catch`, an anonymous function, an
+  inner class, a spread argument, ...), or calls a library member greenlight has not proven
+  against the compiler and detekt (`unknown-member:Regex()`). `greenlight rules
+  --source-subset` lists what is proven.
+- A rule that meets something at run time it cannot reproduce (an exception the JVM would
+  throw, a budget) loses all its findings for the run, and `check` warns once. A file with
+  syntax errors is not given to source rules.
 - The ids are read as detekt reads them: in 2.x the class name, `override val ruleName`, or the
   provider's `mapOf(RuleName("X") to …)` key; in 1.x the first argument of `Issue(…)`
   (`javaClass.simpleName`, a string, a constant, or what a subclass passes a base class) or
@@ -456,12 +468,12 @@ to `detektPlugins` (in any of the forms `project(":x")`, `project(path = ":x")`,
   alpha.7, `tools/rulesrc/PROBE-FINDINGS.md`): only if a configuration in effect says
   `active: true`. The module's own `src/main/resources/config/config.yml` counts with
   `build-upon-default-config = true` or with no detekt configuration, not otherwise.
-- `greenlight check` warns once for each rule that is on and does not run, and for a rule the
+- `greenlight check` warns once for each rule that is on and is not run, and for a rule the
   configuration turns on that no provider registers. With `require-rule-sources = true` it exits
   2 instead. A rule in `rule-sources-off` is neither warned about nor fails the run (detekt still
   runs it if it is on).
 - `greenlight rules --sources --not-running --format detekt-yml` writes the detekt configuration
-  for exactly the rules that do not run (each with the settings in effect for it), with the
+  for exactly the rules that are not run (each with the settings in effect for it), with the
   command line and the `[import]` lines that bring the report back. Run detekt with it as in
   "detekt rule sets" above; greenlight then gates on those findings with its own.
 

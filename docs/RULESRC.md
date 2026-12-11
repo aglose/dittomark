@@ -448,8 +448,8 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
 - Refusal kinds: a helper's refusal keeps its own kind with the path in `via`
   (`try-catch … via visitClass > failureMessage`), so `reaches` is not produced; nor is
   `not-implemented` (E0's stub).
-- `LANGUAGE` lists the subset's constructs, all `Unverified` until P-eval's conformance proves
-  them; admission does not gate on them (lowering refuses what is outside the subset).
+- `LANGUAGE` lists the subset's constructs; admission does not gate on them (lowering refuses
+  what is outside the subset). Which are `Verified`: section 14.
 
 ## 12. Changes to v0.2.4's interfaces in E0
 
@@ -463,7 +463,7 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
 - `attach` runs for `[[detekt.sets]]` too (no warnings there); `Config::detekt_set_config` copies
   the rule-source settings and session.
 - `rules --source-subset` prints admitted rows plus `(N pending, M refused)`; the "not in this
-  release" line stays until `EXECUTION`.
+  release" line went with `EXECUTION` (section 14).
 
 ## 13. Additions by P-eval (additive; no frozen signature changed)
 
@@ -481,3 +481,49 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
   `Obj::base`; a delegate other than `LazyVal` is read through its `getValue(thisRef, name)` row
   and written through `setValue(thisRef, name, value)`; an extension row that accepts a null
   receiver is called through `Callee::Builtin(row)`.
+
+## 14. Integration (v0.3.0): execution on, conventions reconciled
+
+- `run::EXECUTION` is `true`: `RuleSources::load` loads and admits through the session
+  (`cfg.rulesrc_session.loaded`), and every admitted, configured-on rule runs. `rules --sources`
+  says `runs` or `not run: <first blocker>`; the footer, the hand-off header
+  (`--not-running --format detekt-yml`), `--rule-sources` / `--source-subset` help and the
+  `greenlight init` comment say what is not run rather than "not in this release".
+- Engine: a source rule's tool paths are detekt's (`engine::tool_slot` gives a source meta slot
+  0), so detekt's `excludes` and the files a `[[detekt.sets]]` run takes apply to it as they do to
+  detekt's own rules.
+- One builtin hierarchy: `stdlib::is_builtin_subclass` (used by `eval::builtin_sub` and
+  `admit::is_sub`); `Enum` is `Comparable`, `RegexOption` an `Enum`. `EntryVal`, `IndexedVal`
+  and `LazyVal` are `value.rs`'s only (`stdlib` re-exports them); `EntryVal` / `IndexedVal` print
+  and compare their primitive parts.
+- Lowering: a bare call `f(…)` reaches a local only if the local is invocable (a local function,
+  a `Function` value, a class with `invoke`, or an unknown type); otherwise the name resolves
+  outward (`config("x")` beside a constructor parameter `config: Config`). Enum statics
+  (`entries`, `values()`, `valueOf(x)`) are lowered unless the enum declares the name. A
+  `'\uXXXX'` char literal is its UTF-16 unit; a string's `😀` pair is one code point
+  and a lone surrogate escape is refused (`syntax:string escape`). An anonymous function
+  (`fun(x: Int) = …`) is refused (`syntax:anonymous function`) instead of being dropped.
+- Evaluator: a lambda's implicit `it` with no argument leaves the slot unset (Kotlin's
+  `() -> T`); `Host::fun_params` lets `Map.forEach { k, v -> }` be Java's
+  `forEach(BiConsumer)` (key, value) while `{ e -> }` / `{ (k, v) -> }` get one entry.
+- `LANGUAGE`: a row is `Verified` (`Evidence::Conformance`) exactly when a program of
+  `tests/rulesrc/conformance/lang/` runs it through the real lowering and evaluator and prints
+  what the JVM printed (`lang_conformance.rs`: `<case>.kt` lowered with `TableRows`, `main` run,
+  compared with the committed `<case>.out` from `gen.sh`). `classes`, `equality`, `functions`
+  and `stops` hold constructs outside the subset; the test asserts each one's exact refusal and
+  runs its `_subset` variant. `collections` covers rows decided by name on an untyped receiver
+  and `Map.forEach`.
+- Rows added or proven: PSI `javaClass` / `::class.java` / `.kotlin` / `simpleName`
+  (Project and PSI classes; another class stops), `KtFile.isScript()`, `KtProperty.isMember`
+  (a class body or a script's top level), `KtValueArgument.asElement()`,
+  `KtFile.virtualFilePath`, `TokenSet.contains`, `IElementType.toString()`,
+  `TextRange.isEmpty()`; detekt `RuleSetId.value`, 1.x `Rule.ruleId` (`issue.id`), `Issue.id`,
+  `Issue.description`. `KtFile.name` is the absolute path under 1.x and `virtualFilePath` has
+  1.23's extra leading `/` (`PROBE-FINDINGS.md` 5). The member goldens gained `isScript`,
+  `isMember` and `asElement` (oracle-regenerated, additions only).
+- Admission shows a rule's blocker whatever its status (on, off, or not registered).
+- Tests: `tests/rulesrc.rs` runs every case (no `#[ignore]`) and the probe goldens of
+  `tests/fixtures/rulesrc/_probe/<version>/` (visit order, one instance per file, entities,
+  options, default activation with and without `build-upon-default-config`, no configuration,
+  and the configuration probe with `--all-rules`), only the module's rules on, as
+  `--disable-default-rulesets` ran them.
