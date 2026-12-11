@@ -34,7 +34,7 @@ for b in sorted(glob.glob(D + '/work/*/build.json')):
     total = 0
     tests = []
     for dp, _, fs in os.walk(mdir):
-        if '/test/' in dp + '/' or dp.endswith('/test'):
+        if '/test/' in dp + '/' or dp.endswith('/test') or '/tst/' in dp + '/':
             tests += [os.path.join(dp, f) for f in fs if f.endswith('.kt')]
     for t in sorted(tests):
         total += extract(open(t).read(), os.path.join(out, os.path.basename(t)[:-3]))

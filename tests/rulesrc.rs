@@ -175,7 +175,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -223,6 +223,15 @@ fn a_file_with_a_byte_order_mark_is_seen_as_2x_sees_it() {
     // 2.x strips the mark before the compiler (the package is `with.bom`, the class starts at 18);
     // 1.x does not, and its view is not modelled (`psi_view_of_a_1x_file_with_a_bom_is_skipped`).
     case("diff2-bom");
+}
+
+#[test]
+fn overloads_of_one_name_and_arity_are_told_apart_by_the_argument_type() {
+    // A rule's private `report(KtExpression)` beside the inherited `report(Finding)`, and two
+    // project functions `describe(KtNamedFunction)` / `describe(KtProperty)`: the call with a
+    // `Finding(...)` goes to the inherited one (differential gate: getknit/knit's
+    // `HardcodedUiText`, whose every finding was lost to the wrong overload).
+    case("gdiff-overload");
 }
 
 #[test]

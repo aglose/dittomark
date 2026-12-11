@@ -2805,6 +2805,25 @@ impl Lw<'_> {
         })
     }
 
+    /// The declared parameter types of a project function, as written.
+    fn fun_signature(&self, fun: FunId) -> Option<Vec<String>> {
+        let (file, node) = *self.fun_nodes.get(&fun)?;
+        let f = self.kt(file);
+        let tree = f.tree;
+        let list = tree.child(node, K::ValueParameterList)?;
+        Some(tree.children(list).filter(|&p| tree.k(p) == K::ValueParameter).map(|p| tree.child(p, K::TypeReference).map(|t| f.text_str(t).split_whitespace().collect::<String>()).unwrap_or_default()).collect())
+    }
+
+    /// Kotlin picks among same-name, same-arity functions by the declared types of the arguments,
+    /// which the lowering does not see: whether the candidates of a call declare different
+    /// parameter types (an override repeats its base's). Such a call is made by name, and the
+    /// evaluator picks the candidate by the run-time classes of the arguments (`find_overload`).
+    fn overloaded(&self, funs: &[FunId]) -> bool {
+        let Some(&first) = funs.first() else { return false };
+        let sig = self.fun_signature(first);
+        funs.iter().skip(1).any(|&f| sig.is_none() || self.fun_signature(f) != sig)
+    }
+
     fn bare_call_target(&mut self, cx: &mut Cx, n: u32, name: &str, argc: usize, named: &[String]) -> R<Target> {
         if let Some((v, l)) = self.lookup_local(cx, name) {
             // Kotlin calls a local only when it is invocable: a local of a class with no `invoke`
@@ -2865,6 +2884,11 @@ impl Lw<'_> {
     fn project_member_call(&self, c: ClassId, t: ThisRef, name: &str, argc: usize, named: &[String]) -> Option<Target> {
         let funs: Vec<FunId> = self.class_funs(c, name, false).into_iter().filter(|&f| self.takes(f, argc, named)).collect();
         if let Some(&first) = funs.first() {
+            // The host base's member of the name (`report(Finding)` beside a rule's own
+            // `report(KtExpression)`) is another candidate Kotlin chooses by the argument's type.
+            if self.overloaded(&funs) || self.cm[c as usize].host_bases.iter().any(|&h| self.rows.has_member(Some(ClassRef::Host(h)), name, true, Some(argc), self.gen)) {
+                return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
+            }
             return Some(self.member_target(first, Recv::This(t), name));
         }
         if self.class_prop(c, name).is_some() {
@@ -2905,12 +2929,18 @@ impl Lw<'_> {
         for o in self.static_scopes(cx) {
             let funs: Vec<FunId> = self.class_funs(o, name, false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
             if let Some(&fun) = funs.first() {
+                if self.overloaded(&funs) {
+                    return Ok(Some(Target::Method { recv: Recv::Object(o), name: name.to_string() }));
+                }
                 return Ok(Some(self.member_target(fun, Recv::Object(o), name)));
             }
         }
         if let Some((o, member)) = self.member_import(cx.file, name) {
             let funs: Vec<FunId> = self.class_funs(o, &member, false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
             if let Some(&fun) = funs.first() {
+                if self.overloaded(&funs) {
+                    return Ok(Some(Target::Method { recv: Recv::Object(o), name: member.clone() }));
+                }
                 return Ok(Some(self.member_target(fun, Recv::Object(o), &member)));
             }
         }
@@ -3059,6 +3089,9 @@ impl Lw<'_> {
         if let STy::Class(ClassRef::Project(c)) = sty {
             let funs: Vec<FunId> = self.class_funs(c, name, false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
             if let Some(&fun) = funs.first() {
+                if self.overloaded(&funs) {
+                    return Ok(Target::Method { recv, name: name.to_string() });
+                }
                 return Ok(self.member_target(fun, recv, name));
             }
             if self.class_prop(c, name).is_some() {

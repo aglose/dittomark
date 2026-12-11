@@ -69,7 +69,7 @@ for (repo, src), rules in sorted(mods.items()):
     os.makedirs(out, exist_ok=True)
     roots = [p for p in (mdir + '/src/main/kotlin', mdir + '/src/main/java', mdir + '/main/kotlin', mdir + '/main/java') if os.path.isdir(p)]
     if not roots: roots = [mdir]
-    files = [f for f in kt_files(roots) if '/test/' not in f[len(mdir):]]
+    files = [f for f in kt_files(roots) if '/test/' not in f[len(mdir):] and '/tst/' not in f[len(mdir):]]
     resdirs = [p for p in (mdir + '/src/main/resources', mdir + '/main/resources', mdir + '/resources') if os.path.isdir(p)]
     res = None
     tried = set()

@@ -724,6 +724,65 @@ impl<'a> Interp<'a> {
         self.find_method(start, name, args)
     }
 
+    /// `find_method` where Kotlin would choose among candidates by the declared types of the
+    /// arguments: the project overloads of one name and arity that declare different parameter
+    /// types, or one beside a member of the host class (`report(KtExpression)` and the inherited
+    /// `report(Finding)`). The arguments' run-time classes decide; they are subclasses of the
+    /// static types, so a candidate the run-time class does not fit cannot be the static choice,
+    /// and when exactly one fits it is. A candidate with a parameter type the evaluator does not
+    /// know, a null argument, or several fitting candidates stops the rule.
+    fn find_overload(&self, recv: &Value, c: ClassId, name: &str, args: &CallArgs) -> Res<Option<FunId>> {
+        let p = self.program;
+        let mut cands: Vec<FunId> = Vec::new();
+        for &k in self.lineage(c).iter() {
+            for &f in p.classes[k as usize].methods.iter() {
+                let fun = &p.funs[f as usize];
+                if fun.receiver.is_none() && !matches!(fun.body, Body::Abstract) && p.sym(fun.name) == name && self.fits(&fun.params, args) {
+                    cands.push(f);
+                }
+            }
+        }
+        let sig = |f: FunId| p.funs[f as usize].params.iter().map(|q| q.ty).collect::<Vec<_>>();
+        let mut distinct: Vec<FunId> = Vec::new();
+        for &f in &cands {
+            if !distinct.iter().any(|&g| sig(g) == sig(f)) {
+                distinct.push(f);
+            }
+        }
+        let host = || self.table.member(self.class_of(recv), name, args.len(), self.gen, &|a, b| self.is_subclass(a, b)).is_some_and(|row| self.table.row(row).owner != Owner::Class(ClassRef::Builtin(BuiltinClass::Any)));
+        if distinct.is_empty() || (distinct.len() == 1 && (args.is_empty() || !host())) {
+            return Ok(distinct.first().copied());
+        }
+        let mut fitting = Vec::new();
+        for &f in &distinct {
+            let fun = &p.funs[f as usize];
+            let mut all = true;
+            for (i, (aname, v)) in args.iter().enumerate() {
+                let param = match aname {
+                    None => fun.params.get(i),
+                    Some(n) => fun.params.iter().find(|q| q.name == *n),
+                };
+                let (Some(param), false) = (param, v.is_null()) else {
+                    return Err(self.stop(Stop::unsupported(format!("the overloads of {name} cannot be told apart by a null argument"))));
+                };
+                let Some(ty) = &param.ty else {
+                    return Err(self.stop(Stop::unsupported(format!("the overloads of {name} have a parameter type the evaluator does not know"))));
+                };
+                if !self.is_instance(v, ty) {
+                    all = false;
+                    break;
+                }
+            }
+            if all {
+                fitting.push(f);
+            }
+        }
+        match fitting.len() {
+            0 | 1 => Ok(fitting.first().copied()),
+            _ => Err(self.stop(Stop::unsupported(format!("several overloads of {name} accept these arguments")))),
+        }
+    }
+
     /// The property `name` of a project class (most derived first).
     fn find_prop(&self, c: ClassId, name: &str) -> Option<(ClassId, usize)> {
         let p = self.program;
@@ -1104,7 +1163,7 @@ impl<'a> Interp<'a> {
     /// `recv.name(args)`, dispatched on the run-time class.
     fn member_call(&mut self, recv: Value, name: &str, args: CallArgs, type_args: &[Ty]) -> Res<Value> {
         if let Value::Obj(o) = &recv {
-            if let Some(f) = self.find_method(o.class, name, &args) {
+            if let Some(f) = self.find_overload(&recv, o.class, name, &args)? {
                 let placed = self.place_params(&self.program.funs[f as usize].params, args, false)?;
                 return self.invoke_fun(f, [Some(recv.clone()), None], None, placed);
             }

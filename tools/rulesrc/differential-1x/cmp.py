@@ -38,7 +38,9 @@ def run_gl(m, root, tag):
     data = json.loads(r.stdout or "[]")
     out = collections.Counter()
     for x in data:
-        out[(x["file"], x["line"], x["col"], x["rule"], x["message"])] += 1
+        # detekt 1.x's XML report trims the message (a class named `\u2028code` is reported as "code: ..."; the sarif and txt
+        # reports keep the leading white space), so greenlight's message gets the same treatment before the comparison
+        out[(x["file"], x["line"], x["col"], x["rule"], x["message"].lstrip())] += 1
     return out, r.stderr
 
 def baseline_check(m, root, tag):

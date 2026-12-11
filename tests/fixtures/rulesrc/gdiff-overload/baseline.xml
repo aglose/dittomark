@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>OverloadedHelpers:Sample.kt:Holder$fun hold</ID>
+    <ID>OverloadedHelpers:Sample.kt:Holder$val label = "label"</ID>
+    <ID>OverloadedHelpers:Sample.kt:fun shout: String</ID>
+    <ID>OverloadedHelpers:Sample.kt:val greeting: String = "hello"</ID>
+    <ID>OwnReport:Sample.kt:"HEY"</ID>
+    <ID>OwnReport:Sample.kt:"hello"</ID>
+    <ID>OwnReport:Sample.kt:"you"</ID>
+    <ID>OwnReport:Sample.kt:Holder$"held"</ID>
+    <ID>OwnReport:Sample.kt:Holder$"label"</ID>
+  </CurrentIssues>
+</SmellBaseline>
