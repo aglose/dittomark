@@ -13,6 +13,7 @@
   file.name="real_banned_imports.kt"
   importDirectives=[#10,#20,#28,#36,#44]
   importList=#9
+  isScript=false
   packageDirective=#1
   packageFqName="com.faire.detekt.rules"
   parents=[]
@@ -563,6 +564,7 @@
 #72 KtValueArgument 676..682 parent=#71 children=[#73] hash=78039475c6a50527 text="config"
   argumentExpression=#73
   argumentName=null
+  asElement=#72
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -582,6 +584,7 @@
 #74 KtValueArgument 684..710 parent=#71 children=[#75] hash=5e39c273785de215 text="\"Prevent unwanted imports\""
   argumentExpression=#75
   argumentName=null
+  asElement=#74
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -636,6 +639,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=true
   isProtected=false
   isPublic=false
@@ -844,6 +848,7 @@
 #95 KtLambdaArgument 774..809 parent=#93 children=[#96] hash=489649c2c305b132 text="{ getConfiguredWithAlternatives() }"
   argumentExpression=#96
   argumentName=null
+  asElement=#95
   isNamed=false
   isSpread=false
   lambdaExpression=#96
@@ -960,6 +965,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=true
   isProtected=false
   isPublic=false
@@ -1116,6 +1122,7 @@
 #115 KtLambdaArgument 866..904 parent=#113 children=[#116] hash=8dc581097a32e376 text="{ getConfiguredWithoutAlternatives() }"
   argumentExpression=#116
   argumentName=null
+  asElement=#115
   isNamed=false
   isSpread=false
   lambdaExpression=#116
@@ -1482,6 +1489,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1676,6 +1684,7 @@
 #152 KtValueArgument 1051..1069 parent=#151 children=[#153] hash=39a0442309e0970d text="\"withAlternatives\""
   argumentExpression=#153
   argumentName=null
+  asElement=#152
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -1709,6 +1718,7 @@
 #155 KtValueArgument 1071..1079 parent=#151 children=[#156] hash=d85b0d9322ed4cf7 text="listOf()"
   argumentExpression=#156
   argumentName=null
+  asElement=#155
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -1882,6 +1892,7 @@
 #170 KtLambdaArgument 1141..1158 parent=#168 children=[#171] hash=f84039bf75065380 text="{ it.split(\"=\") }"
   argumentExpression=#171
   argumentName=null
+  asElement=#170
   isNamed=false
   isSpread=false
   lambdaExpression=#171
@@ -2015,6 +2026,7 @@
 #179 KtValueArgument 1152..1155 parent=#178 children=[#180] hash=d5449c17d8ba085e text="\"=\""
   argumentExpression=#180
   argumentName=null
+  asElement=#179
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -2074,6 +2086,7 @@
 #184 KtLambdaArgument 1172..1194 parent=#182 children=[#185] hash=c8074f2a7b16cc57 text="{ Pair(it[0], it[1]) }"
   argumentExpression=#185
   argumentName=null
+  asElement=#184
   isNamed=false
   isSpread=false
   lambdaExpression=#185
@@ -2185,6 +2198,7 @@
 #191 KtValueArgument 1179..1184 parent=#190 children=[#192] hash=fcfef0bfbb287a0a text="it[0]"
   argumentExpression=#192
   argumentName=null
+  asElement=#191
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -2235,6 +2249,7 @@
 #196 KtValueArgument 1186..1191 parent=#190 children=[#197] hash=fcfb2cbfbb24f727 text="it[1]"
   argumentExpression=#197
   argumentName=null
+  asElement=#196
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -2311,6 +2326,7 @@
 #203 KtLambdaArgument 1214..1220 parent=#201 children=[#204] hash=7bb462d2bd48916c text="{ it }"
   argumentExpression=#204
   argumentName=null
+  asElement=#203
   isNamed=false
   isSpread=false
   lambdaExpression=#204
@@ -2624,6 +2640,7 @@
 #224 KtValueArgument 1326..1347 parent=#223 children=[#225] hash=43a2c79cb6681f1f text="\"withoutAlternatives\""
   argumentExpression=#225
   argumentName=null
+  asElement=#224
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -2657,6 +2674,7 @@
 #227 KtValueArgument 1349..1357 parent=#223 children=[#228] hash=d85b0d9322ed4cf7 text="listOf()"
   argumentExpression=#228
   argumentName=null
+  asElement=#227
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3132,6 +3150,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -3216,6 +3235,7 @@
 #260 KtValueArgument 1586..1599 parent=#259 children=[#261] hash=1e0ee06d0247c62d text="invalidImport"
   argumentExpression=#261
   argumentName=null
+  asElement=#260
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3417,6 +3437,7 @@
 #278 KtValueArgument 1667..1670 parent=#277 children=[#279] hash=d5182e17d8941289 text="\".\""
   argumentExpression=#279
   argumentName=null
+  asElement=#278
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3513,6 +3534,7 @@
 #287 KtValueArgument 1707..1807 parent=#286 children=[#288] hash=03ee9ac12fb15b36 text="Finding(\n            entity = Entity.from(importDirective),\n            message ..."
   argumentExpression=#288
   argumentName=null
+  asElement=#287
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3560,6 +3582,7 @@
 #291 KtValueArgument 1728..1765 parent=#290 children=[#292,#294] hash=7e7a63c729d0f2f3 text="entity = Entity.from(importDirective)"
   argumentExpression=#294
   argumentName="entity"
+  asElement=#291
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3648,6 +3671,7 @@
 #299 KtValueArgument 1749..1764 parent=#298 children=[#300] hash=09f765a884328651 text="importDirective"
   argumentExpression=#300
   argumentName=null
+  asElement=#299
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3671,6 +3695,7 @@
 #301 KtValueArgument 1779..1796 parent=#290 children=[#302,#304] hash=4bcd15db6697a3f0 text="message = message"
   argumentExpression=#304
   argumentName="message"
+  asElement=#301
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -3904,6 +3929,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -4258,6 +4284,7 @@
 #340 KtValueArgument 2084..2097 parent=#339 children=[#341] hash=1e0ee06d0247c62d text="invalidImport"
   argumentExpression=#341
   argumentName=null
+  asElement=#340
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -4329,6 +4356,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -4391,6 +4419,7 @@
 #348 KtValueArgument 2161..2190 parent=#347 children=[#349,#351] hash=498ff619e7a97788 text="invalidImport = invalidImport"
   argumentExpression=#351
   argumentName="invalidImport"
+  asElement=#348
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -4433,6 +4462,7 @@
 #352 KtValueArgument 2204..2237 parent=#347 children=[#353,#355] hash=250f9b04f0e8b170 text="importDirective = importDirective"
   argumentExpression=#355
   argumentName="importDirective"
+  asElement=#352
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -4475,6 +4505,7 @@
 #356 KtValueArgument 2251..2284 parent=#347 children=[#357,#359] hash=bdba201fb9eaa0f0 text="importReference = importReference"
   argumentExpression=#359
   argumentName="importReference"
+  asElement=#356
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -4517,6 +4548,7 @@
 #360 KtValueArgument 2298..2357 parent=#347 children=[#361,#363] hash=2b1ab1f279a24def text="message = \"Replace $invalidImport import with $validImport\""
   argumentExpression=#363
   argumentName="message"
+  asElement=#360
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -4766,6 +4798,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -4883,6 +4916,7 @@
 #391 KtValueArgument 2507..2520 parent=#390 children=[#392] hash=1e0ee06d0247c62d text="invalidImport"
   argumentExpression=#392
   argumentName=null
+  asElement=#391
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -4962,6 +4996,7 @@
 #398 KtValueArgument 2544..2591 parent=#397 children=[#399] hash=38813c2f16beb8ea text="importDirective.text to \"import $newImportPath\""
   argumentExpression=#399
   argumentName=null
+  asElement=#398
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -5234,6 +5269,7 @@
 #421 KtValueArgument 2704..2717 parent=#420 children=[#422] hash=1e0ee06d0247c62d text="invalidImport"
   argumentExpression=#422
   argumentName=null
+  asElement=#421
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -5320,6 +5356,7 @@
 #428 KtValueArgument 2760..2789 parent=#427 children=[#429,#431] hash=498ff619e7a97788 text="invalidImport = invalidImport"
   argumentExpression=#431
   argumentName="invalidImport"
+  asElement=#428
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -5362,6 +5399,7 @@
 #432 KtValueArgument 2803..2836 parent=#427 children=[#433,#435] hash=250f9b04f0e8b170 text="importDirective = importDirective"
   argumentExpression=#435
   argumentName="importDirective"
+  asElement=#432
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -5404,6 +5442,7 @@
 #436 KtValueArgument 2850..2883 parent=#427 children=[#437,#439] hash=bdba201fb9eaa0f0 text="importReference = importReference"
   argumentExpression=#439
   argumentName="importReference"
+  asElement=#436
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54
@@ -5446,6 +5485,7 @@
 #440 KtValueArgument 2897..2937 parent=#427 children=[#441,#443] hash=6b97e486d9b18ada text="message = \"Do not import $invalidImport\""
   argumentExpression=#443
   argumentName="message"
+  asElement=#440
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#54

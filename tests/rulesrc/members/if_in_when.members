@@ -13,6 +13,7 @@
   file.name="if_in_when.kt"
   importDirectives=[]
   importList=#2
+  isScript=false
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -389,6 +390,7 @@
 #41 KtValueArgument 240..241 parent=#40 children=[#42] hash=af63ac4c86019afc text="1"
   argumentExpression=#42
   argumentName=null
+  asElement=#41
   isNamed=false
   isSpread=false
   nonStrictParent.KtNamedFunction=#3
@@ -433,6 +435,7 @@
 #47 KtValueArgument 265..266 parent=#46 children=[#48] hash=af63ad4c86019caf text="0"
   argumentExpression=#48
   argumentName=null
+  asElement=#47
   isNamed=false
   isSpread=false
   nonStrictParent.KtNamedFunction=#3

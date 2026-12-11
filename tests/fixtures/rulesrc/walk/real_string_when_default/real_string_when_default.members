@@ -13,6 +13,7 @@
   file.name="real_string_when_default.kt"
   importDirectives=[#6,#14,#22,#30,#38,#48,#58,#68,#78,#88,#98,#108,#118,#128,#138,#148,#158,#168]
   importList=#5
+  isScript=false
   packageDirective=#1
   packageFqName="prevue.lint"
   parents=[]
@@ -1225,6 +1226,7 @@
 #194 KtValueArgument 929..935 parent=#193 children=[#195] hash=78039475c6a50527 text="config"
   argumentExpression=#195
   argumentName=null
+  asElement=#194
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -1244,6 +1246,7 @@
 #196 KtValueArgument 937..982 parent=#193 children=[#197] hash=5ef506e137a0c3df text="\"문자열 분기에서 모르는 값을 받으면 오류를 내거나 그 값을 담아 실패로 답한다\""
   argumentExpression=#197
   argumentName=null
+  asElement=#196
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -1496,6 +1499,7 @@
 #214 KtValueArgument 1089..1099 parent=#213 children=[#215] hash=ec6883a08a3083cb text="expression"
   argumentExpression=#215
   argumentName=null
+  asElement=#214
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -1538,6 +1542,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1648,6 +1653,7 @@
 #224 KtLambdaArgument 1155..1168 parent=#222 children=[#225] hash=f3f9b3c25cb0e161 text="{ it.isElse }"
   argumentExpression=#225
   argumentName=null
+  asElement=#224
   isNamed=false
   isSpread=false
   lambdaExpression=#225
@@ -1797,6 +1803,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1894,6 +1901,7 @@
 #240 KtValueArgument 1224..1243 parent=#239 children=[#241] hash=310a26fe2691cab1 text="fallback.expression"
   argumentExpression=#241
   argumentName=null
+  asElement=#240
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -1979,6 +1987,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -2076,6 +2085,7 @@
 #253 KtLambdaArgument 1306..1444 parent=#251 children=[#254] hash=33bc09b4b1c5f03e text="{ entry ->\n            entry.conditions.any { (it as? KtWhenConditionWithExpress..."
   argumentExpression=#254
   argumentName=null
+  asElement=#253
   isNamed=false
   isSpread=false
   lambdaExpression=#254
@@ -2262,6 +2272,7 @@
 #265 KtLambdaArgument 1350..1434 parent=#263 children=[#266] hash=e2100b89ded2ef4d text="{ (it as? KtWhenConditionWithExpression)?.expression is KtStringTemplateExpressi..."
   argumentExpression=#266
   argumentName=null
+  asElement=#265
   isNamed=false
   isSpread=false
   lambdaExpression=#266
@@ -2758,6 +2769,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -3266,6 +3278,7 @@
 #347 KtLambdaArgument 1776..1813 parent=#340 children=[#348] hash=bc56a417bbcd81c3 text="{ it.getReferencedName() == subject }"
   argumentExpression=#348
   argumentName=null
+  asElement=#347
   isNamed=false
   isSpread=false
   lambdaExpression=#348
@@ -3486,6 +3499,7 @@
 #364 KtValueArgument 1847..1890 parent=#363 children=[#365] hash=65c74506f5435151 text="Finding(Entity.from(fallback), description)"
   argumentExpression=#365
   argumentName=null
+  asElement=#364
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -3533,6 +3547,7 @@
 #368 KtValueArgument 1855..1876 parent=#367 children=[#369] hash=febccfae6eb9d8f1 text="Entity.from(fallback)"
   argumentExpression=#369
   argumentName=null
+  asElement=#368
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -3602,6 +3617,7 @@
 #374 KtValueArgument 1867..1875 parent=#373 children=[#375] hash=81f25f0c1dc0e27b text="fallback"
   argumentExpression=#375
   argumentName=null
+  asElement=#374
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -3625,6 +3641,7 @@
 #376 KtValueArgument 1878..1889 parent=#367 children=[#377] hash=0cc44970c8397929 text="description"
   argumentExpression=#377
   argumentName=null
+  asElement=#376
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -3960,6 +3977,7 @@
 #402 KtValueArgument 2024..2027 parent=#401 children=[#403] hash=d4f99417d87a0f4c text="\"'\""
   argumentExpression=#403
   argumentName=null
+  asElement=#402
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -4379,6 +4397,7 @@
 #438 KtValueArgument 2193..2201 parent=#437 children=[#439] hash=e8caf7a749cdc35b text="\"\\\"\\\"\\\"\""
   argumentExpression=#439
   argumentName=null
+  asElement=#438
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#180
@@ -4487,6 +4506,7 @@
 #448 KtLambdaArgument 2219..2255 parent=#446 children=[#449] hash=c792b5dc5d94eb59 text="{ it is KtBlockStringTemplateEntry }"
   argumentExpression=#449
   argumentName=null
+  asElement=#448
   isNamed=false
   isSpread=false
   lambdaExpression=#449
@@ -5586,6 +5606,7 @@
 #535 KtLambdaArgument 2680..2725 parent=#528 children=[#536] hash=695fb242fa136540 text="{ it.calleeExpression?.text in failureCalls }"
   argumentExpression=#536
   argumentName=null
+  asElement=#535
   isNamed=false
   isSpread=false
   lambdaExpression=#536
@@ -6315,6 +6336,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -6369,6 +6391,7 @@
 #593 KtValueArgument 3057..3064 parent=#592 children=[#594] hash=a7f784296eaa8289 text="\"error\""
   argumentExpression=#594
   argumentName=null
+  asElement=#593
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#586
@@ -6396,6 +6419,7 @@
 #596 KtValueArgument 3066..3073 parent=#592 children=[#597] hash=b6f82b63b23c447f text="\"check\""
   argumentExpression=#597
   argumentName=null
+  asElement=#596
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#586
@@ -6423,6 +6447,7 @@
 #599 KtValueArgument 3075..3084 parent=#592 children=[#600] hash=183bad596a07c832 text="\"require\""
   argumentExpression=#600
   argumentName=null
+  asElement=#599
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#586
@@ -6450,6 +6475,7 @@
 #602 KtValueArgument 3086..3092 parent=#592 children=[#603] hash=05bd0cd453f9d7bd text="\"fail\""
   argumentExpression=#603
   argumentName=null
+  asElement=#602
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#586
@@ -6477,6 +6503,7 @@
 #605 KtValueArgument 3094..3100 parent=#592 children=[#606] hash=be391494ff6e30cd text="\"TODO\""
   argumentExpression=#606
   argumentName=null
+  asElement=#605
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#586

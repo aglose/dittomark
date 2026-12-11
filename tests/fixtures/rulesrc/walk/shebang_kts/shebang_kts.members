@@ -13,6 +13,7 @@
   file.name="shebang_kts.kts"
   importDirectives=[]
   importList=#2
+  isScript=true
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -99,6 +100,7 @@
 #9 KtValueArgument 31..34 parent=#8 children=[#10] hash=d47c1617d80fa71f text="\"x\""
   argumentExpression=#10
   argumentName=null
+  asElement=#9
   isNamed=false
   isSpread=false
   parents=[#8,#6,#5,#4,#3,#0]

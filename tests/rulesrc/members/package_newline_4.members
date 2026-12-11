@@ -13,6 +13,7 @@
   file.name="package_newline_4.kt"
   importDirectives=[#6]
   importList=#5
+  isScript=false
   packageDirective=#1
   packageFqName="test.foo"
   parents=[]

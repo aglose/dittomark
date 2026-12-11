@@ -13,6 +13,7 @@
   file.name="real_public_constructor.kt"
   importDirectives=[#8,#20,#32,#44,#56,#68,#80,#92,#106,#116,#126,#136,#146]
   importList=#7
+  isScript=false
   packageDirective=#1
   packageFqName="com.anthropic.detekt"
   parents=[]
@@ -1143,6 +1144,7 @@
 #176 KtValueArgument 970..976 parent=#175 children=[#177] hash=78039475c6a50527 text="config"
   argumentExpression=#177
   argumentName=null
+  asElement=#176
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -1189,6 +1191,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1250,6 +1253,7 @@
 #184 KtValueArgument 1033..1053 parent=#183 children=[#185] hash=90d41eca894821ca text="javaClass.simpleName"
   argumentExpression=#185
   argumentName=null
+  asElement=#184
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -1287,6 +1291,7 @@
 #188 KtValueArgument 1067..1082 parent=#183 children=[#189] hash=ee51dea7589f6e4d text="Severity.Defect"
   argumentExpression=#189
   argumentName=null
+  asElement=#188
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -1324,6 +1329,7 @@
 #192 KtValueArgument 1096..1167 parent=#183 children=[#193] hash=44f3cfa01a8f91bb text="\"Public classes use a private constructor and a companion `builder()`.\""
   argumentExpression=#193
   argumentName=null
+  asElement=#192
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -1351,6 +1357,7 @@
 #195 KtValueArgument 1181..1197 parent=#183 children=[#196] hash=9c56b67461c22f49 text="Debt.TWENTY_MINS"
   argumentExpression=#196
   argumentName=null
+  asElement=#195
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -1605,6 +1612,7 @@
 #213 KtValueArgument 1281..1286 parent=#212 children=[#214] hash=5ef4d4a59aa8d1c7 text="klass"
   argumentExpression=#214
   argumentName=null
+  asElement=#213
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -2299,6 +2307,7 @@
 #276 KtValueArgument 1549..1574 parent=#275 children=[#277] hash=e705413b0fd25488 text="KtTokens.ABSTRACT_KEYWORD"
   argumentExpression=#277
   argumentName=null
+  asElement=#276
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -2441,6 +2450,7 @@
 #289 KtValueArgument 1614..1637 parent=#288 children=[#290] hash=90e9f097759d9382 text="KtTokens.SEALED_KEYWORD"
   argumentExpression=#290
   argumentName=null
+  asElement=#289
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -2583,6 +2593,7 @@
 #302 KtValueArgument 1685..1699 parent=#301 children=[#303] hash=93ae7ef4a1aad64d text="bindingContext"
   argumentExpression=#303
   argumentName=null
+  asElement=#302
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -2645,6 +2656,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -2742,6 +2754,7 @@
 #313 KtLambdaArgument 1781..1987 parent=#311 children=[#314] hash=84120163c59f419e text="{\n                !it.hasModifier(KtTokens.PRIVATE_KEYWORD) &&\n                 ..."
   argumentExpression=#314
   argumentName=null
+  asElement=#313
   isNamed=false
   isSpread=false
   lambdaExpression=#314
@@ -2923,6 +2936,7 @@
 #326 KtValueArgument 1815..1839 parent=#325 children=[#327] hash=374661c0e7357255 text="KtTokens.PRIVATE_KEYWORD"
   argumentExpression=#327
   argumentName=null
+  asElement=#326
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3056,6 +3070,7 @@
 #338 KtValueArgument 1880..1905 parent=#337 children=[#339] hash=e12769cd1247a1af text="KtTokens.INTERNAL_KEYWORD"
   argumentExpression=#339
   argumentName=null
+  asElement=#338
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3189,6 +3204,7 @@
 #350 KtValueArgument 1946..1972 parent=#349 children=[#351] hash=0762a81a5e2ec0d0 text="KtTokens.PROTECTED_KEYWORD"
   argumentExpression=#351
   argumentName=null
+  asElement=#350
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3452,6 +3468,7 @@
 #374 KtValueArgument 2167..2424 parent=#373 children=[#375] hash=5d8a7600fcc8292a text="CodeSmell(\n                issue,\n                publicCtor?.let { Entity.from(..."
   argumentExpression=#375
   argumentName=null
+  asElement=#374
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3499,6 +3516,7 @@
 #378 KtValueArgument 2194..2199 parent=#377 children=[#379] hash=1c54d4fa8357f520 text="issue"
   argumentExpression=#379
   argumentName=null
+  asElement=#378
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3522,6 +3540,7 @@
 #380 KtValueArgument 2217..2276 parent=#377 children=[#381] hash=25ff3a9920c16bae text="publicCtor?.let { Entity.from(it) } ?: Entity.atName(klass)"
   argumentExpression=#381
   argumentName=null
+  asElement=#380
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3595,6 +3614,7 @@
 #386 KtLambdaArgument 2233..2252 parent=#384 children=[#387] hash=1004e59089c4920e text="{ Entity.from(it) }"
   argumentExpression=#387
   argumentName=null
+  asElement=#386
   isNamed=false
   isSpread=false
   lambdaExpression=#387
@@ -3728,6 +3748,7 @@
 #395 KtValueArgument 2247..2249 parent=#394 children=[#396] hash=08b73e07b55c55f0 text="it"
   argumentExpression=#396
   argumentName=null
+  asElement=#395
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3817,6 +3838,7 @@
 #403 KtValueArgument 2270..2275 parent=#402 children=[#404] hash=5ef4d4a59aa8d1c7 text="klass"
   argumentExpression=#404
   argumentName=null
+  asElement=#403
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156
@@ -3840,6 +3862,7 @@
 #405 KtValueArgument 2294..2409 parent=#377 children=[#406] hash=456bddec9036054d text="\"`${klass.name}` is publicly constructable; use `private constructor` with a com..."
   argumentExpression=#406
   argumentName=null
+  asElement=#405
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#156

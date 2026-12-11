@@ -225,6 +225,7 @@ object MembersDump {
                 m["packageDirective"] = ref(el.packageDirective)
                 m["importList"] = ref(el.importList)
                 m["importDirectives"] = refList(el.importDirectives)
+                m["isScript"] = el.isScript().toString()
             }
 
             // KtPackageDirective
@@ -339,6 +340,7 @@ object MembersDump {
             // KtProperty
             if (el is KtProperty) {
                 m["isVar"] = el.isVar.toString()
+                m["isMember"] = el.isMember.toString()
                 m["isLocal"] = el.isLocal.toString()
                 m["isTopLevel"] = el.isTopLevel.toString()
                 m["hasInitializer"] = el.hasInitializer().toString()
@@ -429,6 +431,7 @@ object MembersDump {
                 m["argumentName"] = nullableQuote(el.getArgumentName()?.asName?.asString())
                 m["isNamed"] = el.isNamed().toString()
                 m["isSpread"] = el.isSpread.toString()
+                m["asElement"] = ref(el.asElement())
             }
 
             // KtLambdaArgument

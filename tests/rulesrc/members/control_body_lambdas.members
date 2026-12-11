@@ -13,6 +13,7 @@
   file.name="control_body_lambdas.kt"
   importDirectives=[]
   importList=#2
+  isScript=false
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -229,6 +230,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -715,6 +717,7 @@
 #54 KtValueArgument 212..213 parent=#53 children=[#55] hash=af63f44c86021554 text="y"
   argumentExpression=#55
   argumentName=null
+  asElement=#54
   isNamed=false
   isSpread=false
   nonStrictParent.KtNamedFunction=#3
@@ -914,6 +917,7 @@
 #70 KtValueArgument 248..249 parent=#69 children=[#71] hash=af63f44c86021554 text="y"
   argumentExpression=#71
   argumentName=null
+  asElement=#70
   isNamed=false
   isSpread=false
   nonStrictParent.KtNamedFunction=#3

@@ -13,6 +13,7 @@
   file.name="real_build_kts.kts"
   importDirectives=[]
   importList=#2
+  isScript=true
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -96,6 +97,7 @@
 #8 KtLambdaArgument 8..82 parent=#6 children=[#9] hash=ac77c7125ba95d6d text="{\n    id(\"io.element.android-common\")\n    alias(libs.plugins.kotlin.jvm)\n}"
   argumentExpression=#9
   argumentName=null
+  asElement=#8
   isNamed=false
   isSpread=false
   lambdaExpression=#9
@@ -165,6 +167,7 @@
 #15 KtValueArgument 17..44 parent=#14 children=[#16] hash=03185ccef086fb42 text="\"io.element.android-common\""
   argumentExpression=#16
   argumentName=null
+  asElement=#15
   isNamed=false
   isSpread=false
   parents=[#14,#12,#11,#10,#9,#8,#6,#5,#4,#3,#0]
@@ -196,6 +199,7 @@
 #21 KtValueArgument 56..79 parent=#20 children=[#22] hash=1ddf91745973bedf text="libs.plugins.kotlin.jvm"
   argumentExpression=#22
   argumentName=null
+  asElement=#21
   isNamed=false
   isSpread=false
   parents=[#20,#18,#11,#10,#9,#8,#6,#5,#4,#3,#0]
@@ -263,6 +267,7 @@
 #32 KtLambdaArgument 88..185 parent=#30 children=[#33] hash=bfe750627711e669 text="{\n    sourceCompatibility = Versions.javaVersion\n    targetCompatibility = Versi..."
   argumentExpression=#33
   argumentName=null
+  asElement=#32
   isNamed=false
   isSpread=false
   lambdaExpression=#33
@@ -400,6 +405,7 @@
 #51 KtLambdaArgument 194..277 parent=#49 children=[#52] hash=e5258489f6a35809 text="{\n    jvmToolchain {\n        languageVersion = Versions.javaLanguageVersion\n    ..."
   argumentExpression=#52
   argumentName=null
+  asElement=#51
   isNamed=false
   isSpread=false
   lambdaExpression=#52
@@ -466,6 +472,7 @@
 #57 KtLambdaArgument 213..275 parent=#55 children=[#58] hash=f87fa32d5e59e50b text="{\n        languageVersion = Versions.javaLanguageVersion\n    }"
   argumentExpression=#58
   argumentName=null
+  asElement=#57
   isNamed=false
   isSpread=false
   lambdaExpression=#58
@@ -574,6 +581,7 @@
 #70 KtLambdaArgument 292..420 parent=#68 children=[#71] hash=6d43b20c1c69a04c text="{\n    compileOnly(libs.test.detekt.api)\n    testImplementation(libs.test.detekt...."
   argumentExpression=#71
   argumentName=null
+  asElement=#70
   isNamed=false
   isSpread=false
   lambdaExpression=#71
@@ -643,6 +651,7 @@
 #77 KtValueArgument 310..330 parent=#76 children=[#78] hash=4b6e27e490f3c8cc text="libs.test.detekt.api"
   argumentExpression=#78
   argumentName=null
+  asElement=#77
   isNamed=false
   isSpread=false
   parents=[#76,#74,#73,#72,#71,#70,#68,#67,#4,#3,#0]
@@ -700,6 +709,7 @@
 #88 KtValueArgument 355..376 parent=#87 children=[#89] hash=cde7dfb441ebaad0 text="libs.test.detekt.test"
   argumentExpression=#89
   argumentName=null
+  asElement=#88
   isNamed=false
   isSpread=false
   parents=[#87,#85,#73,#72,#71,#70,#68,#67,#4,#3,#0]
@@ -757,6 +767,7 @@
 #99 KtValueArgument 402..417 parent=#98 children=[#100] hash=45cfd8a7df36aa46 text="libs.test.truth"
   argumentExpression=#100
   argumentName=null
+  asElement=#99
   isNamed=false
   isSpread=false
   parents=[#98,#96,#73,#72,#71,#70,#68,#67,#4,#3,#0]

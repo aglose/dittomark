@@ -22,7 +22,7 @@ use super::{ElementType, FileCx, PsiId};
 use std::collections::BTreeMap;
 use crate::rulesrc::allow::{Args, Arity, Evidence, Gens, Host, MemberKind, Owner, Row, RowStatus, Source, Table};
 use crate::rulesrc::ir::ClassRef;
-use crate::rulesrc::spec::Stop;
+use crate::rulesrc::spec::{ApiGen, Stop};
 use crate::rulesrc::value::{KStr, Unwind, Value};
 
 /// The value of a zero-argument member, independent of the evaluator (so the dump prints it and
@@ -136,8 +136,40 @@ fn g_parents_with_self(cx: &FileCx<'_>, n: PsiId) -> V {
 }
 
 // KtFile
+/// `KtFile.name`: the base name in 2.x; in 1.23 the absolute path detekt compiled the file from
+/// (`KtPsiFactory.createPhysicalFile(path.toAbsolutePath().normalize())`; probe `ProbeStateful`,
+/// `tools/rulesrc/PROBE-FINDINGS.md` 5).
 fn g_file_name(cx: &FileCx<'_>, _n: PsiId) -> V {
+    match cx.view.gen {
+        Some(ApiGen::V1) => V::Str(absolute(cx)),
+        _ => V::Str(q(cx).file_name()),
+    }
+}
+
+/// `file.name` of the member dump: the base name (`MembersDump.kt` names its files so).
+fn g_dump_file_name(cx: &FileCx<'_>, _n: PsiId) -> V {
     V::Str(q(cx).file_name())
+}
+
+/// `KtCommonFile.virtualFilePath`: the absolute path in 2.x; in 1.23 the light virtual file's
+/// path, `/` and the absolute path (`//Users/…/A.kt`), as real detekt printed them
+/// (`tools/rulesrc/PROBE-FINDINGS.md` 5).
+fn g_virtual_file_path(cx: &FileCx<'_>, _n: PsiId) -> V {
+    match cx.view.gen {
+        Some(ApiGen::V1) => V::Str(format!("/{}", absolute(cx))),
+        _ => V::Str(absolute(cx)),
+    }
+}
+
+/// The file's absolute path: the project root greenlight was given joined with the file's path.
+/// detekt's is the input path made absolute without resolving symbolic links, so the two differ
+/// when the root was reached through a link (`docs/KNOWN-GAPS.md`).
+fn absolute(cx: &FileCx<'_>) -> String {
+    let root = cx.f.root.trim_end_matches('/');
+    if root.is_empty() {
+        return cx.f.path.to_string();
+    }
+    format!("{root}/{}", cx.f.path)
 }
 fn g_package_fq_name(cx: &FileCx<'_>, _n: PsiId) -> V {
     let q = q(cx);
@@ -420,6 +452,19 @@ fn g_member_is_local(cx: &FileCx<'_>, n: PsiId) -> V {
 fn g_member_is_top_level(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(cx.view.parent(n) == Some(cx.view.root()))
 }
+/// `KtProperty.isMember`: declared in a class body or at a script's top level.
+fn g_is_member(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    V::Bool(q.parent(n).is_some_and(|p| q.ty(p) == "CLASS_BODY" || (q.ty(p) == "BLOCK" && q.parent(p).is_some_and(|s| q.ty(s) == "SCRIPT"))))
+}
+/// `KtFile.isScript()`: the file holds a script.
+fn g_is_script(cx: &FileCx<'_>, n: PsiId) -> V {
+    V::Bool(q(cx).has_child_ty(n, "SCRIPT"))
+}
+/// `KtValueArgument.asElement()`: the argument itself.
+fn g_as_element(_cx: &FileCx<'_>, n: PsiId) -> V {
+    V::Node(n)
+}
 fn g_is_var(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(q(cx).has_child_ty(n, "var"))
 }
@@ -668,6 +713,7 @@ pub static MEMBERS: &[PsiMember] = &[
     m("PsiElement", "text", P, true, g_text),
     m("KtNamedDeclaration", "name", P, true, g_name),
     m("KtFile", "name", P, true, g_file_name),
+    m("KtFile", "virtualFilePath", P, true, g_virtual_file_path),
     m("KtCallElement", "valueArguments", P, true, g_value_arguments),
     m("KtCallElement", "calleeExpression", P, true, g_callee_expression),
     m("KtQualifiedExpression", "selectorExpression", P, true, g_selector_expression),
@@ -708,6 +754,7 @@ pub static MEMBERS: &[PsiMember] = &[
     m("KtClassOrObject", "body", P, true, g_body),
     m("KtBinaryExpression", "left", P, true, g_left),
     m("KtFile", "importDirectives", P, true, g_import_directives),
+    m("KtFile", "isScript", M, true, g_is_script),
     m("KtNullableType", "innerType", P, true, g_inner_type),
     m("KtTypeReference", "typeElement", P, true, g_type_element),
     m("KtBinaryExpression", "operationToken", P, true, g_operation_token),
@@ -722,6 +769,7 @@ pub static MEMBERS: &[PsiMember] = &[
     m("KtImportDirective", "aliasName", P, true, g_alias_name),
     m("KtParameter", "hasDefaultValue", M, true, g_has_default_value),
     m("KtProperty", "isVar", P, true, g_is_var),
+    m("KtProperty", "isMember", P, true, g_is_member),
     m("KtProperty", "getter", P, true, g_getter),
     m("KtIfExpression", "condition", P, true, g_condition),
     m("KtCallableDeclaration", "receiverTypeReference", P, true, g_receiver_type_reference),
@@ -731,6 +779,7 @@ pub static MEMBERS: &[PsiMember] = &[
     m("KtClass", "isData", M, true, g_is_data),
     m("KtObjectDeclaration", "isData", M, true, g_is_data),
     m("KtValueArgument", "isNamed", M, true, g_is_named),
+    m("KtValueArgument", "asElement", M, true, g_as_element),
     m("KtClassOrObject", "primaryConstructor", P, true, g_primary_constructor),
     m("KtTryExpression", "catchClauses", P, true, g_catch_clauses),
     m("KtTryExpression", "tryBlock", P, true, g_try_block),
@@ -873,11 +922,14 @@ fn d_visibility(cx: &FileCx<'_>, n: PsiId) -> Option<String> {
 
 /// `MembersDump.kt`'s blocks in its order (a later line of a key replaces an earlier one).
 static DUMP: &[(&str, &str, How)] = &[
-    ("KtFile", "file.name", How::Get(g_file_name)),
+    // The dump's file is `MembersDump.kt`'s, made by `KtPsiFactory` under its base name in both
+    // releases; detekt 1.23's own (absolute) name is `g_file_name`'s, proven by the probe.
+    ("KtFile", "file.name", How::Get(g_dump_file_name)),
     ("KtFile", "packageFqName", How::Get(g_package_fq_name)),
     ("KtFile", "packageDirective", How::Get(g_package_directive)),
     ("KtFile", "importList", How::Get(g_import_list)),
     ("KtFile", "importDirectives", How::Get(g_import_directives)),
+    ("KtFile", "isScript", How::Get(g_is_script)),
     ("KtPackageDirective", "fqName", How::Get(g_package_fq)),
     ("KtPackageDirective", "qualifiedName", How::Get(g_qualified_name)),
     ("KtImportDirective", "importPath", How::Get(g_import_path)),
@@ -931,6 +983,7 @@ static DUMP: &[(&str, &str, How)] = &[
     ("KtNamedFunction", "isLocal", How::Get(g_member_is_local)),
     ("KtNamedFunction", "isTopLevel", How::Get(g_member_is_top_level)),
     ("KtProperty", "isVar", How::Get(g_is_var)),
+    ("KtProperty", "isMember", How::Get(g_is_member)),
     ("KtProperty", "isLocal", How::Get(g_member_is_local)),
     ("KtProperty", "isTopLevel", How::Get(g_member_is_top_level)),
     ("KtProperty", "hasInitializer", How::Get(g_has_initializer)),
@@ -968,6 +1021,7 @@ static DUMP: &[(&str, &str, How)] = &[
     ("KtValueArgument", "argumentExpression", How::Get(g_argument_expression)),
     ("KtValueArgument", "argumentName", How::Get(g_argument_name)),
     ("KtValueArgument", "isNamed", How::Get(g_is_named)),
+    ("KtValueArgument", "asElement", How::Get(g_as_element)),
     ("KtValueArgument", "isSpread", How::Get(g_is_spread)),
     ("KtLambdaArgument", "lambdaExpression", How::Get(g_lambda_expression)),
     ("KtLambdaExpression", "functionLiteral", How::Get(g_function_literal)),

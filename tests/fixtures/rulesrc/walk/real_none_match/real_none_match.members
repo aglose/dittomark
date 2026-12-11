@@ -13,6 +13,7 @@
   file.name="real_none_match.kt"
   importDirectives=[#10,#20,#30,#38,#46,#54,#64,#74,#84,#94]
   importList=#9
+  isScript=false
   packageDirective=#1
   packageFqName="com.faire.detekt.rules"
   parents=[]
@@ -848,6 +849,7 @@
 #124 KtValueArgument 1364..1370 parent=#123 children=[#125] hash=78039475c6a50527 text="config"
   argumentExpression=#125
   argumentName=null
+  asElement=#124
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -867,6 +869,7 @@
 #126 KtValueArgument 1380..1518 parent=#123 children=[#127] hash=6b80c59c6efd260d text="\"Use assertThat(collection).noneMatch { predicate } instead of \" +\n            \"..."
   argumentExpression=#127
   argumentName=null
+  asElement=#126
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -1154,6 +1157,7 @@
 #148 KtValueArgument 1650..1660 parent=#147 children=[#149] hash=ec6883a08a3083cb text="expression"
   argumentExpression=#149
   argumentName=null
+  asElement=#148
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -1196,6 +1200,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1425,6 +1430,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1504,6 +1510,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -1820,6 +1827,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -2088,6 +2096,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -2426,6 +2435,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -2809,6 +2819,7 @@
 #277 KtLambdaArgument 2531..2557 parent=#275 children=[#278] hash=01c4680b40228c4b text="{ it is KtLambdaArgument }"
   argumentExpression=#278
   argumentName=null
+  asElement=#277
   isNamed=false
   isSpread=false
   lambdaExpression=#278
@@ -3032,6 +3043,7 @@
 #294 KtValueArgument 2591..2690 parent=#293 children=[#295] hash=6e9b10c1eaddd407 text="Finding(\n            entity = Entity.from(expression),\n            message = des..."
   argumentExpression=#295
   argumentName=null
+  asElement=#294
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -3079,6 +3091,7 @@
 #298 KtValueArgument 2612..2644 parent=#297 children=[#299,#301] hash=f533066a6f610ef7 text="entity = Entity.from(expression)"
   argumentExpression=#301
   argumentName="entity"
+  asElement=#298
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -3167,6 +3180,7 @@
 #306 KtValueArgument 2633..2643 parent=#305 children=[#307] hash=ec6883a08a3083cb text="expression"
   argumentExpression=#307
   argumentName=null
+  asElement=#306
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -3190,6 +3204,7 @@
 #308 KtValueArgument 2658..2679 parent=#297 children=[#309,#311] hash=a47b0672b7ebe60d text="message = description"
   argumentExpression=#311
   argumentName="message"
+  asElement=#308
   isNamed=true
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -3364,6 +3379,7 @@
 #324 KtValueArgument 2757..2770 parent=#323 children=[#325] hash=7ff89d822c88d0a5 text="\"firstOrNull\""
   argumentExpression=#325
   argumentName=null
+  asElement=#324
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106
@@ -3445,6 +3461,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -3546,6 +3563,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -3800,6 +3818,7 @@
 #356 KtLambdaArgument 2987..2998 parent=#354 children=[#357] hash=dd21d81943862a37 text="{ it.text }"
   argumentExpression=#357
   argumentName=null
+  asElement=#356
   isNamed=false
   isSpread=false
   lambdaExpression=#357
@@ -3957,6 +3976,7 @@
   isExtension=false
   isInternal=false
   isLocal=true
+  isMember=false
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -4442,6 +4462,7 @@
 #408 KtValueArgument 3344..3422 parent=#407 children=[#409] hash=50b5bae18aa9c062 text="expression.text to \"assertThat($collectionExpression).noneMatch$predicateArgs\""
   argumentExpression=#409
   argumentName=null
+  asElement=#408
   isNamed=false
   isSpread=false
   nonStrictParent.KtClassOrObject=#106

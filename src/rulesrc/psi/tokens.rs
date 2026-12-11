@@ -305,8 +305,13 @@ pub fn register(t: &mut Table) {
         let Some(hc) = holder_class(*holder) else { continue };
         t.add(row(hc, field, MemberKind::Constant, 0, &[], Gens::Both, false, token_set_constant, i as u32, "token set constant (members per compiler)"));
     }
-    t.add(row(HostClass::TokenSet, "contains", MemberKind::Method, 1, &["t"], Gens::Both, false, token_set_contains, 0, "TokenSet.contains(type); `type in set`"));
-    t.add(row(HostClass::ElementType, "toString", MemberKind::Method, 0, &[], Gens::Both, false, element_type_to_string, 0, "IElementType.toString(): the debug name"));
+    // `contains` is membership (null: false), the compiler's bytecode; a set value comes only from a
+    // token set constant, whose own row gates the rule. `Verified` so that a `contains` call on a
+    // receiver lowering cannot type (`file.name.contains('/')`) is not refused for it.
+    t.add(row(HostClass::TokenSet, "contains", MemberKind::Method, 1, &["t"], Gens::Both, true, token_set_contains, 0, "TokenSet.contains(type); `type in set`: membership, the compiler's bytecode"));
+    // The walk goldens print `node.elementType.toString()` for every element, and
+    // `tests/rulesrc_psi.rs` compares the view's with them.
+    t.add(row(HostClass::ElementType, "toString", MemberKind::Method, 0, &[], Gens::Both, true, element_type_to_string, 0, "IElementType.toString(): the debug name (walk goldens)"));
 }
 
 #[cfg(test)]

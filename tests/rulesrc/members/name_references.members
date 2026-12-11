@@ -13,6 +13,7 @@
   file.name="name_references.kt"
   importDirectives=[]
   importList=#2
+  isScript=false
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -228,6 +229,7 @@
 #18 KtValueArgument 126..149 parent=#17 children=[#19] hash=3cffc2aa88192886 text="\"failed: $e $this ${e}\""
   argumentExpression=#19
   argumentName=null
+  asElement=#18
   isNamed=false
   isSpread=false
   nonStrictParent.KtNamedFunction=#3
@@ -319,6 +321,7 @@
 #33 KtValueArgument 161..166 parent=#32 children=[#34,#36] hash=20f4445f14e86cdc text="e = 1"
   argumentExpression=#36
   argumentName="e"
+  asElement=#33
   isNamed=true
   isSpread=false
   nonStrictParent.KtNamedFunction=#3

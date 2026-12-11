@@ -13,6 +13,7 @@
   file.name="script_kts.kts"
   importDirectives=[#3]
   importList=#2
+  isScript=true
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -124,6 +125,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -226,6 +228,7 @@
 #20 KtValueArgument 143..144 parent=#19 children=[#21] hash=af63dc4c8601ec8c text="a"
   argumentExpression=#21
   argumentName=null
+  asElement=#20
   isNamed=false
   isSpread=false
   parents=[#19,#17,#16,#10,#9,#0]
@@ -456,6 +459,7 @@
 #38 KtLambdaArgument 198..213 parent=#36 children=[#39] hash=0c4eafc9b07964cd text="{\n    id(\"x\")\n}"
   argumentExpression=#39
   argumentName=null
+  asElement=#38
   isNamed=false
   isSpread=false
   lambdaExpression=#39
@@ -525,6 +529,7 @@
 #45 KtValueArgument 207..210 parent=#44 children=[#46] hash=d47c1617d80fa71f text="\"x\""
   argumentExpression=#46
   argumentName=null
+  asElement=#45
   isNamed=false
   isSpread=false
   parents=[#44,#42,#41,#40,#39,#38,#36,#35,#10,#9,#0]
@@ -559,6 +564,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=false
   isProtected=false
   isPublic=true

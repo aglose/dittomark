@@ -13,6 +13,7 @@
   file.name="script_semicolons_kts.kts"
   importDirectives=[]
   importList=#2
+  isScript=true
   packageDirective=#1
   packageFqName=""
   parents=[]
@@ -89,6 +90,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=false
   isProtected=false
   isPublic=true
@@ -191,6 +193,7 @@
 #14 KtValueArgument 121..122 parent=#13 children=[#15] hash=af63dc4c8601ec8c text="a"
   argumentExpression=#15
   argumentName=null
+  asElement=#14
   isNamed=false
   isSpread=false
   parents=[#13,#11,#10,#4,#3,#0]
@@ -269,6 +272,7 @@
   isExtension=false
   isInternal=false
   isLocal=false
+  isMember=true
   isPrivate=false
   isProtected=false
   isPublic=true

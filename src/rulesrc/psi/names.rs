@@ -4,7 +4,7 @@
 //! them); `toString()` is `asString()` (`FqName`, `Name`) and `ImportPath.toString()` is
 //! `pathStr` with ` as alias` (the member dump's `importPath` key proves it).
 
-use crate::rulesrc::allow::{Args, Arity, BuiltinFn, Evidence, Gens, Host, HostClass, MemberKind, Owner, Row, RowStatus, Source, Table};
+use crate::rulesrc::allow::{Args, Arity, BuiltinClass, BuiltinFn, Evidence, Gens, Host, HostClass, MemberKind, Owner, Row, RowStatus, Source, Table};
 use crate::rulesrc::ir::ClassRef;
 use crate::rulesrc::spec::Stop;
 use crate::rulesrc::value::{HostValue, KStr, Unwind, Value};
@@ -131,7 +131,7 @@ fn range_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
         0 => Value::Int(r.start as i32),
         1 => Value::Int(r.end as i32),
         2 => Value::Int((r.end - r.start) as i32),
-        _ => Value::Bool(r.start == r.end),
+        _ => Value::Bool(r.start >= r.end),
     })
 }
 
@@ -212,8 +212,50 @@ fn row(owner: HostClass, name: &'static str, kind: MemberKind, f: BuiltinFn, dat
     }
 }
 
+/// `javaClass` (0): the run-time class of a project instance or a PSI element; `KClass.java` /
+/// `Class.kotlin` (1): the same class; `simpleName` (2): its simple name. Only classes whose JVM
+/// name is known exactly: a project class (its declared name) and a PSI class (the compiler's
+/// implementation class, `PsiClass::name`, which the member dump and the walk goldens print as
+/// `javaClass.simpleName` for every element). Any other value (a `String`, a collection whose
+/// JVM class depends on how it was made, a host value) stops.
+fn class_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let this = a.this();
+    let known = |c: ClassRef| matches!(c, ClassRef::Project(_) | ClassRef::Psi(_));
+    match a.data {
+        0 => {
+            let c = h.class_of(&this);
+            if matches!(this, Value::Obj(_) | Value::Psi(_)) && known(c) {
+                Ok(Value::Class(c))
+            } else {
+                Err(h.stop(Stop::unsupported(format!("javaClass of a {}", h.class_name(c)))))
+            }
+        }
+        1 => match this {
+            Value::Class(_) => Ok(this),
+            _ => Err(bad(h, "KClass.java")),
+        },
+        _ => match this {
+            Value::Class(c) if known(c) => {
+                let n = h.class_name(c);
+                Ok(Value::Str(KStr::new(n.rsplit('.').next().unwrap_or(&n))))
+            }
+            Value::Class(c) => Err(h.stop(Stop::unsupported(format!("simpleName of {}", h.class_name(c))))),
+            _ => Err(bad(h, "simpleName")),
+        },
+    }
+}
+
 pub fn register(t: &mut Table) {
     use HostClass::{FqName, ImportPath, Name};
+    let class = |owner: BuiltinClass, name: &'static str, data: u32, extension: bool, doc: &'static str| Row {
+        owner: Owner::Class(ClassRef::Builtin(owner)),
+        extension,
+        ..row(FqName, name, MemberKind::Property, class_member, data, true, doc)
+    };
+    t.add(class(BuiltinClass::Any, "javaClass", 0, true, "the run-time class of a project instance or a PSI element (others stop)"));
+    t.add(class(BuiltinClass::KClass, "java", 1, false, "the same class"));
+    t.add(class(BuiltinClass::KClass, "kotlin", 1, false, "the same class"));
+    t.add(class(BuiltinClass::KClass, "simpleName", 2, false, "a project class's name, a PSI element's implementation class (others stop)"));
     use MemberKind::{Method, Property};
     // Proven by the dump: `importedFqName`, `.shortName`, `.parent` and `importPath`,
     // `importPath.pathStr` print these.
@@ -233,5 +275,5 @@ pub fn register(t: &mut Table) {
     t.add(row(HostClass::TextRange, "startOffset", Property, range_member, 0, true, "UTF-16"));
     t.add(row(HostClass::TextRange, "endOffset", Property, range_member, 1, true, "UTF-16"));
     t.add(row(HostClass::TextRange, "length", Property, range_member, 2, true, "UTF-16 units"));
-    t.add(row(HostClass::TextRange, "isEmpty", Method, range_member, 3, false, "start == end"));
+    t.add(row(HostClass::TextRange, "isEmpty", Method, range_member, 3, true, "start == end (TextRange.isEmpty: !(start < end), the platform's bytecode)"));
 }

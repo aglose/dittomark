@@ -190,6 +190,15 @@ fn rule_name(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     Ok(host(RuleNameVal(KStr::new(&name))))
 }
 
+fn rule_id(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
+    // 1.x `Rule.getRuleId()`: `getIssue().getId()`.
+    let issue = h.get_member(&a.this(), "issue")?;
+    match host_ref::<IssueVal>(&issue) {
+        Some(i) => Ok(Value::Str(i.id.clone())),
+        None => Err(fail(h, "a 1.x rule whose `issue` is not an Issue")),
+    }
+}
+
 fn rule_config(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let b = this_base(h, &a)?;
     let node = rule_base(&b).map(|r| r.config.clone()).unwrap_or_else(ConfigNode::empty);
@@ -536,6 +545,7 @@ pub fn register(t: &mut Table) {
     r(H::Rule, "visit", Method, a(1), rule_visit, Verified, "default: root.accept(this) (probe ProbeVisitOrder)").add(t);
     r(H::Rule, "visitCondition", Method, a(1), rule_visit_condition, Verified, "1.x default: the engine decided active and scope (v1-module Condition)").gens(v1).add(t);
     r(H::Rule, "valueOrDefault", Method, a(2), rule_value_or_default, Verified, "1.x: reads ruleSetConfig.subConfig(issue.id) (v1-module Options)").params(&["key", "default"]).gens(v1).add(t);
+    r(H::Rule, "ruleId", Property, a(0), rule_id, Verified, "1.x: `final val ruleId get() = issue.id` (detekt's bytecode; config probe)").gens(v1).add(t);
     r(H::Rule, "ruleSetConfig", Property, a(0), rule_set_config, Unverified, "1.x: the rule set's config node").gens(v1).add(t);
     r(H::Rule, "defaultRuleIdAliases", Property, a(0), rule_aliases_default, Unverified, "1.x default: emptySet(); an override is read from the source (RuleSpec::default_aliases)").gens(v1).add(t);
     r(H::Rule, "autoCorrect", Property, a(0), nothing, Refused(RefusalKind::PsiMutation), "autocorrect is refused: a rule that reads it may rewrite the file").add(t);
@@ -566,8 +576,8 @@ pub fn register(t: &mut Table) {
 
     // Issue, Severity, Debt (1.x).
     r(H::Issue, "Issue", Constructor, a(4), issue_new, Verified, "1.x Issue(id, severity, description, debt): v1-module, probe goldens").params(&["id", "severity", "description", "debt"]).gens(v1).add(t);
-    r(H::Issue, "id", Property, a(0), issue_id, Unverified, "").gens(v1).add(t);
-    r(H::Issue, "description", Property, a(0), issue_description, Unverified, "").gens(v1).add(t);
+    r(H::Issue, "id", Property, a(0), issue_id, Verified, "1.x: the constructor's id (`data class Issue`; config probe `$ruleId`)").gens(v1).add(t);
+    r(H::Issue, "description", Property, a(0), issue_description, Verified, "1.x: the constructor's description (`data class Issue`, detekt's bytecode)").gens(v1).add(t);
     for (i, name) in SEVERITIES.iter().enumerate() {
         r(H::Severity, name, Constant, a(0), severity_const, Verified, "1.x Severity entry (v1-module, probe goldens)").gens(v1).data(i as u32).add(t);
     }
@@ -578,7 +588,7 @@ pub fn register(t: &mut Table) {
 
     // RuleSet, RuleSetId, RuleName.
     r(H::RuleSetId, "RuleSetId", Constructor, a(1), rule_set_id_new, Verified, "2.x RuleSetId(value): every 2.x provider").gens(v2).add(t);
-    r(H::RuleSetId, "value", Property, a(0), rule_set_id_value, Unverified, "").gens(v2).add(t);
+    r(H::RuleSetId, "value", Property, a(0), rule_set_id_value, Verified, "2.x: the wrapped id (`@JvmInline value class RuleSetId(val value: String)`, detekt's bytecode)").gens(v2).add(t);
     r(H::RuleName, "RuleName", Constructor, a(1), rule_name_new, Verified, "2.x RuleName(value): element-x-style").gens(v2).add(t);
     r(H::RuleName, "value", Property, a(0), rule_name_value, Verified, "2.x: suppress-config reports ruleName.value").gens(v2).add(t);
     r(H::RuleSet, "RuleSet", Constructor, a(2), rule_set_new, Verified, "RuleSet(id, rules): every provider").params(&["id", "rules"]).add(t);
