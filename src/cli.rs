@@ -88,9 +88,13 @@ macro_rules! baseline_options {
 macro_rules! report_options {
     () => {
         "  --strict               Also fail if the baseline holds findings that are gone
-  --import-lint FILE     Also take findings from a real lint XML report (may repeat)
-  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
-  --import-ktlint FILE   Also take findings from a real ktlint checkstyle or SARIF report (may repeat)
+  --import-lint FILE     Also take findings from a real lint XML report (may repeat; FILE may be a glob,
+                         expanded from the current directory, sorted)
+  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat; a glob likewise)
+  --import-ktlint FILE   Also take findings from a real ktlint checkstyle or SARIF report (may repeat; a glob likewise)
+  --require-imports      Exit 2 when a named report does not exist or a glob matches nothing, instead of
+                         skipping it (or `[import] required = true`); identical findings of several
+                         reports count once
   --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
@@ -432,6 +436,7 @@ struct Args {
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
     import_ktlint: Vec<PathBuf>,
+    require_imports: bool,
     format: Format,
     /// `--format` was given: then GITHUB_ACTIONS does not switch text to github annotations.
     format_given: bool,
@@ -521,6 +526,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
         import_ktlint: Vec::new(),
+        require_imports: false,
         format: Format::Text,
         format_given: false,
         output: None,
@@ -636,6 +642,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--prune" => a.prune = true,
             "--update" => a.update = true,
             "--imported-only" => a.imported_only = true,
+            "--require-imports" => a.require_imports = true,
             "--json" => a.json = true,
             "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
@@ -779,9 +786,22 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
         crate::custom::load(p)?;
     }
     PACKS_US.store(t_packs.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
-    cfg.import_lint.extend(a.import_lint.iter().cloned());
-    cfg.import_detekt.extend(a.import_detekt.iter().cloned());
-    cfg.import_ktlint.extend(a.import_ktlint.iter().cloned());
+    cfg.require_imports |= a.require_imports;
+    // The flags' paths are the current directory's; a glob among them is expanded there.
+    for (flags, into, flag) in [(&a.import_lint, &mut cfg.import_lint, "--import-lint"), (&a.import_detekt, &mut cfg.import_detekt, "--import-detekt"), (&a.import_ktlint, &mut cfg.import_ktlint, "--import-ktlint")] {
+        for p in flags {
+            let text = p.to_string_lossy();
+            if !crate::glob::is_glob(&text) {
+                into.push(p.clone());
+                continue;
+            }
+            let found = crate::glob::expand(&text);
+            if found.is_empty() && cfg.require_imports {
+                return Err(format!("{flag} {text}: the glob matches no report (--require-imports)"));
+            }
+            into.extend(found);
+        }
+    }
     Ok(cfg)
 }
 
@@ -1084,14 +1104,24 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // The tools a report was read of: the baseline's entries imported from another tool's report
     // are held, neither matched nor gone, and a rewrite carries them.
     let mut read: Vec<Origin> = Vec::new();
+    let mut seen: std::collections::HashSet<(u8, String, String, u32, u32, String)> = std::collections::HashSet::new();
     for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint), (&engine.cfg.import_ktlint, Origin::Ktlint)] {
-        for p in paths.iter().filter(|p| p.is_file()) {
-            let found = match origin {
+        for p in paths.iter() {
+            if !p.is_file() {
+                if engine.cfg.require_imports {
+                    return Err(format!("{}: the report does not exist (--require-imports)", p.display()));
+                }
+                continue;
+            }
+            let mut found = match origin {
                 Origin::Detekt => oracle::read_detekt(p, &root)?,
                 Origin::Lint => oracle::read_lint(p, &root, Some(""))?,
                 Origin::Ktlint => oracle::read_ktlint(p, &root)?,
                 Origin::Custom => continue,
             };
+            // The same finding in two reports (a module's report named twice, a glob over
+            // overlapping files) counts once; distinct findings of one place stay.
+            found.retain(|e| seen.insert((origin as u8, e.rule.clone(), e.file.clone(), e.line, e.col, e.msg.clone())));
             if !read.contains(&origin) {
                 read.push(origin);
             }

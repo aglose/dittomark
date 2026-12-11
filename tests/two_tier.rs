@@ -378,3 +378,66 @@ fn imported_only_keeps_a_marked_entry_greenlights_own_finding_matches() {
     assert_eq!(baseline_of(&dir), MARKED);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn run_in(cwd: &Path, args: &[&str]) -> Output {
+    Command::new(BIN).current_dir(cwd).args(args).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight")
+}
+
+#[test]
+fn a_missing_report_is_skipped_unless_imports_are_required() {
+    let dir = project("required");
+    let missing = dir.join("build/none.xml");
+    let o = run(&["check", s(&dir), "--import-lint", s(&missing)]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    for extra in [&["--require-imports"][..], &[][..]] {
+        let toml = dir.join("req.toml");
+        std::fs::write(&toml, "baseline = \"greenlight-baseline.txt\"\n\n[import]\nlint = [\"build/none.xml\"]\nrequired = true\n").unwrap();
+        let args = if extra.is_empty() { vec!["check", s(&dir), "--config", s(&toml)] } else { vec!["check", s(&dir), "--import-lint", s(&missing), "--require-imports"] };
+        let o = run(&args);
+        assert_eq!(code(&o), 2, "{}", stderr(&o));
+        assert!(stderr(&o).contains("the report does not exist (--require-imports)"), "{}", stderr(&o));
+    }
+    // A report that is there is fine.
+    let o = run(&["check", s(&dir), "--import-lint", s(&dir.join("lint.xml")), "--require-imports"]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_flag_glob_expands_sorted_from_the_current_directory() {
+    let dir = project("glob");
+    std::fs::create_dir_all(dir.join("build/reports")).unwrap();
+    std::fs::write(dir.join("build/reports/b.xml"), lint_report(&[DEFAULT_LOCALE])).unwrap();
+    std::fs::write(dir.join("build/reports/a.xml"), lint_report(&[GUARDED_BY])).unwrap();
+    let o = run_in(&dir, &["check", ".", "--import-lint", "build/reports/*.xml"]);
+    let err = stderr(&o);
+    assert_eq!(code(&o), 1, "{err}");
+    let a = err.find("taken from build/reports/a.xml").expect(&err);
+    let b = err.find("taken from build/reports/b.xml").expect(&err);
+    assert!(err.contains("1 findings taken from build/reports/a.xml") && a < b, "{err}");
+    // `**` and no match: skipped, or an error when imports are required.
+    let o = run_in(&dir, &["check", ".", "--import-lint", "**/reports/*.xml"]);
+    assert!(stderr(&o).contains("taken from build/reports/a.xml"), "{}", stderr(&o));
+    let o = run_in(&dir, &["check", ".", "--import-lint", "nothing/*.xml"]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    let o = run_in(&dir, &["check", ".", "--import-lint", "nothing/*.xml", "--require-imports"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("matches no report"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn identical_findings_of_several_reports_count_once() {
+    let dir = project("dedupe");
+    std::fs::write(dir.join("copy.xml"), lint_report(&[GUARDED_BY, DEFAULT_LOCALE])).unwrap();
+    // Same place, other message: a different finding.
+    let other = GUARDED_BY.replace("Access guarded by lock", "Another message");
+    std::fs::write(dir.join("other.xml"), lint_report(&[&other])).unwrap();
+    let o = run(&["check", s(&dir), "--import-lint", s(&dir.join("lint.xml")), "--import-lint", s(&dir.join("copy.xml")), "--import-lint", s(&dir.join("other.xml"))]);
+    let err = stderr(&o);
+    assert!(err.contains("2 findings taken from") && err.contains("0 findings taken from") && err.contains("1 findings taken from"), "{err}");
+    let o = run(&["baseline", s(&dir), "--import-lint", s(&dir.join("lint.xml")), "--import-lint", s(&dir.join("copy.xml"))]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), MARKED);
+    let _ = std::fs::remove_dir_all(&dir);
+}
