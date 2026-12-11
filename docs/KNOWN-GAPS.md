@@ -200,6 +200,27 @@ them); the fixture test allows misses there and nothing else.
   leading `/` on absolute paths outside the project root so imports skip outside-root paths
   cleanly.
 
+## Rule sources (`[detekt] rule-sources`)
+
+- **No source rule runs** (v0.2.4). Every active rule is a miss until v0.3.0; `check` warns about
+  each, `require-rule-sources = true` fails on them, and `rules --sources --not-running --format
+  detekt-yml` hands them to a detekt run. Nothing is over-reported, since nothing is reported.
+- Discovery reads constants only. A rule set id, rule id or alias set that is computed
+  (`System.getenv`, a function call) is shown as not read and counts as possibly on (handed off,
+  fails strict mode). Option defaults that are expressions are shown as written.
+- Read only from the listed directories. A provider or rule class in another module (a shared
+  base class in a library module) is not found unless that module is listed too.
+- `--all-rules` is measured only for a rule the configuration does not name (1.23.8 runs it,
+  2.0.0-alpha does not); for a rule it names off, or names without `active`, the status is
+  unknown.
+- detekt 1.23.8 fails the whole run on an `aliases:` list under a plugin's rule
+  (`PROBE-FINDINGS.md` section 8); greenlight reads the list for any custom-origin rule.
+- A custom-origin rule's default severity is its own (a pack's `severity:`, `warning`), not the
+  detekt generation's (1.x `warning`, 2.x `error`) until source rules run.
+- `init` maps a project path to its directory as Gradle's default layout does; a
+  `project(":x").projectDir = file(…)` in `settings.gradle(.kts)` is not followed (the project is
+  named in a comment instead).
+
 ## Importing baselines (`baseline --import`)
 
 - **detekt signatures** come from the node a rule reports about (`Finding::node`), or the leaf or

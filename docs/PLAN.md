@@ -135,6 +135,17 @@ the order below.
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work and fix mode (#26 is done: #113).
 
+**Custom detekt rules from source (`[detekt] rule-sources`, v0.2.4 part).** The inventory has
+landed: `src/rulesrc/` reads a project's detekt rule modules (both API generations) from their
+Kotlin source, works out each rule's status under the detekt configuration as detekt does for a
+plugin's rule (measured by the probe rule sets in `tools/rulesrc/`), warns about every active
+rule, and hands the rules that do not run to a detekt run (`rules --sources --not-running
+--format detekt-yml`); `require-rule-sources`, `rule-sources-off` and `init`'s detection go with
+it. Over the 46-repository corpus of 309 rule classes it finds every rule the providers register
+(318: the survey's 309, plus appKODE's 17 1.x rules the survey left out, less one class no
+provider registers). No source rule runs yet: the PSI view, loader and evaluator (WP05-11, 13,
+14) are v0.3.0's, on the interfaces frozen in `src/rulesrc/{spec,ir,value,psi,allow,eval}.rs`.
+
 ## Rounds
 
 Work goes in rounds of parallel agents, each on its own branch, each branch checked again against

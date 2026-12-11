@@ -423,6 +423,51 @@ if (providers.gradleProperty("customRulesOnly").isPresent) {
 Keep the checkstyle (XML) report on, and use no detekt baseline for this run (the plugin picks up
 `detekt-baseline.xml` by default: move it away).
 
+### detekt rules in the repository: `[detekt] rule-sources`
+
+When the rules are a module of the repository (`detektPlugins(project(":tests:detekt-rules"))`),
+greenlight reads them from their Kotlin source, with no build and no JVM:
+
+```toml
+[detekt]
+rule-sources = ["tests/detekt-rules"]   # Gradle module directories or source roots, from the root
+require-rule-sources = false            # true: exit 2 if an active source rule does not run
+rule-sources-off = []                   # rule ids to keep out of greenlight
+```
+
+`greenlight init` writes `rule-sources` when a module script or a convention plugin adds a project
+to `detektPlugins` (in any of the forms `project(":x")`, `project(path = ":x")`,
+`project(mapOf("path" to ":x"))`, `projects.x.y`). `--rule-sources DIR` adds one for a run.
+
+**No source rule runs in this release.** Running them is v0.3.0's work. What v0.2.4 does:
+
+- `greenlight rules --sources` lists every rule the modules register: rule set, id, detekt API
+  generation (1.x or 2.x), its status under the project's detekt configuration, and the first
+  construct known to keep it from running (in this release, only a rule that needs type
+  resolution says why: `RequiresAnalysisApi`, `@RequiresTypeResolution`, `bindingContext`). An
+  active rule's status is `not run: source execution arrives in v0.3.0`. `--json` gives the same
+  as objects, with each rule's options and their defaults.
+- The ids are read as detekt reads them: in 2.x the class name, `override val ruleName`, or the
+  provider's `mapOf(RuleName("X") to …)` key; in 1.x the first argument of `Issue(…)`
+  (`javaClass.simpleName`, a string, a constant, or what a subclass passes a base class) or
+  `override val ruleId`. A value that is not a constant in the source is shown as not read
+  (`?ClassName`), never guessed; such a rule counts as possibly on.
+- A rule is on as detekt decides for a plugin's rule (measured on 1.23.8, 2.0.0-alpha.5 and
+  alpha.7, `tools/rulesrc/PROBE-FINDINGS.md`): only if a configuration in effect says
+  `active: true`. The module's own `src/main/resources/config/config.yml` counts with
+  `build-upon-default-config = true` or with no detekt configuration, not otherwise.
+- `greenlight check` warns once for each rule that is on and does not run, and for a rule the
+  configuration turns on that no provider registers. With `require-rule-sources = true` it exits
+  2 instead. A rule in `rule-sources-off` is neither warned about nor fails the run (detekt still
+  runs it if it is on).
+- `greenlight rules --sources --not-running --format detekt-yml` writes the detekt configuration
+  for exactly the rules that do not run (each with the settings in effect for it), with the
+  command line and the `[import]` lines that bring the report back. Run detekt with it as in
+  "detekt rule sets" above; greenlight then gates on those findings with its own.
+
+A rule pack, plugin or rule crate rule of the same rule set and id (a port) runs in the source
+rule's place: `rules --sources` shows it as running, and it is not handed off.
+
 ### lint check jars
 
 In each module's `android { lint { … } }`, list the issue ids (as in `lint-baseline.xml`'s `id=`,
@@ -507,8 +552,9 @@ Either goes into a Rust rule crate (section 2) or a plugin (section 3) unchanged
 pass as everything else, and is configured, suppressed and baselined like a built-in rule: a lint
 `Issue` as lint's issues are (`lint.xml`, `[lint] enable/disable`, `@SuppressLint`,
 `tools:ignore`, test sources left out, `greenlight baseline --import` of `lint-baseline.xml`); a
-detekt-shaped rule as a detekt plugin's rule is (options, `active`, `excludes` and `includes`
-under `<rule set>: <id>:` in the detekt-style configuration, `@Suppress("Id")`).
+detekt-shaped rule as a detekt plugin's rule is (options, `active`, `excludes`, `includes`,
+`severity`, `aliases` and `ignoreAnnotated` under `<rule set>: <id>:` in the detekt-style
+configuration, `severity` also under `<rule set>:`, `@Suppress("Id")`).
 
 `examples/ported/` holds three real-world-shaped rules ported this way, each file beginning with
 the original Kotlin; `examples/ported_greenlight.rs` builds them into a `greenlight`, the example
