@@ -26,6 +26,12 @@
 //! supertype is generic the compiler may resolve to a substitution override named after the
 //! receiver class: such conditions are not reported (a miss at worst).
 //!
+//! The fixture's allowed misses (`missed.txt`, 3) need what the resolver cannot say: a
+//! condition reading a member of a generic supertype of the receiver (above); a content
+//! parameter typed with a typealias of `@Composable () -> Unit` (the resolver expands the alias
+//! and loses the annotation, so the lambda's composability is unknown); an `else` calling a name
+//! nothing declares (detekt takes the unresolved call as not composable; here it is unknown).
+//!
 //! Measured: compose-rules 0.6.8 reports the same as 0.6.10 on the fixture.
 
 use crate::kotlin::KtWorkspace;
