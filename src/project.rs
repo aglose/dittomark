@@ -1075,7 +1075,7 @@ impl ProjectSink<'_> {
             return;
         }
         let rule = self.issue_index(issue);
-        self.findings.push(Finding { rule, file: at.file, line: at.line, col: at.col, msg: msg.into(), anchor: at.anchor, severity, node: u32::MAX, sig: crate::rules::NO_SIG });
+        self.findings.push(Finding { rule, file: at.file, line: at.line, col: at.col, msg: msg.into(), anchor: at.anchor, severity, node: u32::MAX, sig: crate::rules::NO_SIG, alt: crate::rules::NO_SIG });
     }
 
     /// Report an issue at a given line and column (1-based; UTF-16 columns) of any file, with no
@@ -1083,13 +1083,13 @@ impl ProjectSink<'_> {
     /// would).
     pub fn report_at(&mut self, issue: &'static RuleMeta, file: u32, line: u32, col: u32, msg: impl Into<String>) {
         let rule = self.issue_index(issue);
-        self.findings.push(Finding { rule, file, line, col, msg: msg.into(), anchor: 0, severity: None, node: u32::MAX, sig: crate::rules::NO_SIG });
+        self.findings.push(Finding { rule, file, line, col, msg: msg.into(), anchor: 0, severity: None, node: u32::MAX, sig: crate::rules::NO_SIG, alt: crate::rules::NO_SIG });
     }
 
     /// Report an issue about a file as a whole (lint's `Location.create(file)`): no line, no column.
     pub fn report_file(&mut self, issue: &'static RuleMeta, file: u32, msg: impl Into<String>) {
         let rule = self.issue_index(issue);
-        self.findings.push(Finding { rule, file, line: 0, col: 0, msg: msg.into(), anchor: 0, severity: None, node: u32::MAX, sig: crate::rules::NO_SIG });
+        self.findings.push(Finding { rule, file, line: 0, col: 0, msg: msg.into(), anchor: 0, severity: None, node: u32::MAX, sig: crate::rules::NO_SIG, alt: crate::rules::NO_SIG });
     }
 
     /// Report an issue about a resource folder (lint's `Location.create(folder)` in a

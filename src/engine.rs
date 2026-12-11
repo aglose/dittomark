@@ -74,6 +74,8 @@ pub struct Finding {
     pub node: u32,
     /// Bytes of the file whose text is the signature of the entity, if a leaf (`Raw::sig`).
     pub sig: (u32, u32),
+    /// The entity detekt 2.0.0-alpha.5/alpha.6 name a ktlint wrapper finding by (`Raw::alt`).
+    pub alt: (u32, u32),
 }
 
 #[derive(Default, Clone, Copy)]
@@ -2227,7 +2229,7 @@ impl<'e> Worker<'e> {
                 l => (l, raw.col),
             };
             let anchor = if line == 0 { 0 } else { anchor_hash(src, &lexed.line_starts, line) };
-            self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
+            self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig, alt: raw.alt });
         }
         if has_facts {
             for i in first_fact..self.sink.facts.facts.len() {
@@ -2552,7 +2554,7 @@ impl<'e> Worker<'e> {
                             l => (l, raw.col),
                         };
                         let anchor = if line == 0 { 0 } else { anchor_hash(&self.buf, &self.kt.lexed.line_starts, line) };
-                        self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
+                        self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig, alt: raw.alt });
                     }
                     if any_ktlint {
                         // ktlint collects a file's errors in a set: the same error twice is one.
@@ -2687,7 +2689,7 @@ impl<'e> Worker<'e> {
                         FILE_LEVEL => 0,
                         l => anchor_hash(&self.buf, &self.xml.line_starts, l.min(self.xml.line_starts.len() as u32)),
                     };
-                    self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
+                    self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig, alt: raw.alt });
                 }
                 for i in first_fact..self.sink.facts.facts.len() {
                     let (off, node) = {

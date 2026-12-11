@@ -317,6 +317,11 @@ pub struct Raw {
     /// The byte range whose text is the signature of the entity detekt gives the finding, when it
     /// is not the node's own: a leaf (a keyword, an arrow, white space). `NO_SIG` otherwise.
     pub sig: (u32, u32),
+    /// What detekt 2.0.0-alpha.5 and alpha.6 name a ktlint wrapper finding by
+    /// (`Entity.from(node.psi)`: the node the ktlint rule was visiting when it emitted):
+    /// `(SIG_NODE, node)` for a node, the bytes of a leaf, `NO_SIG` for none. A baseline import
+    /// tries its signature when the finding's own matches nothing.
+    pub alt: (u32, u32),
 }
 
 /// `Raw::sig` for a finding whose entity is the node it is about.
@@ -446,7 +451,7 @@ impl Sink {
 
     #[inline]
     fn push(&mut self, rule: u16, node: u32, off: u32, line: u32, col: u32, severity: Option<Severity>, msg: String) {
-        self.raw.push(Raw { rule, off, node, msg, line, col, severity, sig: NO_SIG });
+        self.raw.push(Raw { rule, off, node, msg, line, col, severity, sig: NO_SIG, alt: NO_SIG });
     }
 
     /// The finding just reported has the entity of another node (`Entity.from(reported, node)`):

@@ -369,7 +369,10 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
             }
             if (n as usize) < ws.tree.kind.len() {
                 let sig = entity_signature_at(&kf, n, leaf);
+                let alt = run.findings[i].alt;
                 let legacy = match reported {
+                    // A ktlint wrapper finding as detekt 2.0.0-alpha.5/alpha.6 name it.
+                    _ if alt != crate::rules::NO_SIG => visited_signature(&kf, alt).filter(|l| *l != sig),
                     Some(r) if (r as usize) < ws.tree.kind.len() => Some(entity_signature(&kf, r)).filter(|l| *l != sig),
                     _ => legacy_entity_signature(&kf, n, leaf),
                 };
@@ -378,6 +381,28 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
         }
     }
     out
+}
+
+/// The signature detekt 2.0.0-alpha.5 and alpha.6 give a ktlint wrapper finding: that of the node
+/// the ktlint rule was visiting when it emitted (`Entity.from(node.psi)`, `Raw::alt`), a node or a
+/// leaf. A function literal is a `KtFunction`, named by its name, `<anonymous>`.
+fn visited_signature(kf: &KtFile, alt: (u32, u32)) -> Option<String> {
+    if alt.0 == crate::rules::SIG_NODE {
+        let n = alt.1;
+        if (n as usize) >= kf.tree.kind.len() {
+            return None;
+        }
+        if kf.tree.k(n) == K::FunctionLiteral {
+            let parents = entity_signature(kf, n);
+            return Some(if parents.is_empty() { "<anonymous>".to_string() } else { format!("{parents}$<anonymous>") });
+        }
+        return Some(entity_signature(kf, n));
+    }
+    if alt.0 > alt.1 || (alt.1 as usize) > kf.src.len() {
+        return None;
+    }
+    let n = node_at_offset(kf, alt.0);
+    ((n as usize) < kf.tree.kind.len()).then(|| entity_signature_at(kf, n, alt))
 }
 
 fn line_col_offset(kf: &KtFile, line: u32, col: u32) -> u32 {

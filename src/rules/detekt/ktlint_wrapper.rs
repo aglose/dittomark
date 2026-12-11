@@ -11,7 +11,7 @@ use std::sync::Arc;
 use crate::config::RuleConfig;
 use crate::editorconfig::Props;
 use crate::kotlin::{KtFile, T};
-use crate::rules::{KtRule, Origin, Registry, RuleMeta, Severity, Sink, NO_SIG};
+use crate::rules::{KtRule, Origin, Registry, RuleMeta, Severity, Sink, NO_SIG, SIG_NODE};
 
 #[derive(Clone, Copy)]
 struct Opts {
@@ -307,7 +307,12 @@ impl KtRule for WrapperRule {
         if !ks.is_empty() {
             for n in 0..f.tree.kind.len() as u32 {
                 if ks.contains(&f.tree.k(n)) {
+                    let before = out.raw.len();
                     self.inner.node(f, n, out);
+                    // detekt 2.0.0-alpha.5/alpha.6 name the finding by the node being visited.
+                    for r in &mut out.raw[before..] {
+                        r.alt = (SIG_NODE, n);
+                    }
                 }
             }
         }
@@ -320,7 +325,11 @@ impl KtRule for WrapperRule {
                     self.inner.gap(f, ti as u32, prev_end, tok.start, out);
                 }
                 if !ts.is_empty() && ts.contains(&tok.kind) {
+                    let before = out.raw.len();
                     self.inner.token(f, ti as u32, out);
+                    for r in &mut out.raw[before..] {
+                        r.alt = (tok.start, tok.end);
+                    }
                 }
                 prev_end = tok.end;
             }

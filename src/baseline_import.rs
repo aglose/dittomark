@@ -779,6 +779,7 @@ mod tests {
                     severity: None,
                     node: u32::MAX,
                     sig: crate::rules::NO_SIG,
+                    alt: crate::rules::NO_SIG,
                 })
                 .collect(),
             stats: Default::default(),
