@@ -144,7 +144,7 @@ pub(super) fn render(found: &[(String, String)], unresolved: &[(String, String)]
             s.push_str(&format!("#   {d} (by {f})\n"));
         }
         s.push_str(&format!(
-            "# greenlight reads them from source (`greenlight rules --sources` lists them). No source rule\n# runs in this release: keep them in the detekt run and import its report\n# (`greenlight rules --sources --not-running --format detekt-yml` writes its configuration).\nrule-sources = [{}]\n",
+            "# greenlight reads them from source and runs the rules it admits (`greenlight rules --sources`\n# lists each with its status). Keep the others in the detekt run and import its report\n# (`greenlight rules --sources --not-running --format detekt-yml` writes its configuration).\nrule-sources = [{}]\n",
             found.iter().map(|(d, _)| format!("\"{d}\"")).collect::<Vec<_>>().join(", ")
         ));
     }

@@ -863,7 +863,7 @@ impl Engine {
             }
         }
         // The project's own detekt rules, read from source (`[detekt] rule-sources`): the
-        // inventory and its notes. No source rule is registered or run in this release.
+        // inventory and its notes, and a rule per admitted source rule (`rulesrc::run::register`).
         let rule_sources = crate::rulesrc::attach(&mut cfg, &mut registry);
         let metas = registry.metas();
         // The main run's only: a `[[detekt.sets]]` run (`files_within`) loads no plugin or rule
@@ -1130,7 +1130,7 @@ impl Engine {
                 if st.active != pass {
                     continue;
                 }
-                let key = (st.excludes.as_slice(), st.includes.as_slice(), tool_slot(metas[i].origin));
+                let key = (st.excludes.as_slice(), st.includes.as_slice(), tool_slot(metas[i]));
                 let at = keys.iter().position(|k| *k == key).unwrap_or_else(|| {
                     keys.push(key);
                     keys.len() - 1
@@ -2148,8 +2148,13 @@ struct ToolPaths {
 
 /// Which `Engine::tool_paths` a rule's origin uses; a custom rule has no tool's paths.
 #[inline]
-fn tool_slot(origin: Origin) -> Option<usize> {
-    match origin {
+fn tool_slot(meta: &RuleMeta) -> Option<usize> {
+    // A rule read from the project's rule sources is detekt's: detekt's paths (its own
+    // `includes` / `excludes`, and the files a `[[detekt.sets]]` run takes) narrow it.
+    if crate::rulesrc::run::is_source_meta(meta) {
+        return Some(0);
+    }
+    match meta.origin {
         Origin::Detekt => Some(0),
         Origin::Lint => Some(1),
         Origin::Ktlint => Some(2),
@@ -3700,7 +3705,7 @@ mod tests {
             if i % 7 != 0 {
                 continue;
             }
-            if let Some(slot) = tool_slot(m.origin) {
+            if let Some(slot) = tool_slot(m) {
                 seen[slot] = true;
             }
             let scope = &engine.scopes[engine.rule_scope[i] as usize];

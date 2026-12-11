@@ -5,9 +5,9 @@
 //! One greenlight run over the case must report exactly what detekt reported: same file, line,
 //! column, message and severity, and nothing more.
 //!
-//! The cases are ignored until `rulesrc::run::EXECUTION` is on (the integrator turns it on once
-//! the evaluator, the lowering and the PSI view are in): run them with
-//! `cargo test --test rulesrc -- --ignored`.
+//! A rule a case's real detekt run reported is admitted and runs here; a source rule that stops
+//! fails the case (its findings would be dropped), and so does any baseline entry detekt wrote
+//! that no greenlight finding matches.
 //!
 //! A case is a directory with a rule module (`rules/`, the key `rules` of `case.txt` says
 //! otherwise), the input (`src/`), `detekt.yml` and `case.txt` (`version = 1.23.8 |
@@ -22,8 +22,6 @@ use greenlight::oracle;
 use greenlight::rulesrc::run::origin_is;
 use greenlight::rules::Origin;
 use std::path::{Path, PathBuf};
-
-const IGNORE: &str = "until rulesrc::run::EXECUTION is on";
 
 fn base() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rulesrc")
@@ -164,50 +162,41 @@ fn the_cases_are_all_listed_here() {
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn element_x_style_rules_report_what_detekt_reports() {
-    let _ = IGNORE;
     case("element-x-style");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn a_2x_module_matches_detekt_alpha_7_and_alpha_5() {
     case("v2-module");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn a_1x_module_matches_detekt_1_23() {
     case("v1-module");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn kts_script_files_are_checked_as_detekt_checks_them() {
     case("kts-scripts");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn detekt_sets_give_source_rules_each_sets_configuration() {
     case("detekt-sets");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn suppress_aliases_excludes_includes_and_severity_follow_detekt() {
     case("suppress-config");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn the_custom_rule_template_runs_unmodified() {
     case("detekt-custom-rule-template");
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn a_provider_only_the_other_generation_lists_is_not_loaded() {
     // Real detekt 2.x reports nothing for the 1.x-only registration (`expected.xml` has no finding):
     // nor does greenlight, and it does not hand the rules to the JVM run either.
@@ -272,7 +261,6 @@ fn synthetic_project(name: &str, sources: &[(&str, &str)]) -> PathBuf {
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn a_rule_that_stops_on_one_file_loses_all_its_findings_and_warns_once() {
     let root = synthetic_project("stop", &[("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n"), ("src/C.kt", "class AlsoGood\n")]);
     let engine = engine(&root);
@@ -286,7 +274,6 @@ fn a_rule_that_stops_on_one_file_loses_all_its_findings_and_warns_once() {
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn a_file_with_syntax_errors_is_not_run() {
     let root = synthetic_project("syntax", &[("src/A.kt", "class Good\n"), ("src/Broken.kt", "class Broken {\n    fun (\n")]);
     let engine = engine(&root);
@@ -297,7 +284,6 @@ fn a_file_with_syntax_errors_is_not_run() {
 }
 
 #[test]
-#[ignore = "until rulesrc::run::EXECUTION is on"]
 fn a_stop_in_a_detekt_set_run_drops_the_rule_everywhere_and_warns_once() {
     let toml = "exclude = [\"rules/**\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n\n[[detekt.sets]]\ninclude = [\"src/other/**\"]\nconfig = \"detekt.yml\"\n";
     let root = synthetic_project("sets-stop", &[("src/A.kt", "class Good\n"), ("src/other/B.kt", "class Bad\n")]);
@@ -306,4 +292,77 @@ fn a_stop_in_a_detekt_set_run_drops_the_rule_everywhere_and_warns_once() {
     let run = engine.run();
     assert_eq!(run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "Explodes").count(), 0);
     assert_eq!(engine.cfg.rulesrc_session.warnings().len(), 1);
+}
+
+/// The probe rule sets of `tools/rulesrc/probe` (visit order, pruning, entities, one rule
+/// instance per run, options, default activation, and the configuration probe: severity,
+/// aliases, `ignoreAnnotated`, excludes, `@Suppress` by set, `--all-rules`), against what
+/// `tools/rulesrc/run-probes.sh` recorded from each detekt release in
+/// `tests/fixtures/rulesrc/_probe/<version>/`.
+fn probe_project(version: &str, label: &str, rules: &str, src: &str, config: Option<&str>, upon: bool, all_rules: bool) -> PathBuf {
+    let probe = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/rulesrc/probe");
+    let root = std::env::temp_dir().join(format!("greenlight-rulesrc-probe-{}-{version}-{label}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&probe.join(rules), &root.join("rules"));
+    copy_dir(&probe.join(src), &root.join(src));
+    let root = greenlight::paths::canonical(&root).unwrap();
+    let mut toml = String::from("exclude = [\"rules/**\", \"*.xml\", \"*.yml\"]\n\n[detekt]\n");
+    if let Some(c) = config {
+        std::fs::copy(probe.join(c), root.join("detekt.yml")).unwrap();
+        toml.push_str("config = \"detekt.yml\"\n");
+    }
+    toml.push_str(&format!("build-upon-default-config = {upon}\nall-rules = {all_rules}\nrule-sources = [\"rules\"]\n"));
+    if version.starts_with("2.0.0-alpha") {
+        toml.push_str(&format!("config-version = \"{version}\"\n"));
+    }
+    std::fs::write(root.join("greenlight.toml"), toml).unwrap();
+    root
+}
+
+fn check_probe(version: &str) -> Vec<String> {
+    let one = version.starts_with("1.");
+    let (main, main_cfg, cfg_rules, cfg_cfg) = if one { ("detekt1", "detekt1.yml", "config1", "config1.yml") } else { ("detekt2", "detekt2.yml", "config2", "config2.yml") };
+    let golden = base().join("_probe").join(version);
+    // (label, rules, input, configuration, build upon default, all rules, expected, baseline)
+    let runs: [(&str, &str, &str, Option<&str>, bool, bool, PathBuf, Option<PathBuf>); 7] = [
+        ("main", main, "src", Some(main_cfg), false, false, golden.join("expected.xml"), Some(golden.join("baseline.xml"))),
+        ("upon", main, "src", Some(main_cfg), true, false, golden.join("expected-build-upon-default.xml"), None),
+        ("empty", main, "src", Some("empty.yml"), false, false, golden.join("expected-empty.xml"), None),
+        ("empty-upon", main, "src", Some("empty.yml"), true, false, golden.join("expected-empty-build-upon-default.xml"), None),
+        ("no-config", main, "src", None, false, false, golden.join("expected-no-config.xml"), None),
+        ("config", cfg_rules, "config-src", Some(cfg_cfg), false, false, golden.join("config/expected.xml"), Some(golden.join("config/baseline.xml"))),
+        ("config-all", cfg_rules, "config-src", Some(cfg_cfg), false, true, golden.join("config/expected-all-rules.xml"), None),
+    ];
+    let mut failures = Vec::new();
+    for (label, rules, src, config, upon, all, expected_xml, baseline) in runs {
+        let name = format!("_probe {label} ({version})");
+        let root = probe_project(version, label, rules, src, config, upon, all);
+        let expected = oracle::read_detekt(&expected_xml, &root).unwrap();
+        // The probe ran with `--disable-default-rulesets`: only the module's rules.
+        let mut engine = engine(&root);
+        for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+            if !greenlight::rulesrc::run::is_source_meta(m) {
+                st.active = false;
+            }
+        }
+        let run = engine.run();
+        failures.extend(differences(&run, &expected, &name));
+        let warnings = engine.cfg.rulesrc_session.warnings();
+        if !warnings.is_empty() {
+            failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
+        }
+        if let Some(b) = baseline {
+            failures.extend(baseline_failures(&root, &engine, &run, &b, &name));
+        }
+    }
+    failures
+}
+
+#[test]
+fn the_probe_rule_sets_match_what_each_detekt_release_recorded() {
+    let mut failures = Vec::new();
+    for version in ["2.0.0-alpha.7", "2.0.0-alpha.5", "1.23.8"] {
+        failures.extend(check_probe(version));
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

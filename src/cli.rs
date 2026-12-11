@@ -33,8 +33,8 @@ macro_rules! run_options {
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
   --rule-sources DIR     A detekt rule module read from its Kotlin source ([detekt] rule-sources;
-                         may repeat). Its active rules are listed in warnings: no source rule runs
-                         in this release (`greenlight rules --sources`)
+                         may repeat). Its active rules that greenlight admits run; each other one
+                         is named in a warning with why (`greenlight rules --sources`)
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
                          (default: from the model `greenlight model` wrote)
@@ -302,8 +302,9 @@ it is implemented and whether it is on by default.
 
 With --sources, list the project's own detekt rules read from source ([detekt] rule-sources): rule
 set, id, detekt API generation (1.x / 2.x), status under the project's detekt configuration, and
-the first construct known to keep the rule from running. No source rule runs in this release:
-every active one is \"not run: source execution arrives in v0.3.0\".
+the first construct known to keep the rule from running. An active rule greenlight admits
+\"runs\"; one it refuses is \"not run\" with the construct, its place and why (keep those in the
+detekt run: --not-running --format detekt-yml).
 
 Options:
   --unported             Only the rules that are not run natively, with the reason
@@ -316,7 +317,8 @@ Options:
   --not-running          With --sources: only the rules the detekt run is still needed for
   --format detekt-yml    With --sources --not-running: the detekt configuration that runs exactly
                          those rules, and the [import] lines that bring its report back
-  --source-subset        The allow-list source rules are admitted against (empty in this release)
+  --source-subset        The allow-list source rules are admitted against: rows per table, with
+                         those not yet proven (pending) and those refused on purpose
 ",
         "explain" => "\
 Usage: greenlight explain RULE [--json] [--rules PACK] [--plugin LIB]

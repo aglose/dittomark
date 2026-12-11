@@ -1,7 +1,16 @@
-class #0 org.example.detekt.MyRule Class : Rule
+class #0 check.src.Outer Class
+class #1 check.src.Outer.InnerOne Class
+  init REFUSED `inner class InnerOne` (syntax:inner class) at check/src/Inner.kt:4:5
+class #2 check.src.Outer.Nested Class
+class #3 check.src.Outer.InnerTwo Class
+  init REFUSED `inner class InnerTwo` (syntax:inner class) at check/src/Inner.kt:8:5
+class #4 check.src.Outer.InnerTwo.Deepest Class
+  init REFUSED `inner class Deepest` (syntax:inner class) at check/src/Inner.kt:9:9
+class #5 check.src.Plain Class
+class #6 org.example.detekt.MyRule Class : Rule
   ctor (config@0) super ($0^0)
   init field issue = (row _ [this^0.javaClass.simpleName, row, "Custom Rule", row])
-class #1 org.example.detekt.MyRuleSetProvider Class , RuleSetProvider
+class #7 org.example.detekt.MyRuleSetProvider Class , RuleSetProvider
   init field ruleSetId = "MyRuleSet"
 fun #0 Member MyRule.visitClass(klass@0) = {(method:visitClass super:this^0 [$0^0]); (if (method:isInner $0^0 []) {(method:report this^0 [(row _ [this^0.issue, (row static:Entity [$0^0]), "Custom message"])])})}
 fun #1 Member MyRuleSetProvider.instance(config@0) = {(return@fun#1 (row _ [this^0.ruleSetId, (row _ [(new:MyRule _ [$0^0])])]))}

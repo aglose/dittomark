@@ -179,17 +179,23 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join("P.kt"),
-            "import dev.detekt.api.*\nclass P : RuleSetProvider {\n  override val ruleSetId = RuleSetId(\"team\")\n  override fun instance() = RuleSet(ruleSetId, listOf(::NoFoo))\n}\nclass NoFoo(config: Config) : Rule(config, \"d\")\n",
+            "import dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.KtClass\nclass P : RuleSetProvider {\n  override val ruleSetId = RuleSetId(\"team\")\n  override fun instance() = RuleSet(ruleSetId, listOf(::NoFoo, ::NoBar))\n}\nclass NoFoo(config: Config) : Rule(config, \"d\")\nclass NoBar(config: Config) : Rule(config, \"d\") {\n  override fun visitClass(klass: KtClass) {\n    klass.zork()\n  }\n}\n",
         )
         .unwrap();
         let l = load(&root, &["rules".to_string()]);
         std::fs::remove_dir_all(&root).ok();
-        assert_eq!(l.inventory.rule_count(), 1, "{:?}", l.inventory);
+        assert_eq!(l.inventory.rule_count(), 2, "{:?}", l.inventory);
         assert_eq!(l.modules.len(), 1);
+        // Every row `NoFoo` reaches (`RuleSetId`, `RuleSet`, `Rule`'s constructor) is in the table.
         let r = l.rule(0, 0, 0).unwrap();
-        // The rule reaches rows (`Rule`'s constructor) that this branch's empty table lacks.
+        assert!(r.admitted(), "{:?}", r.refusal());
+        assert!(r.entry.is_some());
+        // `NoBar` calls a member no row and no declaration has: refused at its place.
+        let r = l.rule(0, 0, 1).unwrap();
         assert!(!r.admitted());
-        assert!(matches!(r.refusal().unwrap().kind, RefusalKind::UnknownMember(_)), "{:?}", r.refusal());
-        assert!(l.rule(0, 0, 1).is_none());
+        let refusal = r.refusal().unwrap();
+        assert!(matches!(&refusal.kind, RefusalKind::UnknownMember(m) if m.contains("zork")), "{refusal:?}");
+        assert_eq!(refusal.loc.line, 10, "{refusal:?}");
+        assert!(l.rule(0, 0, 2).is_none());
     }
 }

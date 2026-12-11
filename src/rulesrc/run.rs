@@ -34,11 +34,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-/// Whether admission decides statuses and admitted rules run. `false` in E0: every rule is
-/// reported `NotRun("source execution arrives in v0.3.0")` as in v0.2.4, so the inventory,
-/// warnings and `require-rule-sources` behave exactly as before. P-detekt sets it to `true` when
-/// the first rule runs end to end (and updates `tests.rs` / `tests/rule_sources.rs`).
-pub const EXECUTION: bool = false;
+/// Whether admission decides statuses and admitted rules run (v0.3.0: on). Off, every rule is
+/// reported `NotRun("source execution arrives in v0.3.0")` as in v0.2.4 (the inventory alone).
+pub const EXECUTION: bool = true;
 
 /// What one check run learns about its source rules while it runs: the modules read once, which
 /// rules stopped, and the warnings to print. Shared (cloned handle) by the main run's `Config` and
