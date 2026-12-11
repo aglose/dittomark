@@ -88,6 +88,63 @@ pub fn detekt_yml(s: &RuleSources, cfg: &Config) -> String {
         out.push_str("# (no active source rule: nothing to hand off)\n");
         return out;
     }
-    out.push_str(&yaml::to_text(&Yaml::Map(sets)));
+    write_map(&sets, 0, &mut out);
     out
+}
+
+/// YAML for detekt to read: `true`, `false` and numbers plain (detekt reads `active` and numeric
+/// options by type: a quoted `'true'` is a string), plain words plain, anything else single-quoted.
+/// (`yaml::to_text` quotes every scalar, which suits greenlight's own reader, not detekt's.)
+fn write_map(m: &[(String, Yaml)], indent: usize, out: &mut String) {
+    for (k, v) in m {
+        out.push_str(&" ".repeat(indent));
+        out.push_str(&scalar(k, false));
+        out.push(':');
+        write_value(v, indent, out);
+    }
+}
+
+fn write_value(v: &Yaml, indent: usize, out: &mut String) {
+    match v {
+        Yaml::Map(m) if !m.is_empty() => {
+            out.push('\n');
+            write_map(m, indent + 2, out);
+        }
+        Yaml::Map(_) => out.push_str(" {}\n"),
+        Yaml::List(l) if l.iter().all(|i| matches!(i, Yaml::Scalar(_))) => {
+            let items: Vec<String> = l.iter().map(|i| if let Yaml::Scalar(s) = i { scalar(s, true) } else { String::new() }).collect();
+            out.push_str(&format!(" [{}]\n", items.join(", ")));
+        }
+        Yaml::List(l) => {
+            out.push('\n');
+            for i in l {
+                out.push_str(&" ".repeat(indent + 2));
+                out.push('-');
+                write_value(i, indent + 2, out);
+            }
+        }
+        Yaml::Scalar(s) => {
+            out.push(' ');
+            out.push_str(&scalar(s, true));
+            out.push('\n');
+        }
+        Yaml::Null => out.push_str(" ~\n"),
+    }
+}
+
+/// A key or value: plain when YAML reads it back as the same thing, else single-quoted. `typed`:
+/// `true`, `false` and numbers stay plain (values; a key is always a string).
+fn scalar(s: &str, typed: bool) -> String {
+    let number = !s.is_empty() && s.trim_start_matches('-').bytes().all(|b| b.is_ascii_digit() || b == b'.') && s.trim_start_matches('-').bytes().any(|b| b.is_ascii_digit()) && s.matches('.').count() <= 1;
+    if typed && (s == "true" || s == "false" || number) {
+        return s.to_string();
+    }
+    let word = s.bytes().next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_') && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b'/'));
+    // Words YAML 1.1 (snakeyaml, detekt's reader) takes for something else.
+    let special = matches!(s.to_ascii_lowercase().as_str(), "true" | "false" | "yes" | "no" | "on" | "off" | "y" | "n" | "null");
+    if word && !special {
+        s.to_string()
+    } else {
+        format!("'{}'", s.replace('\'', "''"))
+    }
 }

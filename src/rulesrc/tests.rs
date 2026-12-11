@@ -352,6 +352,9 @@ fn the_hand_off_turns_on_exactly_the_rules_that_do_not_run_with_their_settings()
     assert_eq!(rule.get("excludes").map(|a| a.as_str_list()), Some(vec!["**/test/**".to_string()]));
     assert!(set.get("ByPreferencesDataStoreRule").is_none(), "{yml}");
     assert!(yml.contains("[import]") && yml.contains(handoff::REPORT_PATH), "{yml}");
+    // As detekt reads it: `active` a boolean, not the string `'true'`; globs quoted.
+    assert!(yml.contains("\nElementXRules:\n  active: true\n  severity: warning\n  RunCatchingNotAllowed:\n    active: true\n"), "{yml}");
+    assert!(yml.contains("    excludes: ['**/test/**']\n") && yml.contains("    allowed: [x]\n"), "{yml}");
 }
 
 #[test]
