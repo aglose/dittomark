@@ -26,3 +26,18 @@ fun Delegates(onDone: () -> Unit, onSuspend: suspend () -> Unit, onValue: (Int) 
     val lazyCb by lazy { { update(1) } }
     LaunchedEffect("lazycallback") { lazyCb() }
 }
+
+class UiState(
+    val eventSink: (Int) -> Unit,
+    val suspendSink: suspend (Int) -> Unit,
+    val nullableSink: ((Int) -> Unit)?,
+)
+
+@Composable
+fun Sinks(state: UiState, other: UiState?) {
+    LaunchedEffect("sink") { state.eventSink(1) }
+    LaunchedEffect("suspendsink") { state.suspendSink(1) }
+    LaunchedEffect("safesink") { other?.eventSink(1) }
+    LaunchedEffect("nullablesink") { state.nullableSink?.invoke(1) }
+    LaunchedEffect("withsink") { with(state) { eventSink(2) } }
+}

@@ -51,13 +51,21 @@
 //! their resolved name and receiver types; operators and conventions are then taken to require a
 //! coroutine.
 //!
+//! A local variable delegated to a `State` (`val latest by rememberUpdatedState(onDone)`,
+//! `var n by remember { mutableStateOf(0) }`) or a `Lazy` has the type the delegate holds, where
+//! the resolver leaves the type argument unknown: `rememberUpdatedState(x)` and `mutableStateOf(x)`
+//! hold `x`'s type.
+//!
 //! Misses on the fixture (`missed.txt`), each needing what the resolver does not do: callable
 //! references to functions that are not local, local extension functions called on a receiver, a
-//! local function called before it is declared, a lambda passed where overloads disagree on the
-//! parameter (`LaunchedEffect(key, { … })` fits the `vararg keys` overload too) or assigned to a
-//! variable, the types of infix calls (`0 until n`, `a to b`), extension operators whose name some
-//! project function declares `suspend`, and properties whose name some project declaration takes
-//! context parameters with.
+//! local function called before it is declared, the names inside a lambda passed where overloads
+//! disagree on the parameter (`LaunchedEffect(key, { … })` fits the `vararg keys` overload too) or
+//! assigned to a variable, the types of infix calls (`0 until n`, `a to b`) and of
+//! `lazy { { … } }`, extension operators whose name some project function declares `suspend`,
+//! properties whose name some project declaration takes context parameters with, and the cases
+//! upstream runs with options configured (here with the defaults), which store and pass function
+//! references. On Element X (compose-rules 0.6.10's run with full analysis, this rule alone):
+//! 108 of 130 findings, none other.
 
 use crate::classpath::param_flags as pf;
 use crate::kotlin::KtWorkspace;
@@ -694,6 +702,15 @@ impl Effect<'_> {
     /// has no receiver the effect's scope could be).
     fn value_invoke_ok(&self, cx: &mut Sem, call: u32, name: &[u8]) -> bool {
         let plain = |t: &Ty| matches!(t, Ty::Class { suspend_fn: false, ext_fn: false, .. }) && ty::fn_parts(t).is_some();
+        // `state.eventSink(…)`: a property of the receiver's type, of a function type.
+        if let Some(recv) = cx.call_receiver(call) {
+            let t = cx.type_of(recv);
+            if !matches!(t, Ty::Class { .. }) {
+                return false;
+            }
+            let (mems, complete) = cx.members(&t, name_of(name));
+            return complete && !mems.is_empty() && mems.iter().all(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && plain(&ty::subst(&m.sig.ret, &m.env)));
+        }
         match cx.resolve_value(call, name) {
             Val::Local(l @ (Local::Var(_) | Local::CtorParam(_) | Local::It(_))) => {
                 let t = cx.local_type(l);
@@ -993,11 +1010,9 @@ impl Effect<'_> {
                     continue;
                 }
                 if !self.call_like_ok(cx, n) {
-                    if std::env::var_os("ULE_DEBUG").is_some() { eprintln!("ULE {}:{} call-like {:?} {}", f.path, f.start_line(n), k, f.text_str(n)); }
                     return false;
                 }
             } else if !self.name_ok(cx, n) {
-                if std::env::var_os("ULE_DEBUG").is_some() { eprintln!("ULE {}:{} name {:?} {}", f.path, f.start_line(n), k, f.text_str(n)); }
                 return false;
             }
         }
