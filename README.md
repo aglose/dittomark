@@ -411,7 +411,8 @@ disable = ["GradleDependency"]            # any [lint] option; `config` is a lin
 ```
 
 The first table that names a module is its. Its values sit under what the module's own build script
-says and under the model, and over `[lint]`. `greenlight init` writes these tables from the convention
+says and under the model, and over `[lint]` (with `[lint] gradle = false`, which reads no module's
+options, only a table's SDK levels are used). `greenlight init` writes these tables from the convention
 plugins each module applies, when they set different levels or options for different modules. When
 some Android modules' minSdk is known from nowhere, the checks that compare with it report nothing
 there, and `check` says so once (`note: minSdk is not known for 3 Android modules ...`).

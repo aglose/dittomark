@@ -18,7 +18,8 @@ use std::path::{Path, PathBuf};
 
 /// The `rules::lint` modules whose issues libraries ship in their `lint.jar`s (each module's
 /// header names the registries), not lint's own. Checked against the issue ids read from the 33
-/// library lint.jars of Element X's model (`model --lint-jars`).
+/// library lint.jars of Element X's model and the 26 of the AARs `tools/ci/lint-classpath.sh`
+/// pins (`model --lint-jars`): each id greenlight knows is in one of these modules.
 pub const LIBRARY_CHECKS: &[&str] = &[
     "accompanist_permissions",
     "autoboxing_state_value_property",
