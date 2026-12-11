@@ -217,6 +217,16 @@ fn reads(cx: &mut Sem, n: u32, prop: u32) -> Tri {
     if f.tree.k(n) != K::NameRef {
         return Tri::No;
     }
+    // A local is read by its plain name only: not as a member after a dot, not as the name of
+    // an argument or a type; a callable reference to it is not read here.
+    match f.tree.parent_of(n).map(|p| (p, f.tree.k(p))) {
+        Some((p, K::DotQualified | K::SafeQualified)) if f.tree.first_child(p) != Some(n) => return Tri::No,
+        Some((p, K::Call)) if f.tree.first_child(p) == Some(n) && cx.call_receiver(p).is_some() => return Tri::No,
+        Some((_, K::ValueArgumentName | K::UserType)) => return Tri::No,
+        Some((_, K::CallableRef)) => return Tri::Maybe,
+        None => return Tri::Maybe,
+        _ => {}
+    }
     match cx.resolve_value(n, f.text(n)) {
         Val::Local(Local::Var(p)) if p == prop => Tri::Yes,
         Val::Unknown(_) => Tri::Maybe,
