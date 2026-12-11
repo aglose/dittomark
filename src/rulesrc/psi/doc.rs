@@ -44,11 +44,10 @@ fn composite(debug: &str) -> ElementType {
 /// The children of the `KDoc` element of the comment at `start..end`. `None`: not modelled for
 /// this compiler.
 pub(super) fn tree(src: &[u8], start: u32, end: u32, gen: ApiGen) -> Option<Vec<Sub>> {
-    let text = &src[start as usize..end as usize];
-    if gen == ApiGen::V1 && (text.contains(&b'`') || text.windows(2).any(|w| w == b"](") || text.windows(3).any(|w| w == b"~~~")) {
+    if gen == ApiGen::V1 && !kdoc::v1_lexable(src, start, end) {
         return None;
     }
-    let mut toks: Vec<Token> = kdoc::tokens(src, start, end, |t| t.to_vec());
+    let mut toks: Vec<Token> = if gen == ApiGen::V1 { kdoc::tokens_v1(src, start, end, |t| t.to_vec()) } else { kdoc::tokens(src, start, end, |t| t.to_vec()) };
     if toks.iter().any(|t| t.kind == KT::Bad) {
         return None;
     }

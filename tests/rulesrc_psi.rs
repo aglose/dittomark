@@ -242,3 +242,248 @@ fn the_view_and_its_walk_equal_the_compilers() {
     assert!(n >= 40, "{n} walk goldens");
     assert!(diffs.is_empty(), "{} differences\n{}", diffs.len(), diffs.iter().take(60).cloned().collect::<Vec<_>>().join("\n"));
 }
+
+/// How many files of a tree the 1.x view skips and why (`GL_TREE=<dir>`; `cargo test --release
+/// --test rulesrc_psi v1_skips -- --ignored --nocapture`): the files greenlight parses without
+/// error that the 1.23 view does not model (source rules do not run on them: under-reporting),
+/// by cause, beside those with syntax errors (skipped for both generations).
+#[test]
+#[ignore]
+fn v1_skips_in_a_tree() {
+    use greenlight::kotlin::token::CommentKind;
+    use greenlight::rulesrc::psi::PsiView;
+    let tree = PathBuf::from(std::env::var("GL_TREE").expect("GL_TREE"));
+    let mut files = Vec::new();
+    fn walk(d: &Path, out: &mut Vec<PathBuf>) {
+        for e in std::fs::read_dir(d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "kt" || x == "kts") {
+                out.push(p);
+            }
+        }
+    }
+    walk(&tree, &mut files);
+    files.sort();
+    let (mut total, mut errors, mut v1_only) = (0, 0, 0);
+    let mut by: BTreeMap<String, usize> = BTreeMap::new();
+    let mut listed = Vec::new();
+    for p in &files {
+        total += 1;
+        let (e1, e2, why) = with_file(p, |f| {
+            let a = PsiView::build(f, ApiGen::V1).has_errors();
+            let b = PsiView::build(f, ApiGen::V2).has_errors();
+            let mut why: Vec<&str> = Vec::new();
+            if a && !b {
+                for c in f.lexed.comments.iter() {
+                    if c.kind == CommentKind::KDoc {
+                        let t = &f.src[c.start as usize..c.end as usize];
+                        if t.contains(&b'`') {
+                            why.push("kdoc-backtick");
+                        }
+                        if t.windows(2).any(|w| w == b"](") {
+                            why.push("kdoc-inline-link");
+                        }
+                        if t.windows(3).any(|w| w == b"~~~") {
+                            why.push("kdoc-tilde-fence");
+                        }
+                    }
+                }
+                if f.src.windows(3).any(|w| w == b"$$\"") {
+                    why.push("dollar-dollar-string");
+                }
+                why.sort();
+                why.dedup();
+                if why.is_empty() {
+                    why.push("other");
+                }
+            }
+            (a, b, why.join("+"))
+        });
+        if e2 {
+            errors += 1;
+            listed.push(format!("{}\terrors", p.display()));
+        } else if e1 {
+            v1_only += 1;
+            *by.entry(why.clone()).or_default() += 1;
+            listed.push(format!("{}\t{why}", p.display()));
+        }
+    }
+    println!("files {total}, with errors in both {errors}, skipped by 1.x only {v1_only} ({:.1}%)", 100.0 * v1_only as f64 / total.max(1) as f64);
+    for (k, n) in &by {
+        println!("  {n:6} {k}");
+    }
+    if let Some(out) = std::env::var_os("GL_LIST") {
+        std::fs::write(out, listed.join("\n") + "\n").unwrap();
+    }
+}
+
+/// Every distinct doc comment of a tree (`GL_TREE`), U+0001-separated, into `GL_OUT`: the input
+/// of `tools/rulesrc/kdoc-dump.sh`, which the next test compares with.
+#[test]
+#[ignore]
+fn kdoc_comments_of_a_tree() {
+    use greenlight::kotlin::token::CommentKind;
+    let tree = PathBuf::from(std::env::var("GL_TREE").expect("GL_TREE"));
+    let mut files = Vec::new();
+    fn walk(d: &Path, out: &mut Vec<PathBuf>) {
+        for e in std::fs::read_dir(d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(&p, out);
+            } else if p.extension().is_some_and(|x| x == "kt" || x == "kts") {
+                out.push(p);
+            }
+        }
+    }
+    walk(&tree, &mut files);
+    files.sort();
+    let mut seen = std::collections::BTreeSet::new();
+    for p in &files {
+        with_file(p, |f| {
+            for c in f.lexed.comments.iter() {
+                if c.kind == CommentKind::KDoc {
+                    if let Ok(t) = std::str::from_utf8(&f.src[c.start as usize..c.end as usize]) {
+                        if !t.contains('\u{1}') {
+                            seen.insert(t.to_string());
+                        }
+                    }
+                }
+            }
+        });
+    }
+    let all: Vec<String> = seen.into_iter().collect();
+    std::fs::write(std::env::var("GL_OUT").expect("GL_OUT"), all.join("\u{1}")).unwrap();
+    println!("{} distinct doc comments", all.len());
+}
+
+/// greenlight's 1.x doc-comment tokens against the real `KDocLexer` of detekt 1.23.8 (`GL_RECORDS`:
+/// the comments, `GL_ORACLE`: `tools/rulesrc/kdoc-dump.sh`'s output for them): every comment
+/// `v1_lexable` allows must lex to the same tokens, kinds and UTF-16 ranges.
+#[test]
+#[ignore]
+fn kdoc_v1_tokens_equal_the_compilers() {
+    use greenlight::kotlin::kdoc::{self, Kind as KT};
+    let records = std::fs::read_to_string(std::env::var("GL_RECORDS").expect("GL_RECORDS")).unwrap();
+    let oracle = std::fs::read_to_string(std::env::var("GL_ORACLE").expect("GL_ORACLE")).unwrap();
+    let comments: Vec<&str> = records.split('\u{1}').filter(|c| !c.is_empty()).collect();
+    let mut expected: Vec<Vec<String>> = Vec::new();
+    for l in oracle.lines() {
+        if l.starts_with('#') {
+            expected.push(Vec::new());
+        } else {
+            expected.last_mut().unwrap().push(l.to_string());
+        }
+    }
+    assert_eq!(comments.len(), expected.len(), "records and oracle differ");
+    let (mut checked, mut refused, mut bad) = (0, 0, Vec::new());
+    for (c, want) in comments.iter().zip(&expected) {
+        let src = c.as_bytes();
+        if !kdoc::v1_lexable(src, 0, src.len() as u32) {
+            refused += 1;
+            continue;
+        }
+        checked += 1;
+        // UTF-16 offset of each byte offset.
+        let mut u16at = vec![0u32; src.len() + 1];
+        let mut n = 0;
+        for (i, ch) in c.char_indices() {
+            u16at[i] = n;
+            n += ch.len_utf16() as u32;
+            for k in 1..ch.len_utf8() {
+                u16at[i + k] = n;
+            }
+        }
+        u16at[src.len()] = n;
+        let mut toks: Vec<(KT, u32, u32)> = Vec::new();
+        kdoc::tokens_v1(src, 0, src.len() as u32, |ts| {
+            for t in ts {
+                let kind = if matches!(t.kind, KT::LPar | KT::RPar) { KT::Text } else { t.kind };
+                match toks.last_mut() {
+                    Some(l) if l.0 == KT::Text && kind == KT::Text && l.2 == t.start => l.2 = t.end,
+                    _ => toks.push((kind, t.start, t.end)),
+                }
+            }
+        });
+        let got: Vec<String> = toks
+            .iter()
+            .filter(|t| t.0 != KT::Bad)
+            .map(|&(k, s, e)| {
+                let name = match k {
+                    KT::Start => "KDOC_START",
+                    KT::End => "KDOC_END",
+                    KT::LeadingAsterisk => "KDOC_LEADING_ASTERISK",
+                    KT::Text => "KDOC_TEXT",
+                    KT::CodeBlockText => "KDOC_CODE_BLOCK_TEXT",
+                    KT::CodeSpanText => "KDOC_CODE_SPAN_TEXT",
+                    KT::TagName => "KDOC_TAG_NAME",
+                    KT::Link => "KDOC_MARKDOWN_LINK",
+                    KT::EscapedChar => "KDOC_MARKDOWN_ESCAPED_CHAR",
+                    KT::LPar => "KDOC_LPAR",
+                    KT::RPar => "KDOC_RPAR",
+                    KT::WhiteSpace => "WHITE_SPACE",
+                    KT::Bad => "BAD_CHARACTER",
+                };
+                format!("{name} {} {}", u16at[s as usize], u16at[e as usize])
+            })
+            .collect();
+        let want: Vec<String> = want.iter().filter(|l| !l.starts_with("BAD_CHARACTER")).cloned().collect();
+        if got != want {
+            let i = got.iter().zip(&want).position(|(a, b)| a != b).unwrap_or(got.len().min(want.len()));
+            bad.push(format!("{:?}\n  first difference at token {i}: ours {:?} compiler {:?}", c, got.get(i), want.get(i)));
+        }
+    }
+    println!("{} comments: {checked} checked, {refused} not lexable, {} different", comments.len(), bad.len());
+    if let Some(out) = std::env::var_os("GL_DIFF_OUT") {
+        std::fs::write(out, bad.join("\n")).unwrap();
+    }
+    assert!(bad.is_empty(), "{} differences\n{}", bad.len(), bad.iter().take(12).cloned().collect::<Vec<_>>().join("\n"));
+}
+
+/// The 1.x view against detekt 1.23.8's compiler on real files (`GL_WALKSET`: a directory of
+/// `NNNNN.kt`, `GL_WALKOUT`: `tools/rulesrc/psi-walk.sh --version 1.23.8 --out` for them): every
+/// file the view models must have the compiler's elements, types, classes, ranges and visitor
+/// calls; the rest are counted (`GL_UNMODELLED_OUT` lists them).
+#[test]
+#[ignore]
+fn v1_walk_of_real_files_equals_the_compiler() {
+    let set = PathBuf::from(std::env::var("GL_WALKSET").expect("GL_WALKSET"));
+    let out = PathBuf::from(std::env::var("GL_WALKOUT").expect("GL_WALKOUT"));
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&set).unwrap().flatten().map(|e| e.path()).collect();
+    files.sort();
+    let (mut equal, mut unmodelled, mut compiler_errors, mut missing) = (0, 0, 0, 0);
+    let mut diffs = Vec::new();
+    let mut listed = Vec::new();
+    for p in &files {
+        let stem = p.file_stem().unwrap().to_string_lossy().to_string();
+        let Ok(golden) = std::fs::read_to_string(out.join(format!("{stem}.walk"))) else {
+            missing += 1;
+            continue;
+        };
+        if golden.lines().next().is_some_and(|h| h.ends_with(" errors=true")) {
+            compiler_errors += 1;
+            continue;
+        }
+        match with_file(p, |f| dump::walk(f, ApiGen::V1)) {
+            Err(_) => {
+                unmodelled += 1;
+                listed.push(std::fs::canonicalize(p).unwrap().display().to_string());
+            }
+            Ok(ours) => {
+                if ours == golden {
+                    equal += 1;
+                } else {
+                    let (o, g): (Vec<&str>, Vec<&str>) = (ours.lines().collect(), golden.lines().collect());
+                    let i = (1..o.len().max(g.len())).find(|&i| o.get(i) != g.get(i)).unwrap_or(0);
+                    diffs.push(format!("{}:{}\n  ours:   {}\n  golden: {}", std::fs::canonicalize(p).unwrap().display(), i + 1, o.get(i).unwrap_or(&"-"), g.get(i).unwrap_or(&"-")));
+                }
+            }
+        }
+    }
+    println!("{} files: {equal} equal, {unmodelled} unmodelled, {compiler_errors} with compiler errors, {missing} without a golden, {} different", files.len(), diffs.len());
+    if let Some(o) = std::env::var_os("GL_UNMODELLED_OUT") {
+        std::fs::write(o, listed.join("\n") + "\n").unwrap();
+    }
+    assert!(diffs.is_empty(), "{} differences\n{}", diffs.len(), diffs.iter().take(100).cloned().collect::<Vec<_>>().join("\n"));
+}
