@@ -10,6 +10,7 @@
 //! ```text
 //! greenlight-model  2                          the first line: the format's version
 //! key           <32 hex digits>               the build files' hash when the model was made
+//! key-file      <32 hex digits>  <file>       one build file of that hash, relative to the root
 //! jdk           <path>                        the JDK's java.base (a .jmod, or rt.jar)
 //! artifact      <group:name:version>  <path>  one library file; numbered 0, 1, 2… in order
 //! lib-manifest  <group:name:version>  <path>  one library AAR manifest; numbered 0, 1, 2…
@@ -18,12 +19,25 @@
 //! sdk           <minSdk>  <targetSdk>         of the module above: defaultConfig SDK levels
 //! boot          <path>                        of the module above: android.jar of its compile SDK
 //! project-deps  <project paths>               of the module above: space-separated project deps
+//! test-project-deps  <project paths>          of the module above: those only its tests have
 //! classpath     <configuration>  <artifacts>  of the module above: numbers and ranges (`0-4 7`),
 //!                                             in the order Gradle gave them
 //! manifest-set  <configuration>  <manifests>  of the module above: indices into lib-manifest
+//! lint-jar-set  <lint.jars>                   of the module above: indices into lint-jar (the
+//!                                             library lint.jars of its runtime classpaths; absent:
+//!                                             not known, as in models of greenlight 0.2.3 and before)
+//! declared-dep  <configuration>  <project|module>  <path or group:name:version>
+//!                                             of the module above: a dependency it declares on
+//!                                             detektPlugins, lintChecks or lintPublish
+//! lint-checks-jar  <group:name:version>  <path>  of the module above: an external lintChecks /
+//!                                             lintPublish jar
 //! placeholder   <scope>  <name>  <value>      of the module above: a `manifestPlaceholders` entry
 //! res-value     <scope>  <type>  <name>  <value>   of the module above: a `resValue(type, name, value)`
 //! build-config-field  <scope>  <type>  <name>  <value>   of the module above: a `buildConfigField`
+//! desugar       <true|false>  <libraries>     of the module above: whether core library desugaring
+//!                                             is on (`compileOptions.isCoreLibraryDesugaringEnabled`)
+//!                                             and its `coreLibraryDesugaring` dependencies
+//!                                             (`group:name:version`, space-separated; may be absent)
 //! failed        <project path and what> <why> something Gradle could not resolve
 //! ```
 //!
@@ -57,8 +71,10 @@
 //! is what is written.
 //!
 //! The staleness key ([`key::staleness_key`]) is a hash of the build files' names (relative to the
-//! root) and contents only, never of a path on the machine, so the same checkout has the same key
-//! everywhere: a model is out of date because the build changed, not because it moved.
+//! root) and of what they say, never of a path on the machine, so the same checkout has the same
+//! key everywhere: a model is out of date because the build changed, not because it moved. The
+//! `key-file` records say which file changed, and so whether the whole model is out of date or
+//! only some modules' part of it ([`staleness`]).
 
 pub mod gradle;
 pub mod key;
@@ -66,7 +82,7 @@ pub mod portable;
 
 use crate::config::Config;
 use std::cmp::Ordering;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -99,6 +115,9 @@ struct ModelIndex {
 pub struct Model {
     /// [`key::staleness_key`] of the project when Gradle ran.
     pub key: String,
+    /// The build files the key was made of, and the hash of what each said
+    /// ([`key::Snapshot::hashes`]). Empty in a model written before 0.2.4.
+    pub key_files: BTreeMap<String, String>,
     pub jdk: Option<PathBuf>,
     /// The `JAVA_VERSION` of the JDK `jdk` is in, when Gradle ran (`21.0.2`).
     pub jdk_release: Option<String>,
@@ -195,6 +214,8 @@ pub struct Module {
     pub boot: Vec<PathBuf>,
     /// Transitive local project module paths this module depends on (`:core:ui`, …).
     pub project_deps: Vec<String>,
+    /// The project module paths only its test classpaths depend on.
+    pub test_project_deps: Vec<String>,
     /// Its compile classpaths: the configuration's name and indices into `Model::artifacts`.
     pub classpaths: Vec<(String, Vec<usize>)>,
     /// Its external library manifests: the configuration's name and indices into `Model::lib_manifests`.
@@ -209,10 +230,25 @@ pub struct Module {
     pub lint: crate::lintopts::LintOptions,
     /// `android.defaultConfig.vectorDrawables.useSupportLibrary`, if known.
     pub vector_support_lib: Option<bool>,
+    /// `android.compileOptions.isCoreLibraryDesugaringEnabled` of the configured build (so a
+    /// convention plugin's setting too); `None` for a module that is not Android's, or a model
+    /// written before the `desugar` record.
+    pub desugaring: Option<bool>,
+    /// The `coreLibraryDesugaring` dependencies, as `group:name:version`.
+    pub desugaring_libs: Vec<String>,
     /// Android `sourceSets` directories and manifests.
     pub source_dirs: Vec<SourceDir>,
     /// Module-level detekt extension/task configuration.
     pub detekt: Vec<DetektModel>,
+    /// Indices into `Model::lint_jars`: the library lint.jars on its runtime classpaths. `None`
+    /// when the model does not say (written by an older greenlight, with `--no-manifests`, or
+    /// for a module whose runtime classpaths were not asked for).
+    pub lint_jars: Option<Vec<usize>>,
+    /// Dependencies its build declares on `detektPlugins`, `lintChecks` and `lintPublish`:
+    /// (configuration, `project` or `module`, the project path or `group:name:version`).
+    pub declared: Vec<(String, String, String)>,
+    /// The external jars of its `lintChecks` / `lintPublish`, as Gradle resolved them.
+    pub lint_check_jars: Vec<Artifact>,
 }
 
 impl Module {
@@ -441,6 +477,21 @@ impl Model {
         Some(apps)
     }
 
+    /// The compose-rules release the build adds to detekt (`detektPlugins` declaring
+    /// `io.nlopez.compose.rules:detekt`), when every module that adds it adds the same one.
+    pub fn compose_rules_version(&self) -> Option<crate::config::ComposeRulesVersion> {
+        let mut found = None;
+        for (conf, kind, dep) in self.modules.iter().flat_map(|m| &m.declared) {
+            let Some(v) = (conf == "detektPlugins" && kind == "module").then(|| dep.strip_prefix("io.nlopez.compose.rules:detekt:")).flatten() else { continue };
+            let v = crate::config::ComposeRulesVersion::parse(v)?;
+            if found.is_some_and(|f| f != v) {
+                return None;
+            }
+            found = Some(v);
+        }
+        found
+    }
+
     /// Read a model file, its placeholders expanded from this process's environment.
     pub fn parse(text: &str) -> Result<Model, String> {
         Model::parse_with(text, &portable::Homes::from_env())
@@ -467,6 +518,9 @@ impl Model {
             let field = |i: usize| f.get(i).copied().ok_or_else(bad);
             match f[0] {
                 "key" => m.key = field(1)?.to_string(),
+                "key-file" => {
+                    m.key_files.insert(field(2)?.to_string(), field(1)?.to_string());
+                }
                 "home" => writer.push((field(1)?, field(2)?)),
                 "jdk" => m.jdk = Some(PathBuf::from(field(1)?)),
                 "jdk-release" => m.jdk_release = Some(field(1)?.to_string()),
@@ -515,6 +569,10 @@ impl Model {
                     let deps: Vec<String> = f.get(1).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
                     m.modules.last_mut().ok_or_else(bad)?.project_deps = deps;
                 }
+                "test-project-deps" => {
+                    let deps: Vec<String> = f.get(1).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                    m.modules.last_mut().ok_or_else(bad)?.test_project_deps = deps;
+                }
                 "classpath" => {
                     let ids = parse_ids(f.get(2).copied().unwrap_or(""), m.artifacts.len()).ok_or_else(bad)?;
                     let name = field(1)?.to_string();
@@ -524,6 +582,18 @@ impl Model {
                     let ids = parse_ids(f.get(2).copied().unwrap_or(""), m.lib_manifests.len()).ok_or_else(bad)?;
                     let name = field(1)?.to_string();
                     m.modules.last_mut().ok_or_else(bad)?.manifests.push((name, ids));
+                }
+                "lint-jar-set" => {
+                    let ids = parse_ids(f.get(1).copied().unwrap_or(""), m.lint_jars.len()).ok_or_else(bad)?;
+                    m.modules.last_mut().ok_or_else(bad)?.lint_jars = Some(ids);
+                }
+                "declared-dep" => {
+                    let d = (field(1)?.to_string(), field(2)?.to_string(), field(3)?.to_string());
+                    m.modules.last_mut().ok_or_else(bad)?.declared.push(d);
+                }
+                "lint-checks-jar" => {
+                    let a = Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) };
+                    m.modules.last_mut().ok_or_else(bad)?.lint_check_jars.push(a);
                 }
                 "placeholder" => {
                     let p = Placeholder { scope: field(1)?.to_string(), name: field(2)?.to_string(), value: f.get(3).copied().unwrap_or("").to_string() };
@@ -581,6 +651,12 @@ impl Model {
                 "vector-support" => {
                     let v: bool = field(1)?.parse().map_err(|_| bad())?;
                     m.modules.last_mut().ok_or_else(bad)?.vector_support_lib = Some(v);
+                }
+                "desugar" => {
+                    let v: bool = field(1)?.parse().map_err(|_| bad())?;
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    md.desugaring = Some(v);
+                    md.desugaring_libs = f.get(2).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
                 }
                 "src-dir" => {
                     let sd = SourceDir { set: field(1)?.to_string(), kind: field(2)?.to_string(), path: field(3)?.to_string() };
@@ -668,6 +744,9 @@ impl Model {
         for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).chain(&mut m.lint_jars).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
             resolve(p, &on_disk);
         }
+        for a in m.modules.iter_mut().flat_map(|md| &mut md.lint_check_jars) {
+            resolve(&mut a.path, &on_disk);
+        }
         let resolve_str = |s: &mut String| {
             if s.starts_with('$') {
                 let p = homes.resolve(s, &writer, &|p: &Path| p.exists());
@@ -737,6 +816,9 @@ impl Model {
             "{HEADER}\t{VERSION}\n# Written by `greenlight model`; do not edit. The format is described in greenlight's src/model/mod.rs.\n"
         );
         out.push_str(&format!("key\t{}\n", self.key));
+        for (name, hash) in &self.key_files {
+            out.push_str(&format!("key-file\t{hash}\t{name}\n"));
+        }
         for (name, dir) in homes.records() {
             out.push_str(&format!("home\t{name}\t{dir}\n"));
         }
@@ -783,11 +865,23 @@ impl Model {
             if !m.project_deps.is_empty() {
                 out.push_str(&format!("project-deps\t{}\n", m.project_deps.join(" ")));
             }
+            if !m.test_project_deps.is_empty() {
+                out.push_str(&format!("test-project-deps\t{}\n", m.test_project_deps.join(" ")));
+            }
             for (name, ids) in &m.classpaths {
                 out.push_str(&format!("classpath\t{name}\t{}\n", write_ids(ids)));
             }
             for (name, ids) in &m.manifests {
                 out.push_str(&format!("manifest-set\t{name}\t{}\n", write_ids(ids)));
+            }
+            if let Some(ids) = &m.lint_jars {
+                out.push_str(&format!("lint-jar-set\t{}\n", write_ids(ids)));
+            }
+            for (conf, kind, dep) in &m.declared {
+                out.push_str(&format!("declared-dep\t{conf}\t{kind}\t{dep}\n"));
+            }
+            for a in &m.lint_check_jars {
+                out.push_str(&format!("lint-checks-jar\t{}\t{}\n", a.coordinates, path(&a.path)));
             }
             for p in &m.placeholders {
                 out.push_str(&format!("placeholder\t{}\t{}\t{}\n", p.scope, p.name, p.value));
@@ -834,6 +928,13 @@ impl Model {
             }
             if let Some(v) = m.vector_support_lib {
                 out.push_str(&format!("vector-support\t{v}\n"));
+            }
+            if let Some(v) = m.desugaring {
+                if m.desugaring_libs.is_empty() {
+                    out.push_str(&format!("desugar\t{v}\n"));
+                } else {
+                    out.push_str(&format!("desugar\t{v}\t{}\n", m.desugaring_libs.join(" ")));
+                }
             }
             for sd in &m.source_dirs {
                 out.push_str(&format!("src-dir\t{}\t{}\t{}\n", sd.set, sd.kind, rel_or_port(&sd.path)));
@@ -1117,10 +1218,176 @@ pub fn problem(root: &Path) -> String {
     }
 }
 
+/// How a model stands to the build files as they are now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Staleness {
+    Fresh,
+    /// Each changed build file (`files`) is one module's own. Out of date is the model's part for
+    /// the directories `dirs`: those modules, the modules under them (a parent's script can
+    /// configure its children) and every module that depends on one of them, whose classpaths
+    /// take in what those export.
+    Modules { files: Vec<String>, dirs: Vec<String> },
+    /// A file every module may depend on changed (settings, a version catalog, the root's script
+    /// or properties, a script plugin, the wrapper, build logic). `files` is empty when the model
+    /// does not say what it was made of: one written before 0.2.4, or with another key.
+    Global { files: Vec<String> },
+}
+
+impl Staleness {
+    /// "`a/build.gradle.kts` and 2 more changed", for a message.
+    fn changed(files: &[String]) -> String {
+        match files {
+            [] => "the build files changed".into(),
+            [one] => format!("{one} changed"),
+            [first, rest @ ..] => format!("{first} and {} more changed", rest.len()),
+        }
+    }
+
+    /// What `read` warns of for a model that is not read because it is out of date.
+    fn warning(&self) -> String {
+        let why = match self {
+            Staleness::Global { files } | Staleness::Modules { files, .. } if !files.is_empty() => format!("{} since it was made", Staleness::changed(files)),
+            _ => "the build files changed since it was made".to_string(),
+        };
+        format!("{MODEL_FILE} is out of date ({why}): library types are unknown; run `greenlight model`")
+    }
+
+    /// "3 modules (a, b, c)", the first few named.
+    fn modules(dirs: &[String]) -> String {
+        let shown: Vec<&str> = dirs.iter().take(6).map(String::as_str).collect();
+        let more = if dirs.len() > shown.len() { format!(", and {} more", dirs.len() - shown.len()) } else { String::new() };
+        format!("{} module{} ({}{more})", dirs.len(), if dirs.len() == 1 { "" } else { "s" }, shown.join(", "))
+    }
+}
+
+/// How `model` stands to the build files of `now`.
+pub fn staleness(model: &Model, now: &key::Snapshot) -> Staleness {
+    if model.key == now.key() {
+        return Staleness::Fresh;
+    }
+    let files = key::changed(&model.key_files, &now.hashes);
+    if model.key_files.is_empty() || files.is_empty() {
+        return Staleness::Global { files: Vec::new() };
+    }
+    let global: Vec<String> = files.iter().filter(|f| now.confined_to(f).is_none()).cloned().collect();
+    if !global.is_empty() {
+        return Staleness::Global { files: global };
+    }
+    let mut dirs: BTreeSet<String> = files.iter().filter_map(|f| now.confined_to(f)).map(str::to_string).collect();
+    let under = |dir: &str, top: &str| dir == top || dir.strip_prefix(top).is_some_and(|r| r.starts_with('/'));
+    // The modules there, and their children by directory or by project path.
+    let mut stale: Vec<bool> = model.modules.iter().map(|m| dirs.iter().any(|d| under(&m.dir, d))).collect();
+    let tops: Vec<String> = model.modules.iter().zip(&stale).filter(|(_, &s)| s).map(|(m, _)| format!("{}:", m.path)).collect();
+    for (m, s) in model.modules.iter().zip(&mut stale) {
+        *s |= tops.iter().any(|t| m.path.starts_with(t.as_str()));
+    }
+    // And whatever depends on one of them, through its own classpaths or its tests'.
+    loop {
+        let paths: HashSet<&str> = model.modules.iter().zip(&stale).filter(|(_, &s)| s).map(|(m, _)| m.path.as_str()).collect();
+        let mut grew = false;
+        for (m, s) in model.modules.iter().zip(&mut stale) {
+            if !*s && m.project_deps.iter().chain(&m.test_project_deps).any(|d| paths.contains(d.as_str())) {
+                *s = true;
+                grew = true;
+            }
+        }
+        if !grew {
+            break;
+        }
+    }
+    dirs.extend(model.modules.iter().zip(&stale).filter(|(_, &s)| s).map(|(m, _)| m.dir.clone()));
+    Staleness::Modules { files, dirs: dirs.into_iter().collect() }
+}
+
+/// What `check` does about the model on disk, by `cfg.stale_model` (see
+/// [`crate::config::StaleModel`]): what it read, `None` when there is no model file. A model out
+/// of date for some modules only is kept, and those modules' directories put in
+/// `cfg.stale_modules`. Whether the run then stops, or goes on with a warning, depends on whether
+/// a rule on needs the model, which is known only once the engine is made: that is [`settle`]'s,
+/// from what this leaves in `cfg.stale`.
+pub fn read_for(cfg: &mut Config) -> Option<Read> {
+    use crate::config::{StaleModel, StaleNote};
+    if !cfg.root.join(MODEL_FILE).is_file() {
+        return None;
+    }
+    let (read, staleness) = read_staleness(&cfg.root);
+    let fix = || {
+        format!(
+            "\n  To bring it up to date: greenlight model {}\n  To check without it this once: --stale-model ignore (a warning; the rules that need library types then find less), or --no-types",
+            gradle::quote(&cfg.root.display().to_string())
+        )
+    };
+    match staleness {
+        None | Some(Staleness::Fresh) => Some(read),
+        // As it was before 0.2.4: no model, and a warning when a rule needs types.
+        Some(stale) if cfg.stale_model == StaleModel::Ignore => Some((None, None, vec![stale.warning()])),
+        Some(Staleness::Global { files }) => {
+            let why = if files.is_empty() {
+                "the build files changed since it was made, or an older greenlight made it".to_string()
+            } else {
+                format!("{} since it was made, which every module's libraries can depend on", Staleness::changed(&files))
+            };
+            // Not read: what else it says (lint options, source sets) comes from the build
+            // scripts instead, as without a model.
+            cfg.stale = Some(StaleNote::Fail {
+                error: format!("{MODEL_FILE} is out of date: {why}.{}", fix()),
+                warning: format!("{MODEL_FILE} is out of date ({why}): checked without it, as no rule on needs it; run `greenlight model`"),
+            });
+            Some((None, None, Vec::new()))
+        }
+        Some(Staleness::Modules { files, dirs }) => {
+            let what = format!("{MODEL_FILE} is out of date for {}: {} since it was made", Staleness::modules(&dirs), Staleness::changed(&files));
+            cfg.stale = Some(if cfg.stale_model == StaleModel::Fail || cfg.require_model {
+                let by = if cfg.stale_model == StaleModel::Fail { "stale-model = \"fail\"" } else { "require-model" };
+                StaleNote::Fail { error: format!("{what} ({by}).{}", fix()), warning: format!("{what}; no rule on needs it; run `greenlight model`") }
+            } else {
+                StaleNote::Held(format!(
+                    "{what}. There the rules that need types or the model are not judged and their baseline entries are held; run `greenlight model` to bring it up to date"
+                ))
+            });
+            cfg.stale_modules = dirs;
+            Some(read)
+        }
+    }
+}
+
+/// What [`read_for`] left in `cfg.stale`, once the run knows whether a rule on judges from the
+/// model (`judges`: one needs types, or reads the model or the classpath, and types are on):
+/// then a model out of date as a whole, or under `stale-model = "fail"`, stops the run (the
+/// error); otherwise the run goes on, with a warning.
+pub fn settle(cfg: &mut Config, judges: bool) -> Result<(), String> {
+    use crate::config::StaleNote;
+    match cfg.stale.take() {
+        None => Ok(()),
+        Some(StaleNote::Fail { error, .. }) if judges => Err(error),
+        Some(StaleNote::Fail { warning, .. }) => {
+            cfg.warnings.push(warning);
+            Ok(())
+        }
+        Some(StaleNote::Held(warning)) => {
+            if judges {
+                cfg.warnings.push(warning);
+            }
+            Ok(())
+        }
+    }
+}
+
 /// The model's classpath, the parsed model if fresh, and the warnings about it.
 pub type Read = (Option<Vec<PathBuf>>, Option<Arc<Model>>, Vec<String>);
 
+/// A model out of date, wholly or for some modules, is not read: `check` itself goes through
+/// [`read_for`], which keeps what is still good of it.
 fn read(root: &Path) -> Read {
+    match read_staleness(root) {
+        (read, None | Some(Staleness::Fresh)) => read,
+        (_, Some(stale)) => (None, None, vec![stale.warning()]),
+    }
+}
+
+/// What the model file says, and how it stands to the build files (`None` when it is absent or
+/// unreadable). A model that is out of date is given all the same, for the caller to judge.
+fn read_staleness(root: &Path) -> (Read, Option<Staleness>) {
     let mut warnings = Vec::new();
     let path = root.join(MODEL_FILE);
     let unknown = "library types are unknown; run `greenlight model`";
@@ -1131,11 +1398,11 @@ fn read(root: &Path) -> Read {
             if is_gradle_build(root) {
                 warnings.push(format!("no {MODEL_FILE}: {unknown} (or pass --classpath)"));
             }
-            return (None, None, warnings);
+            return ((None, None, warnings), None);
         }
         Err(e) => {
             warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
-            return (None, None, warnings);
+            return ((None, None, warnings), None);
         }
     };
     let homes = portable::Homes::from_env().with_root(root);
@@ -1143,13 +1410,10 @@ fn read(root: &Path) -> Read {
         Ok(m) => m,
         Err(e) => {
             warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
-            return (None, None, warnings);
+            return ((None, None, warnings), None);
         }
     };
-    if model.key != key::staleness_key(root) {
-        warnings.push(format!("{MODEL_FILE} is out of date (the build files changed since it was made): {unknown}"));
-        return (None, None, warnings);
-    }
+    let staleness = staleness(&model, &key::Snapshot::of(root));
     let mut classpath = model.union_classpath();
     let mut notes = Vec::new();
     // Another JDK than Gradle's: its java.base is not the one the sources were compiled against.
@@ -1175,7 +1439,7 @@ fn read(root: &Path) -> Read {
     if !notes.is_empty() {
         warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `greenlight model`", notes.join("; ")));
     }
-    (Some(classpath), Some(Arc::new(model)), warnings)
+    ((Some(classpath), Some(Arc::new(model)), warnings), Some(staleness))
 }
 
 /// The placeholders the model's paths, as read, still start with (neither this machine nor the
@@ -1735,5 +1999,203 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(legacy_parsed.modules[0].min_sdk, Some(21));
         assert_eq!(legacy_parsed.modules[0].target_sdk, Some(34));
         assert_eq!(legacy_parsed.modules[0].compile_sdk, None);
+    }
+    #[test]
+    fn the_desugar_record_round_trips() {
+        let module = |path: &str, on: bool, libs: &[&str]| Module {
+            path: path.into(),
+            dir: path.trim_start_matches(':').into(),
+            desugaring: Some(on),
+            desugaring_libs: libs.iter().map(|l| l.to_string()).collect(),
+            ..Module::default()
+        };
+        let m = Model {
+            key: "00112233445566778899aabbccddeeff".into(),
+            modules: vec![module(":app", true, &["com.android.tools:desugar_jdk_libs:2.1.5"]), module(":lib", false, &[]), Module { path: ":plain".into(), dir: "plain".into(), ..Module::default() }],
+            ..Model::default()
+        };
+        let homes = portable::Homes::none();
+        let text = m.write_with(&homes);
+        assert!(text.contains("desugar\ttrue\tcom.android.tools:desugar_jdk_libs:2.1.5\n"), "{text}");
+        assert!(text.contains("desugar\tfalse\n"), "{text}");
+        let parsed = Model::parse_with(&text, &homes).unwrap();
+        assert_eq!(parsed.modules[0].desugaring, Some(true));
+        assert_eq!(parsed.modules[0].desugaring_libs, vec!["com.android.tools:desugar_jdk_libs:2.1.5"]);
+        assert_eq!((parsed.modules[1].desugaring, parsed.modules[1].desugaring_libs.len()), (Some(false), 0));
+        // A model written before the record (or a module that is not Android's) says nothing.
+        assert_eq!(parsed.modules[2].desugaring, None);
+    }
+
+    /// A build of five modules: `:app` depends on `:lib`, `:lib:impl` is under `:lib`, `:tests`
+    /// depends on `:app` through its tests only, `:other` on nothing.
+    fn stale_project(tag: &str) -> (PathBuf, Model) {
+        let dir = std::env::temp_dir().join(format!("greenlight-stale-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (path, text) in [
+            ("settings.gradle.kts", "pluginManagement { includeBuild(\"plugins\") }\nlistOf(\"app\", \"lib\").forEach { include(\":$it\") }\n"),
+            ("build.gradle.kts", "plugins {}\n"),
+            ("gradle.properties", "org.gradle.jvmargs=-Xmx2g\n"),
+            ("gradle/libs.versions.toml", "[versions]\nx = \"1\"\n"),
+            ("plugins/settings.gradle.kts", ""),
+            ("plugins/build.gradle.kts", ""),
+            ("plugins/src/main/kotlin/P.kt", "class P\n"),
+            ("app/build.gradle.kts", "dependencies { implementation(project(\":lib\")) }\n"),
+            ("lib/build.gradle.kts", "plugins {}\n"),
+            ("lib/impl/build.gradle.kts", "plugins {}\n"),
+            ("tests/build.gradle.kts", "plugins {}\n"),
+            ("other/build.gradle.kts", "plugins {}\n"),
+        ] {
+            let p = dir.join(path);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        }
+        let module = |path: &str, dir: &str, deps: &[&str], test_deps: &[&str]| Module {
+            path: path.into(),
+            dir: dir.into(),
+            project_deps: deps.iter().map(|d| d.to_string()).collect(),
+            test_project_deps: test_deps.iter().map(|d| d.to_string()).collect(),
+            ..Module::default()
+        };
+        let snapshot = key::Snapshot::of(&dir);
+        let model = Model {
+            key: snapshot.key(),
+            key_files: snapshot.hashes,
+            modules: vec![
+                module(":app", "app", &[":lib"], &[]),
+                module(":lib", "lib", &[], &[]),
+                module(":lib:impl", "lib/impl", &[], &[]),
+                module(":other", "other", &[], &[]),
+                module(":tests", "tests", &[], &[":app"]),
+            ],
+            ..Model::default()
+        };
+        std::fs::create_dir_all(dir.join(".greenlight")).unwrap();
+        std::fs::write(dir.join(MODEL_FILE), model.write()).unwrap();
+        (dir, model)
+    }
+
+    #[test]
+    fn a_model_is_out_of_date_for_some_modules_or_as_a_whole() {
+        let (dir, model) = stale_project("kinds");
+        let now = || staleness(&model, &key::Snapshot::of(&dir));
+        let modules = |files: &[&str], dirs: &[&str]| Staleness::Modules { files: files.iter().map(|f| f.to_string()).collect(), dirs: dirs.iter().map(|d| d.to_string()).collect() };
+        let global = |files: &[&str]| Staleness::Global { files: files.iter().map(|f| f.to_string()).collect() };
+        assert_eq!(now(), Staleness::Fresh);
+        // The `key-file` records come back from the file.
+        assert_eq!(Model::parse(&model.write()).unwrap().key_files, model.key_files);
+        assert_eq!(Model::parse(&model.write()).unwrap().modules[4].test_project_deps, [":app"]);
+
+        // What says nothing new leaves it fresh.
+        std::fs::write(dir.join("other/build.gradle.kts"), "// A comment.\n  plugins { } /* and another */\n").unwrap();
+        std::fs::write(dir.join("gradle.properties"), "org.gradle.jvmargs=-Xmx4g\n").unwrap();
+        assert_eq!(now(), Staleness::Fresh);
+
+        // A module nothing depends on: itself.
+        std::fs::write(dir.join("other/build.gradle.kts"), "plugins { id(\"x\") }\n").unwrap();
+        assert_eq!(now(), modules(&["other/build.gradle.kts"], &["other"]));
+        // A module with a child and dependents: all of them, the tests' dependents too.
+        std::fs::write(dir.join("lib/build.gradle.kts"), "plugins { id(\"x\") }\n").unwrap();
+        assert_eq!(now(), modules(&["lib/build.gradle.kts", "other/build.gradle.kts"], &["app", "lib", "lib/impl", "other", "tests"]));
+        std::fs::write(dir.join("other/build.gradle.kts"), "plugins {}\n").unwrap();
+        std::fs::write(dir.join("lib/build.gradle.kts"), "plugins {}\n").unwrap();
+        std::fs::write(dir.join("lib/impl/gradle.lockfile"), "a:b:1=c\n").unwrap();
+        assert_eq!(now(), modules(&["lib/impl/gradle.lockfile"], &["lib/impl"]));
+        std::fs::remove_file(dir.join("lib/impl/gradle.lockfile")).unwrap();
+        // A module the model does not know (new, or one that resolves nothing), and one gone.
+        std::fs::create_dir_all(dir.join("fresh")).unwrap();
+        std::fs::write(dir.join("fresh/build.gradle.kts"), "plugins {}\n").unwrap();
+        std::fs::remove_file(dir.join("tests/build.gradle.kts")).unwrap();
+        assert_eq!(now(), modules(&["fresh/build.gradle.kts", "tests/build.gradle.kts"], &["fresh", "tests"]));
+        std::fs::remove_dir_all(dir.join("fresh")).unwrap();
+        std::fs::write(dir.join("tests/build.gradle.kts"), "plugins {}\n").unwrap();
+        assert_eq!(now(), Staleness::Fresh);
+
+        // What every module may depend on: the whole model, whatever else changed.
+        std::fs::write(dir.join("other/build.gradle.kts"), "plugins { id(\"x\") }\n").unwrap();
+        for (file, text) in [
+            ("gradle/libs.versions.toml", "[versions]\nx = \"2\"\n"),
+            ("settings.gradle.kts", "pluginManagement { includeBuild(\"plugins\") }\ninclude(\":app\")\n"),
+            ("build.gradle.kts", "plugins { id(\"y\") }\n"),
+            ("gradle.properties", "android.useAndroidX=true\n"),
+            ("plugins/src/main/kotlin/P.kt", "class Q\n"),
+            ("plugins/build.gradle.kts", "plugins { id(\"z\") }\n"),
+        ] {
+            let before = std::fs::read_to_string(dir.join(file)).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+            assert_eq!(now(), global(&[file]), "{file}");
+            std::fs::write(dir.join(file), before).unwrap();
+        }
+        // A model that does not say what it was made of.
+        let old = Model { key: "0123456789abcdef0123456789abcdef".into(), ..Model::default() };
+        assert_eq!(staleness(&old, &key::Snapshot::of(&dir)), global(&[]));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_stale_model_is_kept_in_part_dropped_or_fails_the_run_by_policy() {
+        use crate::config::StaleModel;
+        let (dir, _) = stale_project("policy");
+        // `judges`: whether a rule on needs the model.
+        let read = |policy: StaleModel, require: bool, judges: bool| {
+            let mut cfg = Config::new(dir.clone());
+            cfg.stale_model = policy;
+            cfg.require_model = require;
+            let r = read_for(&mut cfg);
+            let settled = settle(&mut cfg, judges).map(|()| r);
+            (settled, cfg)
+        };
+        // Fresh: read whole, under every policy.
+        for policy in [StaleModel::Partial, StaleModel::Ignore, StaleModel::Fail] {
+            let (r, cfg) = read(policy, true, true);
+            assert!(matches!(r, Ok(Some((Some(_), Some(_), _)))) && cfg.stale_modules.is_empty() && cfg.warnings.is_empty());
+        }
+
+        // Some modules' own files changed.
+        std::fs::write(dir.join("lib/build.gradle.kts"), "plugins { id(\"x\") }\n").unwrap();
+        let (r, cfg) = read(StaleModel::Partial, false, true);
+        assert!(matches!(r, Ok(Some((Some(_), Some(_), _)))));
+        assert_eq!(cfg.stale_modules, ["app", "lib", "lib/impl", "tests"]);
+        assert_eq!(cfg.warnings.len(), 1);
+        assert!(cfg.warnings[0].starts_with(".greenlight/model is out of date for 4 modules (app, lib, lib/impl, tests): lib/build.gradle.kts changed since it was made."), "{}", cfg.warnings[0]);
+        // Nothing on needs it: nothing is held, nothing said.
+        let (r, cfg) = read(StaleModel::Partial, false, false);
+        assert!(matches!(r, Ok(Some((Some(_), Some(_), _)))) && cfg.warnings.is_empty());
+        let (r, cfg) = read(StaleModel::Ignore, false, true);
+        let Ok(Some((None, None, warnings))) = r else { panic!("the model is dropped") };
+        assert_eq!(warnings, [".greenlight/model is out of date (lib/build.gradle.kts changed since it was made): library types are unknown; run `greenlight model`"]);
+        assert!(cfg.stale_modules.is_empty() && cfg.warnings.is_empty());
+        for (policy, require, by) in [(StaleModel::Fail, false, "(stale-model = \"fail\")"), (StaleModel::Partial, true, "(require-model)")] {
+            let (r, _) = read(policy, require, true);
+            let e = r.unwrap_err();
+            assert!(e.contains("is out of date for 4 modules") && e.contains(by) && e.contains("greenlight model "), "{e}");
+            // Nothing on needs the model: a warning.
+            let (r, cfg) = read(policy, require, false);
+            assert!(r.is_ok() && cfg.warnings.len() == 1 && cfg.warnings[0].contains("no rule on needs it"), "{:?}", cfg.warnings);
+        }
+
+        // A file every module depends on changed.
+        std::fs::write(dir.join("gradle/libs.versions.toml"), "[versions]\nx = \"2\"\n").unwrap();
+        for policy in [StaleModel::Partial, StaleModel::Fail] {
+            let (r, cfg) = read(policy, false, true);
+            let e = r.unwrap_err();
+            assert!(e.starts_with(".greenlight/model is out of date: gradle/libs.versions.toml changed since it was made"), "{e}");
+            assert!(e.contains(&format!("greenlight model {}", gradle::quote(&dir.display().to_string()))) && e.contains("--stale-model ignore") && e.contains("--no-types"), "{e}");
+            assert!(cfg.stale_modules.is_empty());
+            // Nothing on needs the model: it is not read, and the run says so.
+            let (r, cfg) = read(policy, false, false);
+            assert!(matches!(r, Ok(Some((None, None, _)))));
+            assert!(cfg.warnings.len() == 1 && cfg.warnings[0].contains("checked without it"), "{:?}", cfg.warnings);
+        }
+        let (r, _) = read(StaleModel::Ignore, false, true);
+        assert!(matches!(r, Ok(Some((None, None, w))) if w.len() == 1 && w[0].contains("gradle/libs.versions.toml changed")));
+        // `read`, which the library's `apply` goes through, never keeps a part.
+        let (classpath, model, warnings) = super::read(&dir);
+        assert!(classpath.is_none() && model.is_none() && warnings.len() == 1);
+
+        // No model file: nothing read, nothing said here.
+        std::fs::remove_file(dir.join(MODEL_FILE)).unwrap();
+        let (r, cfg) = read(StaleModel::Fail, false, true);
+        assert!(matches!(r, Ok(None)) && cfg.warnings.is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

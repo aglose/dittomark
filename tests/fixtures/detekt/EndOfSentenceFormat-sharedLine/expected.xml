@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="6" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="31" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="11" column="18" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="15" column="18" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="21" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="24" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="24" column="28" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="27" column="19" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+</checkstyle>

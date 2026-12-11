@@ -49,5 +49,9 @@ impl KtRule for Rule {
             // The code before it: `treePrev` is that sibling.
         }
         out.ktlint(start, "Declarations and declarations with comments should have an empty space between.");
+        // ktlint emits it while visiting the comment the declaration starts with.
+        if let Some(c) = f.lexed.comments.iter().find(|c| c.start == start) {
+            out.visiting_leaf(c.start, c.end);
+        }
     }
 }

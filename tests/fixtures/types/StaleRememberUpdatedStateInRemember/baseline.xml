@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>StaleRememberUpdatedStateInRemember:Case01.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case02.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case06.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case07.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case08.kt:latestOnConfirm</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case08.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case09.kt:latestKey</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case10.kt:latestKey</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case11.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case15.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case16.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case17.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case23.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case24.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case25.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case26.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case28.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case31.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case38.kt:latestOnDismiss</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case40.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case43.kt:&lt;no name provided&gt;$latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case44.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case45.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case46.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case48.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case49.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case50.kt:latestB</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case52.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case54.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case57.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case58.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case60.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case62.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case64.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case65.kt:Screen$latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case66.kt:Screen$latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case67.kt:Screen$latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case68.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case69.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case71.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case72.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case73.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case75.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case76.kt:&lt;no name provided&gt;$latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case77.kt:latest</ID>
+    <ID>StaleRememberUpdatedStateInRemember:Case78.kt:latest</ID>
+  </CurrentIssues>
+</SmellBaseline>

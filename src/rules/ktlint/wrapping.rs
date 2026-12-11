@@ -32,6 +32,8 @@ impl Rule {
 pub(super) enum WrapFix {
     After(u32),
     Before(u32),
+    /// A line break before the token, indented as the line with the offset (`parentIndentOf`).
+    BeforeIndentOf(u32, u32),
     BeforeOffset(u32),
     RawClose(u32, u32),
     /// The end of the fixes of one node (or parenthesis): see `fix::site_break`.
@@ -70,26 +72,56 @@ pub(super) fn collect_fixes(f: &KtFile, max_line: i32) -> Vec<WrapFix> {
     let mut fixes = Vec::new();
     let mut cx = WrapCtx { max_line, target: Target::Fixes(&mut fixes) };
     let tree = f.tree;
+    // ktlint's visit, in order: each node before its children (`(` and `[` among them, as leaves
+    // of their parent), and a block once more after its children. By token: what comes after a
+    // block's children, then the nodes that start there, then the `(` or `[` there.
+    enum Ev {
+        Node(u32),
+        BlockEnd(u32),
+        Tok(u32),
+    }
+    let mut events: Vec<((u32, u8, u32), Ev)> = Vec::new();
     for n in 0..tree.len() {
-        cx.site();
         match tree.k(n) {
-            K::Block => block(f, n, &mut cx),
-            K::SuperTypeList => super_type_list(f, n, &mut cx),
-            K::ValueParameterList | K::ValueArgumentList => value_list(f, n, &mut cx),
-            K::TypeArgumentList | K::TypeParameterList => type_argument_list(f, n, &mut cx),
-            K::FunctionLiteral | K::WhenEntry => {
-                if let Some(a) = super::tree_util::first_own(f, n, T::Arrow) {
-                    arrow(f, n, a, &mut cx);
-                }
+            K::Block => {
+                events.push(((tree.tok_start[n as usize], 1, n), Ev::Node(n)));
+                events.push(((tree.tok_end[n as usize], 0, u32::MAX - n), Ev::BlockEnd(n)));
             }
-            K::StringTemplate => closing_quote(f, n, &mut cx),
+            K::SuperTypeList
+            | K::ValueParameterList
+            | K::ValueArgumentList
+            | K::TypeArgumentList
+            | K::TypeParameterList
+            | K::FunctionLiteral
+            | K::WhenEntry
+            | K::StringTemplate => events.push(((tree.tok_start[n as usize], 1, n), Ev::Node(n))),
             _ => {}
         }
     }
     for t in 0..tok_count(f) {
         if matches!(f.tok(t).kind, T::LPar | T::LBracket) {
-            cx.site();
-            rearrange_group(f, t, &mut cx);
+            events.push(((t, 2, 0), Ev::Tok(t)));
+        }
+    }
+    events.sort_by_key(|e| e.0);
+    for (_, ev) in events {
+        cx.site();
+        match ev {
+            Ev::Node(n) => match tree.k(n) {
+                K::Block => block_before(f, n, &mut cx),
+                K::SuperTypeList => super_type_list(f, n, &mut cx),
+                K::ValueParameterList | K::ValueArgumentList => value_list(f, n, &mut cx),
+                K::TypeArgumentList | K::TypeParameterList => type_argument_list(f, n, &mut cx),
+                K::FunctionLiteral | K::WhenEntry => {
+                    if let Some(a) = super::tree_util::first_own(f, n, T::Arrow) {
+                        arrow(f, n, a, &mut cx);
+                    }
+                }
+                K::StringTemplate => closing_quote(f, n, &mut cx),
+                _ => {}
+            },
+            Ev::BlockEnd(n) => block_after(f, n, &mut cx),
+            Ev::Tok(t) => rearrange_group(f, t, &mut cx),
         }
     }
     fixes
@@ -145,7 +177,10 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let max_line = super::spacing2_util::max_line_length(out);
+        let before = out.raw.len();
         let mut cx = WrapCtx { max_line, target: Target::Sink(out) };
+        // The leaf ktlint visits for an arrow or a closing quote.
+        let mut visited = None;
         match f.tree.k(n) {
             K::Block => block(f, n, &mut cx),
             K::SuperTypeList => super_type_list(f, n, &mut cx),
@@ -154,10 +189,20 @@ impl KtRule for Rule {
             K::FunctionLiteral | K::WhenEntry => {
                 if let Some(a) = super::tree_util::first_own(f, n, T::Arrow) {
                     arrow(f, n, a, &mut cx);
+                    visited = Some(a);
                 }
             }
-            K::StringTemplate => closing_quote(f, n, &mut cx),
+            K::StringTemplate => {
+                closing_quote(f, n, &mut cx);
+                visited = last_tok(f, n);
+            }
             _ => {}
+        }
+        if let Some(t) = visited {
+            let tok = f.tok(t);
+            for r in &mut out.raw[before..] {
+                r.alt = (tok.start, tok.end);
+            }
         }
     }
 
@@ -182,6 +227,22 @@ fn block_braces(f: &KtFile, b: u32) -> Option<(u32, u32)> {
 }
 
 fn block(f: &KtFile, b: u32, cx: &mut WrapCtx) {
+    block_before(f, b, cx);
+    block_after(f, b, cx);
+}
+
+/// `afterVisitChildNodes` of a block.
+fn block_after(f: &KtFile, b: u32, cx: &mut WrapCtx) {
+    let Some((lbrace, rbrace)) = block_braces(f, b) else { return };
+    if !ws_nl(f, prev_leaf_of_tok(f, rbrace)) && has_nl(f, f.tok(lbrace).start, f.tok(rbrace).end) {
+        // `parentIndentOf(block)`: the indent of the line the block's parent starts on.
+        let parent = f.tree.parent_of(b).map_or(f.tok(lbrace).start, |p| f.span(p).0);
+        cx.emit(f.tok(rbrace).start - 1, format!("Missing newline before \"{}\"", tok_str(f, rbrace)), WrapFix::BeforeIndentOf(rbrace, parent));
+    }
+}
+
+/// `beforeVisitBlock`.
+fn block_before(f: &KtFile, b: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let Some((lbrace, rbrace)) = block_braces(f, b) else { return };
     let in_lambda = tree.parent_of(b).is_some_and(|p| tree.k(p) == K::FunctionLiteral);
@@ -243,10 +304,6 @@ fn block(f: &KtFile, b: u32, cx: &mut WrapCtx) {
                 after(f, lbrace, cx);
             }
         }
-    }
-    // `afterVisitChildNodes`.
-    if !ws_nl(f, prev_leaf_of_tok(f, rbrace)) && has_nl(f, f.tok(lbrace).start, f.tok(rbrace).end) {
-        before(f, rbrace, cx);
     }
 }
 

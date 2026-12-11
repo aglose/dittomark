@@ -1,0 +1,40 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ConditionHoist:Case01.kt:if (showText) { Text("Hello") }</ID>
+    <ID>ConditionHoist:Case02.kt:if (showText) Text("Hello")</ID>
+    <ID>ConditionHoist:Case03.kt:if (showText) { Text("Hello") }</ID>
+    <ID>ConditionHoist:Case04.kt:if (showText()) { Text("Hello") }</ID>
+    <ID>ConditionHoist:Case08.kt:if (showText) { Text("Hello") } else { val content: @Composable () -&gt; Unit = { Text("Fallback") } }</ID>
+    <ID>ConditionHoist:Case21.kt:if (showText) { Text("Hello") }</ID>
+    <ID>ConditionHoist:Case27.kt:if (showText) { Text("Hello") }</ID>
+    <ID>ConditionHoist:Case29.kt:if (show) Text("a") else println("b")</ID>
+    <ID>ConditionHoist:Case31.kt:if (a) { Text("a") } else if (b) { println("b") }</ID>
+    <ID>ConditionHoist:Case32.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case33.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case34.kt:if (isWide) { Text("wide") }</ID>
+    <ID>ConditionHoist:Case35.kt:if (show) { content() }</ID>
+    <ID>ConditionHoist:Case37.kt:if (show) { Text("a") } else { }</ID>
+    <ID>ConditionHoist:Case38.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case39.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case40.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case43.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case44.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case45.kt:Screen$if (show &amp;&amp; !show.not()) { Text("a") }</ID>
+    <ID>ConditionHoist:Case46.kt:if (items.isNotEmpty() &amp;&amp; count &gt; 2 || items.size == 3) { Text("a") }</ID>
+    <ID>ConditionHoist:Case47.kt:if (show) Text("a")</ID>
+    <ID>ConditionHoist:Case49.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case50.kt:if (state is Loading) { Text("loading") }</ID>
+    <ID>ConditionHoist:Case51.kt:if (show) Spacer(modifier)</ID>
+    <ID>ConditionHoist:Case52.kt:if (flag) { Text("a") }</ID>
+    <ID>ConditionHoist:Case54.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case55.kt:if (show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case58.kt:if (show) Column { Text("a") } else Unit</ID>
+    <ID>ConditionHoist:Case59.kt:Holder$if (this@Holder.show) { Text("a") }</ID>
+    <ID>ConditionHoist:Case61.kt:if (show) { Text("a") } else { unknownCall() }</ID>
+    <ID>ConditionHoist:Case62.kt:if (text != null &amp;&amp; text.length &gt; 3) { Text(text) }</ID>
+    <ID>ConditionHoist:Case63.kt:if (mode == Mode.A) { Text("a") }</ID>
+    <ID>ConditionHoist:Case64.kt:if (show) { Row { Text("a") } }</ID>
+  </CurrentIssues>
+</SmellBaseline>

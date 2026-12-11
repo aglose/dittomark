@@ -152,3 +152,49 @@ impl KtRule for Rule {
         out.name(f, n, msg);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::config::Config;
+    use crate::engine::Engine;
+
+    #[test]
+    fn default_ignore_annotated_skips_test_functions() {
+        // A typed rule: `Unit` is kotlin-stdlib's.
+        let test = "default_ignore_annotated_skips_test_functions";
+        if crate::test_support::classpath_file(test).is_none() {
+            return;
+        }
+        let cp = crate::test_support::classpath_entries();
+        let dir = std::env::temp_dir().join(format!("greenlight-implicit-unit-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let src = "package demo\nannotation class Test\nfun unitFn(): Unit {}\n@Test fun annotated() = unitFn()\nfun plain() = unitFn()\n";
+        std::fs::write(dir.join("T.kt"), src).unwrap();
+
+        let mut cfg = Config::new(dir.clone());
+        cfg.lint_enabled = false;
+        cfg.classpath = cp.clone();
+        cfg.classpath_given = true;
+        cfg.ktlint_enabled = false;
+        cfg.detekt_all_rules = true;
+        cfg.only = vec!["ImplicitUnitReturnType".into()];
+        let run = Engine::new(cfg).run();
+        let lines: Vec<u32> = run.findings.iter().map(|f| f.line).collect();
+        assert_eq!(lines, vec![5], "expected only plain() on line 5, got {:?}", run.findings);
+
+        // Explicit empty ignoreAnnotated disables the default ['Test'] exclusion.
+        let mut cfg2 = Config::new(dir.clone());
+        cfg2.lint_enabled = false;
+        cfg2.classpath = cp.clone();
+        cfg2.classpath_given = true;
+        cfg2.ktlint_enabled = false;
+        cfg2.detekt = crate::yaml::parse("potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n    ignoreAnnotated: []\n");
+        cfg2.only = vec!["ImplicitUnitReturnType".into()];
+        let run2 = Engine::new(cfg2).run();
+        let lines2: Vec<u32> = run2.findings.iter().map(|f| f.line).collect();
+        assert_eq!(lines2, vec![4, 5], "expected both annotated() and plain(), got {:?}", run2.findings);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

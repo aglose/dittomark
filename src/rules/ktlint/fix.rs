@@ -159,7 +159,7 @@ const FIXERS: &[(&str, Fixer)] = &[
     ("standard:import-ordering", |f, p, s, e| fix_import_ordering(f, p, s, e)),
     ("standard:indent", |f, p, s, e| super::indent::fix_indent(f, p, s, e)),
     ("standard:kdoc-wrapping", |f, _, s, e| super::fix_comments::fix_kdoc_wrapping(f, s, e)),
-    ("standard:keyword-spacing", |f, _, s, e| fix_keyword_spacing(f, s, e)),
+    ("standard:keyword-spacing", |f, p, s, e| fix_keyword_spacing(f, p, s, e)),
     ("standard:modifier-list-spacing", |f, _, s, e| super::fix_spacing::fix_modifier_list_spacing(f, s, e)),
     ("standard:modifier-order", |f, _, s, e| fix_modifier_order(f, s, e)),
     ("standard:multiline-expression-wrapping", |f, p, s, e| super::fix_wrapping::fix_multiline_expression_wrapping(f, p, s, e)),
@@ -423,22 +423,6 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
 // ---------------------------------------------------------------------------------------------
 // Helpers
 
-fn in_string_or_comment(f: &KtFile, offset: usize) -> bool {
-    let off = offset as u32;
-    if f.lexed.comments.iter().any(|c| c.start <= off && off < c.end) {
-        return true;
-    }
-    for n in 0..f.tree.len() {
-        if f.tree.k(n) == K::StringTemplate {
-            let (s, e) = f.span(n);
-            if s <= off && off < e {
-                return true;
-            }
-        }
-    }
-    false
-}
-
 /// What the check rule `id` reports in this file, as (offset, message), without what a
 /// suppression covers: a fixer that goes by it edits exactly where its rule reports.
 pub(super) fn rule_findings(f: &KtFile, props: &Props, supp: &Suppressions, id: &str) -> Vec<(u32, String)> {
@@ -608,31 +592,21 @@ fn fix_final_newline(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut
 }
 
 fn fix_no_consecutive_blank_lines(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let src = f.src;
-    let mut i = 0usize;
-    while i < src.len() {
-        if src[i] == b'\n' {
-            let mut nls = 1usize;
-            let mut j = i + 1;
-            let mut last_nl = i;
-            while j < src.len() {
-                if src[j] == b' ' || src[j] == b'\t' || src[j] == b'\r' {
-                    j += 1;
-                } else if src[j] == b'\n' {
-                    nls += 1;
-                    last_nl = j;
-                    j += 1;
-                } else {
-                    break;
-                }
-            }
-            if nls >= 3 && !in_string_or_comment(f, i + 1) && !supp.suppressed((i + 1) as u32, "standard:no-consecutive-blank-lines") {
-                edits.push(Edit { start: i, end: last_nl + 1, replacement: "\n\n".to_string() });
-            }
-            i = last_nl + 1;
-        } else {
-            i += 1;
+    for site in super::no_consecutive_blank_lines::sites(f) {
+        if supp.suppressed(site.off, "standard:no-consecutive-blank-lines") {
+            continue;
         }
+        // What precedes the first line break, one line break (two where a blank line stays),
+        // what follows the last.
+        let text = &f.src[site.s as usize..site.e as usize];
+        let (Some(first), Some(last)) = (text.iter().position(|&c| c == b'\n'), text.iter().rposition(|&c| c == b'\n')) else { continue };
+        let mut new = String::from_utf8_lossy(&text[..first]).into_owned();
+        new.push('\n');
+        if site.keep_blank_line {
+            new.push('\n');
+        }
+        new.push_str(&String::from_utf8_lossy(&text[last + 1..]));
+        edits.push(Edit { start: site.s as usize, end: site.e as usize, replacement: new });
     }
 }
 
@@ -1266,18 +1240,28 @@ fn fix_unary_op_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) 
     }
 }
 
-fn fix_keyword_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if !matches!(tok.kind, T::If | T::For | T::While | T::When | T::Try | T::Else | T::Do) {
-            continue;
-        }
-        if i + 1 >= toks.len() || supp.suppressed(tok.start, "standard:keyword-spacing") {
-            continue;
-        }
-        let next = toks[i + 1];
-        if matches!(next.kind, T::LPar | T::LBrace) {
-            ensure_single_space_between(f, tok.end, next.start, edits);
+/// `SpacingAroundKeywordRule`: a space after the keyword the rule reports as lacking one, none
+/// after the `get` or `set` it reports, and a space for the line break before the `else`, `catch`
+/// or `finally` it reports.
+fn fix_keyword_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let src = f.src;
+    for (off, msg) in rule_findings(f, props, supp, "standard:keyword-spacing") {
+        let at = off as usize;
+        if msg.starts_with("Missing spacing after") {
+            edits.push(Edit { start: at, end: at, replacement: " ".to_string() });
+        } else if msg.starts_with("Unexpected spacing after") {
+            // Reported at the keyword: the white space after it goes.
+            let s = at + src[at..].iter().position(|c| c.is_ascii_whitespace()).unwrap_or(0);
+            let e = s + src[s..].iter().position(|c| !c.is_ascii_whitespace()).unwrap_or(0);
+            if s > at && e > s {
+                edits.push(Edit { start: s, end: e, replacement: String::new() });
+            }
+        } else if msg.starts_with("Unexpected newline before") {
+            let mut s = at;
+            while s > 0 && src[s - 1].is_ascii_whitespace() {
+                s -= 1;
+            }
+            edits.push(Edit { start: s, end: at, replacement: " ".to_string() });
         }
     }
 }
@@ -1413,21 +1397,57 @@ fn fix_spacing_around_angle_brackets(f: &KtFile, supp: &Suppressions, edits: &mu
 }
 
 fn fix_try_catch_finally_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::try_catch_finally_spacing::{block_site, clause_site};
+    const ID: &str = "standard:try-catch-finally-spacing";
     let tree = f.tree;
+    // The white space before (or after) an offset: what `upsertWhitespaceBeforeMe` (`AfterMe`)
+    // replaces, empty when there is none.
+    let ws_before = |at: u32| {
+        let mut s = at as usize;
+        while s > 0 && f.src[s - 1].is_ascii_whitespace() {
+            s -= 1;
+        }
+        s
+    };
+    let ws_after = |at: u32| {
+        let mut e = at as usize;
+        while e < f.src.len() && f.src[e].is_ascii_whitespace() {
+            e += 1;
+        }
+        e
+    };
     for n in 0..tree.len() {
-        if !matches!(tree.k(n), K::Catch | K::Finally) {
-            continue;
-        }
-        let ts = tree.tok_start[n as usize];
-        let tok = f.tok(ts);
-        if supp.suppressed(tok.start, "standard:try-catch-finally-spacing") {
-            continue;
-        }
-        if ts > 0 && f.tok(ts - 1).kind == T::RBrace {
-            ensure_single_space_between(f, f.tok(ts - 1).end, tok.start, edits);
-        }
-        if (ts as usize) + 1 < f.lexed.toks.len() && matches!(f.tok(ts + 1).kind, T::LPar | T::LBrace) {
-            ensure_single_space_between(f, tok.end, f.tok(ts + 1).start, edits);
+        match tree.k(n) {
+            K::Block => {
+                let Some(b) = block_site(f, n) else { continue };
+                let (lb, rb) = (f.tok(b.lbrace), f.tok(b.rbrace));
+                let fix_lbrace = b.after_lbrace && !supp.suppressed(lb.start + 1, ID);
+                if fix_lbrace {
+                    // `siblingIndentOf(block)`.
+                    let indent = indent_before(f, f.span(n).0);
+                    edits.push(Edit { start: lb.end as usize, end: ws_after(lb.end), replacement: indent });
+                }
+                if b.before_rbrace && !(fix_lbrace && b.rbrace_goes_by_lbrace) && !supp.suppressed(rb.start, ID) {
+                    // `parentIndentOf(block)`.
+                    let indent = indent_before(f, tree.parent_of(n).map_or(f.span(n).0, |p| f.span(p).0));
+                    edits.push(Edit { start: ws_before(rb.start), end: rb.start as usize, replacement: indent });
+                }
+            }
+            K::Catch | K::Finally => {
+                let Some(first) = clause_site(f, n) else { continue };
+                let at = f.tok(first).start;
+                if supp.suppressed(at, ID) {
+                    continue;
+                }
+                let s = ws_before(at);
+                // ktlint joins the clause to a line comment before it, which comments the clause
+                // out: a file that no longer parses (docs/KNOWN-GAPS.md). Left as it is.
+                if f.lexed.comments.iter().any(|c| c.end as usize == s && c.kind == CommentKind::Line) {
+                    continue;
+                }
+                edits.push(Edit { start: s, end: at as usize, replacement: " ".to_string() });
+            }
+            _ => {}
         }
     }
 }
@@ -1565,7 +1585,12 @@ fn fix_trailing_comma_decl(f: &KtFile, props: &Props, supp: &Suppressions, edits
         if f.tok(close).kind == T::Semi {
             // `B;` → `B,⏎;`: the comma goes right before the `;`, which moves to a line indented
             // as the white space before the last code leaf's parent (else as that leaf's line).
-            let parent = owner(f, prev);
+            // (An entry's name is the entry's own leaf in the compiler's tree: the white space is
+            // then the one before the entry, the comments bound to it included.)
+            let mut parent = owner(f, prev);
+            if f.tree.k(parent) == K::Name {
+                parent = f.tree.parent_of(parent).unwrap_or(parent);
+            }
             let pstart = crate::rules::psi::psi_start(f, parent);
             let indent = match super::line_util::leaf_at(f, pstart).and_then(|l| super::util::prev_leaf(f, l)) {
                 Some(l @ Leaf::Ws(..)) => String::from_utf8_lossy(l.text(f)).into_owned(),

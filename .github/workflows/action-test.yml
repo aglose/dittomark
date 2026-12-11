@@ -63,7 +63,8 @@ jobs:
           [ "$COUNT" = 2 ] || { echo "expected 2 findings"; exit 1; }
           case "$VERSION" in v*) ;; *) echo "version is not a tag"; exit 1 ;; esac
           [ -f "$BINARY" ] || { echo "no binary at $BINARY"; exit 1; }
-          [ -n "${GREENLIGHT_CACHE_DIR:-}" ] || { echo "GREENLIGHT_CACHE_DIR is not set"; exit 1; }
+          # No .greenlight/model: greenlight reads no library, so no library cache.
+          [ -z "${GREENLIGHT_CACHE_DIR:-}" ] || { echo "GREENLIGHT_CACHE_DIR is set without a model"; exit 1; }
           # On PATH for later steps, and runnable directly.
           command -v greenlight
           "$BINARY" rules > /dev/null
@@ -90,6 +91,32 @@ jobs:
           [ -f "$SARIF" ] || { echo "no SARIF at $SARIF"; exit 1; }
           # Paths are relative to the repository root, not to working-directory.
           [ "$(grep -c '"uri":".github/action-test/app/src/main/kotlin/demo/Sample.kt"' reports/greenlight.sarif)" = 2 ]
+
+      # A model (here an empty one, with the project's key) turns the library cache on; the binary
+      # the first step installed is used again.
+      - name: Write a model
+        run: |
+          set -euo pipefail
+          mkdir -p .github/action-test/.greenlight
+          printf 'greenlight-model\t2\nkey\t%s\n' "$(greenlight model --print-key .github/action-test)" > .github/action-test/.greenlight/model
+
+      - name: Check, with a model
+        id: model
+        uses: ./
+        continue-on-error: true
+        with:
+          version: ${{ steps.annotate.outputs.version }}
+          working-directory: .github/action-test
+
+      - name: Check the library cache
+        env:
+          OUTCOME: ${{ steps.model.outcome }}
+          COUNT: ${{ steps.model.outputs.findings-count }}
+        run: |
+          set -euo pipefail
+          [ "$OUTCOME" = failure ] || { echo "expected the check to fail"; exit 1; }
+          [ "$COUNT" = 2 ] || { echo "expected 2 findings"; exit 1; }
+          [ -n "${GREENLIGHT_CACHE_DIR:-}" ] || { echo "GREENLIGHT_CACHE_DIR is not set with a model"; exit 1; }
 
       - name: Install only
         id: install

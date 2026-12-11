@@ -1,0 +1,6 @@
+root = true
+
+[*.{kt,kts}]
+max_line_length = 60
+ktlint_standard = disabled
+ktlint_standard_argument-list-wrapping = enabled

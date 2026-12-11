@@ -120,6 +120,13 @@ the order below.
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
    Later: rule packs, or a port with #26's API (merged in #113; worked examples in
    [CUSTOM-RULES.md](CUSTOM-RULES.md) §5, verified with `greenlight parity --custom`).
+   **v0.2.4:** `greenlight model --lint-jars` reads the issue ids of each library `lint.jar` from its
+   classes and says which greenlight ports, ports with types, or does not port; it lists the
+   build's own `lintChecks` / `lintPublish` (ids from an external jar's classes or the lint
+   project's sources), and `check` notes once that they do not run. The model records each
+   module's `lint.jar`s, and a library check reports only where one of them has its issue
+   (`NonObservableLocale` before Compose UI 1.11). `[[lint.modules]]` carries per-module minSdk and
+   lint options without a model, and `init` writes it from the convention plugins.
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
    22 of 24 in #48 (`#82`, `#86`, `#88`, `#90`, and Wave 3 `#106`–`#108` across Fragment, Work,
    Lifecycle, AppCompat, and Annotation Experimental) and 17 of 29 in #47 (`#91`, Navigation `#108`,
@@ -132,8 +139,34 @@ the order below.
    `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and the three `retain` checks); `ContextCastToActivity`
    was measured silent with `activity-compose 1.13.0`, and `[import]` covers anything unported.
 
+8. **v0.2.4 batch 1, typed lint over-reports and lint baselines** (from an adopter's evaluation;
+   reproduced with AGP 9.3.2 and the lint 9.4.0 command line). **Done:** `NewApi` / `InlinedApi` /
+   `UnusedAttribute` judged per main project (`checkDependencies`), the model's `desugar` record,
+   `ApiDetector`'s D8 backports, benign constants and version-check exits through `when` and an
+   exiting `else`, `PrivateResource` over the dependency closure (its first real-oracle fixture),
+   `UseKtx`'s `require-present`, `UnsafeOptInUsage*`'s `lint.xml` `opt-in` option, lint's
+   `sameMessage` in both baseline matchers, `dependencies="true"` baselines matched against
+   dependency modules, and an import report that gives a reason for each entry kept or unmatched.
+   Measured: the scratch project `agp1` (two apps checking five modules) goes from 11 findings
+   with 6 over-reports to the 8 the two real lint runs make, and the app's baseline holds all 7
+   of its entries. HomeSafe's app baseline (170 entries, 162 of them naming dependency modules'
+   files) holds 68 in the run, up from 8; the 102 left are rules that need the types of KMP
+   modules the model does not resolve (`UnsafeOptInUsageError` 96). See KNOWN-GAPS.md ("A module
+   that other modules check as a dependency").
+
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work and fix mode (#26 is done: #113).
+
+**Custom detekt rules from source (`[detekt] rule-sources`, v0.2.4 part).** The inventory has
+landed: `src/rulesrc/` reads a project's detekt rule modules (both API generations) from their
+Kotlin source, works out each rule's status under the detekt configuration as detekt does for a
+plugin's rule (measured by the probe rule sets in `tools/rulesrc/`), warns about every active
+rule, and hands the rules that do not run to a detekt run (`rules --sources --not-running
+--format detekt-yml`); `require-rule-sources`, `rule-sources-off` and `init`'s detection go with
+it. Over the 46-repository corpus of 309 rule classes it finds every rule the providers register,
+with no id left unread (325: the survey's 309, plus appKODE's 17 1.x rules the survey left out,
+less one class no provider registers; `tools/rulesrc/CORPUS-INVENTORY.md`). No source rule runs yet: the PSI view, loader and evaluator (WP05-11, 13,
+14) are v0.3.0's, on the interfaces frozen in `src/rulesrc/{spec,ir,value,psi,allow,eval}.rs`.
 
 ## Rounds
 
@@ -351,6 +384,16 @@ Each closes an issue on its own.
   constructor parameters as `"Constructor parameter ... is unused."`) and `UnusedParameter` (skips
   constructor parameters and matches syntactic references in enclosing functions) to match alpha.5;
   any other per-rule differences are listed in `docs/KNOWN-GAPS.md`.
+- **detekt baseline matching (v0.2.4, plan 1.3) — Done:** ktlint wrapper findings carry the
+  node detekt 2.0.0-alpha.5 names them by (the node the ktlint rule was visiting), tried as a
+  second signature by `baseline --import` (Element X's alpha.5 baseline with the wrapper: 36,395
+  unmatched to 0); alpha.5 behaviour for `CognitiveComplexMethod`, `OutdatedDocumentation`,
+  `RedundantVisibilityModifier`, `TrimMultilineRawString` and `MultilineRawStringIndentation`;
+  an empty error element binds left (the `EndOfSentenceFormat` / `UndocumentedPublicProperty`
+  misses on shared lines); a set over `*.gradle.kts` leaves scripts no set took out of the main
+  run; a brace-less `if`'s signature drops its trailing comment; `ImplicitUnitReturnType`
+  defaults `ignoreAnnotated` to `['Test']`. The fixture baselines under real alpha.5 went from 140
+  unmatched of 77,459 to 51, none from these rules.
 
 ### Track K: ktlint (#22, then #23)
 
@@ -447,10 +490,13 @@ One mechanism for everything Gradle knows that the sources don't say.
   dependencies, manifest placeholders, `resValue` and `buildConfigField`, the `lint { }` options,
   Kotlin compiler options and the compiler plugins applied (Compose, serialization, Parcelize,
   all-open).
-- **Keyed by a hash** of the build scripts, version catalogs, `gradle.properties` and lockfiles.
-  CI regenerates it only when that hash changes (pull requests that touch the build) and caches
-  it otherwise. When the model is stale or absent, greenlight says so and treats library types as
-  unknown: the run still works, with lower recall.
+- **Keyed by a hash** of what the build scripts, version catalogs, `gradle.properties` (less the
+  daemon's tuning) and lockfiles say, with each file's hash kept in the model (v0.2.4). CI
+  regenerates it only when that hash changes (pull requests that touch the build) and caches it
+  otherwise. When the model is out of date for some modules only, `check` keeps it and withholds
+  the rules that need it there; when it is out of date as a whole, `check` fails (exit 2) unless
+  `stale-model = "ignore"` (the old warn-and-drop). When absent, greenlight says so and treats
+  library types as unknown.
 - **Version catalog reader** (`gradle/*.versions.toml`).
 - **Merged manifest** per variant (library AAR manifests, `kind`/`sdk`/`project-deps`, and
   `tools:node="remove"`/`removeAll` merged in #86; placeholders remain) and **cross-module

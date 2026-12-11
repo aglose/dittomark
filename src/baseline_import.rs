@@ -38,7 +38,10 @@ pub enum Foreign {
     /// root) the baseline belongs to; detekt looked only at its files.
     Detekt { scope: String, rule: String, file: String, sig: String },
     /// An `<issue>`'s id, message, `errorLine1` and the path of its first location, as written.
-    Lint { scope: String, id: String, path: String, message: String, text: String },
+    /// `deps`: the baseline says `dependencies="true"` (it was made by a module that checks its
+    /// dependencies, so an entry may name a file of a module that one depends on, relative to
+    /// that module).
+    Lint { scope: String, id: String, path: String, message: String, text: String, deps: bool },
     /// An `<error>` of a `<file name>`.
     Ktlint { scope: String, rule: String, path: String, line: u32, col: u32 },
 }
@@ -74,6 +77,14 @@ impl Foreign {
         }
     }
 
+    /// Whether the entry is about a Java source file, which greenlight does not read.
+    pub fn is_java(&self) -> bool {
+        match self {
+            Foreign::Detekt { file, .. } => file.ends_with(".java"),
+            Foreign::Lint { path, .. } | Foreign::Ktlint { path, .. } => path.ends_with(".java"),
+        }
+    }
+
     fn tool(&self) -> &'static str {
         match self {
             Foreign::Detekt { .. } => "detekt",
@@ -95,7 +106,14 @@ impl Foreign {
     pub fn encode(&self) -> String {
         let fields: Vec<String> = match self {
             Foreign::Detekt { scope, rule, file, sig } => vec![scope.clone(), rule.clone(), file.clone(), sig.clone()],
-            Foreign::Lint { scope, id, path, message, text } => vec![scope.clone(), id.clone(), path.clone(), message.clone(), text.clone()],
+            Foreign::Lint { scope, id, path, message, text, deps } => {
+                let mut v = vec![scope.clone(), id.clone(), path.clone(), message.clone(), text.clone()];
+                // A sixth field only where it says something: a baseline written before it existed reads the same.
+                if *deps {
+                    v.push("dependencies".into());
+                }
+                v
+            }
             Foreign::Ktlint { scope, rule, path, line, col } => vec![scope.clone(), rule.clone(), path.clone(), line.to_string(), col.to_string()],
         };
         let mut out = format!("#pending\t{}", self.tool());
@@ -121,7 +139,8 @@ impl Foreign {
         let f: Vec<String> = parts.map(unescape).collect();
         Some(match (tool, f.len()) {
             ("detekt", 4) => Foreign::Detekt { scope: f[0].clone(), rule: f[1].clone(), file: f[2].clone(), sig: f[3].clone() },
-            ("lint", 5) => Foreign::Lint { scope: f[0].clone(), id: f[1].clone(), path: f[2].clone(), message: f[3].clone(), text: f[4].clone() },
+            ("lint", 5) => Foreign::Lint { scope: f[0].clone(), id: f[1].clone(), path: f[2].clone(), message: f[3].clone(), text: f[4].clone(), deps: false },
+            ("lint", 6) if f[5] == "dependencies" => Foreign::Lint { scope: f[0].clone(), id: f[1].clone(), path: f[2].clone(), message: f[3].clone(), text: f[4].clone(), deps: true },
             ("ktlint", 5) => Foreign::Ktlint { scope: f[0].clone(), rule: f[1].clone(), path: f[2].clone(), line: f[3].parse().ok()?, col: f[4].parse().ok()? },
             _ => return None,
         })
@@ -207,6 +226,7 @@ pub fn read(path: &Path, root: &Path) -> Result<Option<Vec<Foreign>>, String> {
             }
         }
         b"issues" => {
+            let deps = f.attr_str(top, b"dependencies") == Some(b"true");
             let mut seen: HashSet<(String, String, u32, u32, String)> = HashSet::new();
             for e in f.children(top).filter(|&c| f.name(c) == b"issue") {
                 let message = attr(e, b"message");
@@ -222,7 +242,7 @@ pub fn read(path: &Path, root: &Path) -> Result<Option<Vec<Foreign>>, String> {
                 if line > 0 && !seen.insert((id.clone(), fold(&path), line, col, norm_lint_message(&message))) {
                     continue;
                 }
-                out.push(Foreign::Lint { scope: scope.clone(), id, path, message, text: attr(e, b"errorLine1") });
+                out.push(Foreign::Lint { scope: scope.clone(), id, path, message, text: attr(e, b"errorLine1"), deps });
             }
         }
         b"baseline" => {
@@ -393,6 +413,223 @@ pub(crate) fn norm_lint_message(msg: &str) -> String {
     out
 }
 
+/// Whether `file` is a file of a module the baseline's module (`scope`) depends on that the
+/// entry's path, as written, names relative to that module. A module that checks its dependencies
+/// (`checkDependencies = true`, the baseline's `dependencies="true"`) reports their files too, and
+/// lint writes each path relative to the module the file is in; reading the baseline, lint takes
+/// any reported file whose path ends with the entry's (`LintBaseline.isSamePathSuffix`).
+/// greenlight sees the whole build, so it takes only the files that module's lint run would have
+/// seen: those of the modules it depends on.
+fn in_dependency(graph: &std::cell::OnceCell<crate::lintopts::ModuleGraph>, root: &Path, scope: &str, file: &str, stripped: &str) -> bool {
+    if stripped.is_empty() || file.len() <= stripped.len() || !file.ends_with(stripped) || file.as_bytes()[file.len() - stripped.len() - 1] != b'/' {
+        return false;
+    }
+    let g = graph.get_or_init(|| crate::lintopts::ModuleGraph::scan(root));
+    let owner = g.owner(file);
+    owner != scope && g.depends_on(scope, owner)
+}
+
+/// Whether lint takes the message `new` of a finding of issue `id` for the message `old` of a
+/// baseline entry (`LintBaseline.sameMessage`): messages change between lint versions, and some
+/// name things that change while the finding stays (the minSdkVersion, an API level). On top of
+/// lint's own rules, two messages that differ only in quotes, runs of white space and a trailing
+/// period are the same (`norm_lint_message`).
+pub fn same_message(id: &str, new: &str, old: &str) -> bool {
+    new == old || lint_same_message(id, new, old) || norm_lint_message(new) == norm_lint_message(old)
+}
+
+/// `LintBaseline.sameMessage`, issue by issue. The last case's `Detector.sameMessage` (a
+/// detector's own say) is left out: no detector of lint-checks overrides it (32.3.2's classes
+/// do not name it), only a third-party one could.
+fn lint_same_message(id: &str, new: &str, old: &str) -> bool {
+    let (n, o): (Vec<char>, Vec<char>) = (new.chars().collect(), old.chars().collect());
+    let equivalent = |a: &str, b: &str| strings_equivalent(&a.chars().collect::<Vec<_>>(), &b.chars().collect::<Vec<_>>(), 0, 0);
+    // `sameSuffixFrom(target, new, old)`: `stringsEquivalent(new, old, i1 + target.length, i2 + ...)`.
+    let same_suffix_from = |target: &str| {
+        let t: Vec<char> = target.chars().collect();
+        let find = |s: &[char]| (0..=s.len().saturating_sub(t.len())).find(|&i| s[i..].starts_with(&t));
+        match (find(&n), find(&o)) {
+            (Some(i1), Some(i2)) => strings_equivalent(&n, &o, i1 + t.len(), i2 + t.len()),
+            _ => false,
+        }
+    };
+    match id {
+        "InvalidPackage" => same_suffix_from("not included in"),
+        "IconDensities" | "UselessLeaf" | "NonResizeableActivity" | "MinSdkTooLow" => true,
+        "ScopedStorage" => same_suffix_from("MANAGE_EXTERNAL_STORAGE"),
+        "SmallSp" => same_suffix_from("sp:"),
+        "BatteryLife" => {
+            let s = "Use of REQUEST_IGNORE_BATTERY_OPTIMIZATIONS";
+            old.starts_with(s) && new.starts_with(s)
+        }
+        "ContentDescription" => equivalent(old.strip_prefix("[Accessibility] ").unwrap_or(old), new),
+        "HardcodedText" => equivalent(old.strip_prefix("[I18N] ").unwrap_or(old), new),
+        "NewApi" | "InlinedApi" | "UnusedAttribute" => {
+            // The symbol in backticks and the kind (`Call`, `Field`, …) decide; the levels do not.
+            if new.contains('`') && symbols_match(old, new) && o.len() >= 4 && n.len() >= 4 && o[..4] == n[..4] {
+                true
+            } else if old == "This Kotlin extension function will be hidden by java.util.SequencedCollection starting in API 35" {
+                new.starts_with(old)
+            } else {
+                let suffix = " (called from ";
+                let before = |s: &str| -> Vec<char> { s.rfind(suffix).map_or(s, |i| &s[..i]).chars().collect() };
+                strings_equivalent_skipping(&before(old), &before(new), &|s, i| {
+                    token_preceded_by(s, "min is ", i, ' ') || token_preceded_by(s, "API level ", i, ' ') || token_preceded_by(s, "version ", i, ' ')
+                })
+            }
+        }
+        "ObsoleteSdkInt" => {
+            let (s1, s2) = ("Unnecessary; SDK_INT is", "Unnecessary; `SDK_INT` is");
+            let starts = |s: &str| s.starts_with(s1) || s.starts_with(s2);
+            if starts(old) && old.contains(" is never ") && !starts(new) {
+                new.contains(" is never ")
+            } else {
+                equivalent(old, new)
+            }
+        }
+        "WebpUnsupported" | "OverrideAbstract" | "GetLocales" => strings_equivalent_skipping(&o, &n, &|s, i| token_preceded_by(s, "minSdkVersion is ", i, ' ')),
+        "FontValidation" => strings_equivalent_skipping(&o, &n, &|s, i| token_preceded_by(s, "`minSdkVersion`", i, '=')),
+        "RestrictedApi" => match old.find('(') {
+            Some(i1) => new.find('(') == Some(i1) && old[..i1] == new[..i1],
+            None => equivalent(old, new),
+        },
+        "IconMissingDensityFolder" | "IconXmlAndPng" => same_with_absolute_path(&n, &o),
+        "MissingQuantity" => same_suffix_from("should also be defined"),
+        "RtlCompat" => strings_equivalent_skipping(&o, &n, &|s, i| token_preceded_by(s, "project specifies ", i, ' ')),
+        _ => equivalent(old, new),
+    }
+}
+
+/// `LintBaseline.stringsEquivalent(s1, s2)`: the same but for backticks, white space, what
+/// follows where one of them ends, the rest of a URL and the slash of a path.
+fn strings_equivalent(s1: &[char], s2: &[char], start1: usize, start2: usize) -> bool {
+    let (mut i1, mut i2) = (start1, start2);
+    let (n1, n2) = (s1.len(), s2.len());
+    if start1 >= n1 || start2 >= n2 {
+        return true;
+    }
+    let last_index_of = |s: &[char], pat: &[char], from: usize| -> Option<usize> { (0..=from.min(s.len().saturating_sub(pat.len()))).rev().find(|&i| s[i..].starts_with(pat)) };
+    let index_of = |s: &[char], c: char, from: usize| -> Option<usize> { (from..s.len()).find(|&i| s[i] == c) };
+    loop {
+        if s1[i1] != s2[i2] {
+            while i1 < n1 && (s1[i1] == '`' || s1[i1].is_whitespace()) {
+                i1 += 1;
+            }
+            while i2 < n2 && (s2[i2] == '`' || s2[i2].is_whitespace()) {
+                i2 += 1;
+            }
+            if i1 == n1 || i2 == n2 {
+                return true;
+            }
+            if s1[i1] != s2[i2] {
+                // Inside a URL: the two are the same up to its end.
+                let mut resumed = false;
+                if let Some(http) = last_index_of(s1, &['h', 't', 't', 'p'], i1) {
+                    match (index_of(s1, ' ', http), index_of(s2, ' ', http)) {
+                        (Some(b1), Some(b2)) => {
+                            if i1 < b1 {
+                                i1 = b1;
+                                i2 = b2;
+                                resumed = true;
+                            }
+                        }
+                        _ => return true,
+                    }
+                }
+                if resumed {
+                    continue;
+                }
+                let slash = |c: char| c == '/' || c == '\\';
+                if !(slash(s1[i1]) && slash(s2[i2])) {
+                    return false;
+                }
+            }
+        }
+        i1 += 1;
+        i2 += 1;
+        if i1 >= n1 || i2 >= n2 {
+            return true;
+        }
+    }
+}
+
+/// `LintBaseline.stringsEquivalent(s1, s2, skipTokenAt)`: the same but for backticks, white space
+/// and the tokens `skip` allows to differ.
+fn strings_equivalent_skipping(s1: &[char], s2: &[char], skip: &dyn Fn(&[char], usize) -> bool) -> bool {
+    let (mut i1, mut i2) = (0, 0);
+    let (n1, n2) = (s1.len(), s2.len());
+    loop {
+        while i1 < n1 && (s1[i1].is_whitespace() || s1[i1] == '`') {
+            i1 += 1;
+        }
+        while i2 < n2 && (s2[i2].is_whitespace() || s2[i2] == '`') {
+            i2 += 1;
+        }
+        if i1 >= n1 {
+            return i2 >= n2;
+        } else if i2 >= n2 {
+            return false;
+        }
+        if s1[i1] != s2[i2] {
+            if !skip(s1, i1) {
+                return false;
+            }
+            while i1 < n1 && !s1[i1].is_whitespace() {
+                i1 += 1;
+            }
+            while i2 < n2 && !s2[i2].is_whitespace() {
+                i2 += 1;
+            }
+        } else {
+            i1 += 1;
+            i2 += 1;
+        }
+    }
+}
+
+/// `String.tokenPrecededBy(prev, offset, separator)`: whether the token at `offset` comes right after `prev`.
+fn token_preceded_by(s: &[char], prev: &str, offset: usize, separator: char) -> bool {
+    let mut i = offset;
+    while i > 0 && s[i] != separator && s[i - 1] != ' ' {
+        i -= 1;
+    }
+    let p: Vec<char> = prev.chars().collect();
+    i >= p.len() && s[i - p.len()..i] == p[..]
+}
+
+/// `LintBaseline.symbolsMatch`: the spans in backticks of `s1` are those of `s2`, in order.
+fn symbols_match(s1: &str, s2: &str) -> bool {
+    let (a, b) = (s1.as_bytes(), s2.as_bytes());
+    let tick = |s: &[u8], from: usize| -> Option<usize> { (from..s.len()).find(|&i| s[i] == b'`') };
+    let Some(mut start) = tick(a, 0) else { return false };
+    let mut start2 = 0;
+    loop {
+        let Some(end) = tick(a, start + 1) else { return false };
+        let Some(st2) = tick(b, start2) else { return false };
+        let Some(end2) = tick(b, st2 + 1) else { return false };
+        if end2 - st2 != end - start || a[start..end] != b[st2..end2] {
+            return false;
+        }
+        start2 = end2 + 1;
+        match tick(a, end + 1) {
+            Some(next) => start = next,
+            None => return true,
+        }
+    }
+}
+
+/// `LintBaseline.sameWithAbsolutePath(relative, full)`: the two differ only in a path, relative
+/// in one and absolute in the other.
+fn same_with_absolute_path(relative: &[char], full: &[char]) -> bool {
+    if relative.len() > full.len() {
+        return false;
+    }
+    let first = relative.iter().zip(full).take_while(|(a, b)| a == b).count();
+    let last = relative.iter().rev().zip(full.iter().rev()).take_while(|(a, b)| a == b).count();
+    let Some(len) = relative.len().checked_sub(first + last) else { return true };
+    relative[first..first + len] == full[full.len() - last - len..full.len() - last]
+}
+
 /// Match entries to the findings `avail` allows, each tool's way. Returns each entry's outcome
 /// and which findings are held.
 pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, avail: &[bool]) -> (Vec<Outcome>, Vec<bool>) {
@@ -451,7 +688,10 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
                     }
                 }
             }
-            if !matched {
+            // A ktlint wrapper finding is named by another entity in detekt 2.0.0-alpha.5/alpha.6
+            // (`Finding::alt`): both names are tried, since either release may have written the
+            // baseline and the newer name may be another finding's older one.
+            if !matched || run.findings[*i].alt != crate::rules::NO_SIG {
                 if let Some(lsig) = legacy.as_deref() {
                     if let Some(ks) = by_key.get(&(rule, name, lsig)) {
                         for &k in ks {
@@ -467,52 +707,52 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
         }
     }
 
-    // lint: by id, message (exact before quote/whitespace-normalized) and path; an entry holds one incident.
+    // lint: by id, message (exact, then as `same_message` reads two alike) and path; an entry holds one incident.
     let mut exact_pool: HashMap<(&str, &str), Vec<usize>> = HashMap::new();
-    let mut norm_pool: HashMap<(&str, String), Vec<usize>> = HashMap::new();
+    let mut by_rule: HashMap<&str, Vec<usize>> = HashMap::new();
     for i in 0..run.findings.len() {
         if avail[i] && origin(i) == Origin::Lint {
             let rule = rule_of(i);
-            let msg = run.findings[i].msg.as_str();
-            exact_pool.entry((rule, msg)).or_default().push(i);
-            norm_pool.entry((rule, norm_lint_message(msg))).or_default().push(i);
+            exact_pool.entry((rule, run.findings[i].msg.as_str())).or_default().push(i);
+            by_rule.entry(rule).or_default().push(i);
         }
     }
+    // The build's modules, read the first time an entry of a `dependencies="true"` baseline needs them.
+    let graph: std::cell::OnceCell<crate::lintopts::ModuleGraph> = std::cell::OnceCell::new();
     for (k, e) in entries.iter().enumerate() {
-        let Foreign::Lint { scope, id, path, message, text } = e else { continue };
+        let Foreign::Lint { scope, id, path, message, text, deps } = e else { continue };
         if out[k].inactive {
             continue;
         }
-        let exact = exact_pool.get(&(id.as_str(), message.as_str()));
-        let norm_key = (id.as_str(), norm_lint_message(message));
-        let norm = norm_pool.get(&norm_key);
-        if exact.is_none() && norm.is_none() {
-            continue;
-        }
+        let Some(of_rule) = by_rule.get(id.as_str()) else { continue };
         let resolved = join(scope, path);
         let stripped = path.trim_start_matches(['.', '/', '\\']).replace('\\', "/");
         let anchor = anchor_of(text);
-        // (message exact before normalized, path exact before suffix, line text alike before not), then source order.
+        // (message exact before alike, path exact before suffix before a dependency's, line text alike before not), then source order.
         let pick = |msg_tier: u8, i: usize| {
             let file = file_of(i);
             let tier = if file == resolved {
                 0u8
             } else if within(scope, file) && !stripped.is_empty() && file.ends_with(&stripped) {
                 1u8
+            } else if *deps && in_dependency(&graph, root, scope, file, &stripped) {
+                2u8
             } else {
                 return None;
             };
             let same_text = run.findings[i].line > 0 && run.findings[i].anchor == anchor && !text.is_empty();
             Some(((msg_tier, tier, !same_text as u8), i))
         };
-        let best = exact
-            .into_iter()
-            .flatten()
-            .copied()
-            .filter(|&i| !covered[i])
-            .filter_map(|i| pick(0, i))
-            .chain(norm.into_iter().flatten().copied().filter(|&i| !covered[i]).filter_map(|i| pick(1, i)))
-            .min();
+        let exact = exact_pool.get(&(id.as_str(), message.as_str()));
+        let mut best = exact.into_iter().flatten().copied().filter(|&i| !covered[i]).filter_map(|i| pick(0, i)).min();
+        if best.is_none() {
+            best = of_rule
+                .iter()
+                .copied()
+                .filter(|&i| !covered[i] && run.findings[i].msg != *message && same_message(id, &run.findings[i].msg, message))
+                .filter_map(|i| pick(1, i))
+                .min();
+        }
         if let Some((_, i)) = best {
             covered[i] = true;
             out[k].hits = 1;
@@ -552,9 +792,11 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
             }
         }
     }
-    // Unmatched entries for rules only seen via `[import]` stay pending, never stale/gone.
+    // Unmatched entries for rules only seen via `[import]` stay pending, never stale/gone; so do
+    // those about a Java file, which greenlight does not read (only an imported report's findings
+    // can take them).
     for (k, o) in out.iter_mut().enumerate() {
-        if !native_active[k] && o.hits == 0 {
+        if o.hits == 0 && (!native_active[k] || entries[k].is_java()) {
             o.inactive = true;
         }
     }
@@ -563,6 +805,68 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
 
 // --- the command ----------------------------------------------------------------------------
 
+/// What the run says of a rule, for the report's reasons: why an entry is kept, or found nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RuleStatus {
+    /// It runs.
+    Runs,
+    /// It runs, but needs the libraries' types and the run has none (no model, no classpath).
+    RunsWithoutTypes,
+    /// It needs types, which this run turned off (`--no-types`, `[types] enabled = false`).
+    TypesOff,
+    /// greenlight has it, but this configuration turns it off.
+    Off,
+    /// greenlight does not have it.
+    NotPorted,
+}
+
+/// Why an entry is kept rather than matched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Kept {
+    /// lint's own baseline, which every run reads (`lint { baseline }`), already held the finding.
+    OwnLintBaseline,
+    Java,
+    NeedsTypes,
+    Off,
+    NotPorted,
+}
+
+impl Kept {
+    fn label(self) -> &'static str {
+        match self {
+            Kept::OwnLintBaseline => "already held by the module's own lint baseline, which every run reads (not copied)",
+            Kept::Java => "Java source (greenlight does not read .java files)",
+            Kept::NeedsTypes => "needs types, which this run turned off",
+            Kept::Off => "off in this configuration",
+            Kept::NotPorted => "not ported",
+        }
+    }
+}
+
+/// Why an entry of a rule that runs matched nothing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Missed {
+    FileGone,
+    OutOfScope,
+    NeedsTypes,
+    CodeChanged,
+    OtherSignature,
+    Misses,
+}
+
+impl Missed {
+    fn label(self) -> &'static str {
+        match self {
+            Missed::FileGone => "file gone",
+            Missed::OutOfScope => "file out of scope (on disk, but not checked in this configuration)",
+            Missed::NeedsTypes => "the rule needs the libraries' types, and this run has none (run `greenlight model`)",
+            Missed::CodeChanged => "code changed (no line of the file reads like the entry's)",
+            Missed::OtherSignature => "different signature or message (greenlight reports the rule in that file, but not this)",
+            Missed::Misses => "greenlight misses it (the rule finds nothing of this in the file)",
+        }
+    }
+}
+
 pub struct Report {
     pub text: String,
     pub read: usize,
@@ -570,12 +874,23 @@ pub struct Report {
     pub pending: usize,
     pub unmatched: usize,
     pub held: usize,
+    /// Entries whose finding the module's own lint baseline already held in the run.
+    pub own: usize,
+    /// The kept entries (`own` too) and those that matched nothing, counted by reason.
+    pub kept_why: Vec<(&'static str, usize)>,
+    pub missed_why: Vec<(&'static str, usize)>,
 }
 
 /// Read the baselines the patterns name, match their entries to the run's findings and add the
 /// held findings (as greenlight's fingerprints) and the entries of rules that do not run (as they
 /// are) to the baseline at `out`, which keeps what it already holds.
 pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &dyn Fn(Origin, &str) -> bool) -> Result<Report, String> {
+    import_with(run, root, patterns, out, active, &|o, id| if active(o, id) { RuleStatus::Runs } else { RuleStatus::Off })
+}
+
+/// `import`, with what the run says of each rule (`status`) to explain the entries kept and those
+/// that matched nothing.
+pub fn import_with(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &dyn Fn(Origin, &str) -> bool, status: &dyn Fn(Origin, &str) -> RuleStatus) -> Result<Report, String> {
     let files = expand(patterns, root);
     if files.is_empty() {
         return Err(format!("--import: no file matches {}", patterns.join(", ")));
@@ -594,7 +909,7 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
                 let start = entries.len();
                 let mut file_seen: HashMap<(String, String, String, String, u32), usize> = HashMap::new();
                 for e in es {
-                    if let Foreign::Lint { scope, id, path, message, text } = &e {
+                    if let Foreign::Lint { scope, id, path, message, text, .. } = &e {
                         let key = (scope.clone(), id.clone(), join(scope, path), norm_lint_message(message), anchor_of(text));
                         let n = file_seen.entry(key.clone()).or_insert(0);
                         *n += 1;
@@ -618,10 +933,37 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
     if ranges.is_empty() {
         return Err(format!("--import: none of the {} file(s) is a detekt, lint or ktlint baseline: {}", skipped.len(), skipped.join(", ")));
     }
+    // The entries of a lint baseline the run itself read (`lint { baseline }`) whose findings it
+    // already held: the run never shows those findings, and every run will hold them again.
+    let mut own_left: HashMap<(&str, &str, String, &str), usize> = HashMap::new();
+    for h in &run.lint_held {
+        *own_left.entry((h.baseline.as_str(), h.id.as_str(), h.file.clone(), h.msg.as_str())).or_default() += 1;
+    }
+    let own: Vec<bool> = entries
+        .iter()
+        .zip(&sources)
+        .map(|(e, label)| {
+            let Foreign::Lint { id, path, message, .. } = e else { return false };
+            let dir = label.rsplit_once('/').map_or("", |(d, _)| d);
+            match own_left.get_mut(&(label.as_str(), id.as_str(), join(dir, path), message.as_str())) {
+                Some(n) if *n > 0 => {
+                    *n -= 1;
+                    true
+                }
+                _ => false,
+            }
+        })
+        .collect();
+    let judged: Vec<Foreign> = entries.iter().zip(&own).filter(|(_, &o)| !o).map(|(e, _)| e.clone()).collect();
     let all = vec![true; run.findings.len()];
-    let (outcomes, covered) = apply(&entries, run, root, active, &all);
+    let (judged_outcomes, covered) = apply(&judged, run, root, active, &all);
+    let mut outcomes: Vec<Outcome> = Vec::with_capacity(entries.len());
+    let mut next = judged_outcomes.into_iter();
+    for &o in &own {
+        outcomes.push(if o { Outcome { hits: 0, inactive: true } } else { next.next().unwrap_or_default() });
+    }
     let held_findings: Vec<usize> = (0..covered.len()).filter(|&i| covered[i]).collect();
-    let pending: Vec<&Foreign> = entries.iter().zip(&outcomes).filter(|(_, o)| o.inactive).map(|(e, _)| e).collect();
+    let pending: Vec<&Foreign> = entries.iter().zip(&outcomes).zip(&own).filter(|((_, o), &own)| o.inactive && !own).map(|((e, _), _)| e).collect();
     let mut baseline = if out.exists() { Baseline::load(out)? } else { Baseline::default() };
     baseline.add_findings(run, &held_findings);
     for e in &pending {
@@ -629,18 +971,44 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
     }
     baseline.save(out).map_err(|e| format!("{}: {e}", out.display()))?;
 
+    let kept: Vec<Option<Kept>> = entries
+        .iter()
+        .zip(&outcomes)
+        .zip(&own)
+        .map(|((e, o), &own)| {
+            if own {
+                Some(Kept::OwnLintBaseline)
+            } else if !o.inactive {
+                None
+            } else if e.is_java() {
+                Some(Kept::Java)
+            } else {
+                Some(match status(e.origin(), e.rule()) {
+                    RuleStatus::TypesOff => Kept::NeedsTypes,
+                    RuleStatus::NotPorted => Kept::NotPorted,
+                    _ => Kept::Off,
+                })
+            }
+        })
+        .collect();
+    let explain = Explain::new(run, root);
+    let missed: Vec<Option<Missed>> = entries.iter().zip(&outcomes).map(|(e, o)| (!o.inactive && o.hits == 0).then(|| explain.missed(e, status(e.origin(), e.rule())))).collect();
+
     let matched = outcomes.iter().filter(|o| !o.inactive && o.hits > 0).count();
-    let unmatched = outcomes.iter().filter(|o| !o.inactive && o.hits == 0).count();
+    let unmatched = missed.iter().filter(|m| m.is_some()).count();
+    let own_n = own.iter().filter(|&&o| o).count();
     let _ = writeln!(text, "greenlight baseline --import: {} baseline file(s), {} entries read", ranges.len(), entries.len());
     for (label, start, n) in &ranges {
         let os = &outcomes[*start..start + n];
+        let owned = own[*start..start + n].iter().filter(|&&o| o).count();
         let tool = if *n == 0 { "" } else { entries[*start].tool() };
         let _ = writeln!(
             text,
-            "  {label} ({tool}): {n} entries, {} matched, {} kept for rules that do not run, {} matched nothing",
+            "  {label} ({tool}): {n} entries, {} matched, {} kept for rules that do not run, {} matched nothing{}",
             os.iter().filter(|o| !o.inactive && o.hits > 0).count(),
-            os.iter().filter(|o| o.inactive).count(),
-            os.iter().filter(|o| !o.inactive && o.hits == 0).count()
+            os.iter().filter(|o| o.inactive).count() - owned,
+            os.iter().filter(|o| !o.inactive && o.hits == 0).count(),
+            if owned > 0 { format!(", {owned} already held by this baseline in the run") } else { String::new() }
         );
     }
     for s in &skipped {
@@ -648,47 +1016,161 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
     }
     let _ = writeln!(
         text,
-        "entries read {}, matched {} (holding {} findings), kept for rules that do not run {}, matched nothing {}",
+        "entries read {}, matched {} (holding {} findings), kept for rules that do not run {}, matched nothing {}{}",
         entries.len(),
         matched,
         held_findings.len(),
         pending.len(),
-        unmatched
+        unmatched,
+        if own_n > 0 { format!(", already held by lint's own baseline {own_n}") } else { String::new() }
     );
-    if !pending.is_empty() {
-        let mut by_rule: BTreeMap<(&str, &str), usize> = BTreeMap::new();
-        for e in &pending {
-            *by_rule.entry((e.tool(), e.rule())).or_default() += 1;
+    let mut kept_why: BTreeMap<Kept, BTreeMap<(&str, &str), usize>> = BTreeMap::new();
+    for (e, k) in entries.iter().zip(&kept) {
+        if let Some(k) = k {
+            *kept_why.entry(*k).or_default().entry((e.tool(), e.rule())).or_default() += 1;
         }
-        let _ = writeln!(text, "Kept for rules that do not run (they hold once the rule is ported and on):");
-        for ((tool, rule), n) in &by_rule {
-            let _ = writeln!(text, "  {tool} {rule}: {n}");
+    }
+    if !kept_why.is_empty() {
+        let _ = writeln!(text, "Kept, by reason (they hold once the rule runs here; those of lint's own baseline hold while it is read):");
+        for (why, rules) in &kept_why {
+            let _ = writeln!(text, "  {}: {}", why.label(), rules.values().sum::<usize>());
+            for ((tool, rule), n) in rules {
+                let _ = writeln!(text, "    {tool} {rule}: {n}");
+            }
         }
     }
     if unmatched > 0 {
-        let missed: Vec<&Foreign> = entries.iter().zip(&outcomes).filter(|(_, o)| !o.inactive && o.hits == 0).map(|(e, _)| e).collect();
+        let missed_entries: Vec<&Foreign> = entries.iter().zip(&missed).filter(|(_, m)| m.is_some()).map(|(e, _)| e).collect();
         let mut by_rule: BTreeMap<(&str, &str), (usize, usize)> = BTreeMap::new();
-        for (e, o) in entries.iter().zip(&outcomes) {
+        for ((e, o), m) in entries.iter().zip(&outcomes).zip(&missed) {
             if !o.inactive {
                 let c = by_rule.entry((e.tool(), e.rule())).or_default();
                 c.1 += 1;
-                c.0 += (o.hits == 0) as usize;
+                c.0 += m.is_some() as usize;
             }
         }
         let _ = writeln!(text, "Matched nothing, by rule (of the rule's entries):");
         for ((tool, rule), (none, all)) in by_rule.iter().filter(|(_, (none, _))| *none > 0) {
             let _ = writeln!(text, "  {tool} {rule}: {none} of {all}");
         }
-        let _ = writeln!(text, "Matched nothing (fixed code, or something greenlight does not report):");
-        let hints = Hints::new(run, root, &missed);
-        for (k, o) in outcomes.iter().enumerate() {
-            if !o.inactive && o.hits == 0 {
-                let _ = writeln!(text, "  {}: {}{}", sources[k], entries[k].describe(), hints.of(&entries[k], run));
+        let _ = writeln!(text, "Matched nothing, by reason:");
+        let hints = Hints::new(run, root, &missed_entries);
+        let mut reasons: Vec<Missed> = missed.iter().flatten().copied().collect();
+        reasons.sort();
+        reasons.dedup();
+        for why in reasons {
+            let n = missed.iter().filter(|m| **m == Some(why)).count();
+            let _ = writeln!(text, "  {} ({n}):", why.label());
+            for (k, m) in missed.iter().enumerate() {
+                if *m == Some(why) {
+                    let _ = writeln!(text, "    {}: {}{}", sources[k], entries[k].describe(), hints.of(&entries[k], run));
+                }
             }
         }
     }
     let _ = writeln!(text, "wrote {} fingerprints and {} entries kept to {}", baseline.count, baseline.pending.len(), out.display());
-    Ok(Report { text, read: entries.len(), matched, pending: pending.len(), unmatched, held: held_findings.len() })
+    let count_kept = |k: Kept| kept.iter().filter(|x| **x == Some(k)).count();
+    let kept_counts = kept_why.keys().map(|&k| (k.label(), count_kept(k))).collect();
+    let mut missed_counts: Vec<(&'static str, usize)> = Vec::new();
+    for m in missed.iter().flatten() {
+        match missed_counts.iter_mut().find(|(l, _)| *l == m.label()) {
+            Some((_, n)) => *n += 1,
+            None => missed_counts.push((m.label(), 1)),
+        }
+    }
+    Ok(Report { text, read: entries.len(), matched, pending: pending.len(), unmatched, held: held_findings.len(), own: own_n, kept_why: kept_counts, missed_why: missed_counts })
+}
+
+/// Why an entry of a rule that runs matched nothing, from the run and the files on disk.
+struct Explain<'a> {
+    run: &'a Run,
+    root: &'a Path,
+    /// The run's files, and its findings by rule and file.
+    files: HashSet<&'a str>,
+    by_rule_file: HashSet<(&'a str, &'a str)>,
+    /// Kotlin files on disk by name (read the first time a detekt entry needs them).
+    on_disk: std::cell::OnceCell<HashMap<String, Vec<String>>>,
+    graph: std::cell::OnceCell<crate::lintopts::ModuleGraph>,
+}
+
+impl<'a> Explain<'a> {
+    fn new(run: &'a Run, root: &'a Path) -> Explain<'a> {
+        let files = run.files.iter().map(|f| f.rel.as_str()).collect();
+        let by_rule_file = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.files[f.file as usize].rel.as_str())).collect();
+        Explain { run, root, files, by_rule_file, on_disk: std::cell::OnceCell::new(), graph: std::cell::OnceCell::new() }
+    }
+
+    fn missed(&self, e: &Foreign, status: RuleStatus) -> Missed {
+        // The run's files the entry may be about, and whether one is on disk where it points.
+        let (checked, on_disk): (Vec<&str>, bool) = match e {
+            Foreign::Detekt { scope, file, .. } => {
+                let checked = self.run.files.iter().map(|f| f.rel.as_str()).filter(|f| within(scope, f) && f.rsplit('/').next() == Some(file.as_str())).collect();
+                let disk = self.on_disk.get_or_init(|| {
+                    let mut by_name: HashMap<String, Vec<String>> = HashMap::new();
+                    walk_sources(self.root, "", &mut by_name);
+                    by_name
+                });
+                (checked, disk.get(file).is_some_and(|v| v.iter().any(|f| within(scope, f))))
+            }
+            Foreign::Lint { scope, path, deps, .. } => {
+                let resolved = join(scope, path);
+                let stripped = path.trim_start_matches(['.', '/', '\\']).replace('\\', "/");
+                let checked = self
+                    .run
+                    .files
+                    .iter()
+                    .map(|f| f.rel.as_str())
+                    .filter(|&f| f == resolved || within(scope, f) && !stripped.is_empty() && f.ends_with(&stripped) || *deps && in_dependency(&self.graph, self.root, scope, f, &stripped))
+                    .collect();
+                let disk = self.root.join(&resolved).is_file()
+                    || *deps && !stripped.is_empty() && {
+                        let g = self.graph.get_or_init(|| crate::lintopts::ModuleGraph::scan(self.root));
+                        g.modules().iter().any(|m| m != scope && g.depends_on(scope, m) && self.root.join(m).join(&stripped).is_file())
+                    };
+                (checked, disk)
+            }
+            Foreign::Ktlint { scope, path, .. } => {
+                let abs = path.strip_prefix(&format!("{}/", self.root.to_string_lossy())).unwrap_or(path);
+                let cands = [join(scope, abs), join("", abs)];
+                let checked = cands.iter().filter_map(|c| self.files.get(c.as_str()).copied()).collect();
+                (checked, cands.iter().any(|c| self.root.join(c).is_file()))
+            }
+        };
+        if checked.is_empty() {
+            return if on_disk { Missed::OutOfScope } else { Missed::FileGone };
+        }
+        if status == RuleStatus::RunsWithoutTypes {
+            return Missed::NeedsTypes;
+        }
+        if let Foreign::Lint { text, .. } = e {
+            let want = anchor_of(text);
+            let reads_alike = |f: &str| std::fs::read_to_string(self.root.join(f)).is_ok_and(|src| src.lines().any(|l| anchor_of(l) == want));
+            if !text.trim().is_empty() && !checked.iter().any(|f| reads_alike(f)) {
+                return Missed::CodeChanged;
+            }
+        }
+        if checked.iter().any(|f| self.by_rule_file.contains(&(e.rule(), *f))) {
+            return Missed::OtherSignature;
+        }
+        Missed::Misses
+    }
+}
+
+/// The Kotlin and Java sources under `dir` (build output and tool directories aside), by name.
+fn walk_sources(dir: &Path, rel: &str, out: &mut HashMap<String, Vec<String>>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let path = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
+        let Ok(ty) = e.file_type() else { continue };
+        if ty.is_dir() {
+            if !matches!(name.as_str(), ".git" | ".gradle" | "node_modules" | ".idea" | "build" | ".kotlin" | ".greenlight") {
+                walk_sources(&e.path(), &path, out);
+            }
+        } else if name.ends_with(".kt") || name.ends_with(".kts") || name.ends_with(".java") {
+            out.entry(name).or_default().push(path);
+        }
+    }
 }
 
 /// Why an entry may have found nothing, for the report: what greenlight does report of the same rule
@@ -742,7 +1224,11 @@ mod tests {
 
     #[test]
     fn a_pending_line_round_trips() {
-        let e = Foreign::Lint { scope: "app".into(), id: "X".into(), path: "../a\tb.kt".into(), message: "two\nlines \\ end".into(), text: String::new() };
+        let e = Foreign::Lint { scope: "app".into(), id: "X".into(), path: "../a\tb.kt".into(), message: "two\nlines \\ end".into(), text: String::new(), deps: false };
+        // Without `dependencies`, the line is the one earlier versions wrote.
+        assert_eq!(e.encode().split('\t').count(), 7);
+        assert_eq!(Foreign::decode(&e.encode()), Some(e));
+        let e = Foreign::Lint { scope: "app".into(), id: "X".into(), path: "src/A.kt".into(), message: "m".into(), text: "t".into(), deps: true };
         assert_eq!(Foreign::decode(&e.encode()), Some(e));
         let e = Foreign::Ktlint { scope: String::new(), rule: "standard:no-semi".into(), path: "a.kt".into(), line: 3, col: 9 };
         assert_eq!(Foreign::decode(&e.encode()), Some(e));
@@ -779,16 +1265,18 @@ mod tests {
                     severity: None,
                     node: u32::MAX,
                     sig: crate::rules::NO_SIG,
+                    alt: crate::rules::NO_SIG,
                 })
                 .collect(),
             stats: Default::default(),
             severities: vec![crate::rules::Severity::Warning; metas.len()],
             metas,
+            lint_held: Vec::new(),
         }
     }
 
     fn lint(scope: &str, path: &str, message: &str, text: &str) -> Foreign {
-        Foreign::Lint { scope: scope.into(), id: "Rule".into(), path: path.into(), message: message.into(), text: text.into() }
+        Foreign::Lint { scope: scope.into(), id: "Rule".into(), path: path.into(), message: message.into(), text: text.into(), deps: false }
     }
 
     #[test]
@@ -811,6 +1299,106 @@ mod tests {
         // The module's baseline does not hold another module's file, and `../` reaches a sibling.
         let (_, covered) = apply(&[lint("app", "src/A.kt", "other", ""), lint("app", "../lib/src/A.kt", "m", "")], &run, root, &active, &all);
         assert_eq!(covered, vec![false, false, true, true]);
+    }
+
+    /// A build on disk: `settings.gradle.kts` including the modules, each `deps` line a module's
+    /// `project(...)` dependencies, and the files listed (empty).
+    fn build_on_disk(tag: &str, modules: &[&str], deps: &[(&str, &[&str])], files: &[(&str, &str)]) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("greenlight-import-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let include: Vec<String> = modules.iter().map(|m| format!("\":{m}\"")).collect();
+        std::fs::write(root.join("settings.gradle.kts"), format!("include({})\n", include.join(", "))).unwrap();
+        for m in modules {
+            let ds: Vec<String> = deps.iter().filter(|(from, _)| from == m).flat_map(|(_, to)| to.iter().map(|t| format!("    implementation(project(\":{t}\"))\n"))).collect();
+            std::fs::create_dir_all(root.join(m)).unwrap();
+            std::fs::write(root.join(m).join("build.gradle.kts"), format!("plugins {{ id(\"com.android.library\") }}\ndependencies {{\n{}}}\n", ds.concat())).unwrap();
+        }
+        for (f, text) in files {
+            let p = root.join(f);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        }
+        crate::paths::canonical(&root).unwrap()
+    }
+
+    #[test]
+    fn a_dependencies_baseline_holds_a_file_of_a_module_its_own_depends_on_by_its_path_there() {
+        // `:app` checks its dependencies; `:feature` is one (through `:mid`), `:other` is not.
+        let files = ["app/src/main/java/App.kt", "feature/src/main/java/Lib.kt", "other/src/main/java/Lib.kt"];
+        let root = build_on_disk("deps", &["app", "mid", "feature", "other"], &[("app", &["mid"]), ("mid", &["feature"])], &[]);
+        let run = run_of(vec![meta("Rule", Origin::Lint)], &files, &[(0, 2, 3, 1, "m", ""), (0, 1, 3, 1, "m", "")]);
+        let active = |_: Origin, _: &str| true;
+        let deps = |path: &str| Foreign::Lint { scope: "app".into(), id: "Rule".into(), path: path.into(), message: "m".into(), text: String::new(), deps: true };
+        // Two entries: the dependency's file is held, the other module's is not.
+        let (o, covered) = apply(&[deps("src/main/java/Lib.kt"), deps("src/main/java/Lib.kt")], &run, &root, &active, &[true, true]);
+        assert_eq!((o.iter().map(|o| o.hits).collect::<Vec<_>>(), covered), (vec![1, 0], vec![false, true]));
+        // Without `dependencies="true"` the entry is the app's own path, as before.
+        let (_, covered) = apply(&[lint("app", "src/main/java/Lib.kt", "m", "")], &run, &root, &active, &[true, true]);
+        assert_eq!(covered, vec![false, false]);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn lint_reads_two_messages_alike_where_only_what_changes_between_versions_differs() {
+        // The API checks: the symbol and the kind decide, not the levels.
+        assert!(same_message("NewApi", "Call requires API level 29 (current min is 26): `android.view.View#setTransitionAlpha`", "Call requires API level 29 (current min is 21): `android.view.View#setTransitionAlpha`"));
+        assert!(same_message("InlinedApi", "Field requires API level 31 (current min is 26): `android.view.View#X`", "Field requires API level 30 (current min is 21): `android.view.View#X`"));
+        assert!(!same_message("NewApi", "Call requires API level 29 (current min is 26): `android.view.View#a`", "Call requires API level 29 (current min is 26): `android.view.View#b`"));
+        assert!(!same_message("NewApi", "Field requires API level 26 (current min is 21): `a.B#C`", "Class requires API level 26 (current min is 21): `a.B#C`"));
+        // Without symbols, the tokens after "min is" and "API level" may differ.
+        assert!(same_message("UnusedAttribute", "Attribute is only used in API level 26 and higher (current min is 21)", "Attribute is only used in API level 24 and higher (current min is 16)"));
+        // Backticks, white space and what follows where one message ends.
+        assert!(same_message("SomeIssue", "Use `foo` instead.", "Use foo instead"));
+        assert!(!same_message("SomeIssue", "Use foo instead", "Use bar instead"));
+        // A URL's tail.
+        assert!(same_message("SomeIssue", "See https://a.example/x for why", "See https://a.example/y for why"));
+        // Issue by issue.
+        assert!(same_message("IconDensities", "anything", "else"));
+        assert!(same_message("HardcodedText", "Hardcoded string \"x\", should use `@string` resource", "[I18N] Hardcoded string \"x\", should use `@string` resource"));
+        assert!(same_message("RestrictedApi", "Foo.bar can only be called from within the same library (group:a)", "Foo.bar can only be called from within the same library (group:b)"));
+        assert!(!same_message("RestrictedApi", "Foo.baz can only be called from within the same library (g)", "Foo.bar can only be called from within the same library (g)"));
+        assert!(same_message("ObsoleteSdkInt", "Unnecessary; `Build.VERSION.SDK_INT >= 21` is never true here", "Unnecessary; SDK_INT is never < 21"));
+        assert!(same_message("RtlCompat", "Inconsistent alignment specification between `textAlignment` and `gravity` attributes: was `end`, expected `start` (Incompatible direction here); the project specifies 17", "Inconsistent alignment specification between `textAlignment` and `gravity` attributes: was `end`, expected `start` (Incompatible direction here); the project specifies 21"));
+    }
+
+    #[test]
+    fn the_import_report_says_why_an_entry_is_kept_or_matched_nothing() {
+        let root = build_on_disk("why", &["app"], &[], &[("app/src/A.kt", "val x = 1\nfoo()\n"), ("app/src/Out.kt", "foo()\n")]);
+        std::fs::write(
+            root.join("app/lint-baseline.xml"),
+            r#"<issues format="6" by="lint 9.3.2" type="baseline">
+    <issue id="Rule" message="m" errorLine1="foo()"><location file="src/A.kt" line="2"/></issue>
+    <issue id="Rule" message="another" errorLine1="foo()"><location file="src/A.kt" line="2"/></issue>
+    <issue id="Rule" message="m2" errorLine1="bar()"><location file="src/A.kt" line="9"/></issue>
+    <issue id="Rule" message="m" errorLine1="foo()"><location file="src/Gone.kt" line="2"/></issue>
+    <issue id="Rule" message="m" errorLine1="foo()"><location file="src/Out.kt" line="1"/></issue>
+    <issue id="Rule" message="m" errorLine1="foo();"><location file="src/B.java" line="1"/></issue>
+    <issue id="Unported" message="u"><location file="src/A.kt" line="1"/></issue>
+    <issue id="Off" message="o"><location file="src/A.kt" line="1"/></issue>
+    <issue id="Rule" message="held"><location file="src/A.kt" line="1"/></issue>
+</issues>
+"#,
+        )
+        .unwrap();
+        let mut run = run_of(vec![meta("Rule", Origin::Lint)], &["app/src/A.kt"], &[(0, 0, 2, 1, "m", "foo()")]);
+        run.lint_held.push(crate::lintopts::Held { baseline: "app/lint-baseline.xml".into(), id: "Rule".into(), file: "app/src/A.kt".into(), msg: "held".into() });
+        let active = |_: Origin, id: &str| id == "Rule";
+        let status = |_: Origin, id: &str| match id {
+            "Rule" => RuleStatus::Runs,
+            "Off" => RuleStatus::Off,
+            _ => RuleStatus::NotPorted,
+        };
+        let out = root.join("greenlight-baseline.txt");
+        let r = import_with(&run, &root, &["app/lint-baseline.xml".to_string()], &out, &active, &status).unwrap();
+        assert_eq!((r.read, r.matched, r.unmatched, r.own), (9, 1, 4, 1), "{}", r.text);
+        let count = |v: &[(&'static str, usize)], k: Kept| v.iter().find(|(l, _)| *l == k.label()).map_or(0, |(_, n)| *n);
+        assert_eq!([Kept::OwnLintBaseline, Kept::Java, Kept::Off, Kept::NotPorted].map(|k| count(&r.kept_why, k)), [1, 1, 1, 1], "{}", r.text);
+        let missed = |m: Missed| r.missed_why.iter().find(|(l, _)| *l == m.label()).map_or(0, |(_, n)| *n);
+        assert_eq!([Missed::OtherSignature, Missed::CodeChanged, Missed::FileGone, Missed::OutOfScope].map(missed), [1, 1, 1, 1], "{}", r.text);
+        // What lint's own baseline holds is not copied; the Java, off and unported entries are kept.
+        assert_eq!(r.pending, 3, "{}", r.text);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -916,8 +1504,8 @@ mod tests {
         };
         let run = run_of(vec![&IMP_META], &["app/src/A.kt"], &[(0, 0, 10, 1, "msg here", "")]);
         let entries = [
-            Foreign::Lint { scope: "app".into(), id: "CustomLintRule".into(), path: "src/A.kt".into(), message: "msg here".into(), text: String::new() },
-            Foreign::Lint { scope: "app".into(), id: "CustomLintRule".into(), path: "src/A.kt".into(), message: "fixed or another variant".into(), text: String::new() },
+            Foreign::Lint { scope: "app".into(), id: "CustomLintRule".into(), path: "src/A.kt".into(), message: "msg here".into(), text: String::new(), deps: false },
+            Foreign::Lint { scope: "app".into(), id: "CustomLintRule".into(), path: "src/A.kt".into(), message: "fixed or another variant".into(), text: String::new(), deps: false },
         ];
         // Native rule is off: first matches the imported finding, second stays inactive (pending) rather than stale.
         let (o, covered) = apply(&entries, &run, Path::new("."), &|_, _| false, &[true]);

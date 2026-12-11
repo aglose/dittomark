@@ -173,10 +173,21 @@ build-upon-default-config = true
 config-version = "2.0.0-alpha.7"      # or "2.0.0-alpha.5": the detekt release the config is for
 type-resolution = "off"               # as `./gradlew detekt`: no rule detekt runs only with type resolution
                                       # (default "full": as detektMain; "auto": only with a model or classpath)
+rule-sources = ["tests/detekt-rules"] # the project's own detekt rule modules, read from source; none
+                                      # runs yet (docs/CUSTOM-RULES.md, "[detekt] rule-sources")
+# require-rule-sources = true         # exit 2 when an active source rule does not run
+# rule-sources-off = ["SomeRuleId"]   # source rules to keep out of greenlight
+compose-rules-version = "0.6.2"       # the compose-rules release the build adds to detekt (default: the
+                                      # model's detektPlugins, else 0.6.10, the newest greenlight follows)
 
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml
 min-sdk = 24
+
+[[lint.modules]]                      # some modules' settings, where their build scripts do not state them
+path = ["app", ":feature:home"]       # (a convention plugin does): directories (globs too) or Gradle paths
+min-sdk = 26                          # under what the module's own script and the model say
+disable = ["GradleDependency"]        # and the other [lint] options, and `config` (a lintConfig)
 
 [ktlint]
 enabled = true                        # ktlint's rules, each file as its .editorconfig says
@@ -191,6 +202,7 @@ lint = ["build/reports/lint-results-debug.xml"]
 # cache = false                       # or a directory; see below
 # enabled = false                     # turn the rules that need types off (as --no-types does)
 # require-model = true                # fail when .greenlight/model is missing or out of date (--require-model)
+# stale-model = "partial"             # what an out-of-date model does: "partial", "ignore" or "fail" (--stale-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
@@ -206,6 +218,7 @@ Nothing of the sources is kept.
 ```bash
 greenlight check app/src/main/kotlin/Foo.kt lib/Bar.kt   # only these files' findings
 greenlight check --changed-since origin/main             # files changed since a commit, and untracked ones
+greenlight check --changed-since origin/main --no-untracked   # on CI: only what git tracks
 greenlight check --staged                                # files staged for the next commit
 git diff --name-only main | greenlight check --files-from -
 greenlight fix --staged                                  # format the staged Kotlin files
@@ -218,7 +231,9 @@ greenlight fix --staged                                  # format the staged Kot
   whole project); to check one directory of a project, give `--root`:
   `greenlight check --root . app/`.
 - **The files.** `--changed-since REF` takes `git diff --name-only --diff-filter=ACMR REF` (the
-  working tree against REF, staged or not) and the untracked files git does not ignore.
+  working tree against REF, staged or not) and the untracked files git does not ignore
+  (`--no-untracked` leaves those out, and spares git the walk of the working tree that finds them).
+  git is asked about the root only: in a monorepo, the rest of the repository is not walked.
   `git diff` compares with REF itself: for "what this branch changed", pass the merge base,
   `--changed-since "$(git merge-base origin/main HEAD)"`. `--staged` takes the index's changes
   against HEAD (or REF), read from the working tree. Deleted files are never checked; renamed ones
@@ -234,7 +249,9 @@ greenlight fix --staged                                  # format the staged Kot
   declarations, the rules that need types, and lint's project checks' facts). When no such rule is
   on at all (detekt's and ktlint's per-file rules, lint's per-file checks; `--no-types` and no
   project check), only the targeted files are read: a few milliseconds instead of the whole
-  project. `--stats` says which it did.
+  project. `--stats` says which it did, and where the time went: the first pass, the second (the
+  rules that need types), the project checks, each `[[detekt.sets]]` run, and the rules that took
+  most of it.
 - **The baseline.** Entries for files the run does not report on are neither matched nor counted
   as gone, so `--strict` never fails because of them. `greenlight baseline` always takes the whole
   project.
@@ -319,7 +336,11 @@ build-upon-default-config = false       # default: the main setting
 A set is a detekt run of its own, as the real tool's second run is:
 
 - **Which set a file is in.** The first set (in the order written) one of whose `include` globs
-  matches the file takes it, and no other set does. The main run checks the files no set takes.
+  matches the file takes it, and no other set does. The main run checks the files no set takes,
+  except Gradle build scripts once a set's `include` names them (a glob ending in `.gradle.kts`):
+  a script no set takes (the root `build.gradle.kts` and `settings.gradle.kts` under
+  `include = ["*/**/build.gradle.kts"]`) is left unchecked, as a build whose `detekt` tasks
+  cover only source sets and module scripts leaves it.
   First match wins so that a narrow set written before a broad one overrides it, and because the
   order a person reads the file in is the order greenlight applies it. A set that takes no file (no
   match, or the earlier sets took everything it matches) is an error, as is one with no `include`
@@ -389,11 +410,28 @@ first, then the module's `lintConfig`. A module with `checkDependencies = true` 
 it depends on (`project(":x")`, `projects.x`) in its own run: its flags, `lint.xml` and baseline apply
 to their files. The matrix behind this was measured with AGP 9.6.0-alpha02 (`tests/fixtures/lint/gradle_options`).
 
-What is out of reach: an option set in a convention plugin, `buildSrc`, a `subprojects { }` block, a
-Groovy script, or from a variable (`checkDependencies = isApp`) is not seen; greenlight warns about the
-last and you state the rest under `[lint]`. The module model (`greenlight model`) does not carry lint's
-options yet. `check-only` and `check-dependencies` are read from the build scripts per module; under
-`[lint]` the latter has no effect.
+What is out of reach without a model: an option set in a convention plugin, `buildSrc`, a
+`subprojects { }` block, a Groovy script, or from a variable (`checkDependencies = isApp`) is not seen;
+greenlight warns about the last. The model (`greenlight model`) carries every module's options as
+Gradle evaluated them. Without one, state them in greenlight.toml: under `[lint]` for every module,
+or per module in `[[lint.modules]]` tables, as a convention plugin applied to some modules sets them:
+
+```toml
+[[lint.modules]]
+path = ["app", "feature/*", ":core:ui"]   # module directories (globs too, `.` the root) or Gradle paths
+min-sdk = 26                              # the module's minSdk (and target-sdk), for NewApi, InlinedApi,
+                                          # UnusedAttribute, RtlCompat and the other checks that compare with it
+disable = ["GradleDependency"]            # any [lint] option; `config` is a lintConfig, `baseline` the module's
+```
+
+The first table that names a module is its. Its values sit under what the module's own build script
+says and under the model, and over `[lint]` (with `[lint] gradle = false`, which reads no module's
+options, only a table's SDK levels are used). `greenlight init` writes these tables from the convention
+plugins each module applies, when they set different levels or options for different modules. When
+some Android modules' minSdk is known from nowhere, the checks that compare with it report nothing
+there, and `check` says so once (`note: minSdk is not known for 3 Android modules ...`).
+`check-only` and `check-dependencies` are read from the build scripts per module; under `[lint]` the
+latter has no effect.
 
 ### Library types
 
@@ -403,10 +441,33 @@ A few rules need to know what the project's libraries declare. Gradle says which
 ./target/release/greenlight model PROJECT_DIR                 # runs ./gradlew; writes .greenlight/model
 ```
 
-`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change
-(`check` warns, and until then treats library types as unknown, which only means fewer findings).
-Two switches make that choice explicit: `--require-model` (`[types] require-model = true`) exits 2
-when the model is missing, unreadable or out of date, for a CI gate that wants the type rules whole;
+`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change.
+What `check` does with a model older than the build files is `--stale-model` (`[types] stale-model`):
+
+- `partial` (the default). When only some modules' own files changed (their `build.gradle(.kts)`,
+  `gradle.properties` or lockfile), the model is kept: in those modules, the modules under them
+  and every module that depends on one of them (through its tests too), the rules that need types
+  or read the model (and the lint checks that read the libraries) are not judged, their baseline
+  entries are held, and a warning names the modules. When a file every module may depend on
+  changed (the settings, a version catalog, the root's script or `gradle.properties`, a script
+  plugin, the wrapper, build logic in `buildSrc` or an included build, or a module script that
+  configures other projects: `allprojects`, `project(":x") { }`), the run fails with exit 2 and
+  prints the `greenlight model` command that brings it up to date. A run in which no rule needs
+  the model goes on with a warning either way.
+- `ignore`: what releases before 0.2.4 did: the model is not read, with a warning, and the rules
+  that need library types find less. A gate can pass where it would fail with the model.
+- `fail`: any change fails the run (exit 2).
+
+`baseline` refuses to rewrite a baseline that holds findings of rules withheld this way.
+Whether a model is out of date goes by what the build files say, not by their bytes: comments and
+layout in Kotlin scripts and build-logic sources, the order and comments of a version catalog,
+the daemon's settings in `gradle.properties` (`org.gradle.jvmargs` but its `-D` properties,
+parallelism, caching, the console), the wrapper's checksum, a `*.gradle(.kts)` script no build file
+applies and the build files of directories the settings do not include change nothing.
+`model --print-key` prints that key, for a CI cache.
+Two switches make the choice of model explicit: `--require-model` (`[types] require-model = true`)
+exits 2 when the model is missing, unreadable or out of date (also for some modules only), for a CI
+gate that wants the type rules whole;
 `--no-types` (`[types] enabled = false`) turns every rule that needs types off and never reads the
 libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). Whether a rule needs
 types is decided under its configuration (`ForbiddenMethodCall` does with methods to forbid, as it
@@ -437,17 +498,33 @@ a hook or an IDE runs `check` without the shell's variables. It records the JDK'
 `$JAVA_HOME` that now points at a JDK of another feature release (`jenv`, `sdkman`, a CI matrix) is
 not used while Gradle's JDK is still there, and when it is the only one `check` says the two differ
 and leaves `java.base` out. Windows paths match whatever their case and separators. Whether a model
-is out of date depends only on the build files (their names relative to the root, and their
-contents), never on where they or the caches are, so a moved model is not judged stale. The
+is out of date depends only on the build files (their names relative to the root, and what they
+say), never on where they or the caches are, so a moved model is not judged stale. The
 libraries themselves must be on the reading machine (`check` warns of those that are not, and
 treats their types as unknown). Models written before this (format version 1, absolute paths) still
-read. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
+read. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle. `--no-tests` leaves
+the test classpaths out (faster; the rules that need types then know less of what only tests use),
+and `model` ends with how long Gradle took to start, to configure the build (and greenlight's part of
+that), and to resolve the classpaths.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
 `[types] classpath` name the libraries by hand instead.
 
+Library lint checks. Libraries ship lint checks in their AARs (`lint.jar`: Compose, AndroidX,
+Timber, ...); greenlight has ported most of them, and the model records which `lint.jar`s each module
+has. `greenlight model --lint-jars` lists them, and for each the issue ids read from its classes,
+grouped as ported, ported but needing types (the model), and not ported; then the lint checks the
+build adds itself (`lintChecks` / `lintPublish`: a project of its own, whose ids are read from its
+sources, or a published jar), which greenlight does not run (`[import] lint` takes their findings,
+and `check` says so once). As lint does, a library's check reports only in a module one of whose
+`lint.jar`s has its issue: `NonObservableLocale`, for one, is in Compose UI's from 1.11 on, and a
+module on Compose UI 1.10 gets none. (A model written before greenlight 0.2.4 does not say which
+module has which `lint.jar`: every library check then runs everywhere, as before.)
+
+The model also records the detekt plugins the build adds: compose-rules' release sets `[detekt]
+compose-rules-version` unless greenlight.toml says it.
+
 Not in the model yet: the classpaths of included builds and `buildSrc`, each module's classpath on
-its own (the rules see their union), merged manifests, `resValue`, lint options and compiler
-plugins.
+its own (the rules see their union), merged manifests and compiler plugins.
 
 ### Taking over existing baselines
 
@@ -477,9 +554,15 @@ Entries for rules that greenlight does not run (not ported, or off in this confi
 lost: they are kept in the baseline as they are, in a `#pending` section at its end, and hold the
 findings of those rules, each tool's way, as soon as the rules run. `greenlight baseline` without
 `--import` keeps them while the rule still does not run. The report (printed, or written by
-`--output FILE`) counts the entries read, matched, kept and matched nothing, and lists the last, with
-what greenlight reports in a file of that name: they are code that was fixed since, or something
-greenlight misses. Importing again adds to the baseline file; delete it to start afresh.
+`--output FILE`) counts the entries read, matched, kept and matched nothing, and gives a reason for
+each kept entry (not ported, off in this configuration, needs types, Java source, or already held by
+the module's own lint baseline, which every run reads and which is therefore not copied) and for each
+entry that matched nothing (file gone, file out of scope, the rule needs the libraries' types and the
+run has none, code changed, a different signature or message, or greenlight misses it), with what
+greenlight reports in a file of that name. A lint baseline written by an app that checks its
+dependencies (`checkDependencies = true`, `dependencies="true"` in the file) names a dependency's
+files by their path in that module; those entries hold the findings of the modules the app depends
+on. Importing again adds to the baseline file; delete it to start afresh.
 
 ## GitHub Action
 
@@ -513,7 +596,7 @@ path in `args`: annotation paths are corrected for the first only).
 | `working-directory` | `.` | The project root, relative to the workspace. |
 | `token` | `github.token` | The token releases are read with. The default reads this public repository; pass another for a fork's private releases or a separate rate limit. |
 | `repository` | `aglose/greenlight` | Where releases are downloaded from. |
-| `cache` | `true` | Keep the library type index (`GREENLIGHT_CACHE_DIR`) between runs with `actions/cache`. |
+| `cache` | `true` | Keep the library type index (`GREENLIGHT_CACHE_DIR`) between runs with `actions/cache`, when the working directory has a `.greenlight/model`. |
 | `cache-key-prefix` | `greenlight` | The start of every cache key the action saves. |
 | `sarif-file` | | Write the findings as SARIF to this file (relative to the workspace) instead of annotations: adds `--format sarif --output FILE`. |
 
@@ -524,13 +607,16 @@ path in `args`: annotation paths are corrected for the first only).
 | `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from greenlight's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
 | `sarif-file` | The SARIF report's absolute path, when `sarif-file` is set. |
 
-Two caches, both with `actions/cache@v6`: the binary, keyed `greenlight-bin-TARGET-VERSION` (a
-cache hit skips the download, and with a pinned version, every API call); and with `cache: true`,
-`GREENLIGHT_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
-`greenlight-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
-`.greenlight/model` under `working-directory`; a key with another HASH of the same release is
-restored when there is no exact one. `GREENLIGHT_CACHE_DIR` stays set for the rest of the job, and
-takes precedence over `[types] cache` in `greenlight.toml`.
+The binary is not cached: it is fetched from the release's own download URLs (no API call, and with
+a pinned version none at all; a private repository's releases go through the API with `token`),
+which is quicker than a cache restore, and is fetched once per job when the action runs twice. With
+`cache: true` and a `.greenlight/model` in `working-directory` (an earlier step ran `greenlight model`
+or restored one), `GREENLIGHT_CACHE_DIR`, the libraries' type index (see `[types]`), is kept with
+`actions/cache@v6`, keyed `greenlight-libs-TARGET-VERSION-HASH`, where HASH is of the model; a key
+with another HASH of the same release is restored when there is no exact one. Without a model
+greenlight reads no library, so there is nothing to keep and no cache step runs.
+`GREENLIGHT_CACHE_DIR` stays set for the rest of the job, and takes precedence over `[types] cache`
+in `greenlight.toml`.
 
 Code Scanning, with the findings kept in the repository's Security tab instead of annotations:
 

@@ -29,6 +29,8 @@ impl KtRule for Rule {
         let Some((s, e)) = ws_after(f, t) else { return };
         if text(f, s, e).iter().filter(|&&c| c == b'\n').count() > 1 {
             out.ktlint(s + 1, "Class body should not start with blank line");
+            // ktlint emits it while visiting the class body.
+            out.sig_visiting(o);
         }
     }
 }

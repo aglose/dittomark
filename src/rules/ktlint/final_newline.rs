@@ -54,8 +54,10 @@ impl KtRule for Rule {
                 return;
             }
             out.ktlint(at, "File must end with a newline (\\n)");
+            out.sig_visiting(0);
         } else if ws_newline {
             out.ktlint(last.unwrap().start(f), "Redundant newline (\\n) at the end of file");
+            out.sig_visiting(0);
         }
     }
 }

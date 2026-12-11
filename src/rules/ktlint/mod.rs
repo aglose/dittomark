@@ -271,6 +271,16 @@ fn execution(props: &Props, key: &str) -> Option<bool> {
 
 /// Whether ktlint runs a rule on a file with these properties (`RuleExecutionRuleFilter`, then
 /// `RunAfterRuleFilter` for the rules that run only after another one is loaded and enabled).
+/// The line length the rules other than `max-line-length` keep to: `max_line_length`, or no limit
+/// when `standard:max-line-length` does not run, whether its own property or its rule set's
+/// (`ktlint_standard = disabled`) turns it off.
+pub fn wrapping_max_line_length(props: &Props) -> i32 {
+    if !enabled(props, "standard:max-line-length") {
+        return i32::MAX;
+    }
+    EcView { props }.max_line_length()
+}
+
 pub fn enabled(props: &Props, id: &str) -> bool {
     enabled_with_default(props, id, true)
 }
@@ -563,7 +573,8 @@ pub fn is(f: &KtFile, t: u32, kinds: &[T]) -> bool {
 /// Whether the Kotlin compiler ktlint embeds (2.2.21) would fail to parse a file that greenlight's
 /// parser read without error: ktlint then reports only that the file is not valid Kotlin. These
 /// are the cases greenlight's parser accepts on purpose (newer syntax, lenient recovery): an
-/// unterminated string or comment, a shebang line with no line break after it, a bad character, `companion { }` blocks, `[a, b]`
+/// unterminated string or comment, a shebang line with no line break after it, a bad character, a
+/// doc comment link with a dot no name follows (`[a.]`), `companion { }` blocks, `[a, b]`
 /// destructuring, a destructuring declaration at the top level of a `.kt` file, an empty
 /// `context()`, and an annotation before `package` without `file:`.
 pub fn compiler_rejects(f: &KtFile) -> bool {
@@ -580,6 +591,9 @@ pub fn compiler_rejects(f: &KtFile) -> bool {
         if matches!(c.kind, crate::kotlin::token::CommentKind::Block | crate::kotlin::token::CommentKind::KDoc) {
             let text = &f.src[c.start as usize..c.end as usize];
             if text.len() < 4 || !text.ends_with(b"*/") {
+                return true;
+            }
+            if c.kind == crate::kotlin::token::CommentKind::KDoc && crate::kotlin::kdoc::has_link_error(f.src, c.start, c.end) {
                 return true;
             }
         }

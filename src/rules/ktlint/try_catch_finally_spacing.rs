@@ -51,59 +51,93 @@ impl KtRule for Rule {
         let tree = f.tree;
         match tree.k(n) {
             K::Block => {
-                if !tree.parent_of(n).is_some_and(|p| is_clause_parent(tree.k(p))) {
-                    return;
+                let Some(b) = block_site(f, n) else { return };
+                if b.after_lbrace {
+                    out.ktlint(f.tok(b.lbrace).start + 1, "Expected a newline after '{'");
                 }
-                let (Some(lb), Some(rb)) = (first_tok(f, n), last_tok(f, n)) else { return };
-                if f.tok(lb).kind != T::LBrace || f.tok(rb).kind != T::RBrace {
-                    return;
-                }
-                // The first sibling after `{` that is not a comment must start with a line break.
-                let mut l = next_leaf_of_tok(f, lb);
-                let ok = loop {
-                    match l {
-                        Some(Leaf::Ws(s, e)) => break starts_with_newline(text(f, s, e)),
-                        Some(leaf @ Leaf::Comment(c)) => {
-                            if comment_parent(f, c) != n {
-                                break false;
-                            }
-                            l = next_leaf(f, leaf);
-                        }
-                        _ => break false,
-                    }
-                };
-                if !ok {
-                    out.ktlint(f.tok(lb).start + 1, "Expected a newline after '{'");
-                }
-                let mut l = prev_leaf_of_tok(f, rb);
-                let ok = loop {
-                    match l {
-                        Some(Leaf::Ws(s, e)) => break starts_with_newline(text(f, s, e)),
-                        Some(leaf @ Leaf::Comment(c)) => {
-                            if comment_parent(f, c) != n {
-                                break false;
-                            }
-                            l = prev_leaf(f, leaf);
-                        }
-                        _ => break false,
-                    }
-                };
-                if !ok {
-                    out.ktlint(f.tok(rb).start, "Expected a newline before '}'");
+                if b.before_rbrace {
+                    out.ktlint(f.tok(b.rbrace).start, "Expected a newline before '}'");
                 }
             }
             k => {
-                let Some(first) = first_tok(f, n) else { return };
-                // The nearest leaf before it that is not a comment must be a single space.
-                let mut l = prev_leaf_of_tok(f, first);
-                while let Some(leaf @ Leaf::Comment(_)) = l {
-                    l = prev_leaf(f, leaf);
-                }
-                if l.is_none_or(|l| l.text(f) != b" ") {
+                if let Some(first) = clause_site(f, n) {
                     let name = if k == K::Catch { "catch" } else { "finally" };
                     out.ktlint(f.tok(first).start, format!("A single space is required before '{name}'"));
                 }
             }
         }
     }
+}
+
+/// What the rule finds at the braces of a `try`, `catch` or `finally` block.
+pub(super) struct BlockSite {
+    pub lbrace: u32,
+    pub rbrace: u32,
+    /// "Expected a newline after '{'".
+    pub after_lbrace: bool,
+    /// "Expected a newline before '}'".
+    pub before_rbrace: bool,
+    /// Whether what `}` is judged by is `{` itself or the white space right after it: then
+    /// correcting `{` (which ktlint does first) leaves nothing to correct at `}`.
+    pub rbrace_goes_by_lbrace: bool,
+}
+
+/// The braces of block `n`, when it is the block of a `try`, `catch` or `finally`.
+pub(super) fn block_site(f: &KtFile, n: u32) -> Option<BlockSite> {
+    let tree = f.tree;
+    if !tree.parent_of(n).is_some_and(|p| is_clause_parent(tree.k(p))) {
+        return None;
+    }
+    let (lb, rb) = (first_tok(f, n)?, last_tok(f, n)?);
+    if f.tok(lb).kind != T::LBrace || f.tok(rb).kind != T::RBrace {
+        return None;
+    }
+    // The first sibling after `{` that is not a comment must start with a line break.
+    let mut l = next_leaf_of_tok(f, lb);
+    let ok = loop {
+        match l {
+            Some(Leaf::Ws(s, e)) => break starts_with_newline(text(f, s, e)),
+            Some(leaf @ Leaf::Comment(c)) => {
+                if comment_parent(f, c) != n {
+                    break false;
+                }
+                l = next_leaf(f, leaf);
+            }
+            _ => break false,
+        }
+    };
+    let after_lbrace = !ok;
+    let mut l = prev_leaf_of_tok(f, rb);
+    let mut by_lbrace = false;
+    let ok = loop {
+        match l {
+            Some(Leaf::Ws(s, e)) => {
+                by_lbrace = s == f.tok(lb).end;
+                break starts_with_newline(text(f, s, e));
+            }
+            Some(leaf @ Leaf::Comment(c)) => {
+                if comment_parent(f, c) != n {
+                    break false;
+                }
+                l = prev_leaf(f, leaf);
+            }
+            Some(Leaf::Tok(t)) => {
+                by_lbrace = t == lb;
+                break false;
+            }
+            None => break false,
+        }
+    };
+    Some(BlockSite { lbrace: lb, rbrace: rb, after_lbrace, before_rbrace: !ok, rbrace_goes_by_lbrace: by_lbrace })
+}
+
+/// The first token of `catch` or `finally` clause `n`, when the nearest leaf before it that is
+/// not a comment is not a single space.
+pub(super) fn clause_site(f: &KtFile, n: u32) -> Option<u32> {
+    let first = first_tok(f, n)?;
+    let mut l = prev_leaf_of_tok(f, first);
+    while let Some(leaf @ Leaf::Comment(_)) = l {
+        l = prev_leaf(f, leaf);
+    }
+    l.is_none_or(|l| l.text(f) != b" ").then_some(first)
 }

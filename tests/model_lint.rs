@@ -29,6 +29,208 @@ fn write_file(root: &Path, rel: &str, content: &str) -> PathBuf {
     p
 }
 
+fn crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xFFFF_FFFFu32;
+    for &b in data {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+        }
+    }
+    !crc
+}
+
+/// A jar (stored, not deflated) of these entries.
+fn jar(entries: &[(&str, Vec<u8>)]) -> Vec<u8> {
+    let (mut out, mut central) = (Vec::new(), Vec::new());
+    for (name, data) in entries {
+        let at = out.len() as u32;
+        let crc = crc32(data);
+        let head = |sig: u32, central: bool| {
+            let mut h = Vec::new();
+            h.extend(sig.to_le_bytes());
+            if central {
+                h.extend(20u16.to_le_bytes());
+            }
+            h.extend(20u16.to_le_bytes());
+            h.extend([0u8; 6]); // flags, method (stored), time
+            h.extend(0u16.to_le_bytes()); // date
+            h.extend(crc.to_le_bytes());
+            h.extend((data.len() as u32).to_le_bytes());
+            h.extend((data.len() as u32).to_le_bytes());
+            h.extend((name.len() as u16).to_le_bytes());
+            h.extend(0u16.to_le_bytes());
+            if central {
+                h.extend([0u8; 6]); // comment length, disk, internal attributes
+                h.extend(0u32.to_le_bytes()); // external attributes
+                h.extend(at.to_le_bytes());
+            }
+            h.extend(name.as_bytes());
+            h
+        };
+        out.extend(head(0x0403_4b50, false));
+        out.extend(data);
+        central.extend(head(0x0201_4b50, true));
+    }
+    let cd_at = out.len() as u32;
+    out.extend(&central);
+    out.extend(0x0605_4b50u32.to_le_bytes());
+    out.extend([0u8; 4]);
+    out.extend((entries.len() as u16).to_le_bytes());
+    out.extend((entries.len() as u16).to_le_bytes());
+    out.extend((central.len() as u32).to_le_bytes());
+    out.extend(cd_at.to_le_bytes());
+    out.extend(0u16.to_le_bytes());
+    out
+}
+
+/// A detector class whose `<clinit>` creates an issue as Kotlin 2 compiles
+/// `Issue.create(id = "…", …)`: `getstatic Issue.Companion; astore_0; aload_0; ldc "<id>"; …`.
+fn detector_class(id: &str) -> Vec<u8> {
+    let utf8 = |s: &str| {
+        let mut v = vec![1u8];
+        v.extend((s.len() as u16).to_be_bytes());
+        v.extend(s.as_bytes());
+        v
+    };
+    let refs = |tag: u8, a: u16, b: u16| {
+        let mut v = vec![tag];
+        v.extend(a.to_be_bytes());
+        v.extend(b.to_be_bytes());
+        v
+    };
+    let one = |tag: u8, a: u16| {
+        let mut v = vec![tag];
+        v.extend(a.to_be_bytes());
+        v
+    };
+    let pool: Vec<Vec<u8>> = vec![
+        utf8("test/FooDetector"),                                         // 1
+        one(7, 1),                                                         // 2
+        utf8("java/lang/Object"),                                          // 3
+        one(7, 3),                                                         // 4
+        utf8("com/android/tools/lint/detector/api/Issue"),                 // 5
+        one(7, 5),                                                         // 6
+        utf8("Companion"),                                                 // 7
+        utf8("Lcom/android/tools/lint/detector/api/Issue$Companion;"),     // 8
+        refs(12, 7, 8),                                                    // 9
+        refs(9, 6, 9),                                                     // 10
+        utf8("<clinit>"),                                                  // 11
+        utf8("()V"),                                                       // 12
+        utf8("Code"),                                                      // 13
+        utf8(id),                                                          // 14
+        one(8, 14),                                                        // 15
+    ];
+    let mut c = vec![0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 61];
+    c.extend(((pool.len() + 1) as u16).to_be_bytes());
+    for e in &pool {
+        c.extend(e);
+    }
+    c.extend([0x00, 0x21, 0, 2, 0, 4, 0, 0, 0, 0]); // access, this, super, interfaces, fields
+    c.extend(1u16.to_be_bytes()); // methods
+    let code: &[u8] = &[0xb2, 0, 10, 0x4b, 0x2a, 0x12, 15, 0x57, 0x57, 0xb1];
+    c.extend([0x00, 0x08, 0, 11, 0, 12, 0, 1, 0, 13]);
+    c.extend(((12 + code.len()) as u32).to_be_bytes());
+    c.extend([0, 2, 0, 1]);
+    c.extend((code.len() as u32).to_be_bytes());
+    c.extend(code);
+    c.extend([0, 0, 0, 0]); // exception table, attributes
+    c.extend(0u16.to_be_bytes()); // class attributes
+    c
+}
+
+#[test]
+fn a_library_check_runs_where_a_modules_lint_jar_has_the_issue() {
+    let dir = temp_dir("lint-jar-gate");
+    write_file(&dir, "settings.gradle.kts", "include(\":new\", \":old\", \":unsaid\")\n");
+    let src = "package p\n\nimport androidx.compose.runtime.Composable\nimport java.util.Locale\n\n@Composable\nfun F() {\n    val a = Locale.getDefault()\n}\n";
+    for m in ["new", "old", "unsaid"] {
+        write_file(&dir, &format!("{m}/build.gradle.kts"), "plugins { id(\"com.android.library\") }\n");
+        write_file(&dir, &format!("{m}/src/main/kotlin/p/F.kt"), src);
+    }
+    // Compose UI 1.11 and later ship NonObservableLocale; 1.10 does not.
+    let new_jar = write_file(&dir, "jars/ui-1.13/lint.jar", "");
+    std::fs::write(&new_jar, jar(&[("test/FooDetector.class", detector_class("NonObservableLocale"))])).unwrap();
+    let old_jar = write_file(&dir, "jars/ui-1.10/lint.jar", "");
+    std::fs::write(&old_jar, jar(&[("test/FooDetector.class", detector_class("ModifierParameter"))])).unwrap();
+    assert_eq!(greenlight::classpath::lint_jar_ids(&new_jar).unwrap().0, vec!["NonObservableLocale".to_string()]);
+
+    let module = |name: &str, jars: Option<Vec<usize>>| Module { path: format!(":{name}"), dir: name.into(), kind: Some("lib".into()), lint_jars: jars, ..Module::default() };
+    let model = Model {
+        key: key::staleness_key(&dir),
+        lint_jars: vec![
+            Artifact { coordinates: "androidx.compose.ui:ui-android:1.10.0".into(), path: old_jar.clone() },
+            Artifact { coordinates: "androidx.compose.ui:ui-android:1.13.0".into(), path: new_jar.clone() },
+        ],
+        modules: vec![module("new", Some(vec![1])), module("old", Some(vec![0])), module("unsaid", None)],
+        ..Model::default()
+    };
+    let run = |model: Option<Model>| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["NonObservableLocale".into()];
+        cfg.model = model.map(Arc::new);
+        let run = Engine::new(cfg).run();
+        let mut got: Vec<String> = run.findings.iter().map(|f| run.files[f.file as usize].rel.clone()).collect();
+        got.sort();
+        got
+    };
+    // Kept where the module's lint.jar has the issue, and where the model does not say.
+    assert_eq!(run(Some(model)), vec!["new/src/main/kotlin/p/F.kt", "unsaid/src/main/kotlin/p/F.kt"]);
+    // Without a model, as before.
+    assert_eq!(run(None).len(), 3);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_builds_own_lint_checks_are_listed_and_noted() {
+    let dir = temp_dir("own-lint-checks");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lint-rules\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\ndependencies { lintChecks(project(\":lint-rules\")) }\n");
+    write_file(&dir, "app/src/main/res/layout/a.xml", "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hello\" />\n");
+    write_file(&dir, "lint-rules/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write_file(&dir, "lint-rules/src/main/java/x/Ours.kt", "val ISSUE = Issue.create(\n    id = \"OurOwnIssue\",\n    briefDescription = \"Ours\",\n)\n");
+    let slack = write_file(&dir, "jars/slack-lint-checks.jar", "");
+    std::fs::write(&slack, jar(&[("slack/Detector.class", detector_class("DoNotMockAnything"))])).unwrap();
+    let model = Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                declared: vec![
+                    ("lintChecks".into(), "project".into(), ":lint-rules".into()),
+                    ("lintChecks".into(), "module".into(), "com.slack.lint:slack-lint-checks:0.9.0".into()),
+                    ("detektPlugins".into(), "module".into(), "io.nlopez.compose.rules:detekt:0.6.2".into()),
+                ],
+                lint_check_jars: vec![Artifact { coordinates: "com.slack.lint:slack-lint-checks:0.9.0".into(), path: slack.clone() }],
+                ..Module::default()
+            },
+            Module { path: ":lint-rules".into(), dir: "lint-rules".into(), ..Module::default() },
+        ],
+        ..Model::default()
+    };
+    let inventory = greenlight::lintjars::print_inventory(&model, &dir);
+    assert!(inventory.contains(":app\tlintChecks\t:lint-rules\tlint-rules\n  not ported 1: OurOwnIssue\n"), "{inventory}");
+    assert!(inventory.contains(&format!(":app\tlintChecks\tcom.slack.lint:slack-lint-checks:0.9.0\t{}\n  not ported 1: DoNotMockAnything\n", slack.display())), "{inventory}");
+    assert!(!inventory.contains("detektPlugins"), "{inventory}");
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["HardcodedText".into()];
+    cfg.model = Some(Arc::new(model));
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    assert_eq!(run.findings.len(), 1);
+    let notes = engine.notes.lock().unwrap().clone();
+    assert_eq!(
+        notes,
+        vec!["the build adds lint checks of its own (lintChecks/lintPublish: :lint-rules (1 issues), com.slack.lint:slack-lint-checks:0.9.0 (1 issues)); greenlight does not run them, so their issues are reported only through `[import] lint` (`greenlight model --lint-jars` lists their ids)".to_string()]
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn app_compat_resource_uses_model_depends_on_per_module() {
     let dir = temp_dir("appcompat-res");
@@ -1657,6 +1859,149 @@ fn manifest_app_indexing_overrides_wearable_and_mock_location() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            copy_dir(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+/// `tests/fixtures/lint-model/private_resource`: an app that checks its dependencies (`:feature`,
+/// `:ds`), run through AGP 9.3.2's `:app:lintDebug` (`expected.xml`, its report with the paths made
+/// relative). What a dependency module defines is public in the modules that depend on it, and a
+/// Kotlin reference to what the app's dependency closure defines is dropped (`filterIncident`).
+/// The library is appcompat 1.6.1 as Gradle unpacks it: its `public.txt`, and the lines of its
+/// `R.txt` for the resources the project names.
+#[test]
+fn private_resource_matches_agp_lint_on_an_app_that_checks_its_dependencies() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-model/private_resource");
+    let dir = temp_dir("private-resource-agp");
+    copy_dir(&fixture.join("project"), &dir);
+    let dir = greenlight::paths::canonical(&dir).unwrap();
+    let manifests = vec![("debugRuntimeClasspath".to_string(), vec![0])];
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        lib_manifests: vec![Artifact { coordinates: "androidx.appcompat:appcompat:1.6.1".into(), path: fixture.join("libs/appcompat-1.6.1/AndroidManifest.xml") }],
+        modules: vec![
+            Module { path: ":app".into(), dir: "app".into(), kind: Some("app".into()), project_deps: vec![":feature".into(), ":ds".into()], manifests: manifests.clone(), ..Module::default() },
+            Module { path: ":feature".into(), dir: "feature".into(), kind: Some("lib".into()), project_deps: vec![":ds".into()], manifests, ..Module::default() },
+            Module { path: ":ds".into(), dir: "ds".into(), kind: Some("lib".into()), ..Module::default() },
+        ],
+        ..Model::default()
+    });
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["PrivateResource".into()];
+    cfg.model = Some(model);
+    let r = Engine::new(cfg).run();
+    let mut got: Vec<(String, u32, u32, String)> = r.findings.iter().map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone())).collect();
+    got.sort();
+    let mut want: Vec<(String, u32, u32, String)> = greenlight::oracle::read_lint(&fixture.join("expected.xml"), &dir, Some("")).unwrap().into_iter().map(|e| (e.file, e.line, e.col, e.msg)).collect();
+    want.sort();
+    assert_eq!(got, want);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `tests/fixtures/lint-model/check_dependencies`: two apps that check their dependencies, run
+/// through AGP 9.3.2 (`expected.xml`: the reports of `:app:lintDebug` and `:app2:lintDebug`, paths
+/// made relative). lint judges a dependency's files as part of the app: the app's minSdkVersion
+/// (`Lib.kt:9`, API 26, is not reported under `:app`'s 26; its message's "current min" is 26), the
+/// app's core library desugaring (`Time.kt:6`, `Instant.now()`), D8's backports (`Time.kt:8`), and
+/// a KTX extension only where the module's classpath has it (`Deeplinks.kt:5` is not reported).
+/// The libraries are those of `tools/ci/lint-classpath.sh` (`core-1.19.1` holds the KTX classes
+/// core-ktx 1.13.0 held), and appcompat 1.6.1 as `private_resource` has it.
+#[test]
+fn check_dependencies_apps_judge_their_dependencies_as_agp_lint_does() {
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("check_dependencies fixture: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
+        return;
+    };
+    let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
+    let lib = |prefix: &str| cp_text.lines().map(str::trim).find(|l| Path::new(l).file_name().is_some_and(|n| n.to_string_lossy().starts_with(prefix))).map(PathBuf::from);
+    let (Some(android), Some(stdlib), Some(core)) = (lib("android.jar"), lib("kotlin-stdlib"), lib("core-1.19.1")) else {
+        println!("check_dependencies fixture: skipped (the lint classpath lacks android.jar, kotlin-stdlib or core-1.19.1)");
+        return;
+    };
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-model");
+    let fixture = fixtures.join("check_dependencies");
+    let ids = ["NewApi", "InlinedApi", "UseKtx", "PrivateResource"];
+    let mut want: Vec<(String, u32, u32, String)> = Vec::new();
+    // `desugar`: whether the model, rather than `app2`'s build script, says it desugars (as a
+    // convention plugin's setting reaches the model only); `None`: neither says.
+    let run = |tag: &str, desugar: Option<bool>| {
+        let dir = temp_dir(tag);
+        copy_dir(&fixture.join("project"), &dir);
+        let dir = greenlight::paths::canonical(&dir).unwrap();
+        if desugar != Some(false) {
+            let script = dir.join("app2/build.gradle.kts");
+            let text = std::fs::read_to_string(&script).unwrap();
+            let text = text.replace("    compileOptions { isCoreLibraryDesugaringEnabled = true }\n", "").replace("    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.5\")\n", "");
+            std::fs::write(&script, text).unwrap();
+        }
+        let module = |path: &str, kind: &str, min: u32, deps: &[&str], cp: Vec<usize>| Module {
+            path: path.into(),
+            dir: path.trim_start_matches(':').into(),
+            kind: Some(kind.into()),
+            min_sdk: Some(min),
+            target_sdk: (kind == "app").then_some(35),
+            compile_sdk: Some(35),
+            boot: vec![android.clone()],
+            project_deps: deps.iter().map(|d| d.to_string()).collect(),
+            classpaths: vec![("debugCompileClasspath".into(), cp)],
+            manifests: if kind == "lib" && path != ":feature" { Vec::new() } else { vec![("debugRuntimeClasspath".into(), vec![0])] },
+            ..Module::default()
+        };
+        let mut app2 = module(":app2", "app", 21, &[":lib2", ":plain"], vec![1]);
+        if desugar == Some(true) {
+            app2.desugaring = Some(true);
+            app2.desugaring_libs = vec!["com.android.tools:desugar_jdk_libs:2.1.5".into()];
+        }
+        let model = Arc::new(Model {
+            key: key::staleness_key(&dir),
+            artifacts: vec![
+                Artifact { coordinates: "androidx.core:core:1.19.1".into(), path: core.clone() },
+                Artifact { coordinates: "org.jetbrains.kotlin:kotlin-stdlib:2.4.21".into(), path: stdlib.clone() },
+            ],
+            lib_manifests: vec![Artifact { coordinates: "androidx.appcompat:appcompat:1.6.1".into(), path: fixtures.join("private_resource/libs/appcompat-1.6.1/AndroidManifest.xml") }],
+            modules: vec![
+                module(":app", "app", 26, &[":feature", ":ds"], vec![0, 1]),
+                app2,
+                module(":feature", "lib", 21, &[":ds"], vec![0, 1]),
+                module(":ds", "lib", 21, &[], vec![1]),
+                module(":lib2", "lib", 21, &[], vec![1]),
+                module(":plain", "lib", 21, &[], vec![1]),
+            ],
+            ..Model::default()
+        });
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = ids.iter().map(|s| s.to_string()).collect();
+        cfg.classpath = vec![android.clone(), stdlib.clone(), core.clone()];
+        cfg.model = Some(model);
+        let r = Engine::new(cfg).run();
+        let mut got: Vec<(String, u32, u32, String)> = r.findings.iter().map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone())).collect();
+        got.sort();
+        let _ = std::fs::remove_dir_all(&dir);
+        got
+    };
+    for e in greenlight::oracle::read_lint(&fixture.join("expected.xml"), &fixture, Some("")).unwrap() {
+        if ids.contains(&e.rule.as_str()) {
+            want.push((e.file, e.line, e.col, e.msg));
+        }
+    }
+    want.sort();
+    assert_eq!(run("check-deps", Some(false)), want, "the build scripts as AGP read them");
+    assert_eq!(run("check-deps-model", Some(true)), want, "app2's desugaring from the model only");
+    // Neither says: `Instant.now()` in `:lib2` is then reported under `:app2`.
+    let without = run("check-deps-none", None);
+    assert!(without.iter().any(|(f, l, _, m)| f == "lib2/src/main/java/com/ex/lib2/Time.kt" && *l == 6 && m.contains("java.time.Instant#now")), "{without:?}");
+}
+
 #[test]
 fn private_resource_reads_aar_zip_and_unpacked_dirs() {
     let dir = temp_dir("private-resource-aar");
@@ -1765,15 +2110,11 @@ fun use(): Int {
             (
                 "app/src/main/java/test/pkg/UseRes.kt".into(),
                 3,
-                20,
+                13,
                 "The resource `@attr/priv_attr` is marked as private in com.lib:priv:1.0.0".into(),
             ),
-            (
-                "app/src/main/java/test/pkg/UseRes.kt".into(),
-                5,
-                35,
-                "The resource `@string/priv_str` is marked as private in com.lib:priv:1.0.0".into(),
-            ),
+            // `com.lib.priv.R.string.priv_str` (line 5) is not: the app defines `priv_str` itself
+            // (`filterIncident`; as `Res.kt:8` of the AGP fixture above).
             (
                 "app/src/main/res/drawable/priv_bg.xml".into(),
                 0,

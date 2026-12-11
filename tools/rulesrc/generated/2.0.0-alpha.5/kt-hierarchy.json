@@ -1,0 +1,1509 @@
+{
+  "version": "2.0.0-alpha.5",
+  "count": 167,
+  "classes": [
+    {
+      "simpleName": "KDocLink",
+      "fqn": "org.jetbrains.kotlin.kdoc.psi.impl.KDocLink",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KDocName",
+      "fqn": "org.jetbrains.kotlin.kdoc.psi.impl.KDocName",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": ["org.jetbrains.kotlin.resolution.KtResolvable"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtAnnotated",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnnotated",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtAnnotatedExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnnotatedExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnnotated", "org.jetbrains.kotlin.psi.KtAnnotationsContainer"],
+      "ancestors": ["KtAnnotated", "KtAnnotationsContainer", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitAnnotatedExpression"
+    },
+    {
+      "simpleName": "KtAnnotation",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnnotation",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitAnnotation"
+    },
+    {
+      "simpleName": "KtAnnotationEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnnotationEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallElement"],
+      "ancestors": ["KtCallElement", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitAnnotationEntry"
+    },
+    {
+      "simpleName": "KtAnnotationUseSiteTarget",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnnotationUseSiteTarget",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitAnnotationUseSiteTarget"
+    },
+    {
+      "simpleName": "KtAnnotationsContainer",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnnotationsContainer",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtAnonymousInitializer",
+      "fqn": "org.jetbrains.kotlin.psi.KtAnonymousInitializer",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclaration", "org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtArrayAccessExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtArrayAccessExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtReferenceExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtReferenceExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitArrayAccessExpression"
+    },
+    {
+      "simpleName": "KtBackingField",
+      "fqn": "org.jetbrains.kotlin.psi.KtBackingField",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationWithInitializer", "org.jetbrains.kotlin.psi.KtDeclarationWithReturnType", "org.jetbrains.kotlin.psi.KtModifierListOwner"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitBackingField"
+    },
+    {
+      "simpleName": "KtBinaryExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtBinaryExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtOperationExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtOperationExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitBinaryExpression"
+    },
+    {
+      "simpleName": "KtBinaryExpressionWithTypeRHS",
+      "fqn": "org.jetbrains.kotlin.psi.KtBinaryExpressionWithTypeRHS",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtOperationExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtOperationExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitBinaryWithTypeRHSExpression"
+    },
+    {
+      "simpleName": "KtBlockCodeFragment",
+      "fqn": "org.jetbrains.kotlin.psi.KtBlockCodeFragment",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtCodeFragment",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtCodeFragment", "KtCodeFragmentBase", "KtCommonFile", "KtDeclarationContainer", "KtElement", "KtFile", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiFile", "PsiNamedElement"],
+      "acceptDispatch": "visitKtFile"
+    },
+    {
+      "simpleName": "KtBlockExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtBlockExpression",
+      "kind": "class",
+      "superclass": "com.intellij.psi.impl.source.tree.LazyParseablePsiElement",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement", "org.jetbrains.kotlin.psi.KtExpression", "org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitBlockExpression"
+    },
+    {
+      "simpleName": "KtBlockStringTemplateEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtBlockStringTemplateEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtStringTemplateEntry", "KtStringTemplateEntryWithExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitBlockStringTemplateEntry"
+    },
+    {
+      "simpleName": "KtBreakExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtBreakExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitBreakExpression"
+    },
+    {
+      "simpleName": "KtCallElement",
+      "fqn": "org.jetbrains.kotlin.psi.KtCallElement",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtCallExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtCallExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallElement", "org.jetbrains.kotlin.psi.KtReferenceExpression"],
+      "ancestors": ["KtCallElement", "KtElement", "KtElementImplStub", "KtExpression", "KtExpressionImplStub", "KtPureElement", "KtReferenceExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitCallExpression"
+    },
+    {
+      "simpleName": "KtCallableDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtCallableDeclaration",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationWithReturnType", "org.jetbrains.kotlin.psi.KtNamedDeclaration", "org.jetbrains.kotlin.psi.KtTypeParameterListOwner"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationWithReturnType", "KtElement", "KtExpression", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtCallableReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtCallableReferenceExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDoubleColonExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtDoubleColonExpression", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitCallableReferenceExpression"
+    },
+    {
+      "simpleName": "KtCatchClause",
+      "fqn": "org.jetbrains.kotlin.psi.KtCatchClause",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitCatchSection"
+    },
+    {
+      "simpleName": "KtClass",
+      "fqn": "org.jetbrains.kotlin.psi.KtClass",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtClassOrObject",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtClassLikeDeclaration", "KtClassOrObject", "KtDeclaration", "KtDeclarationContainer", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureClassOrObject", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitClass"
+    },
+    {
+      "simpleName": "KtClassBody",
+      "fqn": "org.jetbrains.kotlin.psi.KtClassBody",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationContainer"],
+      "ancestors": ["KtDeclarationContainer", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitClassBody"
+    },
+    {
+      "simpleName": "KtClassInitializer",
+      "fqn": "org.jetbrains.kotlin.psi.KtClassInitializer",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnonymousInitializer"],
+      "ancestors": ["KtAnnotated", "KtAnonymousInitializer", "KtDeclaration", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitClassInitializer"
+    },
+    {
+      "simpleName": "KtClassLikeDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtClassLikeDeclaration",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtNamedDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtClassLiteralExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtClassLiteralExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDoubleColonExpression"],
+      "ancestors": ["KtDoubleColonExpression", "KtElement", "KtElementImplStub", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitClassLiteralExpression"
+    },
+    {
+      "simpleName": "KtClassOrObject",
+      "fqn": "org.jetbrains.kotlin.psi.KtClassOrObject",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtClassLikeDeclaration", "org.jetbrains.kotlin.psi.KtDeclarationContainer", "org.jetbrains.kotlin.psi.KtNamedDeclaration", "org.jetbrains.kotlin.psi.KtPureClassOrObject"],
+      "ancestors": ["KtAnnotated", "KtClassLikeDeclaration", "KtDeclaration", "KtDeclarationContainer", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureClassOrObject", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtCodeFragment",
+      "fqn": "org.jetbrains.kotlin.psi.KtCodeFragment",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtFile",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCodeFragmentBase"],
+      "ancestors": ["KtAnnotated", "KtCodeFragmentBase", "KtCommonFile", "KtDeclarationContainer", "KtElement", "KtFile", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiFile", "PsiNamedElement"],
+      "acceptDispatch": "visitKtFile"
+    },
+    {
+      "simpleName": "KtCollectionLiteralExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtCollectionLiteralExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtReferenceExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtPureElement", "KtReferenceExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitCollectionLiteralExpression"
+    },
+    {
+      "simpleName": "KtCommonFile",
+      "fqn": "org.jetbrains.kotlin.psi.KtCommonFile",
+      "kind": "class",
+      "superclass": "com.intellij.extapi.psi.PsiFileBase",
+      "interfaces": ["com.intellij.psi.PsiNamedElement", "org.jetbrains.kotlin.psi.KtAnnotated", "org.jetbrains.kotlin.psi.KtDeclarationContainer", "org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtAnnotated", "KtDeclarationContainer", "KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiNamedElement"],
+      "acceptDispatch": "visitKtCommonFile"
+    },
+    {
+      "simpleName": "KtCompanionBlock",
+      "fqn": "org.jetbrains.kotlin.psi.KtCompanionBlock",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationContainer"],
+      "ancestors": ["KtDeclarationContainer", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitCompanionBlock"
+    },
+    {
+      "simpleName": "KtConstantExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtConstantExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitConstantExpression"
+    },
+    {
+      "simpleName": "KtConstructor",
+      "fqn": "org.jetbrains.kotlin.psi.KtConstructor",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtFunction"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithBody", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtFunction", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtConstructorCalleeExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtConstructorCalleeExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImplStub",
+      "interfaces": ["org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtExpressionImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitConstructorCalleeExpression"
+    },
+    {
+      "simpleName": "KtConstructorDelegationCall",
+      "fqn": "org.jetbrains.kotlin.psi.KtConstructorDelegationCall",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallElement"],
+      "ancestors": ["KtCallElement", "KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitConstructorDelegationCall"
+    },
+    {
+      "simpleName": "KtConstructorDelegationReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtConstructorDelegationReferenceExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtReferenceExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtReferenceExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtContainerNode",
+      "fqn": "org.jetbrains.kotlin.psi.KtContainerNode",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtContainerNodeForControlStructureBody",
+      "fqn": "org.jetbrains.kotlin.psi.KtContainerNodeForControlStructureBody",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtContainerNode",
+      "interfaces": [],
+      "ancestors": ["KtContainerNode", "KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtContextParameterList",
+      "fqn": "org.jetbrains.kotlin.psi.KtContextParameterList",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitContextParameterList"
+    },
+    {
+      "simpleName": "KtContextReceiver",
+      "fqn": "org.jetbrains.kotlin.psi.KtContextReceiver",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitContextReceiver"
+    },
+    {
+      "simpleName": "KtContextReceiverList",
+      "fqn": "org.jetbrains.kotlin.psi.KtContextReceiverList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtContextParameterList",
+      "interfaces": [],
+      "ancestors": ["KtContextParameterList", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitContextParameterList"
+    },
+    {
+      "simpleName": "KtContinueExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtContinueExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitContinueExpression"
+    },
+    {
+      "simpleName": "KtContractEffect",
+      "fqn": "org.jetbrains.kotlin.psi.KtContractEffect",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtContractEffectList",
+      "fqn": "org.jetbrains.kotlin.psi.KtContractEffectList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclaration",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression", "org.jetbrains.kotlin.psi.KtModifierListOwner"],
+      "ancestors": ["KtAnnotated", "KtElement", "KtExpression", "KtModifierListOwner", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtDeclarationImpl",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclarationImpl",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtModifierListOwner", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtDeclarationModifierList",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclarationModifierList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtModifierList",
+      "interfaces": [],
+      "ancestors": ["KtAnnotationsContainer", "KtElement", "KtElementImplStub", "KtModifierList", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitModifierList"
+    },
+    {
+      "simpleName": "KtDeclarationStub",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtModifierListOwnerStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtDeclarationWithBody",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclarationWithBody",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtDeclarationWithInitializer",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclarationWithInitializer",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtDeclarationWithReturnType",
+      "fqn": "org.jetbrains.kotlin.psi.KtDeclarationWithReturnType",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtDelegatedSuperTypeEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtSuperTypeListEntry",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtSuperTypeListEntry", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitDelegatedSuperTypeEntry"
+    },
+    {
+      "simpleName": "KtDestructuringDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtDestructuringDeclaration",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationWithInitializer", "org.jetbrains.kotlin.psi.KtDeclarationWithReturnType", "org.jetbrains.kotlin.psi.KtValVarKeywordOwner"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationImpl", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtModifierListOwner", "KtPureElement", "KtValVarKeywordOwner", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitDestructuringDeclaration"
+    },
+    {
+      "simpleName": "KtDestructuringDeclarationEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtDestructuringDeclarationEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtNamedDeclarationNotStubbed",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtVariableDeclaration", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationImpl", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationNotStubbed", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtValVarKeywordOwner", "KtVariableDeclaration", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitDestructuringDeclarationEntry"
+    },
+    {
+      "simpleName": "KtDoWhileExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtDoWhileExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtWhileExpressionBase",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtLoopExpression", "KtPureElement", "KtStatementExpression", "KtWhileExpressionBase", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitDoWhileExpression"
+    },
+    {
+      "simpleName": "KtDotQualifiedExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtDotQualifiedExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtQualifiedExpression"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtExpressionImplStub", "KtPureElement", "KtQualifiedExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitDotQualifiedExpression"
+    },
+    {
+      "simpleName": "KtDoubleColonExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtDoubleColonExpression",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitDoubleColonExpression"
+    },
+    {
+      "simpleName": "KtDynamicType",
+      "fqn": "org.jetbrains.kotlin.psi.KtDynamicType",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeElement"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtTypeElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitDynamicType"
+    },
+    {
+      "simpleName": "KtElement",
+      "fqn": "org.jetbrains.kotlin.psi.KtElement",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["com.intellij.psi.NavigatablePsiElement", "org.jetbrains.kotlin.psi.KtPureElement"],
+      "ancestors": ["KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtElementImpl",
+      "fqn": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "kind": "class",
+      "superclass": "com.intellij.extapi.psi.ASTWrapperPsiElement",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtElementImplStub",
+      "fqn": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "kind": "class",
+      "superclass": "com.intellij.extapi.psi.StubBasedPsiElementBase",
+      "interfaces": ["com.intellij.psi.StubBasedPsiElement", "org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtEnumEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtEnumEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtClass",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationWithReturnType"],
+      "ancestors": ["KtAnnotated", "KtClass", "KtClassLikeDeclaration", "KtClassOrObject", "KtDeclaration", "KtDeclarationContainer", "KtDeclarationStub", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureClassOrObject", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitEnumEntry"
+    },
+    {
+      "simpleName": "KtEnumEntrySuperclassReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtEnumEntrySuperclassReferenceExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtSimpleNameExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtExpressionImplStub", "KtPureElement", "KtReferenceExpression", "KtSimpleNameExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSimpleNameExpression"
+    },
+    {
+      "simpleName": "KtEscapeStringTemplateEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtStringTemplateEntry",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtStringTemplateEntry", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitEscapeStringTemplateEntry"
+    },
+    {
+      "simpleName": "KtExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtExpression",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtExpressionCodeFragment",
+      "fqn": "org.jetbrains.kotlin.psi.KtExpressionCodeFragment",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtCodeFragment",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtCodeFragment", "KtCodeFragmentBase", "KtCommonFile", "KtDeclarationContainer", "KtElement", "KtFile", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiFile", "PsiNamedElement"],
+      "acceptDispatch": "visitKtFile"
+    },
+    {
+      "simpleName": "KtExpressionImpl",
+      "fqn": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtExpressionImplStub",
+      "fqn": "org.jetbrains.kotlin.psi.KtExpressionImplStub",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtExpressionWithLabel",
+      "fqn": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpressionWithLabel"
+    },
+    {
+      "simpleName": "KtFile",
+      "fqn": "org.jetbrains.kotlin.psi.KtFile",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtCommonFile",
+      "interfaces": ["com.intellij.psi.PsiClassOwner"],
+      "ancestors": ["KtAnnotated", "KtCommonFile", "KtDeclarationContainer", "KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiFile", "PsiNamedElement"],
+      "acceptDispatch": "visitKtFile"
+    },
+    {
+      "simpleName": "KtFileAnnotationList",
+      "fqn": "org.jetbrains.kotlin.psi.KtFileAnnotationList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnnotationsContainer"],
+      "ancestors": ["KtAnnotationsContainer", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitFileAnnotationList"
+    },
+    {
+      "simpleName": "KtFinallySection",
+      "fqn": "org.jetbrains.kotlin.psi.KtFinallySection",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitFinallySection"
+    },
+    {
+      "simpleName": "KtForExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtForExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtLoopExpression",
+      "interfaces": ["org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtLoopExpression", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitForExpression"
+    },
+    {
+      "simpleName": "KtFunction",
+      "fqn": "org.jetbrains.kotlin.psi.KtFunction",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallableDeclaration", "org.jetbrains.kotlin.psi.KtDeclarationWithBody"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationWithBody", "KtDeclarationWithReturnType", "KtElement", "KtExpression", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtFunctionLiteral",
+      "fqn": "org.jetbrains.kotlin.psi.KtFunctionLiteral",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtFunctionNotStubbed",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationImpl", "KtDeclarationWithBody", "KtDeclarationWithReturnType", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtFunction", "KtFunctionNotStubbed", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationNotStubbed", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerNotStubbed", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtFunctionNotStubbed",
+      "fqn": "org.jetbrains.kotlin.psi.KtFunctionNotStubbed",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerNotStubbed",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtFunction"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationImpl", "KtDeclarationWithBody", "KtDeclarationWithReturnType", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtFunction", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationNotStubbed", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerNotStubbed", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtFunctionType",
+      "fqn": "org.jetbrains.kotlin.psi.KtFunctionType",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeElement"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtTypeElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitFunctionType"
+    },
+    {
+      "simpleName": "KtFunctionTypeReceiver",
+      "fqn": "org.jetbrains.kotlin.psi.KtFunctionTypeReceiver",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtIfExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtIfExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitIfExpression"
+    },
+    {
+      "simpleName": "KtImportAlias",
+      "fqn": "org.jetbrains.kotlin.psi.KtImportAlias",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["com.intellij.psi.PsiNameIdentifierOwner"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitImportAlias"
+    },
+    {
+      "simpleName": "KtImportDirective",
+      "fqn": "org.jetbrains.kotlin.psi.KtImportDirective",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtImportInfo"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtImportInfo", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitImportDirective"
+    },
+    {
+      "simpleName": "KtImportList",
+      "fqn": "org.jetbrains.kotlin.psi.KtImportList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitImportList"
+    },
+    {
+      "simpleName": "KtInitializerList",
+      "fqn": "org.jetbrains.kotlin.psi.KtInitializerList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitInitializerList"
+    },
+    {
+      "simpleName": "KtInstanceExpressionWithLabel",
+      "fqn": "org.jetbrains.kotlin.psi.KtInstanceExpressionWithLabel",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "interfaces": ["org.jetbrains.kotlin.resolution.KtResolvable"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpressionWithLabel"
+    },
+    {
+      "simpleName": "KtIntersectionType",
+      "fqn": "org.jetbrains.kotlin.psi.KtIntersectionType",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeElement"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtTypeElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitIntersectionType"
+    },
+    {
+      "simpleName": "KtIsExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtIsExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtOperationExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtOperationExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitIsExpression"
+    },
+    {
+      "simpleName": "KtLabelReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtLabelReferenceExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtSimpleNameExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtReferenceExpression", "KtSimpleNameExpression", "KtSimpleNameExpressionImpl", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSimpleNameExpression"
+    },
+    {
+      "simpleName": "KtLabeledExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtLabeledExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "interfaces": ["com.intellij.psi.PsiNameIdentifierOwner"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitLabeledExpression"
+    },
+    {
+      "simpleName": "KtLambdaArgument",
+      "fqn": "org.jetbrains.kotlin.psi.KtLambdaArgument",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtValueArgument",
+      "interfaces": ["org.jetbrains.kotlin.psi.LambdaArgument"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtValueArgument", "LambdaArgument", "NavigatablePsiElement", "PsiElement", "ValueArgument"],
+      "acceptDispatch": "visitArgument"
+    },
+    {
+      "simpleName": "KtLambdaExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtLambdaExpression",
+      "kind": "class",
+      "superclass": "com.intellij.psi.impl.source.tree.LazyParseablePsiElement",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitLambdaExpression"
+    },
+    {
+      "simpleName": "KtLiteralStringTemplateEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtStringTemplateEntry",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtStringTemplateEntry", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitLiteralStringTemplateEntry"
+    },
+    {
+      "simpleName": "KtLoopExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtLoopExpression",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtModifierList",
+      "fqn": "org.jetbrains.kotlin.psi.KtModifierList",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnnotationsContainer"],
+      "ancestors": ["KtAnnotationsContainer", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitModifierList"
+    },
+    {
+      "simpleName": "KtModifierListOwner",
+      "fqn": "org.jetbrains.kotlin.psi.KtModifierListOwner",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["com.intellij.psi.PsiElement", "org.jetbrains.kotlin.psi.KtAnnotated"],
+      "ancestors": ["KtAnnotated", "KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtModifierListOwnerStub",
+      "fqn": "org.jetbrains.kotlin.psi.KtModifierListOwnerStub",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtModifierListOwner"],
+      "ancestors": ["KtAnnotated", "KtElement", "KtElementImplStub", "KtModifierListOwner", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtNameReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtNameReferenceExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtSimpleNameExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtExpressionImplStub", "KtPureElement", "KtReferenceExpression", "KtSimpleNameExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSimpleNameExpression"
+    },
+    {
+      "simpleName": "KtNamedDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtNamedDeclaration",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["com.intellij.psi.PsiNameIdentifierOwner", "org.jetbrains.kotlin.psi.KtDeclaration", "org.jetbrains.kotlin.psi.KtNamed", "org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtNamed", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtNamedDeclarationNotStubbed",
+      "fqn": "org.jetbrains.kotlin.psi.KtNamedDeclarationNotStubbed",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtNamedDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationImpl", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtNamedDeclarationStub",
+      "fqn": "org.jetbrains.kotlin.psi.KtNamedDeclarationStub",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtNamedDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtNamedFunction",
+      "fqn": "org.jetbrains.kotlin.psi.KtNamedFunction",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationWithInitializer", "org.jetbrains.kotlin.psi.KtFunction"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithBody", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtFunction", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitNamedFunction"
+    },
+    {
+      "simpleName": "KtNullableType",
+      "fqn": "org.jetbrains.kotlin.psi.KtNullableType",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeElement"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtTypeElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitNullableType"
+    },
+    {
+      "simpleName": "KtObjectDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtObjectDeclaration",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtClassOrObject",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtClassLikeDeclaration", "KtClassOrObject", "KtDeclaration", "KtDeclarationContainer", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureClassOrObject", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitObjectDeclaration"
+    },
+    {
+      "simpleName": "KtObjectLiteralExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtObjectLiteralExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitObjectLiteralExpression"
+    },
+    {
+      "simpleName": "KtOperationExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtOperationExpression",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtOperationReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtOperationReferenceExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtSimpleNameExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtReferenceExpression", "KtSimpleNameExpression", "KtSimpleNameExpressionImpl", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSimpleNameExpression"
+    },
+    {
+      "simpleName": "KtPackageDirective",
+      "fqn": "org.jetbrains.kotlin.psi.KtPackageDirective",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtModifierListOwnerStub",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtElement", "KtElementImplStub", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitPackageDirective"
+    },
+    {
+      "simpleName": "KtParameter",
+      "fqn": "org.jetbrains.kotlin.psi.KtParameter",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtNamedDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallableDeclaration", "org.jetbrains.kotlin.psi.KtValVarKeywordOwner"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtValVarKeywordOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitParameter"
+    },
+    {
+      "simpleName": "KtParameterList",
+      "fqn": "org.jetbrains.kotlin.psi.KtParameterList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitParameterList"
+    },
+    {
+      "simpleName": "KtParenthesizedExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtParenthesizedExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitParenthesizedExpression"
+    },
+    {
+      "simpleName": "KtPostfixExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtPostfixExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtUnaryExpression",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtOperationExpression", "KtPureElement", "KtUnaryExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitPostfixExpression"
+    },
+    {
+      "simpleName": "KtPrefixExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtPrefixExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtUnaryExpression",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtOperationExpression", "KtPureElement", "KtUnaryExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitPrefixExpression"
+    },
+    {
+      "simpleName": "KtPrimaryConstructor",
+      "fqn": "org.jetbrains.kotlin.psi.KtPrimaryConstructor",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtConstructor",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtConstructor", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithBody", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtFunction", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitPrimaryConstructor"
+    },
+    {
+      "simpleName": "KtProperty",
+      "fqn": "org.jetbrains.kotlin.psi.KtProperty",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtVariableDeclaration"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "KtValVarKeywordOwner", "KtVariableDeclaration", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitProperty"
+    },
+    {
+      "simpleName": "KtPropertyAccessor",
+      "fqn": "org.jetbrains.kotlin.psi.KtPropertyAccessor",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationWithBody", "org.jetbrains.kotlin.psi.KtDeclarationWithInitializer", "org.jetbrains.kotlin.psi.KtDeclarationWithReturnType", "org.jetbrains.kotlin.psi.KtModifierListOwner"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithBody", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitPropertyAccessor"
+    },
+    {
+      "simpleName": "KtPropertyDelegate",
+      "fqn": "org.jetbrains.kotlin.psi.KtPropertyDelegate",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": ["org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitPropertyDelegate"
+    },
+    {
+      "simpleName": "KtQualifiedExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtQualifiedExpression",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtReferenceExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtReferenceExpression",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtExpression", "org.jetbrains.kotlin.resolution.KtResolvable"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtReturnExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtReturnExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionWithLabel",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression", "org.jetbrains.kotlin.resolution.KtResolvable"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitReturnExpression"
+    },
+    {
+      "simpleName": "KtSafeQualifiedExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtSafeQualifiedExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtQualifiedExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtQualifiedExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSafeQualifiedExpression"
+    },
+    {
+      "simpleName": "KtScript",
+      "fqn": "org.jetbrains.kotlin.psi.KtScript",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtNamedDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtDeclarationContainer"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationContainer", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitScript"
+    },
+    {
+      "simpleName": "KtScriptInitializer",
+      "fqn": "org.jetbrains.kotlin.psi.KtScriptInitializer",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnonymousInitializer"],
+      "ancestors": ["KtAnnotated", "KtAnonymousInitializer", "KtDeclaration", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitScriptInitializer"
+    },
+    {
+      "simpleName": "KtSecondaryConstructor",
+      "fqn": "org.jetbrains.kotlin.psi.KtSecondaryConstructor",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtConstructor",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtConstructor", "KtDeclaration", "KtDeclarationStub", "KtDeclarationWithBody", "KtDeclarationWithReturnType", "KtElement", "KtElementImplStub", "KtExpression", "KtFunction", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitSecondaryConstructor"
+    },
+    {
+      "simpleName": "KtSelfType",
+      "fqn": "org.jetbrains.kotlin.psi.KtSelfType",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeElement"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "KtTypeElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSelfType"
+    },
+    {
+      "simpleName": "KtSimpleNameExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtSimpleNameExpression",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtReferenceExpression"],
+      "ancestors": ["KtElement", "KtExpression", "KtPureElement", "KtReferenceExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtSimpleNameExpressionImpl",
+      "fqn": "org.jetbrains.kotlin.psi.KtSimpleNameExpressionImpl",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtSimpleNameExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtReferenceExpression", "KtSimpleNameExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSimpleNameExpression"
+    },
+    {
+      "simpleName": "KtSimpleNameStringTemplateEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtSimpleNameStringTemplateEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtStringTemplateEntry", "KtStringTemplateEntryWithExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSimpleNameStringTemplateEntry"
+    },
+    {
+      "simpleName": "KtStringInterpolationPrefix",
+      "fqn": "org.jetbrains.kotlin.psi.KtStringInterpolationPrefix",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitStringInterpolationPrefix"
+    },
+    {
+      "simpleName": "KtStringTemplateEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtStringTemplateEntry",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtStringTemplateEntryWithExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtStringTemplateEntryWithExpression",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtStringTemplateEntry",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtStringTemplateEntry", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitStringTemplateEntryWithExpression"
+    },
+    {
+      "simpleName": "KtStringTemplateExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtStringTemplateExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["com.intellij.psi.ContributedReferenceHost", "com.intellij.psi.PsiLanguageInjectionHost", "org.jetbrains.kotlin.psi.KtExpression"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitStringTemplateExpression"
+    },
+    {
+      "simpleName": "KtSuperExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtSuperExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtInstanceExpressionWithLabel",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtInstanceExpressionWithLabel", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSuperExpression"
+    },
+    {
+      "simpleName": "KtSuperTypeCallEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtSuperTypeCallEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtSuperTypeListEntry",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallElement"],
+      "ancestors": ["KtCallElement", "KtElement", "KtElementImplStub", "KtPureElement", "KtSuperTypeListEntry", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSuperTypeCallEntry"
+    },
+    {
+      "simpleName": "KtSuperTypeEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtSuperTypeEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtSuperTypeListEntry",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtSuperTypeListEntry", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSuperTypeEntry"
+    },
+    {
+      "simpleName": "KtSuperTypeList",
+      "fqn": "org.jetbrains.kotlin.psi.KtSuperTypeList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSuperTypeList"
+    },
+    {
+      "simpleName": "KtSuperTypeListEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtSuperTypeListEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitSuperTypeListEntry"
+    },
+    {
+      "simpleName": "KtThisExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtThisExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtInstanceExpressionWithLabel",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtExpressionWithLabel", "KtInstanceExpressionWithLabel", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitThisExpression"
+    },
+    {
+      "simpleName": "KtThrowExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtThrowExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtStatementExpression"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitThrowExpression"
+    },
+    {
+      "simpleName": "KtTryExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtTryExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTryExpression"
+    },
+    {
+      "simpleName": "KtTypeAlias",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeAlias",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtClassLikeDeclaration", "org.jetbrains.kotlin.psi.KtNamedDeclaration"],
+      "ancestors": ["KtAnnotated", "KtClassLikeDeclaration", "KtDeclaration", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtTypeParameterListOwnerStub", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitTypeAlias"
+    },
+    {
+      "simpleName": "KtTypeArgumentList",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeArgumentList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTypeArgumentList"
+    },
+    {
+      "simpleName": "KtTypeCodeFragment",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeCodeFragment",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtCodeFragment",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtCodeFragment", "KtCodeFragmentBase", "KtCommonFile", "KtDeclarationContainer", "KtElement", "KtFile", "KtPureElement", "NavigatablePsiElement", "PsiElement", "PsiFile", "PsiNamedElement"],
+      "acceptDispatch": "visitKtFile"
+    },
+    {
+      "simpleName": "KtTypeConstraint",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeConstraint",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnnotated", "org.jetbrains.kotlin.psi.KtAnnotationsContainer"],
+      "ancestors": ["KtAnnotated", "KtAnnotationsContainer", "KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTypeConstraint"
+    },
+    {
+      "simpleName": "KtTypeConstraintList",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeConstraintList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTypeConstraintList"
+    },
+    {
+      "simpleName": "KtTypeElement",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeElement",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtElement"],
+      "ancestors": ["KtElement", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtTypeParameter",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeParameter",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtNamedDeclarationStub",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitTypeParameter"
+    },
+    {
+      "simpleName": "KtTypeParameterList",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeParameterList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTypeParameterList"
+    },
+    {
+      "simpleName": "KtTypeParameterListOwner",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeParameterListOwner",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtNamedDeclaration"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtElement", "KtExpression", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtTypeParameterListOwnerNotStubbed",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerNotStubbed",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtNamedDeclarationNotStubbed",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeParameterListOwner"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationImpl", "KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationNotStubbed", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtTypeParameterListOwnerStub",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeParameterListOwnerStub",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtNamedDeclarationStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeParameterListOwner"],
+      "ancestors": ["KtAnnotated", "KtDeclaration", "KtDeclarationStub", "KtElement", "KtElementImplStub", "KtExpression", "KtModifierListOwner", "KtModifierListOwnerStub", "KtNamed", "KtNamedDeclaration", "KtNamedDeclarationStub", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtTypeProjection",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeProjection",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtModifierListOwnerStub",
+      "interfaces": [],
+      "ancestors": ["KtAnnotated", "KtElement", "KtElementImplStub", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTypeProjection"
+    },
+    {
+      "simpleName": "KtTypeReference",
+      "fqn": "org.jetbrains.kotlin.psi.KtTypeReference",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtModifierListOwnerStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtAnnotated", "org.jetbrains.kotlin.psi.KtAnnotationsContainer"],
+      "ancestors": ["KtAnnotated", "KtAnnotationsContainer", "KtElement", "KtElementImplStub", "KtModifierListOwner", "KtModifierListOwnerStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitTypeReference"
+    },
+    {
+      "simpleName": "KtUnaryExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtUnaryExpression",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtOperationExpression", "org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtOperationExpression", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    },
+    {
+      "simpleName": "KtUserType",
+      "fqn": "org.jetbrains.kotlin.psi.KtUserType",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtTypeElement"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "KtTypeElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitUserType"
+    },
+    {
+      "simpleName": "KtValueArgument",
+      "fqn": "org.jetbrains.kotlin.psi.KtValueArgument",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.ValueArgument"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement", "ValueArgument"],
+      "acceptDispatch": "visitArgument"
+    },
+    {
+      "simpleName": "KtValueArgumentList",
+      "fqn": "org.jetbrains.kotlin.psi.KtValueArgumentList",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitValueArgumentList"
+    },
+    {
+      "simpleName": "KtValueArgumentName",
+      "fqn": "org.jetbrains.kotlin.psi.KtValueArgumentName",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImplStub",
+      "interfaces": ["org.jetbrains.kotlin.psi.ValueArgumentName"],
+      "ancestors": ["KtElement", "KtElementImplStub", "KtPureElement", "NavigatablePsiElement", "PsiElement", "ValueArgumentName"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtVariableDeclaration",
+      "fqn": "org.jetbrains.kotlin.psi.KtVariableDeclaration",
+      "kind": "interface",
+      "superclass": "java.lang.Object",
+      "interfaces": ["org.jetbrains.kotlin.psi.KtCallableDeclaration", "org.jetbrains.kotlin.psi.KtDeclarationWithInitializer", "org.jetbrains.kotlin.psi.KtValVarKeywordOwner"],
+      "ancestors": ["KtAnnotated", "KtCallableDeclaration", "KtDeclaration", "KtDeclarationWithInitializer", "KtDeclarationWithReturnType", "KtElement", "KtExpression", "KtModifierListOwner", "KtNamed", "KtNamedDeclaration", "KtPureElement", "KtStatementExpression", "KtTypeParameterListOwner", "KtValVarKeywordOwner", "NavigatablePsiElement", "PsiElement", "PsiNameIdentifierOwner", "PsiNamedElement"],
+      "acceptDispatch": null
+    },
+    {
+      "simpleName": "KtWhenCondition",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenCondition",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtWhenConditionInRange",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenConditionInRange",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtWhenCondition",
+      "interfaces": ["org.jetbrains.kotlin.resolution.KtResolvableCall"],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "KtWhenCondition", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitWhenConditionInRange"
+    },
+    {
+      "simpleName": "KtWhenConditionIsPattern",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenConditionIsPattern",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtWhenCondition",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "KtWhenCondition", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitWhenConditionIsPattern"
+    },
+    {
+      "simpleName": "KtWhenConditionWithExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenConditionWithExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtWhenCondition",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "KtWhenCondition", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitWhenConditionWithExpression"
+    },
+    {
+      "simpleName": "KtWhenEntry",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenEntry",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitWhenEntry"
+    },
+    {
+      "simpleName": "KtWhenEntryGuard",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenEntryGuard",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtElementImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitKtElement"
+    },
+    {
+      "simpleName": "KtWhenExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhenExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtExpressionImpl",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtPureElement", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitWhenExpression"
+    },
+    {
+      "simpleName": "KtWhileExpression",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhileExpression",
+      "kind": "class",
+      "superclass": "org.jetbrains.kotlin.psi.KtWhileExpressionBase",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtLoopExpression", "KtPureElement", "KtStatementExpression", "KtWhileExpressionBase", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitWhileExpression"
+    },
+    {
+      "simpleName": "KtWhileExpressionBase",
+      "fqn": "org.jetbrains.kotlin.psi.KtWhileExpressionBase",
+      "kind": "abstract",
+      "superclass": "org.jetbrains.kotlin.psi.KtLoopExpression",
+      "interfaces": [],
+      "ancestors": ["KtElement", "KtElementImpl", "KtExpression", "KtExpressionImpl", "KtLoopExpression", "KtPureElement", "KtStatementExpression", "NavigatablePsiElement", "PsiElement"],
+      "acceptDispatch": "visitExpression"
+    }
+  ]
+}

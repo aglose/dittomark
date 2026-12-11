@@ -112,6 +112,29 @@ fn psi_text<'a>(f: &KtFile<'a>, n: u32) -> &'a [u8] {
     &f.src[start as usize..end.max(start) as usize]
 }
 
+/// A lambda's body (`PRECEDING_ALL_BINDER`, `TRAILING_ALL_BINDER`): it holds every comment
+/// between the `{` or `->` and the `}`, and none of the white space at its edges.
+fn lambda_body_range(f: &KtFile, n: u32) -> Option<(u32, u32)> {
+    let tree = f.tree;
+    if tree.k(n) != K::Block || tree.parent_of(n).map(|p| tree.k(p)) != Some(K::FunctionLiteral) {
+        return None;
+    }
+    let (t0, t1) = (tree.tok_start[n as usize], tree.tok_end[n as usize]);
+    if t0 == t1 || t0 == 0 {
+        return None;
+    }
+    let (mut start, mut end) = f.span(n);
+    let (before, after) = (f.tok(t0 - 1).end, f.toks().get(t1 as usize).map_or(f.src.len() as u32, |t| t.start));
+    let comments = &f.lexed.comments;
+    if let Some(c) = comments.iter().find(|c| c.start >= before && c.end <= start) {
+        start = c.start;
+    }
+    if let Some(c) = comments.iter().rev().find(|c| c.start >= end && c.end <= after) {
+        end = c.end;
+    }
+    Some((start, end))
+}
+
 fn psi_end(f: &KtFile, n: u32) -> u32 {
     let tree = f.tree;
     let e = f.span(n).1;
@@ -314,7 +337,8 @@ pub fn of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> b
     out
 }
 
-/// Primary and optional legacy (pre-#8886 / detekt 1.x) signatures for `wanted` findings.
+/// Primary and optional legacy (pre-#8886 / detekt 1.x; for a ktlint wrapper finding, detekt
+/// 2.0.0-alpha.5/alpha.6's) signatures for `wanted` findings.
 pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> bool) -> HashMap<usize, (String, Option<String>)> {
     let mut by_file: HashMap<u32, Vec<usize>> = HashMap::new();
     for (i, f) in run.findings.iter().enumerate() {
@@ -369,7 +393,10 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
             }
             if (n as usize) < ws.tree.kind.len() {
                 let sig = entity_signature_at(&kf, n, leaf);
+                let alt = run.findings[i].alt;
                 let legacy = match reported {
+                    // A ktlint wrapper finding as detekt 2.0.0-alpha.5/alpha.6 name it.
+                    _ if alt != crate::rules::NO_SIG => visited_signature(&kf, alt).filter(|l| *l != sig),
                     Some(r) if (r as usize) < ws.tree.kind.len() => Some(entity_signature(&kf, r)).filter(|l| *l != sig),
                     _ => legacy_entity_signature(&kf, n, leaf),
                 };
@@ -378,6 +405,35 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
         }
     }
     out
+}
+
+/// The signature detekt 2.0.0-alpha.5 and alpha.6 give a ktlint wrapper finding: that of the node
+/// the ktlint rule was visiting when it emitted (`Entity.from(node.psi)`, `Raw::alt`), a node or a
+/// leaf. A function literal is a `KtFunction`, named by its name, `<anonymous>`.
+fn visited_signature(kf: &KtFile, alt: (u32, u32)) -> Option<String> {
+    if alt.0 == crate::rules::SIG_NODE {
+        let n = alt.1;
+        if (n as usize) >= kf.tree.kind.len() {
+            return None;
+        }
+        if kf.tree.k(n) == K::FunctionLiteral {
+            let parents = entity_signature(kf, n);
+            return Some(if parents.is_empty() { "<anonymous>".to_string() } else { format!("{parents}$<anonymous>") });
+        }
+        if let Some(range) = lambda_body_range(kf, n) {
+            return Some(entity_signature_at(kf, n, range));
+        }
+        return Some(entity_signature(kf, n));
+    }
+    if alt.0 > alt.1 || (alt.1 as usize) > kf.src.len() {
+        return None;
+    }
+    // A comment bound to a declaration is inside it.
+    let comments = &kf.lexed.comments;
+    let ci = comments.partition_point(|c| c.start < alt.0);
+    let owner = comments.get(ci).filter(|c| (c.start, c.end) == alt).and_then(|_| crate::rules::psi::kdoc_owner(kf, ci));
+    let n = owner.unwrap_or_else(|| node_at_offset(kf, alt.0));
+    ((n as usize) < kf.tree.kind.len()).then(|| entity_signature_at(kf, n, alt))
 }
 
 fn line_col_offset(kf: &KtFile, line: u32, col: u32) -> u32 {
@@ -490,5 +546,20 @@ mod tests {
         assert_eq!(entity_signature(&f, 0), "a.b.Some.kt");
         let prop = (0..ws.tree.len()).find(|&n| f.tree.k(n) == K::Property).unwrap();
         assert_eq!(entity_signature(&f, prop), "val x = 1 + 2");
+    }
+
+    #[test]
+    fn braceless_if_without_else_keeps_trailing_eol_comment() {
+        let src = "class RustMediaLoader {\n    fun f() {\n        if (!exists()) mkdirs() // Must always ensure that this directory exists\n        if (!exists()) { mkdirs() } // block then drops comment\n        if (!exists()) mkdirs() else delete() // with else drops comment\n        if (!exists()) mkdirs()\n        // next line comment is not trailing\n    }\n}\n";
+        let got = sigs(src, &[K::If]);
+        assert_eq!(
+            got,
+            [
+                "RustMediaLoader$if (!exists()) mkdirs() // Must always ensure that this directory exists",
+                "RustMediaLoader$if (!exists()) { mkdirs() }",
+                "RustMediaLoader$if (!exists()) mkdirs() else delete()",
+                "RustMediaLoader$if (!exists()) mkdirs()",
+            ]
+        );
     }
 }

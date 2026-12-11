@@ -1,0 +1,5 @@
+comments:
+  OutdatedDocumentation:
+    active: true
+    matchDeclarationsOrder: false
+    allowParamOnConstructorProperties: true

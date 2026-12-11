@@ -39,6 +39,8 @@ impl KtRule for Rule {
                 continue;
             }
             let me = Leaf::Comment(c);
+            // ktlint emits while visiting the comment.
+            let emitted = out.raw.len();
             let before = ws_no_newline(f, prev_leaf(f, me)).unwrap_or(me);
             let after = ws_no_newline(f, next_leaf(f, me)).unwrap_or(me);
             let before_prev = prev_leaf(f, before);
@@ -59,6 +61,7 @@ impl KtRule for Rule {
                 } else {
                     out.ktlint(cm.start, "A block comment in between other elements on the same line is disallowed");
                 }
+                visiting(out, emitted, cm.start, cm.end);
                 continue;
             }
             if a && multiline {
@@ -67,6 +70,14 @@ impl KtRule for Rule {
             if b {
                 out.ktlint(after_next.unwrap().start(f), "A block comment may not be followed by any other element on that same line");
             }
+            visiting(out, emitted, cm.start, cm.end);
         }
+    }
+}
+
+/// The findings from `from` on were emitted while ktlint was visiting the leaf at these bytes.
+fn visiting(out: &mut Sink, from: usize, start: u32, end: u32) {
+    for r in &mut out.raw[from..] {
+        r.alt = (start, end);
     }
 }

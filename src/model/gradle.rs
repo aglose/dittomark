@@ -35,10 +35,13 @@ may download what the build's dependencies need.
   --build-type NAME         Only resolve Android configurations for this build type (e.g. debug; may repeat or comma-separate)
   --variant NAME            Only resolve Android configurations for this variant (e.g. freeDebug; may repeat or comma-separate)
   --no-manifests            Skip Android runtime classpaths, AAR manifests, and library lint.jars (faster for detekt-only runs)
+  --no-tests                Skip test compile classpaths (unit tests, Android tests, test fixtures): faster, but
+                            the rules that need types know less of the libraries only tests use
   --detekt-only             Alias for --no-manifests
   --print-key               Print ROOT's 32-hex staleness key (for CI cache keys) and exit 0 without running Gradle
   --if-stale                Exit 0 without running Gradle if ROOT/.greenlight/model is already fresh and complete
-  --lint-jars               List the external library AAR lint.jars recorded in ROOT/.greenlight/model and exit 0
+  --lint-jars               List the library lint.jars recorded in ROOT/.greenlight/model, with which of
+                            their issues greenlight ports, and the build's own lint checks; exit 0
   --no-configuration-cache  Pass --no-configuration-cache to Gradle (default: use the build's own setting, with automatic fallback)
   --gradlew PATH            Path to the Gradle wrapper (`gradlew` / `gradlew.bat`), else searched in ROOT and ancestors
   --java-home DIR           JAVA_HOME for Gradle, if the build wants another JDK than the environment's
@@ -53,6 +56,7 @@ struct Args {
     build_types: Vec<String>,
     variants: Vec<String>,
     no_manifests: bool,
+    no_tests: bool,
     print_key: bool,
     if_stale: bool,
     lint_jars: bool,
@@ -79,6 +83,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
         build_types: Vec::new(),
         variants: Vec::new(),
         no_manifests: false,
+        no_tests: false,
         print_key: false,
         if_stale: false,
         lint_jars: false,
@@ -96,6 +101,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
             "--build-type" => push_csv(&mut a.build_types, it.next().ok_or("--build-type needs a value")?),
             "--variant" => push_csv(&mut a.variants, it.next().ok_or("--variant needs a value")?),
             "--no-manifests" | "--detekt-only" => a.no_manifests = true,
+            "--no-tests" => a.no_tests = true,
             "--print-key" => a.print_key = true,
             "--if-stale" => a.if_stale = true,
             "--lint-jars" => a.lint_jars = true,
@@ -130,14 +136,7 @@ fn print_lint_jars(a: &Args) -> Result<i32, String> {
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e} (run `greenlight model` first)", path.display()))?;
     let homes = super::portable::Homes::from_env().with_root(&root);
     let model = Model::parse_with(&text, &homes).map_err(|e| format!("{}: {e}", path.display()))?;
-    for art in &model.lint_jars {
-        let regs = super::lint_jar_registries(&art.path);
-        if regs.is_empty() {
-            println!("{}\t{}", art.coordinates, art.path.display());
-        } else {
-            println!("{}\t{}\t{}", art.coordinates, regs.join(","), art.path.display());
-        }
-    }
+    print!("{}", crate::lintjars::print_inventory(&model, &root));
     if !a.quiet {
         eprintln!("greenlight: {} library lint.jars in {}", model.lint_jars.len(), path.display());
     }
@@ -201,7 +200,8 @@ fn read_out_dir(dir: &Path) -> String {
 fn generate(a: &Args) -> Result<i32, String> {
     let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
     // Taken before Gradle runs: a build file edited meanwhile makes the model stale.
-    let key = key::staleness_key(&root);
+    let snapshot = key::Snapshot::of(&root);
+    let key = snapshot.key();
     if a.if_stale && is_fresh_complete_model(&root, &key) {
         if !a.quiet {
             eprintln!("greenlight: {} is up to date (key {key})", root.join(MODEL_FILE).display());
@@ -242,6 +242,9 @@ fn generate(a: &Args) -> Result<i32, String> {
         if a.no_manifests {
             args.push("-Dgreenlight.noManifests=true".into());
         }
+        if a.no_tests {
+            args.push("-Dgreenlight.noTests=true".into());
+        }
         args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
         if force_no_cc || a.no_configuration_cache {
             args.push("--no-configuration-cache".into());
@@ -250,7 +253,9 @@ fn generate(a: &Args) -> Result<i32, String> {
         args
     };
 
-    let run_gradle = |args: &[String]| -> Result<std::process::ExitStatus, String> {
+    let mut launched = std::time::SystemTime::now();
+    let mut run_gradle = |args: &[String]| -> Result<std::process::ExitStatus, String> {
+        launched = std::time::SystemTime::now();
         let _ = std::fs::remove_dir_all(&out_dir);
         std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
         let mut cmd = launch(&wrapper);
@@ -268,6 +273,7 @@ fn generate(a: &Args) -> Result<i32, String> {
     let t = Instant::now();
     let mut status = run_gradle(&args)?;
     let mut raw = read_out_dir(&out_dir);
+    let mut timing = Timing::read(&out_dir, &raw);
     let (mut model, mut java_home) = read_raw(&raw, &root);
 
     // If Gradle failed before writing any module and configuration cache wasn't explicitly disabled,
@@ -280,9 +286,11 @@ fn generate(a: &Args) -> Result<i32, String> {
         args = build_args(true);
         status = run_gradle(&args)?;
         raw = read_out_dir(&out_dir);
+        timing = Timing::read(&out_dir, &raw);
         (model, java_home) = read_raw(&raw, &root);
     }
     let took = t.elapsed().as_secs_f64();
+    let ended = std::time::SystemTime::now();
 
     let rerun = || {
         let env = a.java_home.as_ref().map(|j| format!("JAVA_HOME={} ", quote(&j.display().to_string()))).unwrap_or_default();
@@ -303,6 +311,7 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Err(format!("no model written: {why}.\nTo run Gradle again by hand:\n  {}", rerun()));
     }
     model.key = key;
+    model.key_files = snapshot.hashes;
     model.jdk = java_home.as_deref().and_then(java_base);
     model.jdk_release = model.jdk.as_deref().and_then(super::portable::jdk_release);
     if model.jdk.is_none() {
@@ -331,6 +340,11 @@ fn generate(a: &Args) -> Result<i32, String> {
             model.artifacts.len(),
         );
     }
+    if !a.quiet {
+        if let Some(line) = timing.line(launched, ended) {
+            eprintln!("greenlight: {line}");
+        }
+    }
     if key::staleness_key(&root) != model.key {
         eprintln!("greenlight: warning: build files changed while Gradle ran; `check` will call the model out of date");
     }
@@ -351,6 +365,67 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Ok(1);
     }
     Ok(0)
+}
+
+/// When Gradle's phases ran, as the init script recorded them (epoch milliseconds).
+#[derive(Debug, Default, PartialEq)]
+struct Timing {
+    /// When the init script ran: Gradle has started, and configuration begins.
+    init: Option<u64>,
+    /// Each build's `projectsEvaluated` hook: start and end.
+    hooks: Vec<(u64, u64)>,
+    /// Each `greenlightModel` task's run, which resolves its project's classpaths.
+    tasks: Vec<(u64, u64)>,
+}
+
+impl Timing {
+    /// From `_timing.txt` in `out_dir` and the `timing` lines of the model's raw lines.
+    fn read(out_dir: &Path, raw: &str) -> Timing {
+        let mut t = Timing::default();
+        let file = std::fs::read_to_string(out_dir.join("_timing.txt")).unwrap_or_default();
+        for line in file.lines().chain(raw.lines()) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let n = |i: usize| f.get(i).and_then(|v| v.parse::<u64>().ok());
+            match (f[0], f.len()) {
+                ("init", 2) => t.init = t.init.into_iter().chain(n(1)).min(),
+                ("hook", 3) => t.hooks.extend(n(1).zip(n(2))),
+                ("timing", 4) if f[1] == "resolve" => t.tasks.extend(n(2).zip(n(3))),
+                _ => {}
+            }
+        }
+        t
+    }
+
+    /// "Gradle: started in 2.1 s, configured in 8.0 s (greenlight's hook 1.2 s), resolved in
+    /// 5.3 s (48.1 s summed over 272 tasks), finished in 0.6 s": the phases between `launched` and
+    /// `ended`. `None` when the tasks recorded nothing.
+    fn line(&self, launched: std::time::SystemTime, ended: std::time::SystemTime) -> Option<String> {
+        let ms = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
+        let (launched, ended) = (ms(launched)?, ms(ended)?);
+        let first = self.tasks.iter().map(|t| t.0).min()?;
+        let last = self.tasks.iter().map(|t| t.1).max()?;
+        let s = |a: u64, b: u64| b.saturating_sub(a) as f64 / 1e3;
+        let summed: u64 = self.tasks.iter().map(|(a, b)| b.saturating_sub(*a)).sum();
+        let hook: u64 = self.hooks.iter().map(|(a, b)| b.saturating_sub(*a)).sum();
+        let before = match self.init {
+            // Configured this run: how long Gradle took to start, then to configure the build.
+            Some(init) => format!(
+                "started in {:.1} s, configured in {:.1} s (greenlight's hook {:.1} s)",
+                s(launched, init),
+                s(init, first),
+                hook as f64 / 1e3
+            ),
+            // The configuration cache's: no configuration ran.
+            None => format!("started and loaded the configuration cache in {:.1} s", s(launched, first)),
+        };
+        Some(format!(
+            "Gradle {before}, resolved in {:.1} s ({:.1} s summed over {} tasks), finished in {:.1} s",
+            s(first, last),
+            summed as f64 / 1e3,
+            self.tasks.len(),
+            s(last, ended)
+        ))
+    }
 }
 
 fn shorten(s: &str, max: usize) -> String {
@@ -401,6 +476,7 @@ struct RawModule {
     target_sdk: Option<u32>,
     boot: Vec<PathBuf>,
     project_deps: Vec<String>,
+    test_project_deps: Vec<String>,
     /// Configuration → its artifacts' numbers, in the order given.
     classpaths: BTreeMap<String, Vec<usize>>,
     /// Configuration → its library manifests' numbers, in the order given.
@@ -413,6 +489,8 @@ struct RawModule {
     build_config_fields: Vec<GeneratedField>,
     lint: crate::lintopts::LintOptions,
     vector_support_lib: Option<bool>,
+    desugaring: Option<bool>,
+    desugaring_libs: Vec<String>,
     source_dirs: Vec<super::SourceDir>,
     detekt: Vec<super::DetektModel>,
 }
@@ -437,6 +515,11 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     let mut manifest_ids: HashMap<(&str, &str), usize> = HashMap::new();
     let mut lib_manifests: Vec<(&str, &str)> = Vec::new();
     let mut lint_jars: Vec<(&str, &str)> = Vec::new();
+    // Per module: its lint.jars, the dependencies it declares on detekt plugins and lint checks,
+    // and the external lint-check jars.
+    let mut module_lint_jars: HashMap<&str, Vec<(&str, &str)>> = HashMap::new();
+    let mut module_declared: HashMap<&str, Vec<(String, String, String)>> = HashMap::new();
+    let mut module_check_jars: HashMap<&str, Vec<(&str, &str)>> = HashMap::new();
     let mut model = Model::default();
     let detekt_of = |m: &mut RawModule, task: &str| -> usize {
         if let Some(i) = m.detekt.iter().position(|d| d.task == task) {
@@ -538,6 +621,13 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                     modules.entry(f[1]).or_default().vector_support_lib = Some(v);
                 }
             }
+            (Some("desugar"), n) if n >= 3 => {
+                if let Ok(v) = f[2].parse::<bool>() {
+                    let m = modules.entry(f[1]).or_default();
+                    m.desugaring = Some(v);
+                    m.desugaring_libs = f.get(3).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                }
+            }
             (Some("src-dir"), 5) => {
                 let sd = super::SourceDir { set: f[2].into(), kind: f[3].into(), path: rel_path(f[4], root) };
                 let list = &mut modules.entry(f[1]).or_default().source_dirs;
@@ -610,6 +700,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             (Some("project-dep"), 3) => {
                 modules.entry(f[1]).or_default().project_deps.push(f[2].into());
             }
+            (Some("test-project-dep"), 3) => {
+                modules.entry(f[1]).or_default().test_project_deps.push(f[2].into());
+            }
             (Some("config"), 3) => {
                 modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default();
             }
@@ -634,6 +727,20 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             }
             (Some("lint-jar"), 5) => {
                 lint_jars.push((f[3], f[4]));
+                module_lint_jars.entry(f[1]).or_default().push((f[3], f[4]));
+            }
+            (Some("declared-dep"), 5) => {
+                let d = (f[2].to_string(), f[3].to_string(), f[4].to_string());
+                let list = module_declared.entry(f[1]).or_default();
+                if !list.contains(&d) {
+                    list.push(d);
+                }
+            }
+            (Some("lint-checks-jar"), 5) => {
+                let list = module_check_jars.entry(f[1]).or_default();
+                if !list.contains(&(f[3], f[4])) {
+                    list.push((f[3], f[4]));
+                }
             }
             (Some("error"), n) if n >= 3 => model.failed.push((format!("{} {}", f[1], f[2]), f.get(3).copied().unwrap_or("").into())),
             _ => {}
@@ -665,6 +772,10 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
         .map(|(path, mut m)| {
             m.project_deps.sort();
             m.project_deps.dedup();
+            // Those the module's own classpaths have are not the tests' alone.
+            m.test_project_deps.sort();
+            m.test_project_deps.dedup();
+            m.test_project_deps.retain(|d| m.project_deps.binary_search(d).is_err());
             Module {
                 path: path.into(),
                 dir: m.dir,
@@ -676,6 +787,7 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 res_configs: m.res_configs,
                 boot: m.boot,
                 project_deps: m.project_deps,
+                test_project_deps: m.test_project_deps,
                 classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
                 manifests: m.manifests.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| m_number[i]).collect())).collect(),
                 placeholders: m.placeholders,
@@ -683,11 +795,31 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 build_config_fields: m.build_config_fields,
                 lint: m.lint,
                 vector_support_lib: m.vector_support_lib,
+                desugaring: m.desugaring,
+                desugaring_libs: m.desugaring_libs,
                 source_dirs: m.source_dirs,
                 detekt: m.detekt,
+                ..Module::default()
             }
         })
         .collect();
+    // A module whose runtime classpaths were asked for has its lint.jars said, none included.
+    for md in &mut model.modules {
+        let path = md.path.as_str();
+        if !md.manifests.is_empty() || module_lint_jars.contains_key(path) {
+            let mut ids: Vec<usize> = module_lint_jars
+                .get(path)
+                .into_iter()
+                .flatten()
+                .filter_map(|(c, p)| model.lint_jars.iter().position(|a| a.coordinates == *c && a.path == Path::new(p)))
+                .collect();
+            ids.sort_unstable();
+            ids.dedup();
+            md.lint_jars = Some(ids);
+        }
+        md.declared = module_declared.remove(path).unwrap_or_default();
+        md.lint_check_jars = module_check_jars.remove(path).unwrap_or_default().into_iter().map(|(c, p)| Artifact { coordinates: c.into(), path: p.into() }).collect();
+    }
     model.failed.sort();
     model.failed.dedup();
     (model, java_home)
@@ -711,6 +843,24 @@ fn write_model(target: &Path, model: &Model, root: &Path) -> Result<(), String> 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_timing_line_says_how_long_each_phase_took() {
+        let dir = std::env::temp_dir().join(format!("greenlight-timing-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let at = |ms: u64| std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms);
+        let raw = "module\t:a\t/a\ntiming\tresolve\t10000\t13000\ntiming\tresolve\t11000\t15000\n";
+        // Under the configuration cache no hook ran.
+        let t = super::Timing::read(&dir, raw);
+        assert_eq!(t.tasks, [(10000, 13000), (11000, 15000)]);
+        assert_eq!(t.line(at(1000), at(15500)).unwrap(), "Gradle started and loaded the configuration cache in 9.0 s, resolved in 5.0 s (7.0 s summed over 2 tasks), finished in 0.5 s");
+        std::fs::write(dir.join("_timing.txt"), "init\t3000\nhook\t8000\t8500\ninit\t3200\nhook\t8600\t9100\n").unwrap();
+        let t = super::Timing::read(&dir, raw);
+        assert_eq!(t.line(at(1000), at(15500)).unwrap(), "Gradle started in 2.0 s, configured in 7.0 s (greenlight's hook 1.0 s), resolved in 5.0 s (7.0 s summed over 2 tasks), finished in 0.5 s");
+        assert_eq!(super::Timing::read(&dir, "").line(at(0), at(1)), None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     use super::*;
 
     #[test]
@@ -730,6 +880,8 @@ mod tests {
                    boot\t:app\t/sdk/platforms/android-36/android.jar\n\
                    project-dep\t:app\t:lib\n\
                    project-dep\t:app\t:lib\n\
+                   test-project-dep\t:app\t:lib\n\
+                   test-project-dep\t:app\t:testing\n\
                    config\t:app\tdebugCompileClasspath\n\
                    artifact\t:app\tdebugCompileClasspath\ta:a:1\t/c/a.jar\n\
                    config\t:app\treleaseCompileClasspath\n\
@@ -746,6 +898,7 @@ mod tests {
         assert_eq!(m.modules[1].min_sdk, Some(24));
         assert_eq!(m.modules[1].target_sdk, Some(35));
         assert_eq!(m.modules[1].project_deps, vec![":lib"]);
+        assert_eq!(m.modules[1].test_project_deps, vec![":testing"]);
         assert_eq!(m.modules[1].boot.len(), 1);
         assert_eq!(m.modules[1].classpaths, [("debugCompileClasspath".to_string(), vec![0]), ("releaseCompileClasspath".to_string(), vec![])]);
         assert_eq!(m.modules[1].manifests, [("debugRuntimeClasspath".to_string(), vec![0])]);
@@ -812,6 +965,18 @@ mod tests {
         assert!(err.contains("Gradle wrapper not found"), "{err}");
 
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn read_raw_parses_the_desugar_record() {
+        // As the init script writes it: the libraries joined by spaces, an empty field for none.
+        let raw = "module\t:app\t/p/app\nmodule\t:lib\t/p/lib\ndesugar\t:app\ttrue\tcom.android.tools:desugar_jdk_libs_nio:2.1.5\ndesugar\t:lib\tfalse\t\n";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let by = |p: &str| m.modules.iter().find(|x| x.path == p).unwrap();
+        assert_eq!(by(":app").desugaring, Some(true));
+        assert_eq!(by(":app").desugaring_libs, vec!["com.android.tools:desugar_jdk_libs_nio:2.1.5"]);
+        assert_eq!(by(":lib").desugaring, Some(false));
+        assert!(by(":lib").desugaring_libs.is_empty());
     }
 
     #[test]
@@ -889,5 +1054,43 @@ lint-jar\t:app\tdebugRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
         assert_eq!(ext.ignored_build_types, vec!["release", "benchmark"]);
         assert_eq!(ext.ignored_flavors, vec!["demo"]);
         assert_eq!(ext.ignored_variants, vec!["demoRelease"]);
+    }
+
+    #[test]
+    fn read_raw_keeps_each_modules_lint_jars_and_declared_checks() {
+        let raw = "\
+module\t:app\t/p/app
+module\t:lib\t/p/lib
+module\t:jvm\t/p/jvm
+manifest-config\t:lib\tdebugRuntimeClasspath
+lint-jar\t:app\tdebugRuntimeClasspath\tz:z:1.0\t/c/z/lint.jar
+lint-jar\t:app\treleaseRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
+lint-jar\t:app\tdebugRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
+declared-dep\t:app\tlintChecks\tproject\t:lint-rules
+declared-dep\t:app\tlintChecks\tmodule\tcom.slack.lint:slack-lint-checks:0.9.0
+declared-dep\t:app\tdetektPlugins\tmodule\tio.nlopez.compose.rules:detekt:0.6.2
+declared-dep\t:app\tdetektPlugins\tmodule\tio.nlopez.compose.rules:detekt:0.6.2
+lint-checks-jar\t:app\tlintChecks\tcom.slack.lint:slack-lint-checks:0.9.0\t/c/slack.jar
+";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let by = |p: &str| m.modules.iter().find(|md| md.path == p).unwrap();
+        // Numbered among the model's lint.jars, sorted: a:a is 0, z:z is 1.
+        assert_eq!(by(":app").lint_jars, Some(vec![0, 1]));
+        // Runtime classpaths asked for, no lint.jar: none, said.
+        assert_eq!(by(":lib").lint_jars, Some(vec![]));
+        // Not asked for: not known.
+        assert_eq!(by(":jvm").lint_jars, None);
+        assert_eq!(by(":app").declared.len(), 3);
+        assert_eq!(by(":app").lint_check_jars, vec![Artifact { coordinates: "com.slack.lint:slack-lint-checks:0.9.0".into(), path: "/c/slack.jar".into() }]);
+        assert_eq!(m.compose_rules_version(), Some(crate::config::ComposeRulesVersion(0, 6, 2)));
+        // What is written reads back the same.
+        let text = m.write_with(&crate::model::portable::Homes::none());
+        assert!(text.contains("lint-jar-set\t0-1\n") && text.contains("lint-jar-set\t\n"), "{text}");
+        let mut keyed = text.replace("key\t\n", "key\tk\n");
+        if !keyed.contains("key\tk") {
+            keyed = keyed.replacen('\n', "\nkey\tk\n", 1);
+        }
+        let back = Model::parse_with(&keyed, &crate::model::portable::Homes::none()).unwrap();
+        assert_eq!(back.modules, m.modules);
     }
 }

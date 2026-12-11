@@ -80,6 +80,9 @@ pub struct Sources {
     pub staged: bool,
     /// `--files-from FILE` (`-` for standard input).
     pub files_from: Option<String>,
+    /// `--no-untracked`: git's untracked files are not targets (and the working tree is not
+    /// walked for them).
+    pub no_untracked: bool,
 }
 
 impl Sources {
@@ -151,8 +154,10 @@ fn nul_paths(bytes: &[u8]) -> impl Iterator<Item = String> + '_ {
 /// The files git says changed, as absolute paths: with `changed_since`, those that differ from
 /// that commit (`git diff --name-only --diff-filter=ACMR REF`, the working tree's or with
 /// `staged` the index's) plus, unless `staged`, the untracked files `.gitignore` does not ignore;
-/// with only `staged`, those the index changes against HEAD. Deleted files are never listed.
-pub fn git_changed(dir: &Path, changed_since: Option<&str>, staged: bool) -> Result<Vec<PathBuf>, String> {
+/// with only `staged`, those the index changes against HEAD. Deleted files are never listed, nor
+/// those outside `dir` (git is asked about `dir` only: in a monorepo the rest of the repository is
+/// not walked), nor with `no_untracked` the untracked ones.
+pub fn git_changed(dir: &Path, changed_since: Option<&str>, staged: bool, no_untracked: bool) -> Result<Vec<PathBuf>, String> {
     let what = match changed_since {
         Some(_) => "--changed-since",
         None => "--staged",
@@ -163,11 +168,11 @@ pub fn git_changed(dir: &Path, changed_since: Option<&str>, staged: bool) -> Res
         }
     }
     // The walk of the working tree for untracked files, the longest of git's work, begins at
-    // once, from `dir`: `:/` and `--full-name` make it the whole repository's, top-relative.
-    let untracked = (!staged).then(|| {
+    // once, of `dir` only (the pathspec `.`); `--full-name` makes its paths top-relative.
+    let untracked = (!staged && !no_untracked).then(|| {
         std::thread::spawn({
             let dir = dir.to_path_buf();
-            move || git(&dir, &["--no-literal-pathspecs", "ls-files", "--others", "--exclude-standard", "--full-name", "-z", ":/"], what)
+            move || git(&dir, &["ls-files", "--others", "--exclude-standard", "--full-name", "-z", "--", "."], what)
         })
     });
     // The repository's top and, in the same call, whether REF is a commit.
@@ -185,7 +190,7 @@ pub fn git_changed(dir: &Path, changed_since: Option<&str>, staged: bool) -> Res
     if !out.status.success() {
         return Err(format!("--changed-since: `{}` is not a commit in {}", changed_since.unwrap_or("HEAD"), top.display()));
     }
-    let mut args = vec!["diff", "--name-only", "-z", "--diff-filter=ACMR", "--no-ext-diff"];
+    let mut args = vec!["--no-literal-pathspecs", "diff", "--name-only", "-z", "--diff-filter=ACMR", "--no-ext-diff"];
     if staged {
         args.push("--cached");
     }
@@ -193,6 +198,13 @@ pub fn git_changed(dir: &Path, changed_since: Option<&str>, staged: bool) -> Res
         args.push(r);
     }
     args.push("--");
+    // `dir`, as a pathspec from the top (where the paths git prints start): the whole
+    // repository when it is the top.
+    let within = crate::paths::canonical(&top).ok().and_then(|t| crate::paths::canonical(dir).ok().and_then(|d| d.strip_prefix(&t).ok().map(|r| r.to_string_lossy().replace('\\', "/"))));
+    let within = within.filter(|r| !r.is_empty()).map(|r| format!(":(top,literal){r}"));
+    if let Some(w) = &within {
+        args.push(w.as_str());
+    }
     let mut files: Vec<PathBuf> = nul_paths(&git(&top, &args, what)?).map(|p| top.join(p)).collect();
     if let Some(h) = untracked {
         let out = h.join().map_err(|_| format!("{what}: git ls-files failed"))??;
@@ -265,12 +277,15 @@ pub fn resolve(explicit_root: Option<&Path>, paths: &[String], sources: &Sources
         }
         Some(Targets::new(files, dirs))
     };
+    if sources.no_untracked && sources.changed_since.is_none() && !sources.staged {
+        return Err("--no-untracked goes with --changed-since".into());
+    }
     if !sources.any() {
         return Ok(Scope { root, targets: from_paths });
     }
     let mut listed: Vec<PathBuf> = Vec::new();
     if sources.changed_since.is_some() || sources.staged {
-        listed.extend(git_changed(&root, sources.changed_since.as_deref(), sources.staged)?);
+        listed.extend(git_changed(&root, sources.changed_since.as_deref(), sources.staged, sources.no_untracked)?);
     }
     if let Some(src) = &sources.files_from {
         listed.extend(read_files_from(src)?);

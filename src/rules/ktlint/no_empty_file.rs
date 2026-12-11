@@ -42,5 +42,6 @@ impl KtRule for Rule {
         let name = f.path.rsplit(['/', '\\']).next().unwrap_or(f.path);
         let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
         out.ktlint(bom, &format!("File '{name}' should not be empty"));
+        out.sig_visiting(0);
     }
 }

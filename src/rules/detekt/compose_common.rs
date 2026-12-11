@@ -403,16 +403,65 @@ pub(crate) fn is_modifier_receiver(f: &KtFile, fun: u32, types: &[String]) -> bo
     f.tree.k(fun) == K::Fun && receiver_type(f, fun).map_or(false, |r| in_set(types, f.text(r)))
 }
 
+/// Which compose-rules release's modifier helpers (`Modifiers.kt`, `KtCallExpressions.kt`) and
+/// `ModifierReused` / `ModifierNotUsedAtRoot` to follow, from `[detekt] compose-rules-version`.
+/// Established from the compose-rules history (github.com/mrmans0n/compose-rules):
+///
+/// - `V062`: up to 0.6.2. A chain rooted at `Modifier` (`Modifier.then(modifier)`) is no use of
+///   the parameter; a call is skipped when *any* name it uses is a parameter of a lambda or
+///   function between it and the composable (`isAnyShadowed`); `obtainAllModifierNames` looks
+///   for aliases in nested blocks with every name, shadowed or not; `ModifierNotUsedAtRoot`
+///   reports the first argument using a modifier and knows no shadowing.
+/// - `V063`: 0.6.3 to 0.6.7. Commit f4fd8eed (#659, first released in 0.6.3): `.then(…)`
+///   arguments of a chain rooted at a modifier type are scanned; a call is skipped only when
+///   *every* name it uses is shadowed (`isFullyShadowed`), in `ModifierReused`'s backwards walk
+///   too; nested blocks look for aliases only of the names not shadowed there;
+///   `ModifierNotUsedAtRoot` drops fully shadowed calls and reports the first argument whose
+///   modifier is not shadowed.
+/// - `Latest`: 0.6.8 on. Commit 72a84176 (#711, first released in 0.6.8): arguments are
+///   deparenthesized (`(modifier)` is a use) in `argumentsUsingModifiers`,
+///   `parametersBeingUsedFrom` and the `.then(…)` scans. Nothing in these changed in 0.6.9 and
+///   0.6.10.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub(crate) enum ModifierEra {
+    V062,
+    V063,
+    Latest,
+}
+
+impl ModifierEra {
+    pub(crate) fn of(cfg: &RuleConfig) -> ModifierEra {
+        use crate::config::ComposeRulesVersion as V;
+        let v = cfg.compose_rules_version;
+        if v < V(0, 6, 3) {
+            ModifierEra::V062
+        } else if v < V(0, 6, 8) {
+            ModifierEra::V063
+        } else {
+            ModifierEra::Latest
+        }
+    }
+
+    /// An argument's expression as the release looks at it.
+    fn arg(self, f: &KtFile, e: u32) -> u32 {
+        if self == ModifierEra::Latest {
+            deparenthesize(f, e)
+        } else {
+            e
+        }
+    }
+}
+
 /// compose-rules' `KtDotQualifiedExpression.hasModifierAsChainArgument`: a `then(…)` in the chain
 /// whose argument is one of the names, or a chain rooted at one.
-fn has_modifier_as_chain_argument(f: &KtFile, dot: u32, names: &[&[u8]]) -> bool {
+fn has_modifier_as_chain_argument(f: &KtFile, dot: u32, names: &[&[u8]], era: ModifierEra) -> bool {
     let mut cur = Some(dot);
     while let Some(d) = cur {
         if let Some(sel) = selector(f, d).filter(|&s| f.tree.k(s) == K::Call) {
             if callee_text(f, sel) == Some(b"then") {
                 for arg in call_args(f, sel) {
                     let Some(e) = arg_expr(f, arg) else { continue };
-                    let e = deparenthesize(f, e);
+                    let e = era.arg(f, e);
                     match f.tree.k(e) {
                         k if is_reference(k) => {
                             if names.contains(&f.text(e)) {
@@ -436,29 +485,34 @@ fn has_modifier_as_chain_argument(f: &KtFile, dot: u32, names: &[&[u8]]) -> bool
 
 /// `KtCallExpression.argumentsUsingModifiers(names, modifierTypeNames)`.
 pub(crate) fn arguments_using_modifiers(f: &KtFile, call: u32, names: &[&[u8]], types: &[String]) -> Vec<u32> {
-    call_args(f, call).filter(|&a| argument_uses_modifiers(f, a, names, types)).collect()
+    arguments_using_modifiers_in(f, call, names, types, ModifierEra::Latest)
 }
 
-pub(crate) fn argument_uses_modifiers(f: &KtFile, arg: u32, names: &[&[u8]], types: &[String]) -> bool {
+/// `arguments_using_modifiers` as the release `era` has it.
+pub(crate) fn arguments_using_modifiers_in(f: &KtFile, call: u32, names: &[&[u8]], types: &[String], era: ModifierEra) -> Vec<u32> {
+    call_args(f, call).filter(|&a| argument_uses_modifiers(f, a, names, types, era)).collect()
+}
+
+pub(crate) fn argument_uses_modifiers(f: &KtFile, arg: u32, names: &[&[u8]], types: &[String], era: ModifierEra) -> bool {
     let Some(e) = arg_expr(f, arg) else { return false };
-    let e = deparenthesize(f, e);
+    let e = era.arg(f, e);
     match f.tree.k(e) {
         k if is_reference(k) => names.contains(&f.text(e)),
         K::DotQualified => {
             let root = f.text(root_expression(f, e));
-            names.contains(&root) || (in_set(types, root) && has_modifier_as_chain_argument(f, e, names))
+            names.contains(&root) || (era >= ModifierEra::V063 && in_set(types, root) && has_modifier_as_chain_argument(f, e, names, era))
         }
         _ => false,
     }
 }
 
-/// `KtCallExpression.isUsingModifiers(names, modifierTypeNames)`.
-pub(crate) fn is_using_modifiers(f: &KtFile, call: u32, names: &[&[u8]], types: &[String]) -> bool {
-    call_args(f, call).any(|a| argument_uses_modifiers(f, a, names, types))
+/// `KtCallExpression.isUsingModifiers(names, modifierTypeNames)`, as the release `era` has it.
+pub(crate) fn is_using_modifiers(f: &KtFile, call: u32, names: &[&[u8]], types: &[String], era: ModifierEra) -> bool {
+    call_args(f, call).any(|a| argument_uses_modifiers(f, a, names, types, era))
 }
 
 /// `KtCallExpression.parametersBeingUsedFrom(names, modifierTypeNames)`.
-pub(crate) fn parameters_being_used_from<'a>(f: &KtFile<'a>, call: u32, names: &[&[u8]], types: &[String]) -> Vec<&'a [u8]> {
+pub(crate) fn parameters_being_used_from<'a>(f: &KtFile<'a>, call: u32, names: &[&[u8]], types: &[String], era: ModifierEra) -> Vec<&'a [u8]> {
     let mut out: Vec<&'a [u8]> = Vec::new();
     let mut add = |s: &'a [u8]| {
         if !out.contains(&s) {
@@ -467,7 +521,7 @@ pub(crate) fn parameters_being_used_from<'a>(f: &KtFile<'a>, call: u32, names: &
     };
     for arg in call_args(f, call) {
         let Some(e) = arg_expr(f, arg) else { continue };
-        let e = deparenthesize(f, e);
+        let e = era.arg(f, e);
         match f.tree.k(e) {
             k if is_reference(k) => {
                 if names.contains(&f.text(e)) {
@@ -479,14 +533,14 @@ pub(crate) fn parameters_being_used_from<'a>(f: &KtFile<'a>, call: u32, names: &
                 if names.contains(&root) {
                     add(root);
                 }
-                if names.contains(&root) || in_set(types, root) {
+                if era >= ModifierEra::V063 && (names.contains(&root) || in_set(types, root)) {
                     let mut cur = Some(e);
                     while let Some(d) = cur {
                         if let Some(sel) = selector(f, d).filter(|&s| f.tree.k(s) == K::Call) {
                             if callee_text(f, sel) == Some(b"then") {
                                 for a2 in call_args(f, sel) {
                                     let Some(x) = arg_expr(f, a2) else { continue };
-                                    let x = deparenthesize(f, x);
+                                    let x = era.arg(f, x);
                                     match f.tree.k(x) {
                                         k if is_reference(k) => {
                                             if names.contains(&f.text(x)) {
@@ -515,13 +569,14 @@ pub(crate) fn parameters_being_used_from<'a>(f: &KtFile<'a>, call: u32, names: &
 }
 
 /// `KtCallExpression.isFullyShadowed(names, origin, modifierTypeNames)`: every name the call uses
-/// is a parameter of a function or lambda between the call and `origin`.
-pub(crate) fn is_fully_shadowed(f: &KtFile, call: u32, names: &[&[u8]], origin: u32, types: &[String]) -> bool {
-    let current = parameters_being_used_from(f, call, names, types);
+/// is a parameter of a function or lambda between the call and `origin`. Up to 0.6.2 it was
+/// `isAnyShadowed`: any of them (`ModifierEra`).
+pub(crate) fn is_fully_shadowed(f: &KtFile, call: u32, names: &[&[u8]], origin: u32, types: &[String], era: ModifierEra) -> bool {
+    let current = parameters_being_used_from(f, call, names, types, era);
     if current.is_empty() {
         return false;
     }
-    current.iter().all(|name| {
+    let shadowed = |name: &&[u8]| {
         let mut p = f.tree.parent_of(call);
         while let Some(a) = p {
             if a == origin {
@@ -533,7 +588,12 @@ pub(crate) fn is_fully_shadowed(f: &KtFile, call: u32, names: &[&[u8]], origin: 
             p = f.tree.parent_of(a);
         }
         false
-    })
+    };
+    if era == ModifierEra::V062 {
+        current.iter().any(shadowed)
+    } else {
+        current.iter().all(shadowed)
+    }
 }
 
 /// `KtBlockExpression.findModifierManipulations(contains)`: the names of the local properties
@@ -567,6 +627,12 @@ fn find_modifier_manipulations<'a>(f: &KtFile<'a>, block: u32, pred: impl Fn(&[u
 /// derived from it, followed until nothing new appears. A nested block (a lambda, a branch, a
 /// local function) only follows the names its enclosing functions' parameters do not shadow.
 pub(crate) fn obtain_all_modifier_names<'a>(f: &KtFile<'a>, root: u32, initial: &'a [u8]) -> Vec<&'a [u8]> {
+    obtain_all_modifier_names_in(f, root, initial, ModifierEra::Latest)
+}
+
+/// `obtain_all_modifier_names` as the release `era` has it: up to 0.6.2 a nested block is
+/// searched with every name, shadowed there or not.
+pub(crate) fn obtain_all_modifier_names_in<'a>(f: &KtFile<'a>, root: u32, initial: &'a [u8], era: ModifierEra) -> Vec<&'a [u8]> {
     let mut names: Vec<&'a [u8]> = vec![initial];
     loop {
         let last = names.len();
@@ -579,7 +645,7 @@ pub(crate) fn obtain_all_modifier_names<'a>(f: &KtFile<'a>, root: u32, initial: 
                 continue;
             }
             let mut accessible: Vec<&'a [u8]> = names.clone();
-            let mut p = f.tree.parent_of(b);
+            let mut p = if era == ModifierEra::V062 { None } else { f.tree.parent_of(b) };
             while let Some(a) = p {
                 if a == root {
                     break;

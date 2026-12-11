@@ -80,8 +80,8 @@ const MESSAGE: &str = "Calling a @RememberInComposition annotated declaration in
 pub struct Check;
 
 /// The declaration's own name for a name written in the file: an import's alias is undone.
-fn declared_name<'a>(f: &KtFile<'a>, written: &'a [u8]) -> &'a [u8] {
-    imports(f).find(|i| !i.star && i.alias == Some(written)).map_or(written, |i| i.last())
+fn declared_name<'a>(imports: &[crate::rules::android::Import<'a>], written: &'a [u8]) -> &'a [u8] {
+    imports.iter().find(|i| !i.star && i.alias == Some(written)).map_or(written, |i| i.last())
 }
 
 /// Whether a call's declaration, or one it directly overrides, is annotated (`Some(None)`: it is
@@ -256,7 +256,7 @@ impl Check {
         let Ok(written_str) = std::str::from_utf8(written) else { return };
         // The name as written first; an import's alias only if that is not in reach.
         if !cx.may_be_annotated(written_str.trim_matches('`'), ANNS) {
-            let declared = declared_name(f, written);
+            let declared = declared_name(cx.imports(), written);
             if declared == written || !std::str::from_utf8(declared).is_ok_and(|d| cx.may_be_annotated(d.trim_matches('`'), ANNS)) {
                 return;
             }
@@ -291,7 +291,7 @@ impl Check {
         }
         // The calls the old issues were about, where those are suppressed.
         let owner_simple = |s: &Sig| s.owner.rsplit('.').next().unwrap_or(&s.owner).to_string();
-        let name = std::str::from_utf8(declared_name(f, written)).unwrap_or("").trim_matches('`');
+        let name = std::str::from_utf8(declared_name(cx.imports(), written)).unwrap_or("").trim_matches('`');
         if (name == "Animatable" || written == b"Animatable" || sigs.iter().any(|s| s.kind == SigKind::Ctor && owner_simple(s) == "Animatable"))
             && maybe_suppressed(f, call, b"UnrememberedAnimatable")
         {

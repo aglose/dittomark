@@ -1,0 +1,119 @@
+# members-v1 file=package_newline_4.kt utf16_len=38 nodes=11 errors=false
+#0 KtFile 0..38 parent=-1 children=[#1,#5,#10] hash=ae20fe51efd9b685 text="package test\n.foo;import a.b\n\nclass A\n"
+  annotationEntries=[]
+  declarations=[#10]
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=1
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=4
+  desc.KtReturnExpression.count=0
+  file.name="package_newline_4.kt"
+  importDirectives=[#6]
+  importList=#5
+  packageDirective=#1
+  packageFqName="test.foo"
+  parents=[]
+  parentsWithSelf=[#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+#1 KtPackageDirective 0..18 parent=#0 children=[#2] hash=84ebe6251d3acb44 text="package test\n.foo;"
+  annotationEntries=[]
+  fqName="test.foo"
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  parents=[#0]
+  parentsWithSelf=[#1,#0]
+  qualifiedName="test.foo"
+  visibilityModifierType=null
+#2 KtDotQualifiedExpression 8..17 parent=#1 children=[#3,#4] hash=cc4adbd739418b9b text="test\n.foo"
+  parents=[#1,#0]
+  parentsWithSelf=[#2,#1,#0]
+  receiverExpression=#3
+  selectorExpression=#4
+#3 KtNameReferenceExpression 8..12 parent=#2 children=[] hash=f9e6e6ef197c2b25 text="test"
+  parents=[#2,#1,#0]
+  parentsWithSelf=[#3,#2,#1,#0]
+  referencedName="test"
+#4 KtNameReferenceExpression 14..17 parent=#2 children=[] hash=dcb27518fed9d577 text="foo"
+  parents=[#2,#1,#0]
+  parentsWithSelf=[#4,#2,#1,#0]
+  qualifiedExpressionForSelector=#2
+  referencedName="foo"
+#5 KtImportList 18..28 parent=#0 children=[#6] hash=e9c7595d00db148b text="import a.b"
+  parents=[#0]
+  parentsWithSelf=[#5,#0]
+#6 KtImportDirective 18..28 parent=#5 children=[#7] hash=e9c7595d00db148b text="import a.b"
+  aliasName=null
+  importPath="a.b"
+  importPath.pathStr="a.b"
+  importedFqName="a.b"
+  importedFqName.parent="a"
+  importedFqName.shortName="b"
+  importedReference=#7
+  isAllUnder=false
+  parents=[#5,#0]
+  parentsWithSelf=[#6,#5,#0]
+#7 KtDotQualifiedExpression 25..28 parent=#6 children=[#8,#9] hash=e61d99190466522c text="a.b"
+  parents=[#6,#5,#0]
+  parentsWithSelf=[#7,#6,#5,#0]
+  receiverExpression=#8
+  selectorExpression=#9
+#8 KtNameReferenceExpression 25..26 parent=#7 children=[] hash=af63dc4c8601ec8c text="a"
+  parents=[#7,#6,#5,#0]
+  parentsWithSelf=[#8,#7,#6,#5,#0]
+  referencedName="a"
+#9 KtNameReferenceExpression 27..28 parent=#7 children=[] hash=af63df4c8601f1a5 text="b"
+  parents=[#7,#6,#5,#0]
+  parentsWithSelf=[#9,#7,#6,#5,#0]
+  qualifiedExpressionForSelector=#7
+  referencedName="b"
+#10 KtClass 30..37 parent=#0 children=[] hash=1f4cb6dd986749a4 text="class A"
+  annotationEntries=[]
+  body=null
+  containingClassOrObject=null
+  declarations=[]
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=1
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=0
+  desc.KtReturnExpression.count=0
+  fqName="test.foo.A"
+  isAbstract=false
+  isAnnotation=false
+  isData=false
+  isEnum=false
+  isInner=false
+  isInterface=false
+  isInternal=false
+  isLocal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isSealed=false
+  isTopLevel=true
+  isValue=false
+  modifierList=null
+  modifiers=[]
+  name="A"
+  nameIdentifier=leaf(36..37,"A")
+  nonStrictParent.KtClassOrObject=#10
+  parents=[#0]
+  parentsWithSelf=[#10,#0]
+  primaryConstructor=null
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#10
+  secondaryConstructors=[]
+  superTypeListEntries=[]
+  visibilityModifierType=null

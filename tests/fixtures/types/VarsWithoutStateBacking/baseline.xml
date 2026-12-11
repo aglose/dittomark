@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:/** A var with a doc comment. */ var documented = 0</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:Screen$var local = field</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:lateinit var late: String</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var c = remember { mutableStateOf(0) }</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var commented = 0</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var copy = item</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var deep = item + it</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var keep = it &gt; 0</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var sum = it</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var w = 0</ID>
+    <ID>VarsWithoutStateBacking:Adversarial01.kt:var z = 0</ID>
+    <ID>VarsWithoutStateBacking:Case01.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case01.kt:var label = "empty"</ID>
+    <ID>VarsWithoutStateBacking:Case02.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case03.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case04.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case05.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case12.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case13.kt:var count by NonComposeDelegate()</ID>
+  </CurrentIssues>
+</SmellBaseline>

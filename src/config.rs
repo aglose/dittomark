@@ -21,6 +21,76 @@ pub enum DetektTypeResolution {
     Off,
 }
 
+/// What `check` does when `.greenlight/model` is older than the build files (`[types]
+/// stale-model`, `--stale-model`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum StaleModel {
+    /// A model out of date for some modules only (a module's own build script, properties or
+    /// lockfile changed) is kept: in those modules, the modules under them and the modules that
+    /// depend on them, the rules that need types or the model are not judged, and a warning names
+    /// them. A model out of date as a whole (settings, a version catalog, the root's script or
+    /// properties, a script plugin, the wrapper, build logic) fails the run.
+    #[default]
+    Partial,
+    /// The model is not read, with a warning: the rules that need library types find less. What
+    /// every release before 0.2.4 did.
+    Ignore,
+    /// Any out-of-date model fails the run.
+    Fail,
+}
+
+/// What `model::read_for` found out of date, for `model::settle` to act on once the run knows
+/// whether a rule on needs the model.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StaleNote {
+    /// The run stops with `error` if a rule on needs the model, and goes on with `warning` if not.
+    Fail { error: String, warning: String },
+    /// The model is kept but for `Config::stale_modules`: a warning if a rule on needs it.
+    Held(String),
+}
+
+impl StaleModel {
+    pub fn parse(s: &str) -> Option<StaleModel> {
+        match s {
+            "partial" => Some(StaleModel::Partial),
+            "ignore" => Some(StaleModel::Ignore),
+            "fail" => Some(StaleModel::Fail),
+            _ => None,
+        }
+    }
+}
+
+/// A compose-rules (`io.nlopez.compose.rules`) release, `0.6.2`: `[detekt] compose-rules-version`,
+/// the plugin release whose behaviour the `Compose` rules follow where releases differ.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct ComposeRulesVersion(pub u32, pub u32, pub u32);
+
+impl ComposeRulesVersion {
+    /// The newest release greenlight follows; what an unstated version means.
+    pub const LATEST: ComposeRulesVersion = ComposeRulesVersion(0, 6, 10);
+    /// The oldest release whose differences greenlight knows.
+    pub const OLDEST: ComposeRulesVersion = ComposeRulesVersion(0, 6, 0);
+
+    /// `0.6.2` (a `v` before it, and a suffix after a `-`, are allowed).
+    pub fn parse(s: &str) -> Option<ComposeRulesVersion> {
+        let s = s.trim().trim_start_matches('v');
+        let s = s.split('-').next()?;
+        let mut parts = s.split('.').map(|p| p.parse::<u32>().ok());
+        let v = ComposeRulesVersion(parts.next()??, parts.next()??, parts.next().unwrap_or(Some(0))?);
+        parts.next().is_none().then_some(v)
+    }
+
+    pub fn name(&self) -> String {
+        format!("{}.{}.{}", self.0, self.1, self.2)
+    }
+}
+
+impl Default for ComposeRulesVersion {
+    fn default() -> Self {
+        ComposeRulesVersion::LATEST
+    }
+}
+
 /// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
 /// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
 pub struct DetektSet {
@@ -61,6 +131,9 @@ pub struct Config {
     /// `[detekt] config-version`: the detekt release the configuration is written for. It picks
     /// that release's rule sets (where a rule's settings are read from) and default-active rules.
     pub detekt_version: DetektVersion,
+    /// `[detekt] compose-rules-version`, else what the project model or `init` found the build
+    /// applying; `None`: not stated (the newest release greenlight follows).
+    pub compose_rules_version: Option<ComposeRulesVersion>,
     /// `[detekt] type-resolution`: whether detekt rules that need type resolution run (`full`,
     /// `auto`, or `off`).
     pub detekt_type_resolution: DetektTypeResolution,
@@ -94,6 +167,9 @@ pub struct Config {
     /// `[lint] app-modules` / `--app-modules`: scope lint findings to these app modules and their
     /// transitive project dependencies (`"*"` = every app module). Empty checks all modules.
     pub lint_app_modules: Vec<String>,
+    /// `[[lint.modules]]`, in the order written: per-module SDK levels and options, under what a
+    /// module's own build script (and the model) says.
+    pub lint_modules: Vec<LintModule>,
     /// Reports of the real tools to take findings from (the deep tier): detekt checkstyle XML
     /// and lint XML. A report that does not exist is skipped, so a pull request without the
     /// deep job's artifact is still checked by the native rules.
@@ -135,6 +211,14 @@ pub struct Config {
     /// `[types] require-model = true` or `--require-model`: a missing, unreadable or out-of-date
     /// `.greenlight/model` fails the run instead of leaving library types unknown.
     pub require_model: bool,
+    /// `[types] stale-model` or `--stale-model`: what an out-of-date `.greenlight/model` does.
+    pub stale_model: StaleModel,
+    /// The directories of the modules whose part of the model is out of date, when the rest of it
+    /// is kept (`StaleModel::Partial`): in their files the rules that need types or the model are
+    /// not judged. Set by `model::read_for`.
+    pub stale_modules: Vec<String>,
+    /// What `model::read_for` found out of date, until `model::settle` acts on it.
+    pub stale: Option<StaleNote>,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -142,6 +226,17 @@ pub struct Config {
     pub only: Vec<String>,
     /// If set, only rules of these rule sets run (those the configuration turns on).
     pub only_sets: Vec<String>,
+    /// `[detekt] rule-sources`: the project's detekt rule modules (Gradle module directories or
+    /// source roots, relative to the root), read from their Kotlin source (`crate::rulesrc`).
+    pub rule_sources: Vec<String>,
+    /// `[detekt] require-rule-sources = true`: an active source rule that does not run fails the
+    /// run (exit 2) instead of being noted.
+    pub require_rule_sources: bool,
+    /// `[detekt] rule-sources-off`: ids of source rules greenlight keeps out of its own run.
+    pub rule_sources_off: Vec<String>,
+    /// Not a setting: the rule sets the rule sources provide, once read (`rulesrc::attach`). The
+    /// notes on them are per rule, so `check_unknown_detekt_config` passes them over.
+    pub rule_source_sets: Vec<String>,
 }
 
 impl Config {
@@ -159,6 +254,7 @@ impl Config {
             detekt_all_rules: false,
             detekt_enabled: true,
             detekt_version: DetektVersion::default(),
+            compose_rules_version: None,
             detekt_type_resolution: DetektTypeResolution::default(),
             lint_enabled: true,
             ktlint_enabled: false,
@@ -176,6 +272,7 @@ impl Config {
             lint_found: Default::default(),
             lint_gradle: true,
             lint_app_modules: Vec::new(),
+            lint_modules: Vec::new(),
             import_detekt: Vec::new(),
             rule_packs: Vec::new(),
             plugins: Vec::new(),
@@ -194,9 +291,16 @@ impl Config {
             model: None,
             types_enabled: true,
             require_model: false,
+            stale_model: StaleModel::default(),
+            stale_modules: Vec::new(),
+            stale: None,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
+            rule_sources: Vec::new(),
+            require_rule_sources: false,
+            rule_sources_off: Vec::new(),
+            rule_source_sets: Vec::new(),
         }
     }
 
@@ -229,8 +333,14 @@ impl Config {
             };
             if line.starts_with("[[") && line.ends_with("]]") {
                 let name = line[2..line.len() - 2].trim();
+                if name == "lint.modules" {
+                    cfg.lint_modules.push(LintModule { line: n + 1, ..LintModule::default() });
+                    seen_set_keys.clear();
+                    section = "[[lint.modules]]".to_string();
+                    continue;
+                }
                 if name != "detekt.sets" {
-                    return Err(format!("{}:{}: unknown table `[[{name}]]` (only `[[detekt.sets]]` may repeat)", path.display(), n + 1));
+                    return Err(format!("{}:{}: unknown table `[[{name}]]` (only `[[detekt.sets]]` and `[[lint.modules]]` may repeat)", path.display(), n + 1));
                 }
                 set_tables.push(SetTable { line: n + 1, ..SetTable::default() });
                 seen_set_keys.clear();
@@ -246,6 +356,25 @@ impl Config {
             };
             let key = line[..eq].trim();
             let value = line[eq + 1..].trim();
+            if section == "[[lint.modules]]" {
+                if let Some(prev) = seen_set_keys.insert(key.to_string(), n + 1) {
+                    return Err(format!("{}:{}: duplicate key `{key}` in [[lint.modules]] (first set on line {prev})", path.display(), n + 1));
+                }
+                let m = cfg.lint_modules.last_mut().expect("a lint.modules table is open");
+                let level = |v: &str| v.parse::<u32>().map_err(|_| format!("{}:{}: [[lint.modules]] {key} must be a number", path.display(), n + 1));
+                match key {
+                    "path" => m.paths = if value.starts_with('[') { toml_list(value) } else { vec![toml_str(value)] },
+                    "min-sdk" => m.min_sdk = Some(level(value)?),
+                    "target-sdk" => m.target_sdk = Some(level(value)?),
+                    "disable" => m.opts.add("disable", &toml_list(value)),
+                    "enable" => m.opts.add("enable", &toml_list(value)),
+                    "check-test-sources" => m.opts.check_test_sources = Some(value == "true"),
+                    "config" => m.opts.lint_config.push(toml_str(value)),
+                    k if set_lint_option_on(&mut m.opts, k, value) => {}
+                    _ => return Err(format!("{}:{}: unknown key `{key}` in [[lint.modules]] (known: path, min-sdk, target-sdk, config, and the options of [lint])", path.display(), n + 1)),
+                }
+                continue;
+            }
             if section == "[[detekt.sets]]" {
                 if let Some(prev) = seen_set_keys.insert(key.to_string(), n + 1) {
                     return Err(format!(
@@ -286,6 +415,10 @@ impl Config {
                 }
                 ("types", "enabled") => cfg.types_enabled = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] enabled must be true or false", path.display(), n + 1))?,
                 ("types", "require-model") => cfg.require_model = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] require-model must be true or false", path.display(), n + 1))?,
+                ("types", "stale-model") => {
+                    let v = toml_str(value);
+                    cfg.stale_model = StaleModel::parse(&v).ok_or_else(|| format!("{}:{}: [types] stale-model must be \"partial\", \"ignore\" or \"fail\", not `{v}`", path.display(), n + 1))?;
+                }
                 ("types", "cache") => {
                     cfg.lib_cache = (value != "false").then(|| cfg.root.join(toml_str(value)));
                     cfg.lib_cache_set = true;
@@ -304,6 +437,18 @@ impl Config {
                         format!("{}:{}: unsupported detekt config-version `{v}` (supported: {})", path.display(), n + 1, names.join(", "))
                     })?;
                 }
+                ("detekt", "compose-rules-version") => {
+                    let v = toml_str(value);
+                    let parsed = ComposeRulesVersion::parse(&v).ok_or_else(|| format!("{}:{}: compose-rules-version `{v}` is not a version (such as \"0.6.2\")", path.display(), n + 1))?;
+                    if parsed < ComposeRulesVersion::OLDEST || parsed > ComposeRulesVersion::LATEST {
+                        cfg.warnings.push(format!(
+                            "compose-rules-version {v}: greenlight follows compose-rules {} to {}; the Compose rules behave as the nearest of those",
+                            ComposeRulesVersion::OLDEST.name(),
+                            ComposeRulesVersion::LATEST.name()
+                        ));
+                    }
+                    cfg.compose_rules_version = Some(parsed);
+                }
                 ("detekt", "type-resolution") => {
                     let v = toml_str(value);
                     cfg.detekt_type_resolution = match v.as_str() {
@@ -313,6 +458,9 @@ impl Config {
                         _ => return Err(format!("{}:{}: unsupported detekt type-resolution `{v}` (expected \"full\", \"auto\", or \"off\")", path.display(), n + 1)),
                     };
                 }
+                ("detekt", "rule-sources") => cfg.rule_sources = toml_list(value),
+                ("detekt", "require-rule-sources") => cfg.require_rule_sources = toml_bool(value).ok_or_else(|| format!("{}:{}: [detekt] require-rule-sources must be true or false", path.display(), n + 1))?,
+                ("detekt", "rule-sources-off") => cfg.rule_sources_off = toml_list(value),
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
                 ("ktlint", "enabled") => cfg.ktlint_enabled = value == "true",
                 ("detekt", "include") => cfg.detekt_include = toml_list(value),
@@ -343,6 +491,9 @@ impl Config {
                 }
                 _ => return Err(format!("{}:{}: unknown key `{key}` in [{section}]", path.display(), n + 1)),
             }
+        }
+        if let Some(m) = cfg.lint_modules.iter().find(|m| m.paths.is_empty()) {
+            return Err(format!("{}:{}: [[lint.modules]] has no `path`: it would name no module", path.display(), m.line));
         }
         for (i, t) in set_tables.into_iter().enumerate() {
             let which = format!("{}:{}: [[detekt.sets]] number {}", path.display(), t.line, i + 1);
@@ -380,6 +531,7 @@ impl Config {
         c.detekt_enabled = self.detekt_enabled;
         c.detekt_exclude = self.detekt_exclude.clone();
         c.detekt_version = self.detekt_version;
+        c.compose_rules_version = self.compose_rules_version;
         c.detekt_type_resolution = self.detekt_type_resolution;
         c.lint_enabled = false;
         c.lint_gradle = false;
@@ -392,6 +544,8 @@ impl Config {
         c.model = self.model.clone();
         c.types_enabled = self.types_enabled;
         c.require_model = self.require_model;
+        c.stale_model = self.stale_model;
+        c.stale_modules = self.stale_modules.clone();
         c.lib_cache = self.lib_cache.clone();
         c.lib_cache_set = self.lib_cache_set;
         c.last_run = self.last_run;
@@ -462,8 +616,51 @@ impl Config {
 
     /// One of the `[lint]` keys that are lint's Gradle options; false for any other key.
     fn set_lint_option(&mut self, key: &str, value: &str) -> bool {
-        let b = value == "true";
-        let o = &mut self.lint_opts;
+        set_lint_option_on(&mut self.lint_opts, key, value)
+    }
+
+    /// The first `[[lint.modules]]` table that names the module directory `dir` (relative to the
+    /// root, `""` for the root project).
+    pub fn lint_module(&self, dir: &str) -> Option<&LintModule> {
+        self.lint_modules.iter().find(|m| m.names(dir))
+    }
+}
+
+/// One `[[lint.modules]]` table: lint's settings for some modules of a build without a model (or
+/// whose build sets them where greenlight cannot read them, as a convention plugin does).
+#[derive(Clone, Debug, Default)]
+pub struct LintModule {
+    /// Where its table starts in `greenlight.toml`, for messages.
+    pub line: usize,
+    /// The modules it is about: directories relative to the root (`app`, `feature/*`, `.` for
+    /// the root project) or Gradle paths (`:app`).
+    pub paths: Vec<String>,
+    pub min_sdk: Option<u32>,
+    pub target_sdk: Option<u32>,
+    /// `disable`, `enable`, `warnings-as-errors` and the other options `[lint]` takes; `config`
+    /// is a `lintConfig`, `baseline` the module's baseline (both relative to the root).
+    pub opts: crate::lintopts::LintOptions,
+}
+
+impl LintModule {
+    /// Whether the table names the module directory `dir`.
+    pub fn names(&self, dir: &str) -> bool {
+        self.paths.iter().any(|p| {
+            let p = if let Some(g) = p.strip_prefix(':') { g.replace(':', "/") } else { p.trim_matches('/').to_string() };
+            let p = if p == "." { String::new() } else { p };
+            if p.contains('*') || p.contains('?') {
+                crate::glob::glob_match(p.as_bytes(), dir.as_bytes())
+            } else {
+                p == dir
+            }
+        })
+    }
+}
+
+/// A `[lint]` (or `[[lint.modules]]`) option that is one of lint's own, onto `o`.
+fn set_lint_option_on(o: &mut crate::lintopts::LintOptions, key: &str, value: &str) -> bool {
+    let b = value == "true";
+    {
         match key {
             "warnings-as-errors" => o.warnings_as_errors = Some(b),
             "ignore-warnings" => o.ignore_warnings = Some(b),
@@ -481,9 +678,11 @@ impl Config {
             "baseline" => o.baseline = Some(toml_str(value)),
             _ => return false,
         }
-        true
     }
+    true
+}
 
+impl Config {
     /// Fill in the SDK levels the configuration does not state from the project's own
     /// `AndroidManifest.xml` at the root (lint's command-line layout), as lint reads `<uses-sdk>`.
     pub fn read_manifest_sdk(&mut self) {
@@ -575,7 +774,7 @@ impl Config {
         let mut warnings = Vec::new();
         for (set, body) in sets {
             let Yaml::Map(rules) = body else { continue };
-            if META_SECTIONS.contains(&set.as_str()) || off(body) {
+            if META_SECTIONS.contains(&set.as_str()) || off(body) || self.rule_source_sets.contains(set) {
                 continue;
             }
             let active_rules: Vec<&str> = rules.iter().filter(|(_, v)| matches!(v, Yaml::Map(_)) && on(v)).map(|(id, _)| id.as_str()).collect();
@@ -653,8 +852,8 @@ impl Config {
                 if !defaults {
                     // detekt instantiates the rules its configuration names (`subConfigKeys`); a
                     // file that does not build upon the default configuration names only some,
-                    // and `--all-rules` activates only those. Their defaults (excludes, aliases)
-                    // came from the default configuration, so they are absent too.
+                    // and `--all-rules` activates only those. Their defaults (excludes, aliases,
+                    // ignoreAnnotated) came from the default configuration, so they are absent too.
                     st.excludes.clear();
                     if rule.is_none() {
                         st.active = false;
@@ -662,6 +861,7 @@ impl Config {
                     }
                 } else {
                     st.aliases = meta.aliases.iter().map(|a| a.to_string()).collect();
+                    st.ignore_annotated = default_ignore_annotated(meta.id).iter().map(|s| s.to_string()).collect();
                 }
                 if let Some(a) = rule.and_then(|r| r.get("aliases")) {
                     st.aliases = a.as_str_list();
@@ -686,7 +886,9 @@ impl Config {
                         st.excludes = v.as_str_list();
                     }
                     st.includes = r.get("includes").map(|v| v.as_str_list()).unwrap_or_default();
-                    st.ignore_annotated = r.get("ignoreAnnotated").map(|v| v.as_str_list()).unwrap_or_default();
+                    if let Some(v) = r.get("ignoreAnnotated") {
+                        st.ignore_annotated = v.as_str_list();
+                    }
                     st.ignore_function = r.get("ignoreFunction").map(|v| v.as_str_list()).unwrap_or_default();
                 }
             }
@@ -706,7 +908,17 @@ impl Config {
                         st.excludes = v.as_str_list();
                     }
                     st.includes = r.get("includes").map(|v| v.as_str_list()).unwrap_or_default();
+                    // As detekt reads them for a plugin's rule (`tools/rulesrc/PROBE-FINDINGS.md`,
+                    // section 8): the other names `@Suppress` accepts, and the annotations whose
+                    // declarations the rule does not report in.
+                    if let Some(a) = r.get("aliases") {
+                        st.aliases = a.as_str_list();
+                    }
+                    st.ignore_annotated = r.get("ignoreAnnotated").map(|v| v.as_str_list()).unwrap_or_default();
                 }
+                // `severity:` under the rule, else under its rule set.
+                let severity = |n: Option<&Yaml>| n.and_then(|n| n.get("severity")).and_then(|v| v.as_str()).and_then(detekt_severity);
+                st.severity = severity(set.and_then(|s| s.get(meta.id))).or(severity(set));
                 if self.only.is_empty() && set.and_then(|s| s.get("active")).and_then(|a| a.as_bool()) == Some(false) {
                     st.active = false;
                 }
@@ -814,6 +1026,7 @@ impl Config {
             set_node,
             defaults,
             detekt_version: self.detekt_version,
+            compose_rules_version: self.compose_rules_version.or_else(|| self.model.as_deref()?.compose_rules_version()).unwrap_or_default(),
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
@@ -826,6 +1039,25 @@ impl Config {
             all_enabled: &[],
             errors: std::cell::RefCell::new(Vec::new()),
         }
+    }
+}
+
+/// A detekt configuration's `severity:` value (`error`, `warning`, `info`, in any case, as both
+/// detekt generations read it); `None` for anything else.
+fn detekt_severity(v: &str) -> Option<Severity> {
+    match v.to_ascii_lowercase().as_str() {
+        "error" => Some(Severity::Error),
+        "warning" => Some(Severity::Warning),
+        "info" => Some(Severity::Info),
+        _ => None,
+    }
+}
+
+/// Rules whose entry in detekt's default configuration sets `ignoreAnnotated`.
+fn default_ignore_annotated(id: &str) -> &'static [&'static str] {
+    match id {
+        "ImplicitUnitReturnType" => &["Test"],
+        _ => &[],
     }
 }
 
@@ -1042,6 +1274,8 @@ pub struct RuleConfig<'a> {
     defaults: Option<&'a Yaml>,
     /// The configured detekt release (`[detekt] config-version`).
     pub detekt_version: DetektVersion,
+    /// The compose-rules release the `Compose` rules follow (`[detekt] compose-rules-version`).
+    pub compose_rules_version: ComposeRulesVersion,
     /// lint's minSdkVersion (1 when not stated: see `min_sdk_known`).
     pub min_sdk: u32,
     /// Whether the minSdkVersion was stated (configuration, `--min-sdk`, the manifest).
@@ -1075,6 +1309,7 @@ impl<'a> RuleConfig<'a> {
             set_node: None,
             defaults: None,
             detekt_version: DetektVersion::Alpha7,
+            compose_rules_version: ComposeRulesVersion::LATEST,
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
@@ -1452,6 +1687,33 @@ mod tests {
     }
 
     #[test]
+    fn compose_rules_version_key() {
+        assert_eq!(ComposeRulesVersion::parse("0.6.2"), Some(ComposeRulesVersion(0, 6, 2)));
+        assert_eq!(ComposeRulesVersion::parse("v0.6.10"), Some(ComposeRulesVersion(0, 6, 10)));
+        assert_eq!(ComposeRulesVersion::parse("0.6"), Some(ComposeRulesVersion(0, 6, 0)));
+        assert_eq!(ComposeRulesVersion::parse("0.6.3-SNAPSHOT"), Some(ComposeRulesVersion(0, 6, 3)));
+        assert_eq!(ComposeRulesVersion::parse("latest"), None);
+        assert_eq!(ComposeRulesVersion::parse("0.6.2.1"), None);
+        let dir = std::env::temp_dir().join(format!("greenlight-compose-version-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let toml = dir.join("greenlight.toml");
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"0.6.2\"\n").unwrap();
+        let c = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(c.compose_rules_version, Some(ComposeRulesVersion(0, 6, 2)));
+        assert!(c.warnings.is_empty());
+        let meta = crate::rules::detekt::known().into_iter().map(|(m, _)| m).find(|m| m.id == "ModifierReused").unwrap();
+        assert_eq!(c.rule_config(meta).compose_rules_version, ComposeRulesVersion(0, 6, 2));
+        assert_eq!(Config::new(dir.clone()).rule_config(meta).compose_rules_version, ComposeRulesVersion::LATEST);
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"0.7.1\"\n").unwrap();
+        let c = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(c.warnings.len(), 1, "{:?}", c.warnings);
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"new\"\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.ends_with(":2: compose-rules-version `new` is not a version (such as \"0.6.2\")"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn config_version_key() {
         let dir = std::env::temp_dir().join(format!("greenlight-config-version-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -1504,5 +1766,29 @@ mod tests {
         assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_sets.len(), 2);
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn implicit_unit_return_type_applies_default_ignore_annotated() {
+        let m = meta("ImplicitUnitReturnType");
+        // No config (defaults in effect) and build-upon-default-config without explicit ignoreAnnotated.
+        assert_eq!(config(ALPHA7, "").rule_state(m).ignore_annotated, vec!["Test"]);
+        assert_eq!(
+            config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n").rule_state(m).ignore_annotated,
+            vec!["Test"]
+        );
+        // Explicit override (including empty list) replaces the default.
+        assert_eq!(
+            config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n    ignoreAnnotated: []\n").rule_state(m).ignore_annotated,
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n    ignoreAnnotated: ['Custom']\n").rule_state(m).ignore_annotated,
+            vec!["Custom"]
+        );
+        // Without build-upon-default-config, the default ignoreAnnotated does not apply.
+        let mut no_def = config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n");
+        no_def.detekt_defaults = false;
+        assert_eq!(no_def.rule_state(m).ignore_annotated, Vec::<String>::new());
     }
 }

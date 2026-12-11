@@ -16,6 +16,8 @@
 //   lint-list       <project path> <name> <space-separated ids>    (disable/enable/checkOnly/...)
 //   lint-file       <project path> <lintConfig|baseline> <file>
 //   vector-support  <project path> <true|false>                    (vectorDrawables.useSupportLibrary)
+//   desugar         <project path> <true|false> <space-separated group:name:version>
+//                   (compileOptions.isCoreLibraryDesugaringEnabled, the coreLibraryDesugaring dependencies)
 //   src-dir         <project path> <set> <java|kotlin|res|assets|manifest> <path>
 //   detekt-config   <project path> <task> <file>
 //   detekt-include  <project path> <task> <glob>
@@ -28,10 +30,19 @@
 //   config          <project path> <configuration>
 //   artifact        <project path> <configuration> <group:name:version> <file>
 //   project-dep     <project path> <dep project path>
+//   test-project-dep <project path> <dep project path>            (of a test classpath)
 //   manifest-config <project path> <configuration>
 //   manifest        <project path> <configuration> <group:name:version> <file>
 //   lint-jar        <project path> <configuration> <group:name:version> <file>
+//   declared-dep    <project path> <detektPlugins|lintChecks|lintPublish> <project|module> <path or g:n:v>
+//   lint-checks-jar <project path> <lintChecks|lintPublish> <group:name:version> <file>
 //   error           <project path> <what> <message>
+//   timing          resolve <start epoch ms> <end epoch ms>          (the task's own run)
+//
+// And to `_timing.txt` under `-Dgreenlight.outDir`, for `model`'s timing line:
+//
+//   init            <epoch ms the init script ran>
+//   hook            <start epoch ms> <end epoch ms>                   (projectsEvaluated, per build)
 //
 // Only external artifacts are asked for, so no project code is compiled.
 // All project/extension/configuration access happens at configuration time and is wired into
@@ -116,12 +127,12 @@ class GreenlightFallbackCombiner implements BiFunction<List<String>, List<String
 class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponentResult> {
     final String projPath
     final String configName
-    final boolean recordProjectDeps
+    final String depRecord
 
-    GreenlightDepMapper(String projPath, String configName, boolean recordProjectDeps) {
+    GreenlightDepMapper(String projPath, String configName, String depRecord) {
         this.projPath = projPath
         this.configName = configName
-        this.recordProjectDeps = recordProjectDeps
+        this.depRecord = depRecord
     }
 
     @Override
@@ -141,7 +152,7 @@ class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponent
                 } else if (d instanceof ResolvedDependencyResult) {
                     def sel = d.selected
                     if (visited.add(sel.id)) {
-                        if (recordProjectDeps && sel.id instanceof ProjectComponentIdentifier) {
+                        if (sel.id instanceof ProjectComponentIdentifier) {
                             def depPath = null
                             try {
                                 if (sel.id.hasProperty("buildTreePath")) {
@@ -152,7 +163,7 @@ class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponent
                                 depPath = sel.id.projectPath
                             }
                             if (depPath != projPath) {
-                                out.add(GreenlightUtil.line("project-dep", projPath, depPath))
+                                out.add(GreenlightUtil.line(depRecord, projPath, depPath))
                             }
                         }
                         queue.add(sel)
@@ -179,12 +190,14 @@ abstract class GreenlightModelTask extends DefaultTask {
 
     @TaskAction
     void writeModelLines() {
+        def start = System.currentTimeMillis()
         def lines = new ArrayList<String>()
         lines.addAll(getStaticLines().get())
         lines.addAll(getResolvedLines().get())
         if (lines.isEmpty()) {
             return
         }
+        lines.add(GreenlightUtil.line("timing", "resolve", start, System.currentTimeMillis()))
         def target = getOutFile().get()
         if (target.parentFile != null) {
             target.parentFile.mkdirs()
@@ -200,11 +213,14 @@ abstract class GreenlightModelTask extends DefaultTask {
     }
 }
 
+def greenlightInitMs = System.currentTimeMillis()
+
 allprojects { p ->
     p.tasks.register("greenlightModel", GreenlightModelTask)
 }
 
 gradle.projectsEvaluated { g ->
+    def hookStartMs = System.currentTimeMillis()
     def sysProp = { String name ->
         try {
             return g.rootProject.providers.systemProperty(name).getOrNull()
@@ -226,6 +242,10 @@ gradle.projectsEvaluated { g ->
     def wantedVariants = splitList(sysProp("greenlight.variants"))
     def hasScopeFilter = !wantedBuildTypes.isEmpty() || !wantedVariants.isEmpty()
     def noManifests = Boolean.parseBoolean(sysProp("greenlight.noManifests") ?: "false")
+    // `model --no-tests`: no test compile classpaths (unit tests, Android tests, test fixtures).
+    def noTests = Boolean.parseBoolean(sysProp("greenlight.noTests") ?: "false")
+    // As `test-project-dep` records tell them apart.
+    def isTestConfig = { String cfgName -> cfgName.toLowerCase(Locale.ROOT).contains("test") }
 
     def matchesScope = { String cfgName, boolean isAndroid ->
         if (!hasScopeFilter || !isAndroid) { return true }
@@ -404,7 +424,8 @@ gradle.projectsEvaluated { g ->
                 c.canBeResolved &&
                 !c.name.toLowerCase().contains("metadata") &&
                 !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"]) &&
-                matchesScope(c.name, isAndroid)
+                matchesScope(c.name, isAndroid) &&
+                !(noTests && isTestConfig(c.name))
         }.sort { it.name }
 
         if (!wanted.isEmpty() || android != null || detektExt != null || !detektTasks.isEmpty()) {
@@ -463,6 +484,21 @@ gradle.projectsEvaluated { g ->
                     def vs = prop(prop(android.defaultConfig, "vectorDrawables"), "useSupportLibrary")
                     if (vs instanceof Boolean) {
                         emit("vector-support", projPath, vs)
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    // Core library desugaring as the configured build has it: a convention plugin's
+                    // setting is as visible here as the module's own.
+                    def desugar = asBool(prop(android, "compileOptions"), "coreLibraryDesugaringEnabled")
+                    if (desugar != null) {
+                        def libs = []
+                        def dc = p.configurations.findByName("coreLibraryDesugaring")
+                        if (dc != null) {
+                            dc.allDependencies.each { d ->
+                                if (d.group != null && d.name != null) { libs.add(d.group + ":" + d.name + ":" + (d.version ?: "")) }
+                            }
+                        }
+                        emit("desugar", projPath, desugar, libs.unique().sort().join(" "))
                     }
                 } catch (Throwable ignored) {}
                 try {
@@ -617,13 +653,45 @@ gradle.projectsEvaluated { g ->
             try { emitDetekt(t.name, t, Boolean.valueOf(t.enabled)) } catch (Throwable ignored) {}
         }
 
+        // What the build adds that greenlight does not run from its jars: detekt plugins (the
+        // compose-rules release picks `compose-rules-version`) and lint checks of the project's own
+        // (`lintChecks`, `lintPublish`). Declared dependencies only: nothing is resolved for them,
+        // except the external lint-check jars below, whose issue ids `model --lint-jars` lists.
+        ["detektPlugins", "lintChecks", "lintPublish"].each { cn ->
+            try {
+                def dc = p.configurations.findByName(cn)
+                if (dc == null) { return }
+                dc.dependencies.each { d ->
+                    if (d instanceof org.gradle.api.artifacts.ProjectDependency) {
+                        def dp = null
+                        try { dp = d.path } catch (Throwable ignored) {
+                            try { dp = d.dependencyProject.path } catch (Throwable ignored2) {}
+                        }
+                        if (dp != null) { emit("declared-dep", projPath, cn, "project", dp) }
+                    } else if (d.group != null && d.version != null) {
+                        emit("declared-dep", projPath, cn, "module", "${d.group}:${d.name}:${d.version}")
+                    }
+                }
+                if (!noManifests && cn != "detektPlugins" && dc.canBeResolved) {
+                    task.resolvedLines.addAll(
+                        dc.incoming.artifactView { v ->
+                            v.lenient(true)
+                            v.componentFilter(externalOnly)
+                        }.artifacts.resolvedArtifacts.map(new GreenlightArtifactMapper("lint-checks-jar", projPath, cn))
+                    )
+                }
+            } catch (Throwable t) {
+                emit("error", projPath, cn, t.message)
+            }
+        }
+
         wanted.each { c ->
             def n = c.name
             try {
                 emit("config", projPath, n)
-                def recordDeps = !n.toLowerCase(Locale.ROOT).contains("test")
+                def depRecord = n.toLowerCase(Locale.ROOT).contains("test") ? "test-project-dep" : "project-dep"
                 task.resolvedLines.addAll(
-                    c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, recordDeps))
+                    c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, depRecord))
                 )
                 def makeView = { String type ->
                     c.incoming.artifactView { v ->
@@ -657,7 +725,7 @@ gradle.projectsEvaluated { g ->
                 try {
                     emit("manifest-config", projPath, n)
                     task.resolvedLines.addAll(
-                        c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, true))
+                        c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, "project-dep"))
                     )
                     task.resolvedLines.addAll(
                         c.incoming.artifactView { v ->
@@ -680,5 +748,18 @@ gradle.projectsEvaluated { g ->
         }
 
         task.staticLines.set(staticOut)
+    }
+
+    if (outDir != null) {
+        try {
+            outDir.mkdirs()
+            synchronized (GreenlightModelTask.class) {
+                new File(outDir, "_timing.txt").append(
+                    GreenlightUtil.line("init", greenlightInitMs) + "\n" +
+                        GreenlightUtil.line("hook", hookStartMs, System.currentTimeMillis()) + "\n",
+                    "UTF-8"
+                )
+            }
+        } catch (Throwable ignored) {}
     }
 }

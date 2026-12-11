@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="CompanionBlock.kt">
+	<error line="42" column="13" severity="error" message="Documentation of outdated is outdated: documented parameters &apos;a&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="Script.kts">
+	<error line="60" column="5" severity="error" message="Documentation of outdated is outdated: documented parameters &apos;y&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="Shapes.kt">
+	<error line="7" column="5" severity="error" message="Documentation of bt is outdated: documented parameters &apos;`x`&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="17" column="5" severity="error" message="Documentation of bt3 is outdated: documented parameters &apos;`my param`&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="35" column="12" severity="error" message="Documentation of &lt;no name provided&gt; is outdated: documented parameters &apos;q&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="45" column="5" severity="error" message="Documentation of K is outdated: documented parameters &apos;d&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="65" column="5" severity="error" message="Documentation of A is outdated: documented parameters &apos;v&apos;, &apos;w&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="69" column="13" severity="error" message="Documentation of g is outdated: documented parameters &apos;y&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="67" column="5" severity="error" message="Documentation of B is outdated: documented parameters &apos;x&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="82" column="9" severity="error" message="Documentation of f is outdated: documented parameters &apos;a&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="88" column="11" severity="error" message="Documentation of J is outdated: documented parameters &apos;p&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="99" column="9" severity="error" message="Documentation of local is outdated: documented parameters &apos;a&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="103" column="11" severity="error" message="Documentation of Local is outdated: documented parameters &apos;a&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+</checkstyle>

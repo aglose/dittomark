@@ -127,6 +127,61 @@ pub fn for_each_link<'a>(src: &'a [u8], start: u32, end: u32, mut visit: impl Fn
     })
 }
 
+/// Whether the compiler ktlint embeds (Kotlin 2.2.21) puts an error element in a link of the doc
+/// comment at `start..end`: `KDocLinkParser` reads a link's name with the Kotlin lexer as names
+/// separated by single dots, and a dot not followed by a name (`[a.]`, `[a..b]`, `@param a.`) is
+/// an error, which makes ktlint reject the whole file ("Not a valid Kotlin file"). That lexer has
+/// no code spans: a link between backticks is a link too (a code block's is not).
+pub fn has_link_error(src: &[u8], start: u32, end: u32) -> bool {
+    let text = &src[start as usize..end as usize];
+    if !text.contains(&b'.') || !(text.contains(&b'[') || text.contains(&b'@')) {
+        return false;
+    }
+    with_tokens(src, start, end, |toks| {
+        toks.iter().any(|t| match t.kind {
+            KT::Link => bad_link_name(link_text(src, *t)),
+            KT::CodeSpanText => {
+                // As in contents: `[` starts a link unless escaped or followed by `(` or `[`.
+                let (s, e) = (t.start as usize, t.end as usize);
+                let rest = &src[..end as usize];
+                let mut i = s;
+                while i < e {
+                    if src[i] == b'\\' && i + 1 < e && is_escapable(src[i + 1]) {
+                        i += 2;
+                        continue;
+                    }
+                    if src[i] == b'[' {
+                        if let Some(n) = code_link(&rest[i..]) {
+                            if !matches!(rest.get(i + n), Some(b'(' | b'[')) && bad_link_name(&rest[i + 1..i + n - 1]) {
+                                return true;
+                            }
+                        }
+                    }
+                    i += 1;
+                }
+                false
+            }
+            _ => false,
+        })
+    })
+}
+
+/// A link's name (`QUALIFIED_NAME`) with a dot that no name follows.
+fn bad_link_name(name: &[u8]) -> bool {
+    let mut n = identifier(name);
+    if n == 0 {
+        return true;
+    }
+    while name.get(n) == Some(&b'.') {
+        let m = identifier(&name[n + 1..]);
+        if m == 0 {
+            return true;
+        }
+        n += 1 + m;
+    }
+    false
+}
+
 /// `getDefaultSection()`: hands `then` the offset where the section starts and its
 /// `getContent()` (leading asterisks and the indentation after them removed, code blocks
 /// re-indented). `None`, without calling `then`, when that content is empty.

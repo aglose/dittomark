@@ -32,6 +32,7 @@ impl KtRule for Rule {
             if cm.kind != CommentKind::KDoc {
                 continue;
             }
+            let before = out.raw.len();
             let p = comment_parent(f, c);
             let k = f.tree.k(p);
             if matches!(
@@ -46,6 +47,10 @@ impl KtRule for Rule {
                 out.ktlint(cm.start, "A dangling toplevel KDoc is not allowed");
             } else {
                 out.ktlint(cm.start, format!("A KDoc is not allowed inside '{}'", debug_name(k).to_lowercase()));
+            }
+            // ktlint emits it while visiting the KDoc.
+            if out.raw.len() > before {
+                out.visiting_leaf(cm.start, cm.end);
             }
         }
     }

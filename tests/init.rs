@@ -174,6 +174,34 @@ fn init_in_a_bare_repository_writes_the_defaults_commented() {
 }
 
 #[test]
+fn the_compose_rules_release_is_written() {
+    // Element X's catalog: `detekt_compose_rules = "0.6.10"`, the `io.nlopez.compose.rules:detekt` library.
+    let root = temp_dir("compose-rules");
+    write(&root, "settings.gradle.kts", "include(\":app\")\n");
+    write(&root, "build.gradle.kts", "plugins { alias(libs.plugins.detekt) }\n");
+    write(
+        &root,
+        "gradle/libs.versions.toml",
+        "[versions]\ndetekt = \"2.0.0-alpha.7\"\ndetekt_compose_rules = \"0.6.2\"\n\n[libraries]\ndetekt_compose_rules = { module = \"io.nlopez.compose.rules:detekt\", version.ref = \"detekt_compose_rules\" }\n\n[plugins]\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n",
+    );
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("# The build adds compose-rules 0.6.2 to detekt (gradle/libs.versions.toml)") && toml.contains("\ncompose-rules-version = \"0.6.2\"\n"), "{toml}");
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert_eq!(cfg.compose_rules_version, Some(greenlight::config::ComposeRulesVersion(0, 6, 2)));
+
+    // A coordinate in a build script, no catalog entry.
+    std::fs::remove_file(root.join("gradle/libs.versions.toml")).unwrap();
+    write(&root, "app/build.gradle.kts", "dependencies {\n    detektPlugins(\"io.nlopez.compose.rules:detekt:0.6.7\")\n}\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("(app/build.gradle.kts)") && toml.contains("\ncompose-rules-version = \"0.6.7\"\n"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn a_detekt_version_greenlight_does_not_follow_is_noted_not_written() {
     let root = temp_dir("old-detekt");
     write(&root, "settings.gradle", "include ':app'\n");
@@ -264,6 +292,47 @@ fn a_convention_plugins_settings_are_read() {
     for line in ["passes config/filters/detekt.yml to detekt", "\nconfig = \"config/filters/detekt.yml\"\n", "plugins/src/main/java/quality/detekt.gradle.kts applies detekt's Gradle plugin", "\nexclude = [\"plugins/**\"]\n"] {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn convention_plugins_that_differ_per_module_are_written_as_lint_modules() {
+    // Two convention plugins: the app's (a precompiled script plugin) states minSdk 26 and turns
+    // a lint issue off; the libraries' (a binary plugin registered in build-logic) states 21.
+    let root = temp_dir("lint-modules");
+    write(&root, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"build-logic\")\n}\ninclude(\":app\", \":core:ui\", \":core:data\")\n");
+    write(
+        &root,
+        "build-logic/build.gradle.kts",
+        "plugins {\n    `kotlin-dsl`\n}\ngradlePlugin {\n    plugins {\n        register(\"androidLibrary\") {\n            id = \"company.android.library\"\n            implementationClass = \"AndroidLibraryConventionPlugin\"\n        }\n    }\n}\n",
+    );
+    write(&root, "build-logic/src/main/kotlin/company.android.app.gradle.kts", "plugins { id(\"com.android.application\") }\nandroid {\n    defaultConfig { minSdk = 26 }\n    lint {\n        disable += \"GradleDependency\"\n    }\n}\n");
+    write(
+        &root,
+        "build-logic/src/main/kotlin/AndroidLibraryConventionPlugin.kt",
+        "class AndroidLibraryConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        target.extensions.configure<LibraryExtension> {\n            defaultConfig { minSdk = 21 }\n        }\n    }\n}\n",
+    );
+    write(&root, "app/build.gradle.kts", "plugins {\n    id(\"company.android.app\")\n}\n");
+    write(&root, "core/ui/build.gradle.kts", "plugins {\n    id(\"company.android.library\")\n}\n");
+    write(&root, "core/data/build.gradle.kts", "plugins {\n    id(\"company.android.library\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    for line in [
+        "[[lint.modules]]\n# app/build.gradle.kts applies build-logic/src/main/kotlin/company.android.app.gradle.kts\npath = \"app\"\nmin-sdk = 26\ndisable = [\"GradleDependency\"]\n",
+        "[[lint.modules]]\n# core/data/build.gradle.kts applies build-logic/src/main/kotlin/AndroidLibraryConventionPlugin.kt\npath = \"core/data\"\nmin-sdk = 21\n",
+        "path = \"core/ui\"\nmin-sdk = 21\n",
+    ] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
+    // Not flattened to one value for every module.
+    let lint = &toml[toml.find("\n[lint]\n").unwrap()..toml.find("[[lint.modules]]").unwrap()];
+    assert!(!lint.contains("\nmin-sdk =") && !lint.contains("\ndisable ="), "{lint}");
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert!(!cfg.min_sdk_known);
+    assert_eq!(cfg.lint_module("app").and_then(|m| m.min_sdk), Some(26));
+    assert_eq!(cfg.lint_module("core/ui").and_then(|m| m.min_sdk), Some(21));
+    assert_eq!(cfg.lint_module("app").map(|m| m.opts.disable.clone()), Some(vec!["GradleDependency".to_string()]));
     let _ = std::fs::remove_dir_all(&root);
 }
 

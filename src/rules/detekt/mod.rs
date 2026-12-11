@@ -8,6 +8,7 @@ use crate::rules::{KtRule, Registry, RuleMeta};
 
 pub mod call_args;
 pub mod compose_common;
+pub mod compose_read_only;
 pub mod ktlint_wrapper;
 
 macro_rules! rules {

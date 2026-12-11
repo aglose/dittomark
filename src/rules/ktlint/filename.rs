@@ -69,6 +69,7 @@ impl KtRule for Rule {
                         "File '{name}.kt' contains a single class, and possibly related top level declarations for that class. The file should be named after the class, '{class}.kt'"
                     ),
                 );
+                out.sig_visiting(0);
             }
             return;
         }
@@ -85,6 +86,7 @@ impl KtRule for Rule {
             }
             if name != want {
                 out.ktlint(0, format!("File '{name}.kt' contains a single top level declaration and should be named '{want}.kt'"));
+                out.sig_visiting(0);
             }
             return;
         }
@@ -95,5 +97,6 @@ impl KtRule for Rule {
 fn pascal_case(name: &str, out: &mut Sink) {
     if !pascal().matches(name) {
         out.ktlint(0, format!("File name '{name}.kt' should conform PascalCase"));
+        out.sig_visiting(0);
     }
 }

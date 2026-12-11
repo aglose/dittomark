@@ -11,7 +11,7 @@ use std::sync::Arc;
 use crate::config::RuleConfig;
 use crate::editorconfig::Props;
 use crate::kotlin::{KtFile, T};
-use crate::rules::{KtRule, Origin, Registry, RuleMeta, Severity, Sink, NO_SIG};
+use crate::rules::{KtRule, Origin, Registry, RuleMeta, Severity, Sink, NO_SIG, SIG_NODE};
 
 #[derive(Clone, Copy)]
 struct Opts {
@@ -307,7 +307,12 @@ impl KtRule for WrapperRule {
         if !ks.is_empty() {
             for n in 0..f.tree.kind.len() as u32 {
                 if ks.contains(&f.tree.k(n)) {
+                    let before = out.raw.len();
                     self.inner.node(f, n, out);
+                    // detekt 2.0.0-alpha.5/alpha.6 name the finding by the node being visited.
+                    for r in out.raw[before..].iter_mut().filter(|r| r.alt == NO_SIG) {
+                        r.alt = (SIG_NODE, n);
+                    }
                 }
             }
         }
@@ -320,14 +325,29 @@ impl KtRule for WrapperRule {
                     self.inner.gap(f, ti as u32, prev_end, tok.start, out);
                 }
                 if !ts.is_empty() && ts.contains(&tok.kind) {
+                    let before = out.raw.len();
                     self.inner.token(f, ti as u32, out);
+                    for r in out.raw[before..].iter_mut().filter(|r| r.alt == NO_SIG) {
+                        r.alt = (tok.start, tok.end);
+                    }
                 }
                 prev_end = tok.end;
             }
         }
 
         out.ktlint = saved;
+        let indent = self.spec.ktlint_id == "standard:indent";
         for r in &mut out.raw[start..] {
+            if indent && r.alt == NO_SIG {
+                r.alt = indent_visited(f, r.off);
+            }
+            // A rule that looks at the comments between tokens visits the comment it reports at.
+            if wants_gaps && r.alt == NO_SIG {
+                let comments = &f.lexed.comments;
+                if let Some(c) = comments.get(comments.partition_point(|c| c.start < r.off)).filter(|c| c.start == r.off) {
+                    r.alt = (c.start, c.end);
+                }
+            }
             r.node = node_at_offset(f, r.off);
             if r.sig == NO_SIG {
                 r.sig = sig_span_at_offset(f, r.off);
@@ -396,6 +416,36 @@ fn node_at_offset(f: &KtFile, off: u32) -> u32 {
         }
     }
     cur
+}
+
+/// The node ktlint's indent rule was visiting when it emitted at `off`: the file, for white space
+/// it starts with; the last literal entry before a string's closing quotes, for a finding inside
+/// the string; otherwise the white space (holding a line break) that is the line's indentation.
+fn indent_visited(f: &KtFile, off: u32) -> (u32, u32) {
+    let tree = f.tree;
+    let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+    if off <= bom {
+        return (SIG_NODE, 0);
+    }
+    let n = node_at_offset(f, off);
+    let mut s = Some(n);
+    while let Some(x) = s {
+        if tree.k(x) == crate::kotlin::K::StringTemplate {
+            if let Some(e) = tree.children(x).filter(|&c| tree.k(c) == crate::kotlin::K::LiteralStringEntry).last() {
+                return (SIG_NODE, e);
+            }
+            break;
+        }
+        s = tree.parent_of(x);
+    }
+    let ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r');
+    if f.src.get(off as usize).is_some_and(|&b| ws(b)) {
+        return sig_span_at_offset(f, off);
+    }
+    if f.src.get(off as usize - 1).is_some_and(|&b| ws(b)) {
+        return sig_span_at_offset(f, off - 1);
+    }
+    NO_SIG
 }
 
 fn sig_span_at_offset(f: &KtFile, off: u32) -> (u32, u32) {

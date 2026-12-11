@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/FileA.kt">
+	<error line="1" column="1" severity="error" message="kdoc=KDocLink([helperCall]);KDocName(helperCall)" source="detekt.ProbeVisitOrder" />
+	<error line="30" column="7" severity="error" message="before-super:Kept" source="detekt.ProbePrune" />
+	<error line="31" column="9" severity="error" message="visited:shouldVisit" source="detekt.ProbePrune" />
+	<error line="30" column="7" severity="error" message="after-super:Kept" source="detekt.ProbePrune" />
+	<error line="5" column="1" severity="error" message="from:class:Outer" source="detekt.ProbeEntities" />
+	<error line="8" column="7" severity="error" message="atName:class:Outer" source="detekt.ProbeEntities" />
+	<error line="8" column="7" severity="error" message="fromNameId:class:Outer" source="detekt.ProbeEntities" />
+	<error line="9" column="5" severity="error" message="from:prop:prop" source="detekt.ProbeEntities" />
+	<error line="10" column="9" severity="error" message="atName:prop:prop" source="detekt.ProbeEntities" />
+	<error line="10" column="9" severity="error" message="fromNameId:prop:prop" source="detekt.ProbeEntities" />
+	<error line="12" column="5" severity="error" message="from:fun:method" source="detekt.ProbeEntities" />
+	<error line="15" column="9" severity="error" message="atName:fun:method" source="detekt.ProbeEntities" />
+	<error line="15" column="9" severity="error" message="atName:fun:method:duplicate" source="detekt.ProbeEntities" />
+	<error line="15" column="9" severity="error" message="fromNameId:fun:method" source="detekt.ProbeEntities" />
+	<error line="16" column="9" severity="error" message="from:call:helperCall" source="detekt.ProbeEntities" />
+	<error line="20" column="5" severity="error" message="from:companion:Companion" source="detekt.ProbeEntities" />
+	<error line="20" column="5" severity="error" message="atName:companion:Companion" source="detekt.ProbeEntities" />
+	<error line="39" column="5" severity="error" message="from:companion:NamedComp" source="detekt.ProbeEntities" />
+	<error line="39" column="22" severity="error" message="atName:companion:NamedComp" source="detekt.ProbeEntities" />
+	<error line="39" column="22" severity="error" message="fromNameId:companion:NamedComp" source="detekt.ProbeEntities" />
+	<error line="1" column="1" severity="error" message="count=1 seen=FileA.kt name=FileA.kt vfPath=abs:FileA.kt" source="detekt.ProbeStateful" />
+</file>
+<file name="src/FileB.kt">
+	<error line="1" column="1" severity="error" message="afterVisit=visit:after" source="detekt.ProbeVisitOrder" />
+	<error line="1" column="1" severity="error" message="trace=preVisit;visit:before;visitKtFile:before;visitClass:before(SecondFileClass);visitClassOrObject:before(SecondFileClass);visitNamedDeclaration:before(SecondFileClass);visitNamedFunction:before(secondFun);visitNamedDeclaration:before(secondFun);visitNamedDeclaration:after(secondFun);visitNamedFunction:after(secondFun);visitNamedDeclaration:after(SecondFileClass);visitClassOrObject:after(SecondFileClass);visitClass:after(SecondFileClass);visitKtFile:after;visit:after;postVisit" source="detekt.ProbeVisitOrder" />
+	<error line="1" column="1" severity="error" message="count=1 seen=FileB.kt name=FileB.kt vfPath=abs:FileB.kt" source="detekt.ProbeStateful" />
+	<error line="1" column="1" severity="warning" message="str=project-str int=99 bool=true list=p1|p2 raw=project-raw" source="detekt.ProbeOptions" />
+	<error line="1" column="1" severity="error" message="bundledOpt=from-bundled-config" source="detekt.ProbeBundledOption" />
+	<error line="1" column="1" severity="error" message="default-inactive-fired" source="detekt.ProbeDefaultInactive" />
+</file>
+</checkstyle>

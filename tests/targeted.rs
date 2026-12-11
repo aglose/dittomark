@@ -392,6 +392,37 @@ fn changed_since_and_staged_take_the_files_git_says() {
 }
 
 #[test]
+fn changed_since_asks_git_about_the_root_only_and_can_leave_out_untracked_files() {
+    // A monorepo: the project is `proj/`; changes elsewhere are not its.
+    let repo = temp_dir("git-monorepo");
+    git(&repo, &["init", "-q"]);
+    let proj = repo.join("proj");
+    write(&proj.join("settings.gradle.kts"), "");
+    for f in ["proj/src/A.kt", "proj/src/B.kt", "other/src/C.kt"] {
+        write(&repo.join(f), "fun ab() {}\n");
+    }
+    git(&repo, &["add", "-A"]);
+    git(&repo, &["commit", "-q", "-m", "init"]);
+    for f in ["proj/src/A.kt", "other/src/C.kt"] {
+        write(&repo.join(f), "fun ab() {}\nfun cd() {}\n");
+    }
+    write(&repo.join("proj/src/New.kt"), "fun ab() {}\n");
+    write(&repo.join("other/src/New.kt"), "fun ab() {}\n");
+    let check = |extra: &[&str]| run_in(&proj, &[&["check"], extra, &ONLY[..]].concat());
+    let o = check(&["--changed-since", "HEAD"]);
+    assert_eq!(files_reported(&o), ["src/A.kt", "src/New.kt"], "{}", stderr(&o));
+    let o = check(&["--changed-since", "HEAD", "--no-untracked"]);
+    assert_eq!(files_reported(&o), ["src/A.kt"], "{}", stderr(&o));
+    // From the repository's top, the whole repository.
+    let o = run_in(&repo, &[&["check", "--root", ".", "--changed-since", "HEAD", "--no-untracked"], &ONLY[..]].concat());
+    assert_eq!(files_reported(&o), ["other/src/C.kt", "proj/src/A.kt"], "{}", stderr(&o));
+    // Alone it means nothing.
+    let o = check(&["--no-untracked"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("--no-untracked goes with --changed-since"), "{}", stderr(&o));
+}
+
+#[test]
 fn baseline_entries_of_untargeted_files_are_held() {
     let repo = git_repo("baseline");
     let b = repo.join("baseline.txt");

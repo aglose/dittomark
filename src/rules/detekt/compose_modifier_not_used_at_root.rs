@@ -23,11 +23,13 @@ pub static META: RuleMeta = RuleMeta {
 pub struct Rule {
     types: Vec<String>,
     emitters: cx::Emitters,
+    /// The compose-rules release followed (`[detekt] compose-rules-version`): see `ModifierEra`.
+    era: cx::ModifierEra,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { types: Vec::new(), emitters: cx::Emitters::default() };
+        let mut r = Rule { types: Vec::new(), emitters: cx::Emitters::default(), era: cx::ModifierEra::Latest };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -43,6 +45,7 @@ impl KtRule for Rule {
     fn configure(&mut self, cfg: &RuleConfig) {
         self.types = cx::modifier_type_names(cfg);
         self.emitters = cx::Emitters::from_config(cfg);
+        self.era = cx::ModifierEra::of(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -59,15 +62,19 @@ impl KtRule for Rule {
             return;
         }
         let Some(code) = body_block(f, n) else { return };
-        let modifiers = cx::obtain_all_modifier_names(f, code, b"modifier");
+        let era = self.era;
+        let modifiers = cx::obtain_all_modifier_names_in(f, code, b"modifier", era);
         for c in f.tree.descendants(code) {
             if f.tree.k(c) != K::Call || !cx::callee_starts_upper(f, c) {
                 continue;
             }
-            let args = cx::arguments_using_modifiers(f, c, &modifiers, &self.types);
+            let args = cx::arguments_using_modifiers_in(f, c, &modifiers, &self.types, era);
             if args.is_empty() {
                 continue;
             }
+            // Up to 0.6.2: the first argument using a modifier, shadowed or not, and no call is
+            // dropped for shadowing (`ModifierEra`).
+            let legacy = era == cx::ModifierEra::V062;
             // The modifier names that a function or lambda between the call and the composable
             // takes as parameters.
             let mut shadowed: Vec<&[u8]> = Vec::new();
@@ -92,15 +99,17 @@ impl KtRule for Rule {
                 .copied()
                 .find(|&arg| {
                     let Some(e) = cx::arg_expr(f, arg) else { return true };
-                    let e = deparenthesize(f, e);
+                    // The 0.6.3 to 0.6.7 releases look at the argument as written.
+                    let e = if era == cx::ModifierEra::Latest { deparenthesize(f, e) } else { e };
                     match f.tree.k(e) {
                         k if cx::is_reference(k) => !shadowed.contains(&f.text(e)),
                         K::DotQualified => !shadowed.contains(&f.text(cx::root_expression(f, e))),
                         _ => true,
                     }
                 })
+                .filter(|_| !legacy)
                 .unwrap_or(args[0]);
-            if cx::is_fully_shadowed(f, c, &modifiers, n, &self.types) {
+            if !legacy && cx::is_fully_shadowed(f, c, &modifiers, n, &self.types, era) {
                 continue;
             }
             // A call above it (below the body) that emits content, before any denylisted one.

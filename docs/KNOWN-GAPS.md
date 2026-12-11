@@ -26,6 +26,16 @@ tools, run off the pull request path) still catches.
   project, so a left-over module the settings leave out is still checked. A `src/` folder of a
   directory that is no project is left out either way.
 - **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by greenlight and not by lint.
+- **Library lint checks without a per-module model.** lint runs a check a library ships only where
+  a `lint.jar` on the module's classpath has its issue (`NonObservableLocale` is in Compose UI's
+  from 1.11). greenlight drops such a finding only when the model says which `lint.jar`s the module
+  has (models from 0.2.4 on); with an older model, or none, every library check runs on every
+  module, so a project on an older library release can get findings of an issue its release does
+  not have. With `checkDependencies`, the covering app's `lint.jar`s judge a dependency's files in
+  lint; greenlight goes by the dependency module's own (a miss, not an over-report, where the two
+  resolve different releases). Whether a jar has an issue is whether its classes hold the id as a
+  string; the ids `model --lint-jars` lists are read from `Issue.create` calls in the bytecode and
+  can miss an issue created through a helper (listed then as nothing, not as a wrong id).
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
 - **ExifInterface** (lint-kt-08): shadowed local/same-file `ExifInterface` declarations and
@@ -56,6 +66,33 @@ tools, run off the pull request path) still catches.
     LintImplPsiEquals / LintImplUseUast** (`lint_detector/basic`) and **KotlincFE10 /
     UastImplementation** (`lint_impl/basic`): the fixtures hold a `build.gradle.kts`, which lint
     9.6's command line refuses ("is a Gradle project"); they need a `./gradlew lint` run.
+
+## A module that other modules check as a dependency (v0.2.4)
+
+lint run by the Android Gradle plugin on a module with `checkDependencies = true` (the "main
+project") judges the files of the modules it depends on as its own. greenlight follows it for the
+checks measured against AGP 9.3.2 (`tests/fixtures/lint-model/check_dependencies`,
+`private_resource`):
+
+- **NewApi / InlinedApi** (and `UnusedAttribute` the same way, not measured): the module's own minSdkVersion and version checks
+  decide whether a use is found at all; the main project's minSdkVersion and core library
+  desugaring then decide whether it is reported, and its minSdkVersion is the message's "current
+  min" when higher (`filterIncident`). A module several apps check is reported if one of them would
+  report it. A module that also runs its own lint task is not judged a second time by its own
+  options. Core library desugaring comes from the model's `desugar` record (so a convention
+  plugin's setting counts), else from the module's build script text.
+- **D8 backports** are lint's bundled list (`DesugaredMethodLookup.defaultDesugaredMethods`,
+  `src/rules/lint/d8_backports.txt`). The Android Gradle plugin gives lint the build's own D8 list,
+  which may hold methods this one does not: a call of such a method could be reported where lint
+  is silent. Which classes core library desugaring covers is still greenlight's own list
+  (`is_core_lib_desugared_api`), not the build's `desugar_jdk_libs` configuration.
+- **PrivateResource**: what a dependency module defines is public in the modules that depend on it
+  (all of its resources; a module declaring `<public>` resources is not modelled), and a Kotlin
+  reference the main project's dependency closure defines is not reported. Kotlin references are
+  located at the whole `R.type.name` expression.
+- **UseKtx** (`require-present`): a suggestion is reported only where the extension's class is on
+  the module's compile classpath in the model, or on `--classpath`; without either nothing is
+  reported (a miss).
 
 ## Misses recorded by the w7 audit
 
@@ -172,6 +209,67 @@ them); the fixture test allows misses there and nothing else.
   manifests (`java.srcDirs`, `kotlin.srcDirs`, `res.srcDirs`, `assets.srcDirs`, `manifest.srcFile`)
   inside the project root are discovered and mapped to their owning module and source set.
 
+## The model and its staleness (`src/model/key.rs`, `src/model/mod.rs`)
+
+- Which change is confined to some modules is told from the file's name and, for a module's
+  script, from what it says now: a script that configures other projects (`allprojects`,
+  `evaluationDependsOn`, `configure(…)`, `project(":x") { }`, a `gradle.` hook) makes the change
+  global. A script that *stopped* doing so is not seen as such (the model keeps only hashes).
+- With `stale-model = "partial"`, the parts of the model that are not types (a changed module's
+  lint options, detekt task settings, source sets, SDK levels) are still used for the modules it
+  is out of date for; only the rules that need types or read the model are withheld there.
+- A model made with `--no-tests` has no `test-project-deps`: a module that depends on a changed
+  one only through its tests is not withheld (its test files have no test libraries then anyway).
+- Groovy scripts, Java and Groovy build-logic sources and lockfiles count byte for byte (CR LF as
+  LF): a comment in them changes the key. Script plugins are named by string literals; a script
+  applied from a path that is not one keeps every script plugin in the key.
+- Not done (Batch 2): runtime classpaths only for app, feature and test modules (libraries' runtime
+  classpaths give their `lint-jar` and manifest records, which library-module checks read, so the
+  findings would change); the second artifact view only when the first is empty (the providers are
+  stored by the configuration cache, and a lazy fallback is not known to stay lazy there);
+  isolated projects (the init script would have to configure each project from
+  `gradle.lifecycle` hooks, and whether AGP's variant configurations exist by then was not
+  established; `model` still turns them off); the library cache keyed per archive (its answers,
+  "no such class" among them, are over the whole classpath; a per-archive store is a redesign);
+  `model --only-stale`.
+- Under the build's configuration cache (Element X), Gradle resolves the classpaths while it
+  stores the cache, during configuration: `model`'s timing line then shows a long configuration
+  and almost no resolution.
+
+## ktlint `fix` (against `ktlint -F`, ktlint 1.8.0, all rules on)
+
+Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repositories; HomeSafe,
+1,289 files): 1, 1 and 25 files differ.
+
+- **Output that does not parse is not copied.** In three cases `ktlint -F` writes code the compiler
+  rejects; greenlight leaves that code as it was (and corrects the rest of the file):
+  - `try-catch-finally-spacing` joins a `catch` to the `}` before it when a line comment sits
+    between them, which puts the `catch` inside the comment (`} // why catch (e: E) {`);
+  - the same with a `finally` after a line comment;
+  - `class-signature` moves the first super type call to the front of the super type list without
+    the line comment before it, and the comma that followed the call lands in that comment
+    (`A // why,`), leaving two super types without a comma between them.
+  The Element X file `CertificateVerifier.kt` is the first case.
+- **Wrapping decided on a passing line length.** ktlint visits each node once per run and decides
+  what to wrap on the file as the rules before it (and the nodes before it in the same rule) left
+  it, including lines that are too long only for a moment (`multiline-expression-wrapping`
+  indenting what follows a wrapped named argument one level too deep until `indent` runs).
+  greenlight reproduces this for `binary-expression-wrapping` and `wrapping`, but not every
+  interplay of `argument-list-wrapping`, `chain-method-continuation`, `multiline-expression-wrapping`
+  and `function-literal`: an inner argument list wrapped where ktlint leaves it (or the reverse),
+  or a call chain not split where ktlint splits it. This is all 25 HomeSafe files and the one
+  other (`RawQuantityRules.kt`). Correcting a rerun's sites only once, as ktlint does, made more
+  files differ, not fewer: the fixers still rely on later rounds for corrections ktlint makes in
+  the same visit.
+- **A comment moved off an annotated local declaration's line.** For `val a = 1 // c` followed by
+  an annotated declaration, `spacing-between-declarations-with-annotations` puts the comment on a
+  line of its own; ktlint's `indent` still sees it inside the first declaration and indents it one
+  level deeper (which `ktlint` then reports). greenlight indents it as its own line.
+- A doc comment link with a dot that no name follows (`[a.]`, `` `R.string.[pkg.]name` ``,
+  `@param a.`) makes ktlint reject the file ("Not a valid Kotlin file"); greenlight does the same,
+  reading links as the compiler's KDoc lexer of Kotlin 2.4 does (ktlint embeds 2.2.21), except that
+  a link between backticks counts too, as it does in 2.2.21.
+
 ## Parser
 
 - On invalid code only: `::Exception()` and a catch with two parameters recover differently from
@@ -190,15 +288,58 @@ them); the fixture test allows misses there and nothing else.
   alpha.5's `maxDestructuringEntries` of 3) as well as alpha.5's rule behaviour for
   `UnusedPrivateProperty` (no "only used as constructor parameter" report; non-`val`/`var`
   constructor parameters checked as `Constructor parameter ... is unused.`) and `UnusedParameter`
-  (skipped on constructor parameters; syntactic per-function reference check). Rules alpha.5 does
+  (skipped on constructor parameters; syntactic per-function reference check),
+  `CognitiveComplexMethod` (an object literal's functions count toward the enclosing function),
+  `OutdatedDocumentation` (one finding per declaration naming the first mismatch; a type parameter
+  is a plain `@param`; an `override` constructor property is documented like any other),
+  `RedundantVisibilityModifier` (an `internal` constructor of an `internal` class is not reported)
+  and `TrimMultilineRawString` / `MultilineRawStringIndentation` (a raw string is one whose text
+  starts and ends with `"""`, so `$"""` strings and unclosed ones are skipped); the
+  `*-alpha5` fixtures carry alpha.5's own output. Rules alpha.5 does
   not have (`EqualsWithHashCodeUseSameFields`, `OneTopLevelClassOrObjectPerFile` among the ported
   ones) do not run. Any other rules whose own behaviour changed between alpha.5 and alpha.7 still
   behave as in alpha.7. alpha.6 and other alphas are not supported; legacy 1.x signatures are
   accepted during `baseline --import`. `greenlight rules` lists alpha.7's rule sets and defaults
   whatever the version.
+- `[detekt] compose-rules-version` changes only what compose-rules changed in `ModifierReused` and
+  `ModifierNotUsedAtRoot` between 0.6.2 and 0.6.8 (#659 in 0.6.3, #711 in 0.6.8; fixtures
+  `ModifierReused-compose-*`, `ModifierNotUsedAtRoot-compose-*` from the real 0.6.2, 0.6.3, 0.6.7
+  and 0.6.10 plugins). `ModifierClickableOrder` shares the helpers those commits changed and
+  behaves as 0.6.8 whatever the version (unmeasured on older releases); a rule a release did not
+  have still runs when the configuration turns it on (the `Compose:` rules are off unless
+  configured). The model takes the version from a `detektPlugins` dependency only where every
+  module that declares one names the same release.
+- `[[lint.modules]]` `min-sdk` is read by the checks of the project pass (`NewApi`, `InlinedApi`,
+  `UnusedAttribute`, `RtlCompat`, `ObsoleteSdkInt`, ...), not by the second-pass checks that read
+  the minSdk from the model's merged manifest (`DeprecatedSinceApi`, `Iterator`): without a model
+  those stay silent in a Gradle build whose modules disagree. `init` writes the tables only for
+  convention plugins it can map to the modules that apply them (a precompiled script plugin by its
+  file name, a binary plugin by its `gradlePlugin { register }`), and leaves out a convention whose
+  minSdk it cannot read.
 - Imported reports (`[import]` / `--import-detekt` / `--import-lint` / `--import-ktlint`) preserve
   leading `/` on absolute paths outside the project root so imports skip outside-root paths
   cleanly.
+
+## Rule sources (`[detekt] rule-sources`)
+
+- **No source rule runs** (v0.2.4). Every active rule is a miss until v0.3.0; `check` warns about
+  each, `require-rule-sources = true` fails on them, and `rules --sources --not-running --format
+  detekt-yml` hands them to a detekt run. Nothing is over-reported, since nothing is reported.
+- Discovery reads constants only. A rule set id, rule id or alias set that is computed
+  (`System.getenv`, a function call) is shown as not read and counts as possibly on (handed off,
+  fails strict mode). Option defaults that are expressions are shown as written.
+- Read only from the listed directories. A provider or rule class in another module (a shared
+  base class in a library module) is not found unless that module is listed too.
+- `--all-rules` is measured only for a rule the configuration does not name (1.23.8 runs it,
+  2.0.0-alpha does not); for a rule it names off, or names without `active`, the status is
+  unknown.
+- detekt 1.23.8 fails the whole run on an `aliases:` list under a plugin's rule
+  (`PROBE-FINDINGS.md` section 8); greenlight reads the list for any custom-origin rule.
+- A custom-origin rule's default severity is its own (a pack's `severity:`, `warning`), not the
+  detekt generation's (1.x `warning`, 2.x `error`) until source rules run.
+- `init` maps a project path to its directory as Gradle's default layout does; a
+  `project(":x").projectDir = file(…)` in `settings.gradle(.kts)` is not followed (the project is
+  named in a comment instead).
 
 ## Importing baselines (`baseline --import`)
 
@@ -215,7 +356,12 @@ them); the fixture test allows misses there and nothing else.
   the parameter list). A ktlint wrapper rule's finding is named by the leaf at ktlint's offset
   (`root.findElementAt(offset)`): a token, the white space between two (one space, once detekt
   has collapsed it), or a leaf of a doc comment (`/**`) inside the declaration the comment is
-  bound to (`tests/fixtures/baseline-wrapper` holds detekt's baseline for these). A few
+  bound to (`tests/fixtures/baseline-wrapper` holds detekt's baseline for these). detekt
+  2.0.0-alpha.5 instead names it by the node the ktlint rule was visiting when it emitted
+  (`Entity.from(node.psi)`); each wrapper finding carries that node too (`Sink::sig_visiting` /
+  `visiting_leaf`), and `baseline --import` tries both names
+  (`tests/fixtures/baseline-wrapper-alpha5` holds alpha.5's baseline: 130 of 130 held). alpha.6
+  emits the same way per its source but was not run. A few
   malformed-code shapes (a doc comment that never ends before a loop
   body, a declaration after a stray block) are still named otherwise than detekt names them.
 - **Build scripts under a model.** When `.greenlight/model` has a detekt task made for build
@@ -228,9 +374,22 @@ them); the fixture test allows misses there and nothing else.
 - **detekt** looks a finding up by file *name* in the module's baseline, so does greenlight; a
   module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
   baseline's own.
-- **lint** prefers an exact id, message and path match, and falls back to lint's normalized
-  `sameMessage` comparison (stripping quotes/backticks, collapsing whitespace, trimming trailing
-  periods); an issue's second and later locations are not modelled. Positioned (`line > 0`)
+- **lint** prefers an exact id, message and path match, and falls back to lint's
+  `LintBaseline.sameMessage` (ported issue by issue: `NewApi` and friends match on the symbols in
+  backticks and ignore the levels, and so on; a third-party detector's own `sameMessage` is not
+  called), then to quote/whitespace/trailing-period normalization. lint tries `sameMessage` only
+  when no entry of the whole baseline has the exact message; greenlight tries it per file, so it
+  may hold a finding lint reports (a miss, never an extra). An issue's second and later locations
+  are not modelled. A baseline written by a module that checks its dependencies
+  (`dependencies="true"`) names a dependency's file by its path in that module (`src/main/...`):
+  such an entry holds a finding in a module the baseline's module depends on, directly or through
+  others (read from the build scripts and the model's `project-deps`), after the entries that
+  name a file by its own path. The import report sorts what it kept (lint's own baseline already
+  holds it in every run and it is not copied; Java source; needs types; off; not ported) and what
+  matched nothing (file gone; file out of scope; the rule needs the libraries' types and the run
+  has none; code changed, judged by whether a line still reads like `errorLine1`; another
+  signature or message; greenlight misses it). The reasons are greenlight's reading of the run
+  and the disk, not the real tool's. Positioned (`line > 0`)
   duplicates within one file are deduplicated on read and multiple variant baselines in the same
   module scope take the per-scope multiset union.
 - **ktlint** paths are read relative to the module, then to the root; an absolute path is
@@ -267,7 +426,10 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
 - `lintConfig` is read as a `lint.xml` after the module's own; where lint puts it relative to the
   `lint.xml` of the directories above is not known.
 - The baseline matches on issue, file and message (preferring exact message and falling back to
-  `sameMessage` quote/whitespace normalization). Entries that match nothing (lint's
+  lint's `sameMessage`, then quote/whitespace normalization), and, for the baseline of a module
+  that checks its dependencies, a dependency's file by its path in that module (measured:
+  `modules-check-dependencies-baseline`). With several modules checking one module, only the
+  first one's baseline is read for its files. Entries that match nothing (lint's
   `LintBaselineFixed`) are not reported.
 - `checkOnly` was checked with severity lists only; with a `lint.xml` severity it is untested.
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option

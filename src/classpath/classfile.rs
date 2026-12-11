@@ -1013,3 +1013,171 @@ impl<'a> ClassFile<'a> {
         order
     }
 }
+
+/// What a class of a lint check jar says about lint issues: the ids `Issue.create` is called
+/// with, and every string constant that could be an issue id.
+#[derive(Default)]
+pub(crate) struct LintClassIds {
+    pub issues: Vec<String>,
+    pub names: Vec<String>,
+}
+
+/// Whether `s` has the shape of a lint issue id: a letter, then letters, digits and `_`.
+fn id_shaped(s: &[u8]) -> bool {
+    (2..=80).contains(&s.len()) && s[0].is_ascii_alphabetic() && s.iter().all(|&b| b.is_ascii_alphanumeric() || b == b'_')
+}
+
+/// The length of the instruction at `pc` (`None` past the end or for a malformed switch).
+fn insn_len(code: &[u8], pc: usize) -> Option<usize> {
+    let op = *code.get(pc)?;
+    Some(match op {
+        0x10 | 0x12 | 0x15..=0x19 | 0x36..=0x3a | 0xa9 | 0xbc => 2,
+        0x11 | 0x13 | 0x14 | 0x84 | 0x99..=0xa8 | 0xb2..=0xb8 | 0xbb | 0xbd | 0xc0 | 0xc1 | 0xc6 | 0xc7 => 3,
+        0xc5 => 4,
+        0xb9 | 0xba | 0xc8 | 0xc9 => 5,
+        0xc4 => {
+            if *code.get(pc + 1)? == 0x84 {
+                6
+            } else {
+                4
+            }
+        }
+        0xaa | 0xab => {
+            let base = (pc + 4) & !3;
+            let word = |at: usize| -> Option<i32> { code.get(at..at + 4).map(|b| i32::from_be_bytes([b[0], b[1], b[2], b[3]])) };
+            if op == 0xaa {
+                let (low, high) = (word(base + 4)?, word(base + 8)?);
+                let n = usize::try_from(high.checked_sub(low)?).ok()? + 1;
+                base + 12 + n * 4 - pc
+            } else {
+                let n = usize::try_from(word(base + 4)?).ok()?;
+                base + 8 + n * 8 - pc
+            }
+        }
+        _ => 1,
+    })
+}
+
+const ISSUE_CLASS: &[u8] = b"com/android/tools/lint/detector/api/Issue";
+const ISSUE_COMPANION: &[u8] = b"com/android/tools/lint/detector/api/Issue$Companion";
+
+impl<'a> ClassFile<'a> {
+    /// The text of the `CONSTANT_String` at `index`.
+    fn string_at(&self, index: u16) -> Option<&'a [u8]> {
+        self.utf8(self.constant(index, 8).ok()?.u2().ok()?).ok()
+    }
+
+    /// The owner and name of the field or method reference at `index`.
+    fn member_ref(&self, index: u16) -> Option<(&'a [u8], &'a [u8])> {
+        let at = *self.pool.get(index as usize)? as usize;
+        if at == 0 || !matches!(self.data[at], 9..=11) {
+            return None;
+        }
+        let mut c = Cur { d: self.data, p: at + 1 };
+        let owner = self.class_name(c.u2().ok()?).ok()?;
+        let mut nt = self.constant(c.u2().ok()?, 12).ok()?;
+        Some((owner, self.utf8(nt.u2().ok()?).ok()?))
+    }
+
+    /// The issue ids this class creates lint issues with, read from its instructions: the string
+    /// loaded right after `Issue.Companion` (Kotlin's `Issue.create(id = "…", …)`), or, in a
+    /// method that calls `Issue.create`, a string loaded right before another one with a space in
+    /// it (Java's `Issue.create("Id", "Brief description", …)`); and every string constant that
+    /// could be an id.
+    pub(crate) fn lint_issue_ids(&self) -> LintClassIds {
+        let mut out = LintClassIds::default();
+        for i in 1..self.pool.len() {
+            let at = self.pool[i] as usize;
+            if at != 0 && self.data[at] == 8 {
+                if let Some(s) = self.string_at(i as u16).filter(|s| id_shaped(s)) {
+                    out.names.push(String::from_utf8_lossy(s).into_owned());
+                }
+            }
+        }
+        let mut c = Cur { d: self.data, p: self.members };
+        let mut codes: Vec<&'a [u8]> = Vec::new();
+        let read = (|| -> Res<()> {
+            for pass in 0..2 {
+                for _ in 0..c.u2()? {
+                    c.take(6)?;
+                    c.attributes(|name, body| {
+                        if pass == 1 && self.utf8(name)? == b"Code" && body.len() >= 8 {
+                            let len = u32::from_be_bytes([body[4], body[5], body[6], body[7]]) as usize;
+                            if let Some(code) = body.get(8..8 + len) {
+                                codes.push(code);
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+            }
+            Ok(())
+        })();
+        if read.is_err() {
+            return out;
+        }
+        let ldc = |code: &[u8], pc: usize| -> Option<&'a [u8]> {
+            match code[pc] {
+                0x12 => self.string_at(*code.get(pc + 1)? as u16),
+                0x13 => self.string_at(u16::from_be_bytes([*code.get(pc + 1)?, *code.get(pc + 2)?])),
+                _ => None,
+            }
+        };
+        let push = |out: &mut LintClassIds, s: &[u8]| {
+            let s = String::from_utf8_lossy(s).into_owned();
+            if !out.issues.contains(&s) {
+                out.issues.push(s);
+            }
+        };
+        for code in codes {
+            let mut pcs = Vec::new();
+            let mut pc = 0;
+            while pc < code.len() {
+                pcs.push(pc);
+                match insn_len(code, pc) {
+                    Some(n) => pc += n,
+                    None => break,
+                }
+            }
+            let reference = |pc: usize| code.get(pc + 1..pc + 3).and_then(|b| self.member_ref(u16::from_be_bytes([b[0], b[1]])));
+            let creates = pcs
+                .iter()
+                .any(|&pc| matches!(code[pc], 0xb6 | 0xb8) && reference(pc).is_some_and(|(o, n)| (o == ISSUE_CLASS || o == ISSUE_COMPANION) && n.starts_with(b"create")));
+            // The local variables `Issue.Companion` is kept in: newer Kotlin compilers put named
+            // arguments in locals first, then load them in order (`aload_0; ldc "Id"; aload_1; …`).
+            let mut companion_slots: Vec<u16> = Vec::new();
+            let slot_of = |pc: usize, base: u8, short: std::ops::RangeInclusive<u8>| -> Option<u16> {
+                let op = code[pc];
+                if op == base {
+                    code.get(pc + 1).map(|&s| s as u16)
+                } else if short.contains(&op) {
+                    Some((op - short.start()) as u16)
+                } else {
+                    None
+                }
+            };
+            for (k, &pc) in pcs.iter().enumerate() {
+                let next = pcs.get(k + 1).copied();
+                let is_companion = code[pc] == 0xb2 && reference(pc).is_some_and(|(o, n)| o == ISSUE_CLASS && n == b"Companion");
+                if is_companion {
+                    if let Some(slot) = next.and_then(|n| slot_of(n, 0x3a, 0x4b..=0x4e)) {
+                        companion_slots.push(slot);
+                    }
+                }
+                let loads_companion = is_companion || slot_of(pc, 0x19, 0x2a..=0x2d).is_some_and(|s| companion_slots.contains(&s));
+                if loads_companion {
+                    if let Some(s) = next.and_then(|n| ldc(code, n)).filter(|s| id_shaped(s)) {
+                        push(&mut out, s);
+                    }
+                } else if creates {
+                    if let (Some(id), Some(brief)) = (ldc(code, pc).filter(|s| id_shaped(s)), next.and_then(|n| ldc(code, n))) {
+                        if brief.contains(&b' ') {
+                            push(&mut out, id);
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+}

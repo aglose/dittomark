@@ -150,6 +150,17 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        // `isExperimentalityAccepted` / `report`: a marker named in the `opt-in` option of either
+        // issue in `lint.xml` (its value contains the marker's name) is accepted project-wide.
+        for fact in p.own(USAGE) {
+            let marker = p.str(fact.b);
+            let opted_in = ["UnsafeOptInUsageError", "UnsafeOptInUsageWarning"].iter().any(|id| p.lint_option(fact.file, id, "opt-in").is_some_and(|v| v.contains(marker)));
+            if opted_in {
+                continue;
+            }
+            let issue = if fact.n == WARNING_LEVEL { &UNSAFE_OPT_IN_WARNING } else { &UNSAFE_OPT_IN_ERROR };
+            out.report(issue, fact, p.str(fact.a).to_string());
+        }
         let facts = p.own(FINDING);
         if facts.is_empty() {
             return;
@@ -204,6 +215,12 @@ fn last_name<'a>(f: &KtFile<'a>, entry: u32) -> Option<&'a [u8]> {
 const FINDING: u16 = 1;
 const WRONG: u64 = 0;
 const RETAINED: u64 = 1;
+
+/// An opt-in usage the semantic pass found unaccepted: `a` the message, `b` the marker's name,
+/// `n` its level. `finish` reports it unless `lint.xml` opts in to the marker.
+const USAGE: u16 = 2;
+const ERROR_LEVEL: u64 = 0;
+const WARNING_LEVEL: u64 = 1;
 
 /// Whether `fq` is the top-level `pkg.name` (`name` in the default package).
 fn is_member_of(fq: &[u8], pkg: &[u8], name: &[u8]) -> bool {
@@ -482,11 +499,12 @@ impl OptInChecker {
             if is_opt_in_accepted(cx, usage_node, &m.fq) {
                 continue;
             }
-            let issue = match m.level {
-                OptInLevel::Error => &UNSAFE_OPT_IN_ERROR,
-                OptInLevel::Warning => &UNSAFE_OPT_IN_WARNING,
+            // Judged in `finish`, where `lint.xml`'s `opt-in` option is known.
+            let level = match m.level {
+                OptInLevel::Error => ERROR_LEVEL,
+                OptInLevel::Warning => WARNING_LEVEL,
             };
-            out.report(issue, usage_node, off, &m.message);
+            out.fact(USAGE, usage_node, off, m.message.as_bytes(), m.fq.as_bytes(), b"", level);
         }
     }
 }
@@ -565,7 +583,7 @@ fn compute_marker_info(cx: &mut Typed, ann_fq: &str) -> Option<MarkerInfo> {
 /// Direct annotations on class `fq` (project source or library).
 fn own_class_annotations(cx: &mut Typed, fq: &str) -> Vec<Arc<Ann>> {
     match cx.sem.class(fq) {
-        Some(Cls::Proj(id)) => decl_resolved_anns(cx, id),
+        Some(Cls::Proj(id)) => cx.written_anns(id, |cx| decl_resolved_anns(cx, id)).to_vec(),
         Some(Cls::Lib(l)) => {
             if l.origin == cp::Origin::Builtin {
                 return Vec::new();

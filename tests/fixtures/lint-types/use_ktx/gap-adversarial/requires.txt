@@ -1,0 +1,3 @@
+core-1.19.1
+navigation-runtime-android
+navigation-common-android

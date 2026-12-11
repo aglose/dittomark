@@ -1,0 +1,25 @@
+config:
+  validation: false
+
+ProbeRuleSet:
+  active: true
+  ProbeVisitOrder:
+    active: true
+  ProbePrune:
+    active: true
+  ProbeEntities:
+    active: true
+  ProbeStateful:
+    active: true
+  ProbeOptions:
+    active: true
+    severity: warning
+    strOpt: 'project-str'
+    intOpt: 99
+    boolOpt: true
+    listOpt: ['p1', 'p2']
+    rawKey: 'project-raw'
+  ProbeBundledOption:
+    active: true
+  ProbeEmptyMessage:
+    active: true

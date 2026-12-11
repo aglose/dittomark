@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="C003.kt">
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C004.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someSecondParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C007.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someProp&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C008.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C009.kt">
+	<error line="2" column="5" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C011.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C016.kt">
+	<error line="6" column="7" severity="error" message="Documentation of A is outdated: parameters &apos;c&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C019.kt">
+	<error line="5" column="7" severity="error" message="Documentation of A is outdated: parameters &apos;b&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C021.kt">
+	<error line="6" column="7" severity="error" message="Documentation of A is outdated: parameters &apos;c&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C022.kt">
+	<error line="5" column="7" severity="error" message="Documentation of A is outdated: parameters &apos;b&apos;, &apos;c&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C023.kt">
+	<error line="5" column="7" severity="error" message="Documentation of A is outdated: documented parameters &apos;a&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C028.kt">
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: parameters &apos;T&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C029.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;S&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C030.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: parameters &apos;S&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C032.kt">
+	<error line="4" column="5" severity="error" message="Documentation of myFun is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C033.kt">
+	<error line="7" column="5" severity="error" message="Documentation of fromHsb is outdated: parameters &apos;saturation&apos;, &apos;brightness&apos;, &apos;alpha&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C034.kt">
+	<error line="5" column="5" severity="error" message="Documentation of fromHsb is outdated: parameters &apos;saturation&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C035.kt">
+	<error line="5" column="7" severity="error" message="Documentation of MyClass is outdated: parameters &apos;someProp&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C037.kt">
+	<error line="5" column="5" severity="error" message="Documentation of fromHsb is outdated: parameters &apos;hue&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C038.kt">
+	<error line="5" column="5" severity="error" message="Documentation of fromHsb is outdated: parameters &apos;saturation&apos;, &apos;brightness&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C041.kt">
+	<error line="4" column="9" severity="error" message="Documentation of myFun is outdated: parameters &apos;T&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C042.kt">
+	<error line="5" column="9" severity="error" message="Documentation of myFun is outdated: documented parameters &apos;S&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C043.kt">
+	<error line="5" column="12" severity="error" message="Documentation of myFun is outdated: parameters &apos;S&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C046.kt">
+	<error line="8" column="9" severity="error" message="Documentation of myFun is outdated: parameters &apos;someSecondParam&apos; are not documented" source="detekt.OutdatedDocumentation" />
+	<error line="12" column="9" severity="error" message="Documentation of myOtherFun is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="16" column="11" severity="error" message="Documentation of MyNestedClass is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;someParam&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C047.kt">
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: parameters &apos;T&apos;, &apos;S&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C048.kt">
+	<error line="4" column="12" severity="error" message="Documentation of myFun is outdated: parameters &apos;T&apos;, &apos;S&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C054.kt">
+	<error line="9" column="7" severity="error" message="Documentation of Person is outdated: parameters &apos;name&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C055.kt">
+	<error line="10" column="7" severity="error" message="Documentation of User is outdated: parameters &apos;id&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C056.kt">
+	<error line="6" column="12" severity="error" message="Documentation of Item is outdated: parameters &apos;id&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C057.kt">
+	<error line="8" column="7" severity="error" message="Documentation of Person is outdated: documented parameters &apos;wrongName&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C060.kt">
+	<error line="5" column="7" severity="error" message="Documentation of A is outdated: documented parameters &apos;a&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C061.kt">
+	<error line="4" column="5" severity="error" message="Documentation of myFun is outdated: parameters &apos;otherParam&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C062.kt">
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: parameters &apos;otherParam&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C063.kt">
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: parameters &apos;otherProp&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C064.kt">
+	<error line="4" column="5" severity="error" message="Documentation of foo is outdated: documented parameters &apos;baz&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C065.kt">
+	<error line="4" column="7" severity="error" message="Documentation of MyClass is outdated: documented parameters &apos;missing&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C066.kt">
+	<error line="5" column="5" severity="error" message="Documentation of myFun is outdated: parameters &apos;c&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C067.kt">
+	<error line="5" column="5" severity="error" message="Documentation of myFun is outdated: parameters &apos;b&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C068.kt">
+	<error line="5" column="12" severity="error" message="Documentation of myFun is outdated: parameters &apos;S&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C069.kt">
+	<error line="5" column="9" severity="error" message="Documentation of myFun is outdated: documented parameters &apos;X&apos; are not present in the declaration" source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C071.kt">
+	<error line="5" column="5" severity="error" message="Documentation of myFun is outdated: parameters &apos;c&apos; are not documented" source="detekt.OutdatedDocumentation" />
+</file>
+</checkstyle>
