@@ -1,0 +1,9 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+class #2 fx.FxRule.Local Class
+  ctor (n@0) super ()
+  init field n = $0^0
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = REFUSED `class Local(val n: Int)` (syntax:local class) at src/main/kotlin/fx/Fx.kt:20:9

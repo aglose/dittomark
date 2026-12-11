@@ -1,0 +1,2 @@
+. fx provider FxProvider: refused `FxProvider` (syntax-error) at src/main/kotlin/fx/Fx.kt:12:7
+. fx > FxRule: refused `FxRule` (syntax-error) at src/main/kotlin/fx/Fx.kt:17:7

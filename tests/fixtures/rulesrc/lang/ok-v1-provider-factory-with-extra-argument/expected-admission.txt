@@ -1,0 +1,3 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: admitted
+. fx > Plain: admitted

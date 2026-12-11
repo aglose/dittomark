@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `println` (io-env) at src/main/kotlin/fx/Fx.kt:20:9

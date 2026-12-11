@@ -1,0 +1,2 @@
+. MyRuleSet provider MyRuleSetProvider: refused `RuleSet(…)` (unknown-member:RuleSet()) at src/main/kotlin/org/example/detekt/MyRuleSetProvider.kt:11:16
+. MyRuleSet > MyRule: refused `Issue(…)` (unknown-member:Issue()) at src/main/kotlin/org/example/detekt/MyRule.kt:13:26

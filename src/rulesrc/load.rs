@@ -10,12 +10,12 @@
 
 #![allow(dead_code)]
 
-use super::admit;
+use super::admit::{self, Rows, TableRows};
 use super::allow::Table;
 use super::index::ModuleIndex;
-use super::ir::RuleEntry;
+use super::ir::{ClassId, Factory, RuleEntry};
 use super::lower::{self, Lowered};
-use super::spec::{Admission, ApiGen, Inventory, Refusal, RuleSetSpec, RuleSpec, SourceModule};
+use super::spec::{Admission, ApiGen, Inventory, Refusal, RefusalKind, RuleSetSpec, RuleSpec, SourceModule, SrcLoc};
 use std::path::Path;
 
 /// Every module of a run, read, lowered and admitted.
@@ -68,9 +68,26 @@ impl Loaded {
 
 /// Read, lower and admit the modules `dirs` (relative to `root`).
 pub fn load(root: &Path, dirs: &[String]) -> Loaded {
+    load_with(root, dirs, &TableRows(Table::global()))
+}
+
+/// `load` against a view of the builtin table (`admit::AssumeRows` for the language-only
+/// partition, a test's fake table).
+pub fn load_with(root: &Path, dirs: &[String], rows: &dyn Rows) -> Loaded {
     let (inventory, indexes) = super::discover::discover_indexed(root, dirs);
-    let table = Table::global();
-    let modules = inventory.modules.iter().zip(&indexes).map(|(m, idx)| load_module(m, idx.as_ref(), table)).collect();
+    // Each module is lowered alone: a name another module declares is refused, not assumed.
+    let pkgs: Vec<Vec<String>> = indexes.iter().map(|i| {
+        let mut p: Vec<String> = i.iter().flat_map(|i| i.files.iter().map(|f| f.package.clone())).filter(|p| !p.is_empty()).collect();
+        p.sort();
+        p.dedup();
+        p
+    }).collect();
+    let modules = inventory.modules.iter().zip(&indexes).enumerate().map(|(k, (m, idx))| {
+        let mut foreign: Vec<String> = pkgs.iter().enumerate().filter(|&(j, _)| j != k).flat_map(|(_, p)| p.iter().cloned()).collect();
+        foreign.sort();
+        foreign.dedup();
+        load_module(m, idx.as_ref(), rows, &foreign)
+    }).collect();
     Loaded { inventory, modules }
 }
 
@@ -81,13 +98,13 @@ fn module_gen(m: &SourceModule) -> Option<ApiGen> {
     gens.all(|g| g == first).then_some(first)
 }
 
-fn load_module(m: &SourceModule, idx: Option<&ModuleIndex>, table: &Table) -> LoadedModule {
+fn load_module(m: &SourceModule, idx: Option<&ModuleIndex>, rows: &dyn Rows, foreign: &[String]) -> LoadedModule {
     let gen = module_gen(m);
     let lowered = match idx {
-        Some(idx) => lower::lower(gen, idx),
+        Some(idx) => lower::lower_in(gen, idx, rows, foreign),
         None => Lowered::default(),
     };
-    let sets = m.rule_sets.iter().map(|s| load_set(&lowered, idx, s, table)).collect();
+    let sets = m.rule_sets.iter().map(|s| load_set(&lowered, idx, s, rows)).collect();
     LoadedModule { lowered, sets }
 }
 
@@ -99,30 +116,64 @@ fn index_class(idx: &ModuleIndex, name: &str, file: &str) -> Option<u32> {
     })
 }
 
-fn load_set(lowered: &Lowered, idx: Option<&ModuleIndex>, set: &RuleSetSpec, table: &Table) -> SetLoad {
+/// The program class of a spec's class, or why there is none (its file did not parse).
+fn program_class(lowered: &Lowered, idx: Option<&ModuleIndex>, name: &str, loc: &SrcLoc) -> Result<ClassId, Refusal> {
+    let ci = idx.and_then(|idx| index_class(idx, name, &loc.file));
+    match ci.and_then(|ci| lowered.class_of(ci)) {
+        Some(c) => Ok(c),
+        None => Err(Refusal::new(RefusalKind::SyntaxError, name, loc.clone())),
+    }
+}
+
+/// A rule's refusal because its provider is refused.
+fn provider_refusal(set: &RuleSetSpec, e: &Refusal) -> Refusal {
+    let mut via = vec![set.provider.clone()];
+    via.extend(e.via.iter().cloned());
+    Refusal { kind: RefusalKind::Provider, construct: format!("{} ({})", e.construct, e.kind.id()), loc: e.loc.clone(), via }
+}
+
+fn load_set(lowered: &Lowered, idx: Option<&ModuleIndex>, set: &RuleSetSpec, rows: &dyn Rows) -> SetLoad {
     let p = &lowered.program;
-    let class = |name: &str, file: &str| idx.and_then(|idx| index_class(idx, name, file)).and_then(|ci| lowered.class_of(ci));
-    let provider = match class(&set.provider, &set.loc.file) {
-        Some(c) => admit::admit_provider(p, table, c, set.api),
-        None => Admission::Refused(Refusal::not_implemented(set.loc.clone())),
+    let provider_class = program_class(lowered, idx, &set.provider, &set.loc);
+    let provider = match &provider_class {
+        Ok(c) => admit::admit_provider_with(p, rows, *c, set.api),
+        Err(r) => Admission::Refused(r.clone()),
     };
     let rules = set.rules.iter().map(|r: &RuleSpec| {
-        let (admission, entry) = match class(&r.class, &r.loc.file) {
-            Some(c) => admit::admit_rule(p, table, c, r.api),
-            None => (Admission::Refused(Refusal::not_implemented(r.loc.clone())), None),
+        let refused = |e: Refusal| RuleLoad { admission: Admission::Refused(e), entry: None };
+        let class = match program_class(lowered, idx, &r.class, &r.loc) {
+            Ok(c) => c,
+            Err(e) => return refused(e),
         };
+        let factory = match provider_class.as_ref().ok().and_then(|&pc| lowered.factory(pc, class)) {
+            Some(Ok(f)) => *f,
+            Some(Err(e)) => return refused(e.clone()),
+            None => Factory::Ctor(class),
+        };
+        // The rule's own refusal first, then its identity, then its provider's.
+        let (admission, entry) = admit::admit_rule_with(p, rows, class, r.api, factory);
+        if let Admission::Refused(e) = admission {
+            return refused(e);
+        }
+        if r.id.is_none() {
+            let what = r.id_problem.clone().unwrap_or_default();
+            return refused(Refusal::new(RefusalKind::Identity, what, r.loc.clone()));
+        }
+        if let Admission::Refused(e) = &provider {
+            return refused(provider_refusal(set, e));
+        }
         RuleLoad { admission, entry }
     });
-    SetLoad { provider, rules: rules.collect() }
+    let rules = rules.collect();
+    SetLoad { provider, rules }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::rulesrc::spec::RefusalKind;
 
     #[test]
-    fn the_e0_load_reads_the_inventory_and_refuses_every_rule() {
+    fn load_reads_the_inventory_and_refuses_what_the_table_lacks() {
         let root = std::env::temp_dir().join(format!("gl-rulesrc-load-{}", std::process::id()));
         let dir = root.join("rules/src/main/kotlin");
         std::fs::create_dir_all(&dir).unwrap();
@@ -136,8 +187,9 @@ mod tests {
         assert_eq!(l.inventory.rule_count(), 1, "{:?}", l.inventory);
         assert_eq!(l.modules.len(), 1);
         let r = l.rule(0, 0, 0).unwrap();
+        // The rule reaches rows (`Rule`'s constructor) that this branch's empty table lacks.
         assert!(!r.admitted());
-        assert_eq!(r.refusal().unwrap().kind, RefusalKind::NotImplemented);
+        assert!(matches!(r.refusal().unwrap().kind, RefusalKind::UnknownMember(_)), "{:?}", r.refusal());
         assert!(l.rule(0, 0, 1).is_none());
     }
 }

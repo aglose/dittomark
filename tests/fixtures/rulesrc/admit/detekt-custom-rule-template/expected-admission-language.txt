@@ -1,0 +1,2 @@
+. MyRuleSet provider MyRuleSetProvider: admitted
+. MyRuleSet > MyRule: admitted

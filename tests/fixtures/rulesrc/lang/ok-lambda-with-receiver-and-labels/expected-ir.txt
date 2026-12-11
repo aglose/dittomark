@@ -1,0 +1,6 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (let $1 (row _ [buildString@{#2 recv StringBuilder? () -> {(method:append ext^0 ["f:"]); (method:forEachIndexed $0^1.valueParameters [loop@{#3 (i@0, p@1) -> {(if (Gt $0^0 Int(2)) (return@lambda#3)); (method:append ext^1 [$1^0.name])}}])}}])); (let $2 (method:filterNotNull (method:map $0^0.valueParameters [map@{#4 (it@0) -> {$0^0.name}}]) [])); (destructure Destructure([Some(3), Some(4)]) (Add (method:take $2^0 [Int(2)]) (row _ ["", ""]))); (for#0 Slot(5) $2^0 {(for#1 Slot(6) $2^0 {(if (Eq $5^0 $6^0) (continue #1#0))})}); (if (&& (Gt $1^0.length Int(10)) (Ne $3^0 $4^0)) (method:report this^0 [(row _ [(row static:Entity [$0^0]), $1^0])]))}

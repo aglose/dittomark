@@ -1,0 +1,6 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (for#0 Slot(1) $0^0.valueParameters {(let $2 (?: $1^0.name (method:run this^0 [run@{#2 () -> {(continue #1#0)}}]))); (if (Eq $2^0 "x") (break #1#0)); (method:report this^0 [(row _ [(row static:Entity [$1^0]), (template "parameter " $2^0)])])})}

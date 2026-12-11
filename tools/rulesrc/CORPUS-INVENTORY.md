@@ -5,6 +5,9 @@
 Each repository was run with `--rule-sources` set to the module paths its `SOURCE.txt` lists, with
 no `greenlight.toml` and no detekt configuration. Run on 2026-12-10.
 
+Which of these rules are admitted or refused, and why (with this branch's table and with the
+language-only view): `CORPUS-PARTITION.md` (gate G2, WP08).
+
 ## Result
 
 | | Survey | Inventory |

@@ -1,0 +1,11 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = "fx"
+class #1 fx.FxRule Class : Rule
+  ctor (config@0, limit@1) super ($0^0)
+  init field limit = $1^0
+  init field issue = (row _ [this^0.javaClass.simpleName, row, "fixture", row])
+class #2 fx.Plain Class : Rule
+  ctor (config@0) super ($0^0)
+  init field issue = (row _ ["Plain", row, "fixture", row])
+fun #0 Member FxProvider.instance(config@0) = (row _ [this^0.ruleSetId, (row _ [(new:FxRule _ [$0^0, Int(3)]), (new:Plain _ [$0^0])])])
+fun #1 Member FxRule.visitClass(klass@0) = {(method:visitClass super:this^0 [$0^0]); (if (Gt $0^0.declarations.size this^0.limit) (method:report this^0 [(row _ [this^0.issue, (row static:Entity [$0^0]), "too big"])]))}

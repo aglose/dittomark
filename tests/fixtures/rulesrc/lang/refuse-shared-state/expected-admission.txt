@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `add(function.name ?: "")` (shared-state) at src/main/kotlin/fx/Fx.kt:20:20

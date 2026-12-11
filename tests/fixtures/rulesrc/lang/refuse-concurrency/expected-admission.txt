@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `java.util.concurrent.ConcurrentHashMap` (concurrency) at src/main/kotlin/fx/Fx.kt:20:20

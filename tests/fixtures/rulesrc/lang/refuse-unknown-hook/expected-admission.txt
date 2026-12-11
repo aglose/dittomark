@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `override fun visitSomethingThatDoesNotExist` (unknown-hook:visitSomethingThatDoesNotExist) at src/main/kotlin/fx/Fx.kt:18:18

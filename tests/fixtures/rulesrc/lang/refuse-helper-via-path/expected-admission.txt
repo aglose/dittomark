@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `try { … }` (try-catch) at src/main/kotlin/fx/Fx.kt:25:50 via visitNamedFunction > isOdd

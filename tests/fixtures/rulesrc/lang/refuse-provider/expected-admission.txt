@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `rule factory captures the provider's state` (provider) at src/main/kotlin/fx/Fx.kt:16:57

@@ -1,0 +1,7 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (if (fun:isOdd#2 _ [$0^0]) (method:report this^0 [(row _ [(row static:Entity [$0^0]), "odd"])]))}
+fun #2 TopLevel isOdd(f@0) = REFUSED `try { … }` (try-catch) at src/main/kotlin/fx/Fx.kt:25:50
