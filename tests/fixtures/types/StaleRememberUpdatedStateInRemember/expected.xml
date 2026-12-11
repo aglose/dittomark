@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case02.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case06.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case07.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case08.kt">
+	<error line="12" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+	<error line="15" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case09.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case10.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case11.kt">
+	<error line="14" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case15.kt">
+	<error line="13" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case16.kt">
+	<error line="13" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case17.kt">
+	<error line="15" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case23.kt">
+	<error line="12" column="20" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case24.kt">
+	<error line="12" column="20" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case25.kt">
+	<error line="11" column="42" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+	<error line="12" column="47" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case26.kt">
+	<error line="11" column="24" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case28.kt">
+	<error line="13" column="20" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case31.kt">
+	<error line="15" column="20" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case38.kt">
+	<error line="11" column="9" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case40.kt">
+	<error line="11" column="16" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case43.kt">
+	<error line="16" column="46" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case44.kt">
+	<error line="16" column="40" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case45.kt">
+	<error line="11" column="40" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case46.kt">
+	<error line="10" column="43" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case48.kt">
+	<error line="10" column="43" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case49.kt">
+	<error line="10" column="42" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case50.kt">
+	<error line="11" column="39" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case52.kt">
+	<error line="13" column="40" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case54.kt">
+	<error line="10" column="58" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case57.kt">
+	<error line="10" column="46" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case58.kt">
+	<error line="10" column="44" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case60.kt">
+	<error line="12" column="63" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case62.kt">
+	<error line="10" column="48" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case64.kt">
+	<error line="11" column="40" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case65.kt">
+	<error line="11" column="40" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case66.kt">
+	<error line="11" column="56" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case67.kt">
+	<error line="11" column="38" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case68.kt">
+	<error line="10" column="36" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case69.kt">
+	<error line="12" column="32" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case71.kt">
+	<error line="11" column="28" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case72.kt">
+	<error line="10" column="24" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case73.kt">
+	<error line="12" column="24" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case75.kt">
+	<error line="11" column="31" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+	<error line="12" column="30" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case76.kt">
+	<error line="13" column="23" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+<file name="Case77.kt">
+	<error line="12" column="29" severity="error" message="Reading a `rememberUpdatedState` value directly inside `remember { }`, `rememberSaveable { }`, or `retain { }` captures the initial value only.
+Key the call on the source value or defer the read in a lambda.
+
+See https://mrmans0n.github.io/compose-rules/rules/#stale-rememberupdatedstate-in-remember for more information." source="detekt.StaleRememberUpdatedStateInRemember" />
+</file>
+</checkstyle>
