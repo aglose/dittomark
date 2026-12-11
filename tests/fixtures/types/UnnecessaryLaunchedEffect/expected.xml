@@ -303,4 +303,24 @@
 	<error line="101" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
 	<error line="102" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
 </file>
+<file name="Own004Values.kt">
+	<error line="25" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="43" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="45" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="50" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="51" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="52" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="54" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="55" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="56" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+</file>
+<file name="Own005Delegates.kt">
+	<error line="11" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="15" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="17" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="23" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="24" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="25" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+	<error line="27" column="5" severity="error" message="LaunchedEffect is unnecessary when its body only calls non-suspending functions. Use keyed SideEffect instead." source="detekt.UnnecessaryLaunchedEffect" />
+</file>
 </checkstyle>

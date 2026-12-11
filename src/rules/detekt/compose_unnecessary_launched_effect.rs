@@ -38,15 +38,26 @@
 //! function with a `CoroutineScope` receiver.
 //!
 //! Here every candidate must be known not to require a coroutine, or the effect is not reported:
-//! a call the resolver cannot resolve, a name it cannot tell, a callable reference without a
-//! receiver, a property delegate, a compound assignment are taken to require one. A candidate is
-//! dropped only when it is certain that compose-rules drops it. Functions and properties declared
-//! with context parameters (`context(…)`) are not followed: one whose name any project file
-//! declares with `context(…)` is taken to require a coroutine. A library function's context
-//! parameters are not read (the classpath reader does not keep them); a library function with a
-//! `context(CoroutineScope)` parameter called from a `LaunchedEffect` would be missed as one.
-//! Where options are configured, only calls are followed, against their resolved name and
-//! receiver types; operators and conventions are then taken to require a coroutine.
+//! a call the resolver cannot resolve, a name it cannot tell, a callable reference other than
+//! `x::name` or `::localFunction`, a property delegate, a compound assignment, a destructuring
+//! without an initializer are taken to require one. A candidate is dropped only when it is
+//! certain that compose-rules drops it (a lambda stored in a variable is taken to be invoked). A
+//! project function declared with context parameters (`context(…)`) is taken to require a
+//! coroutine, and so is a property, an operator or a local function whose name any project file
+//! declares with `context(…)`. A library function's context parameters are not read (the
+//! classpath reader does not keep them): an effect whose only use of its scope is a call of a
+//! library function with a `context(CoroutineScope)` parameter would be reported, which none of
+//! the libraries checked has. Where options are configured, only calls are followed, against
+//! their resolved name and receiver types; operators and conventions are then taken to require a
+//! coroutine.
+//!
+//! Misses on the fixture (`missed.txt`), each needing what the resolver does not do: callable
+//! references to functions that are not local, local extension functions called on a receiver, a
+//! local function called before it is declared, a lambda passed where overloads disagree on the
+//! parameter (`LaunchedEffect(key, { … })` fits the `vararg keys` overload too) or assigned to a
+//! variable, the types of infix calls (`0 until n`, `a to b`), extension operators whose name some
+//! project function declares `suspend`, and properties whose name some project declaration takes
+//! context parameters with.
 
 use crate::classpath::param_flags as pf;
 use crate::kotlin::KtWorkspace;
@@ -54,7 +65,7 @@ use crate::rules::prelude::*;
 use crate::sem::infer::{Exp, Val};
 use crate::sem::stub::flag;
 use crate::sem::ty::{self, Ty};
-use crate::sem::{Local, Sem, SigKind};
+use crate::sem::{Level, Local, Sem, SigKind};
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
@@ -420,6 +431,9 @@ impl Effect<'_> {
         let include_ctx = if include_nested_ctx { Tri::Yes } else { nested.not() };
         match f.tree.k(n) {
             K::Call => {
+                if lambda_literal_call(f, n) {
+                    return Tri::No;
+                }
                 let Some(name) = callee_name(f, n) else { return Tri::Unk };
                 let name = name_of(name).to_string();
                 let Ok(cands) = cx.call_cands(n) else { return Tri::Unk };
@@ -461,6 +475,7 @@ impl Effect<'_> {
                     include_ctx.and(Tri::Unk)
                 }
             }
+            K::CallableRef if self.local_fun_ref(cx, n).is_some() => Tri::No,
             _ => Tri::Unk,
         }
     }
@@ -508,11 +523,11 @@ impl Effect<'_> {
                             return false;
                         }
                         let name = name_of(op).to_string();
-                        let t = cx.type_of(l);
+                        let t = operand_type(cx, l);
                         return self.op_ok(cx, &t, &name, 1);
                     }
                 };
-                let t = cx.type_of(recv);
+                let t = operand_type(cx, recv);
                 names.iter().all(|nm| self.op_ok(cx, &t, nm, 1))
             }
             K::Prefix => {
@@ -524,10 +539,10 @@ impl Effect<'_> {
                     _ => return false,
                 };
                 // `-1`: a constant, no call.
-                if matches!(f.tree.k(e), K::IntConst | K::FloatConst) {
+                if matches!(f.tree.k(deparenthesize(f, e)), K::IntConst | K::FloatConst) {
                     return false;
                 }
-                let t = cx.type_of(e);
+                let t = operand_type(cx, e);
                 self.op_ok(cx, &t, name, 0)
             }
             K::ArrayAccess => {
@@ -546,7 +561,7 @@ impl Effect<'_> {
                         _ => {}
                     }
                 }
-                let t = cx.type_of(array);
+                let t = operand_type(cx, array);
                 if set {
                     self.op_ok(cx, &t, "set", count + 1)
                 } else {
@@ -558,11 +573,41 @@ impl Effect<'_> {
                 let Some(d) = f.tree.parent_of(n) else { return false };
                 let Some(init) = initializer(f, d) else { return false };
                 let index = f.tree.children(d).filter(|&c| f.tree.k(c) == K::DestructuringEntry).position(|c| c == n).unwrap_or(0);
-                let t = cx.type_of(init);
+                let t = operand_type(cx, init);
                 self.op_ok(cx, &t, &format!("component{}", index + 1), 0)
             }
+            // `::local`: a reference to a local function without a receiver that is not suspend.
+            K::CallableRef => self.local_fun_ref(cx, n).is_some_and(|fun| !f.has_modifier(fun, Soft::Suspend)),
             _ => false,
         }
+    }
+
+    /// The local function a callable reference without a receiver (`::name`) means: the nearest
+    /// local declaration of that name, when it is a function without a receiver.
+    fn local_fun_ref(&self, cx: &mut Sem, r: u32) -> Option<u32> {
+        let f = cx.f;
+        if f.tree.children(r).count() != 1 {
+            return None;
+        }
+        let name_ref = f.tree.first_child(r).filter(|&c| f.tree.k(c) == K::NameRef)?;
+        let name = f.text(name_ref);
+        if self.ctx_fun(name_of(name)) {
+            return None;
+        }
+        let mut cur = cx.cursor(name_ref);
+        while let Some(level) = cx.next_level(&mut cur, name) {
+            match level {
+                Level::Locals(ls) if ls.is_empty() => {}
+                Level::Locals(ls) => {
+                    return match ls.as_slice() {
+                        [Local::Fun(fun)] if receiver_type(f, *fun).is_none() => Some(*fun),
+                        _ => None,
+                    };
+                }
+                _ => return None,
+            }
+        }
+        None
     }
 
     /// Whether a function or operator of this name may be suspend: one of the project's, one of
@@ -607,7 +652,7 @@ impl Effect<'_> {
             return false;
         }
         let Some(range) = f.tree.child(lp, K::LoopRange).and_then(|r| f.tree.first_child(r)) else { return false };
-        let t = cx.type_of(range);
+        let t = operand_type(cx, range);
         let Ty::Class { fq, .. } = &t else { return false };
         // The extensions of the standard library that make a map or a text iterable are not suspend.
         let ext = matches!(cx.as_super(&ty::cls(fq), "kotlin.collections.Map"), Ok(Some(_))) || matches!(cx.as_super(&ty::cls(fq), "kotlin.CharSequence"), Ok(Some(_)));
@@ -668,8 +713,22 @@ impl Effect<'_> {
         if cx.call_receiver(call).is_some() || self.local_funs.contains(name) {
             return false;
         }
-        match cx.resolve_value(call, name) {
-            Val::Local(Local::Var(v)) => f.tree.k(v) == K::Property && declared_type(f, v).is_none() && initializer(f, v).is_some_and(|i| f.tree.k(deparenthesize(f, i)) == K::Lambda),
+        let Val::Local(Local::Var(v)) = cx.resolve_value(call, name) else { return false };
+        if f.tree.k(v) != K::Property {
+            return false;
+        }
+        if f.tree.child(v, K::PropertyDelegate).is_some() {
+            let t = delegated_type(cx, v);
+            return matches!(t, Ty::Class { suspend_fn: false, ext_fn: false, .. }) && ty::fn_parts(&t).is_some();
+        }
+        if declared_type(f, v).is_some() {
+            return false;
+        }
+        let Some(init) = initializer(f, v).map(|i| deparenthesize(f, i)) else { return false };
+        match f.tree.k(init) {
+            K::Lambda => true,
+            // An anonymous function without a receiver, not suspend.
+            K::Fun => f.name(init).is_none() && receiver_type(f, init).is_none() && !f.has_modifier(init, Soft::Suspend),
             _ => false,
         }
     }
@@ -678,6 +737,9 @@ impl Effect<'_> {
     /// false).
     fn call_ok(&self, cx: &mut Sem, call: u32) -> bool {
         let f = cx.f;
+        if lambda_literal_call(f, call) {
+            return !self.configured;
+        }
         let Some(name) = callee_name(f, call) else { return false };
         let name = unquote(name);
         let name_s = name_of(name).to_string();
@@ -775,8 +837,9 @@ impl Effect<'_> {
             // A type's name, an argument's name.
             K::UserType | K::ValueArgumentName => return true,
             K::CallableRef if f.tree.last_child(p) == Some(n) => {
-                // `x::name`: an explicit receiver, so only context arguments count.
-                return f.tree.children(p).count() == 2 && !self.ctx(&name_s);
+                // `x::name`: an explicit receiver, so only context arguments count. `::name`: a
+                // local function without a receiver is followed.
+                return if f.tree.children(p).count() == 2 { !self.ctx(&name_s) } else { self.local_fun_ref(cx, p).is_some() };
             }
             K::DotQualified | K::SafeQualified if f.tree.last_child(p) == Some(n) && f.tree.first_child(p) != Some(n) => {
                 return !self.ctx(&name_s);
@@ -954,6 +1017,90 @@ fn scope_or_sub(cx: &mut Sem, t: &Ty) -> Tri {
         },
         _ => Tri::Unk,
     }
+}
+
+/// The type of a local variable delegated to a compose `State` (`by rememberUpdatedState(x)`,
+/// `by remember { mutableStateOf(x) }`) or a `Lazy`, without a declared type: the delegate's
+/// value type, which its `getValue` returns. `Unknown` otherwise.
+fn delegated_type(cx: &mut Sem, v: u32) -> Ty {
+    let f = cx.f;
+    if declared_type(f, v).is_some() {
+        return Ty::Unknown;
+    }
+    let Some(d) = f.tree.child(v, K::PropertyDelegate).and_then(|d| f.tree.first_child(d)) else { return Ty::Unknown };
+    held_type(cx, d, 0)
+}
+
+/// The value a `State` or `Lazy` expression holds. Where `Sem::type_of` leaves the type argument
+/// unknown, the calls composables write are followed: `rememberUpdatedState(x)` and
+/// `mutableStateOf(x)` hold `x`'s type (their `T` has nothing else to be inferred from), and
+/// `remember { … }` / `rememberSaveable { … }` give what their lambda's last expression is.
+fn held_type(cx: &mut Sem, e: u32, depth: u32) -> Ty {
+    let f = cx.f;
+    let e = deparenthesize(f, e);
+    let t = cx.type_of(e);
+    if matches!(t, Ty::Class { .. }) {
+        for holder in ["androidx.compose.runtime.State", "kotlin.Lazy"] {
+            if let Ok(Some(Ty::Class { args, .. })) = cx.as_super(&t, holder) {
+                if let Some(a @ Ty::Class { .. }) = args.first().map(|a| &a.ty) {
+                    return a.clone();
+                }
+                break;
+            }
+        }
+    }
+    if f.tree.k(e) != K::Call || depth > 2 {
+        return Ty::Unknown;
+    }
+    let Ok(cands) = cx.call_cands(e) else { return Ty::Unknown };
+    let Some(first) = cands.first() else { return Ty::Unknown };
+    let name = first.sig.name.clone();
+    if !cands.iter().all(|c| c.sig.name == name && !c.sig.member && matches!(&*c.sig.owner, "androidx.compose.runtime" | "androidx.compose.runtime.saveable")) {
+        return Ty::Unknown;
+    }
+    match &*name {
+        "rememberUpdatedState" | "mutableStateOf" => {
+            // The value argument, the first one.
+            let Some(arg) = value_args(f, e).next().filter(|&a| f.tree.child(a, K::ValueArgumentName).is_none()).and_then(|a| arg_expression(f, a)) else { return Ty::Unknown };
+            match cx.type_of(arg) {
+                t @ Ty::Class { .. } => t,
+                _ => Ty::Unknown,
+            }
+        }
+        "remember" | "rememberSaveable" => {
+            let Some(lambda) = f.tree.children(e).filter(|&c| f.tree.k(c) == K::LambdaArgument).last().and_then(|a| f.tree.first_child(a)).map(|l| deparenthesize(f, l)) else { return Ty::Unknown };
+            let Some(last) = f.tree.child(lambda, K::FunctionLiteral).and_then(|l| f.tree.child(l, K::Block)).and_then(|b| f.tree.last_child(b)) else { return Ty::Unknown };
+            if !is_expression(f.tree.k(last)) {
+                return Ty::Unknown;
+            }
+            held_type(cx, last, depth + 1)
+        }
+        _ => Ty::Unknown,
+    }
+}
+
+/// The type of an operand: `Sem::type_of`, and for a local variable delegated to a `State` or a
+/// `Lazy` that it does not type, the delegate's value type.
+fn operand_type(cx: &mut Sem, e: u32) -> Ty {
+    let f = cx.f;
+    let t = cx.type_of(e);
+    if !matches!(t, Ty::Unknown) {
+        return t;
+    }
+    let e = deparenthesize(f, e);
+    if f.tree.k(e) != K::NameRef {
+        return t;
+    }
+    match cx.resolve_value(e, f.text(e)) {
+        Val::Local(Local::Var(v)) if f.tree.k(v) == K::Property && f.tree.child(v, K::PropertyDelegate).is_some() => delegated_type(cx, v),
+        _ => t,
+    }
+}
+
+/// `{ … }()` or `({ … })()`: the `invoke` of a lambda literal's own type, a function type that is
+/// neither suspend nor with a receiver.
+fn lambda_literal_call(f: &KtFile, call: u32) -> bool {
+    f.tree.first_child(call).is_some_and(|c| matches!(f.tree.k(c), K::Parenthesized | K::Lambda) && f.tree.k(deparenthesize(f, c)) == K::Lambda)
 }
 
 /// `hasExplicitReceiver()`.

@@ -76,5 +76,8 @@
     <ID>UnnecessaryLaunchedEffect:Own002Calls.kt:LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:Own002Calls.kt:Presenter$LaunchedEffect</ID>
     <ID>UnnecessaryLaunchedEffect:Own002Calls.kt:ScopedPresenter$LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:Own003Shapes.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:Own004Values.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:Own005Delegates.kt:LaunchedEffect</ID>
   </CurrentIssues>
 </SmellBaseline>
