@@ -151,7 +151,7 @@ pub fn has_link_error(src: &[u8], start: u32, end: u32) -> bool {
                         continue;
                     }
                     if src[i] == b'[' {
-                        if let Some(n) = code_link(&rest[i..]) {
+                        if let Some(n) = code_link(&rest[i..], false) {
                             if !matches!(rest.get(i + n), Some(b'(' | b'[')) && bad_link_name(&rest[i + 1..i + n - 1]) {
                                 return true;
                             }
@@ -168,12 +168,12 @@ pub fn has_link_error(src: &[u8], start: u32, end: u32) -> bool {
 
 /// A link's name (`QUALIFIED_NAME`) with a dot that no name follows.
 fn bad_link_name(name: &[u8]) -> bool {
-    let mut n = identifier(name);
+    let mut n = identifier(name, false);
     if n == 0 {
         return true;
     }
     while name.get(n) == Some(&b'.') {
-        let m = identifier(&name[n + 1..]);
+        let m = identifier(&name[n + 1..], false);
         if m == 0 {
             return true;
         }
@@ -254,6 +254,9 @@ struct Lexer<'a> {
     fence_char: u8,
     fence_len: usize,
     last_block: u8,
+    /// detekt 1.23.8's lexer (Kotlin 2.0.21), for the doc comments `v1_lexable` allows: a
+    /// backtick is a character of the text, there are no code spans.
+    v1: bool,
 }
 
 #[inline]
@@ -336,8 +339,8 @@ fn plain_identifier(s: &[u8]) -> usize {
 }
 
 /// `IDENTIFIER = {PLAIN_IDENTIFIER} | `[^`\n]+``
-fn identifier(s: &[u8]) -> usize {
-    if s.first() == Some(&b'`') {
+fn identifier(s: &[u8], v1: bool) -> usize {
+    if s.first() == Some(&b'`') && !v1 {
         let inner = s[1..].iter().take_while(|&&b| b != b'`' && b != b'\n' && b != b'\r').count();
         if inner > 0 && s.get(1 + inner) == Some(&b'`') {
             return inner + 2;
@@ -348,26 +351,43 @@ fn identifier(s: &[u8]) -> usize {
 }
 
 /// `QUALIFIED_NAME = {IDENTIFIER} ([\.] {IDENTIFIER}?)*`
-fn qualified_name(s: &[u8]) -> usize {
-    let mut n = identifier(s);
+fn qualified_name(s: &[u8], v1: bool) -> usize {
+    if v1 {
+        // 1.x: `{ALPHA} ({ALPHA} | {DIGIT} | ".")*`.
+        let mut n = letter_len(s);
+        if n == 0 {
+            return 0;
+        }
+        loop {
+            let l = letter_len(&s[n..]);
+            if l > 0 {
+                n += l;
+            } else if s.get(n).is_some_and(|c| c.is_ascii_digit() || *c == b'.') {
+                n += 1;
+            } else {
+                return n;
+            }
+        }
+    }
+    let mut n = identifier(s, v1);
     if n == 0 {
         return 0;
     }
     while s.get(n) == Some(&b'.') {
         n += 1;
-        n += identifier(&s[n..]);
+        n += identifier(&s[n..], v1);
     }
     n
 }
 
 /// `CODE_LINK = \[{QUALIFIED_NAME}\]`
-fn code_link(s: &[u8]) -> Option<usize> {
+fn code_link(s: &[u8], v1: bool) -> Option<usize> {
     if s.first() != Some(&b'[') {
         return None;
     }
     // The name is matched greedily; it can be shortened only by giving back a trailing
     // identifier or dot, and neither of those can be followed by `]` when the whole cannot.
-    let n = qualified_name(&s[1..]);
+    let n = qualified_name(&s[1..], v1);
     if n > 0 && s.get(1 + n) == Some(&b']') {
         Some(n + 2)
     } else {
@@ -440,7 +460,54 @@ fn known_tag(name: &[u8]) -> (bool, bool) {
     (false, false)
 }
 
+/// 1.x: whether `s` starts with three backticks or tildes.
+fn v1_fence(s: &[u8]) -> bool {
+    s.starts_with(b"```") || s.starts_with(b"~~~")
+}
+
+/// The length of what JFlex's `.*` matches at `s`: up to a line terminator (LF, CR, VT, FF, NEL,
+/// LS, PS) or the end.
+fn line_len(s: &[u8]) -> usize {
+    let mut i = 0;
+    while i < s.len() {
+        let b = s[i];
+        if matches!(b, b'\n' | b'\r' | 0x0b | 0x0c) || s[i..].starts_with(&[0xc2, 0x85]) || s[i..].starts_with(&[0xe2, 0x80, 0xa8]) || s[i..].starts_with(&[0xe2, 0x80, 0xa9]) {
+            break;
+        }
+        i += 1;
+    }
+    i
+}
+
+/// White space the 1.x lexer treats as an indent: four or more spaces, or tabs only (it starts an
+/// indented code block, and a token after it takes it into itself).
+fn v1_end_prefix(ws: &[u8]) -> bool {
+    (ws.len() >= 4 && ws.iter().all(|&c| c == b' ')) || (!ws.is_empty() && ws.iter().all(|&c| c == b'\t'))
+}
+
 impl<'a> Lexer<'a> {
+    /// Whether `rest` is `*/` (more asterisks first) and the end of the comment.
+    fn ends_after(&self, rest: &[u8]) -> bool {
+        let k = run(rest, b'*');
+        k >= 1 && rest.get(k) == Some(&b'/') && k + 1 == rest.len()
+    }
+
+    /// 1.x: the token that takes the white space before it (`v1_end_prefix`) into itself: the
+    /// end of the comment, `\[` and `\]`, a link.
+    fn absorbs(&self, rest: &[u8]) -> Option<(KT, usize)> {
+        if self.ends_after(rest) {
+            return Some((KT::End, rest.len()));
+        }
+        match rest.first() {
+            Some(b'\\') if matches!(rest.get(1), Some(b'[' | b']')) => Some((KT::EscapedChar, 2)),
+            Some(b'[') => match code_link(rest, true) {
+                Some(k) if k < rest.len() && rest[k] != b'(' && rest[k] != b'[' => Some((KT::Link, k)),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// `yybeginAndUpdate`.
     #[inline]
     fn begin(&mut self, st: St) {
@@ -452,7 +519,7 @@ impl<'a> Lexer<'a> {
     /// that is not white space.
     fn content(&mut self, s: &[u8]) -> (KT, usize) {
         let c = s[0];
-        let tok = if c == b'\\' && s.len() > 1 && is_escapable(s[1]) {
+        let tok = if c == b'\\' && s.len() > 1 && (if self.v1 { matches!(s[1], b'[' | b']') } else { is_escapable(s[1]) }) {
             (KT::EscapedChar, 2)
         } else if c == b'(' {
             (KT::LPar, 1)
@@ -460,7 +527,7 @@ impl<'a> Lexer<'a> {
             (KT::RPar, 1)
         } else if c == b'[' {
             // A link, unless `(` or `[` follows: then it is a Markdown link.
-            match code_link(s) {
+            match code_link(s, self.v1) {
                 Some(n) if n < s.len() && s[n] != b'(' && s[n] != b'[' => (KT::Link, n),
                 _ => (KT::Text, 1),
             }
@@ -489,6 +556,21 @@ impl<'a> Lexer<'a> {
                 return Some((if self.pos == b.len() { KT::End } else { KT::Text }, start, self.pos));
             }
         }
+        // 1.x: four or more spaces, or tabs, before the end of the comment, a link or an escaped
+        // bracket are part of that token.
+        if self.v1 && is_ws(c) && self.st == St::Contents {
+            let n = ws_run(s);
+            if v1_end_prefix(&s[..n]) {
+                if let Some((kind, k)) = self.absorbs(&s[n..]) {
+                    if kind != KT::End {
+                        self.last_block = PARAGRAPH;
+                        self.begin(St::Contents);
+                    }
+                    self.pos += n + k;
+                    return Some((kind, start, self.pos));
+                }
+            }
+        }
         let lb = lb_len(s);
         let (kind, len) = match self.st {
             St::Initial => {
@@ -510,6 +592,10 @@ impl<'a> Lexer<'a> {
                     // Not `yybeginAndUpdate`: the asterisk keeps the line-break count.
                     self.st = St::ContentsBeginning;
                     (KT::LeadingAsterisk, run(s, b'*'))
+                } else if self.v1 && v1_fence(s) {
+                    self.last_block = CODE;
+                    self.begin(St::CodeBlock);
+                    (KT::Text, line_len(s))
                 } else {
                     self.content(s)
                 }
@@ -521,7 +607,12 @@ impl<'a> Lexer<'a> {
                     let (reference, _) = known_tag(&s[1..1 + tag]);
                     self.begin(if reference { St::TagBeginning } else { St::TagTextBeginning });
                     (KT::TagName, 1 + tag)
-                } else if c == b'`' || c == b'~' {
+                } else if self.v1 && v1_fence(s) {
+                    // 1.x: a fence starts a code block; the rest of its line is text.
+                    self.last_block = CODE;
+                    self.begin(St::CodeBlock);
+                    (KT::Text, line_len(s))
+                } else if (c == b'`' || c == b'~') && !self.v1 {
                     if let Some(n) = code_fence_start(s) {
                         self.last_block = CODE;
                         self.fence_char = c;
@@ -543,8 +634,17 @@ impl<'a> Lexer<'a> {
                 } else if is_ws(c) {
                     let n = ws_run(s);
                     // An indented code block: four spaces or a tab after the asterisk, and
-                    // after a paragraph only when a blank line separates them.
-                    if (n >= 4 || c == b'\t' || s[n - 1] == b'\t') && (self.last_block != PARAGRAPH || self.breaks >= 2) {
+                    // after a paragraph only when a blank line separates them (1.x: four
+                    // spaces or a tab first, wherever the line is; white space up to a line
+                    // break is white space, not text).
+                    let indented = if self.v1 {
+                        v1_end_prefix(&s[..n]) && lb_len(&s[n..]) == 0
+                    } else {
+                        (n >= 4 || c == b'\t' || s[n - 1] == b'\t') && (self.last_block != PARAGRAPH || self.breaks >= 2)
+                    };
+                    if self.v1 && lb_len(&s[n..]) > 0 {
+                        (KT::WhiteSpace, n)
+                    } else if indented {
                         self.st = St::IndentedCodeBlock;
                         self.last_block = CODE;
                         (KT::CodeBlockText, n)
@@ -556,7 +656,11 @@ impl<'a> Lexer<'a> {
                 }
             }
             St::Contents => {
-                if c == b'`' {
+                if self.v1 && v1_fence(s) {
+                    self.last_block = CODE;
+                    self.begin(St::CodeBlock);
+                    (KT::Text, line_len(s))
+                } else if c == b'`' && !self.v1 {
                     let n = run(s, c);
                     self.fence_char = c;
                     self.fence_len = n;
@@ -567,13 +671,26 @@ impl<'a> Lexer<'a> {
                     (KT::WhiteSpace, lb)
                 } else if is_ws(c) {
                     self.st = St::Contents;
-                    (KT::Text, ws_run(s))
+                    let n = ws_run(s);
+                    (if self.v1 && lb_len(&s[n..]) > 0 { KT::WhiteSpace } else { KT::Text }, n)
                 } else if matches!(c, b'\\' | b'(' | b')' | b'[' | b'*') {
                     self.content(s)
                 } else {
                     // Plain text: every character of it is a TEXT token that leaves the
                     // state as it is, and the tokens are merged afterwards; take the run.
-                    let n = s.iter().take_while(|&&x| !matches!(x, b'\\' | b'(' | b')' | b'[' | b'*' | b'`' | b'\n' | b'\r')).count();
+                    let v1 = self.v1;
+                    let mut n = (0..s.len()).take_while(|&i| !matches!(s[i], b'\\' | b'(' | b')' | b'[' | b'*' | b'\n' | b'\r') && (v1 || s[i] != b'`') && !(v1 && v1_fence(&s[i..]))).count();
+                    if v1 {
+                        // The white space before a line break is white space (1.x), and so is
+                        // what the next token takes.
+                        let mut t = n;
+                        while t > 1 && is_ws(s[t - 1]) {
+                            t -= 1;
+                        }
+                        if lb_len(&s[n..]) > 0 || (v1_end_prefix(&s[t..n]) && self.absorbs(&s[n..]).is_some()) {
+                            n = t;
+                        }
+                    }
                     // (The state is entered with the line-break count at zero; white
                     // space alone does not make a paragraph.)
                     if s[..n].iter().any(|&x| !is_ws(x)) {
@@ -590,7 +707,8 @@ impl<'a> Lexer<'a> {
                     (KT::WhiteSpace, ws_run(s))
                 } else {
                     // The tag's subject: `[name]` or a bare qualified name.
-                    let link = if c == b'[' { code_link(s) } else { Some(qualified_name(s)).filter(|&n| n > 0) };
+                    let v1 = self.v1;
+                    let link = if c == b'[' { code_link(s, v1) } else { Some(qualified_name(s, v1)).filter(|&n| n > 0) };
                     match link {
                         Some(n) => {
                             self.begin(St::TagTextBeginning);
@@ -610,7 +728,7 @@ impl<'a> Lexer<'a> {
                 } else if is_ws(c) {
                     (KT::WhiteSpace, ws_run(s))
                 } else {
-                    let link = code_link(s);
+                    let link = code_link(s, self.v1);
                     self.begin(St::Contents);
                     match link {
                         Some(n) => (KT::Link, n),
@@ -656,11 +774,16 @@ impl<'a> Lexer<'a> {
                     self.begin(St::CodeBlockLineBeginning);
                     (KT::WhiteSpace, lb)
                 } else if is_ws(c) {
-                    (if line_beginning { KT::WhiteSpace } else { KT::CodeBlockText }, ws_run(s))
+                    let n = ws_run(s);
+                    (if line_beginning || (self.v1 && lb_len(&s[n..]) > 0) { KT::WhiteSpace } else { KT::CodeBlockText }, n)
                 } else if line_beginning && c == b'*' {
                     self.st = St::CodeBlockContentsBeginning;
                     (KT::LeadingAsterisk, run(s, b'*'))
-                } else if let Some(n) = code_fence_end(s) {
+                } else if self.v1 && v1_fence(s) && lb_len(&s[3 + ws_run(&s[3..])..]) > 0 {
+                    // 1.x: three backticks or tildes alone on their line close any code block.
+                    self.begin(St::Contents);
+                    (KT::Text, 3)
+                } else if let Some(n) = if self.v1 { None } else { code_fence_end(s) } {
                     // The closing fence is the one as long as the opening one.
                     if n == self.fence_len && c == self.fence_char {
                         self.fence_char = 0;
@@ -681,7 +804,8 @@ impl<'a> Lexer<'a> {
                     self.begin(if indented { St::LineBeginning } else { St::CodeBlockLineBeginning });
                     (KT::WhiteSpace, lb)
                 } else if is_ws(c) {
-                    (KT::CodeBlockText, ws_run(s))
+                    let n = ws_run(s);
+                    (if self.v1 && lb_len(&s[n..]) > 0 { KT::WhiteSpace } else { KT::CodeBlockText }, n)
                 } else {
                     self.breaks = 0;
                     (KT::CodeBlockText, char_len(s))
@@ -701,14 +825,14 @@ fn is_fence(t: &[u8]) -> bool {
 /// The tokens of the doc comment at `start..end` of `src`, as `KDocLexer` yields them:
 /// the flex lexer's tokens with runs of text, code and white space merged, and a code
 /// block's last piece merged into its closing fence.
-fn lex(src: &[u8], start: u32, end: u32, out: &mut Vec<KTok>) {
+fn lex(src: &[u8], start: u32, end: u32, out: &mut Vec<KTok>, v1: bool) {
     out.clear();
-    let mut lx = Lexer { b: &src[start as usize..end as usize], pos: 0, st: St::Initial, breaks: 0, fence_char: 0, fence_len: usize::MAX, last_block: NONE };
+    let mut lx = Lexer { b: &src[start as usize..end as usize], pos: 0, st: St::Initial, breaks: 0, fence_char: 0, fence_len: usize::MAX, last_block: NONE, v1 };
     let mut la = lx.next();
     while let Some((mut kind, s, mut e)) = la {
         la = lx.next();
         match la {
-            Some((KT::Text, ls, le)) if kind == KT::CodeBlockText && is_fence(&lx.b[ls..le]) => {
+            Some((KT::Text, ls, le)) if kind == KT::CodeBlockText && !v1 && is_fence(&lx.b[ls..le]) => {
                 kind = KT::Text;
                 e = le;
                 la = lx.next();
@@ -737,9 +861,46 @@ thread_local! {
 fn with_tokens<R>(src: &[u8], start: u32, end: u32, then: impl FnOnce(&[KTok]) -> R) -> R {
     TOKS.with(|cell| {
         let mut toks = cell.borrow_mut();
-        lex(src, start, end, &mut toks);
+        lex(src, start, end, &mut toks, false);
         then(&toks)
     })
+}
+
+/// The tokens of a doc comment as detekt 1.23.8's `KDocLexer` (Kotlin 2.0.21) yields them, for a
+/// comment `v1_lexable` allows: the lexer above with no code spans (a backtick is text), and
+/// the 1.x merging of parentheses into the text left to the caller (`rulesrc::psi::doc`).
+pub fn tokens_v1<R>(src: &[u8], start: u32, end: u32, then: impl FnOnce(&[Token]) -> R) -> R {
+    TOKS.with(|cell| {
+        let mut toks = cell.borrow_mut();
+        lex(src, start, end, &mut toks, true);
+        then(&toks)
+    })
+}
+
+/// Whether the doc comment at `start..end` is one whose tokens `tokens_v1` has verified against
+/// 1.23.8's lexer: no `](` (1.x lexes `[text](url)` as one token) and no code fence on the
+/// comment's last line (a fence takes the rest of its line as text, and on the last line that
+/// would be the closing `*/` too, which is not verified).
+pub fn v1_lexable(src: &[u8], start: u32, end: u32) -> bool {
+    let t = &src[start as usize..end as usize];
+    if t.windows(2).any(|w| w == b"](") {
+        return false;
+    }
+    let mut i = 0;
+    while i + 3 <= t.len() {
+        if v1_fence(&t[i..]) {
+            let rest = &t[i..];
+            // Only a line feed or carriage return is a verified end of the fence's line.
+            let n = line_len(rest);
+            if !matches!(rest.get(n), Some(b'\n' | b'\r')) {
+                return false;
+            }
+            i += n;
+        } else {
+            i += 1;
+        }
+    }
+    true
 }
 
 /// The next token from `i` on that is not white space (the parser never sees white space).
@@ -961,7 +1122,7 @@ fn default_section(src: &[u8], toks: &[KTok], out: &mut Vec<u8>, code: &mut Vec<
 pub(crate) fn dump(src: &[u8], out: &mut String) {
     use std::fmt::Write;
     let mut toks = Vec::new();
-    lex(src, 0, src.len() as u32, &mut toks);
+    lex(src, 0, src.len() as u32, &mut toks, false);
     for t in &toks {
         if t.kind == KT::Bad {
             // The flex lexer yields one bad character per token; here a line break is one.

@@ -10,10 +10,12 @@
 //!
 //! detekt 1.23.8's compiler (Kotlin 2.0) lexes doc comments differently from 2.x's in places:
 //! no code spans (`` `x` `` is text, and a `[link]` inside one is a link), no `KDOC_LPAR` /
-//! `KDOC_RPAR` (parentheses are text), `[text](url)` one `KDOC_MARKDOWN_INLINE_LINK` token, and
-//! code fences closed differently. The 1.x tree is built only for doc comments without a
-//! backtick, a tilde fence or `](`, with parentheses merged into the text; for any other the
-//! file is not modelled (it is skipped, as one with errors is).
+//! `KDOC_RPAR` (parentheses are text), `[text](url)` one `KDOC_MARKDOWN_INLINE_LINK` token,
+//! indented code blocks and fences recognised differently. `kotlin::kdoc::tokens_v1` ports that
+//! lexer (checked token for token against 1.23.8's on real comments and fuzzed ones); the 1.x
+//! tree is built from it, with parentheses merged into the text, unless `kdoc::v1_lexable`
+//! refuses the comment (a `](`, or a code fence on its last line). For such a comment the file
+//! is not modelled (it is skipped, as one with errors is).
 
 use super::tokens::{self, kt, ElementType, Holder};
 use crate::kotlin::kdoc::{self, Kind as KT, Token};
@@ -44,11 +46,10 @@ fn composite(debug: &str) -> ElementType {
 /// The children of the `KDoc` element of the comment at `start..end`. `None`: not modelled for
 /// this compiler.
 pub(super) fn tree(src: &[u8], start: u32, end: u32, gen: ApiGen) -> Option<Vec<Sub>> {
-    let text = &src[start as usize..end as usize];
-    if gen == ApiGen::V1 && (text.contains(&b'`') || text.windows(2).any(|w| w == b"](") || text.windows(3).any(|w| w == b"~~~")) {
+    if gen == ApiGen::V1 && !kdoc::v1_lexable(src, start, end) {
         return None;
     }
-    let mut toks: Vec<Token> = kdoc::tokens(src, start, end, |t| t.to_vec());
+    let mut toks: Vec<Token> = if gen == ApiGen::V1 { kdoc::tokens_v1(src, start, end, |t| t.to_vec()) } else { kdoc::tokens(src, start, end, |t| t.to_vec()) };
     if toks.iter().any(|t| t.kind == KT::Bad) {
         return None;
     }

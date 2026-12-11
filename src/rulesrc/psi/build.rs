@@ -9,9 +9,14 @@
 //! detekt 1.23.8's compiler (Kotlin 2.0) differs from 2.x's in two places greenlight's tree
 //! follows 2.x in (`tree-vs-psi`, measured on 576 files):
 //! - a getter's empty `()` is no `VALUE_PARAMETER_LIST`: `LPAR` and `RPAR` are the accessor's;
+//!   a setter's list holds its parameter only (`LPAR`, white space and comments around it, and
+//!   `RPAR` are the accessor's);
+//! - `context(…)` is not in the modifier list (`CONTEXT_RECEIVER_LIST` is the declaration's own
+//!   child, the modifier list of the other modifiers, if any, follows it);
 //! - `$$"…"` has no `STRING_INTERPOLATION_PREFIX` element (the prefix is a leaf of the
 //!   template), and its literal entries are cut differently around a `$`: a 1.x view of a file
-//!   with such a `$` is not built (the file is skipped, as one with errors).
+//!   with such a `$` is not built (the file is skipped, as one with errors), nor is one with `$$`
+//!   in a literal entry.
 
 use super::classes::{self, PsiClass};
 use super::tokens::{self, kt, ElementType, Holder};
@@ -110,7 +115,7 @@ pub(super) fn build(f: &KtFile, gen: ApiGen) -> Option<Built> {
     }
     let t = psi_ast::build_traced(f);
     let (ast, k_of, tok_of) = (t.ast, t.k_of, t.tok_of);
-    let drop = if gen == ApiGen::V1 { v1_dropped(f, &ast)? } else { vec![false; ast.len() as usize] };
+    let (drop, hoist) = if gen == ApiGen::V1 { v1_dropped(f, &ast)? } else { (vec![false; ast.len() as usize], vec![None; ast.len() as usize]) };
     let types: Vec<ElementType> = (0..ast.len()).map(|i| type_of(f, &ast, &tok_of, i, gen)).collect();
     // Doc comments: their insides as the compiler's KDoc lexer and parser make them.
     let mut docs = std::collections::HashMap::new();
@@ -120,7 +125,7 @@ pub(super) fn build(f: &KtFile, gen: ApiGen) -> Option<Built> {
             docs.insert(i, doc::tree(f.src, o.start, o.end, gen)?);
         }
     }
-    let (ast, k_of, types) = rebuild(&ast, &k_of, &types, &drop, &docs);
+    let (ast, k_of, types) = rebuild(&ast, &k_of, &types, &drop, &hoist, &docs);
     let classes = types.iter().map(|&ty| class_of(ty, gen)).collect();
     let mut of_k = vec![NONE; f.tree.len() as usize];
     for (i, &k) in k_of.iter().enumerate() {
@@ -141,8 +146,9 @@ fn v1_context_parameters(f: &KtFile) -> bool {
 
 /// The 1.x switches: which nodes of the 2.x-shaped tree 1.x's compiler has no element for
 /// (their children become their parent's). `None`: the file is not modelled.
-fn v1_dropped(f: &KtFile, a: &Ast) -> Option<Vec<bool>> {
+fn v1_dropped(f: &KtFile, a: &Ast) -> Option<(Vec<bool>, Vec<Option<(usize, usize)>>)> {
     let mut drop = vec![false; a.len() as usize];
+    let mut hoist: Vec<Option<(usize, usize)>> = vec![None; a.len() as usize];
     for i in 0..a.len() {
         match a.ty(i) {
             // A getter's `()`: no parameter list in 1.x.
@@ -151,8 +157,31 @@ fn v1_dropped(f: &KtFile, a: &Ast) -> Option<Vec<bool>> {
                 let getter = a.parent(i).and_then(|p| a.children(p).find(|&c| a.is_leaf(c) && a.text(f, c) == b"get")).is_some();
                 if empty && getter {
                     drop[i as usize] = true;
+                } else if !empty {
+                    let kids: Vec<u32> = a.children(i).collect();
+                    let lo = kids.iter().position(|&c| a.ty(c) == et::VALUE_PARAMETER);
+                    let hi = kids.iter().rposition(|&c| a.ty(c) == et::VALUE_PARAMETER);
+                    hoist[i as usize] = lo.zip(hi);
                 }
             }
+            // `context(A) public fun f()`: the context receivers are not in the modifier list in
+            // 1.x (they are the declaration's own child, and the modifier list, if any, follows).
+            et::MODIFIER_LIST if a.children(i).any(|c| a.ty(c) == et::CONTEXT_RECEIVER_LIST) => {
+                let kids: Vec<u32> = a.children(i).collect();
+                if a.ty(kids[0]) != et::CONTEXT_RECEIVER_LIST || kids.iter().filter(|&&c| a.ty(c) == et::CONTEXT_RECEIVER_LIST).count() != 1 {
+                    return None;
+                }
+                let trivia = |c: u32| matches!(a.ty(c), et::WHITE_SPACE | et::EOL_COMMENT | et::BLOCK_COMMENT);
+                match kids.iter().rposition(|&c| !trivia(c)).filter(|&hi| hi > 0) {
+                    None => drop[i as usize] = true,
+                    Some(hi) => {
+                        let lo = (1..=hi).find(|&k| !trivia(kids[k])).unwrap();
+                        hoist[i as usize] = Some((lo, hi));
+                    }
+                }
+            }
+            // `$$` in a literal is cut differently in 1.x: not modelled.
+            et::LITERAL_STRING_TEMPLATE_ENTRY if a.text(f, i).windows(2).any(|w| w == b"$$") => return None,
             et::STRING_INTERPOLATION_PREFIX => {
                 // A `$` in the template's literal text is lexed differently: not modelled.
                 let tmpl = a.parent(i)?;
@@ -165,19 +194,41 @@ fn v1_dropped(f: &KtFile, a: &Ast) -> Option<Vec<bool>> {
             _ => {}
         }
     }
-    Some(drop)
+    Some((drop, hoist))
 }
 
 /// The tree renumbered in document order: without the `drop`ped nodes (their children take
 /// their place), and with each doc comment's children replaced by its `docs` subtree.
-fn rebuild(a: &Ast, k_of: &[u32], types: &[ElementType], drop: &[bool], docs: &std::collections::HashMap<u32, Vec<doc::Sub>>) -> (Ast, Vec<u32>, Vec<ElementType>) {
+fn rebuild(a: &Ast, k_of: &[u32], types: &[ElementType], drop: &[bool], hoist: &[Option<(usize, usize)>], docs: &std::collections::HashMap<u32, Vec<doc::Sub>>) -> (Ast, Vec<u32>, Vec<ElementType>) {
     let mut out = Out { ast: Ast { n: Vec::with_capacity(a.n.len()) }, k_of: Vec::with_capacity(a.n.len()), types: Vec::with_capacity(a.n.len()) };
-    // (old node, new parent), children pushed in reverse so they come out in order.
-    let mut stack = vec![(0u32, NONE)];
-    while let Some((old, parent)) = stack.pop() {
+    // (old node, new parent), children pushed in reverse so they come out in order. A `hoisted`
+    // list is `(old list, parent)` with its parameter's span: only the children from the first
+    // parameter to the last are the new list's.
+    let mut stack = vec![(0u32, NONE, None::<(usize, usize)>)];
+    while let Some((old, parent, span)) = stack.pop() {
+        if let Some((lo, hi)) = span {
+            let kids: Vec<u32> = a.children(old).collect();
+            let o = a.n[old as usize];
+            let id = out.push(parent, a.n[kids[lo] as usize].start, a.n[kids[hi] as usize].end, o.ty, types[old as usize], k_of[old as usize]);
+            for &c in kids[lo..=hi].iter().rev() {
+                stack.push((c, id, None));
+            }
+            continue;
+        }
         if drop[old as usize] {
             for c in a.children(old).collect::<Vec<_>>().into_iter().rev() {
-                stack.push((c, parent));
+                stack.push((c, parent, None));
+            }
+            continue;
+        }
+        if let Some((lo, hi)) = hoist[old as usize] {
+            let kids: Vec<u32> = a.children(old).collect();
+            for &c in kids[hi + 1..].iter().rev() {
+                stack.push((c, parent, None));
+            }
+            stack.push((old, parent, Some((lo, hi))));
+            for &c in kids[..lo].iter().rev() {
+                stack.push((c, parent, None));
             }
             continue;
         }
@@ -190,7 +241,7 @@ fn rebuild(a: &Ast, k_of: &[u32], types: &[ElementType], drop: &[bool], docs: &s
             continue;
         }
         for c in a.children(old).collect::<Vec<_>>().into_iter().rev() {
-            stack.push((c, id));
+            stack.push((c, id, None));
         }
     }
     (out.ast, out.k_of, out.types)

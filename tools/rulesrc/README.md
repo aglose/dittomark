@@ -6,7 +6,10 @@ scripts; CI checks Rust code against the committed goldens with no JVM. The jars
 into `target/rulesrc-jars/` (ignored by git) and used only if their SHA-256 matches
 `jars.sha256`; no jar, class file or build output is committed.
 
-What the probes measured is written up in `PROBE-FINDINGS.md`.
+What the probes measured is written up in `PROBE-FINDINGS.md`. The differential gate for the 1.x
+rule modules (real detekt 1.23.8 against greenlight over real trees and each module's own
+snippets, plus the 1.x KDoc lexer check) is in `DIFFERENTIAL-1X.md`, its harness in
+`differential-1x/`.
 
 ## Prerequisites
 
