@@ -64,6 +64,8 @@ macro_rules! target_options {
                          ignore; deleted files are skipped. With PATHs, those of them under the PATHs
   --staged               Only the files staged in git's index (against HEAD, or REF with
                          --changed-since); their content is read from the working tree
+  --no-untracked         With --changed-since, leave out the untracked files (and the walk of the
+                         working tree that finds them): for CI, where the checkout has none
   --files-from FILE      Only the files FILE lists, one a line (`-`: standard input); those that do
                          not exist or are outside the root are skipped
 "
@@ -567,6 +569,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
             "--changed-since" => a.sources.changed_since = Some(value()?),
+            "--no-untracked" => a.sources.no_untracked = true,
             "--staged" => a.sources.staged = true,
             "--files-from" => a.sources.files_from = Some(value()?),
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
