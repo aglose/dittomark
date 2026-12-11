@@ -208,9 +208,9 @@ fn deparenthesize(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     }
 }
 
-/// The declarations whose `KtPsiUtil.isLocal` the dump proves (the rest use a different path).
+/// The declarations `KtPsiUtil.isLocal` takes: every `KtDeclaration` (the dump proves each kind).
 fn local_kind(q: Q<'_>, n: PsiId) -> bool {
-    matches!(q.ty(n), "CLASS" | "OBJECT_DECLARATION" | "FUN" | "PROPERTY")
+    q.is(n, "KtDeclaration")
 }
 
 /// `KtPsiUtil.isLocal(declaration)`.

@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 import org.jetbrains.kotlin.psi.psiUtil.isAbstract
 import org.jetbrains.kotlin.psi.psiUtil.isPrivate
 import org.jetbrains.kotlin.psi.psiUtil.isProtected
+import org.jetbrains.kotlin.psi.psiUtil.isPublic
 import org.jetbrains.kotlin.psi.psiUtil.parents
 import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
 import org.jetbrains.kotlin.psi.psiUtil.visibilityModifierType
@@ -278,7 +279,8 @@ object MembersDump {
                 m["isPrivate"] = el.isPrivate().toString()
                 m["isInternal"] = el.hasModifier(KtTokens.INTERNAL_KEYWORD).toString()
                 m["isProtected"] = el.isProtected().toString()
-                m["isPublic"] = (el.visibilityModifierTypeOrDefault() == KtTokens.PUBLIC_KEYWORD).toString()
+                // psiUtil's `isPublic` (what rules call): false for a local declaration.
+                m["isPublic"] = el.isPublic.toString()
                 m["isAbstract"] = el.hasModifier(KtTokens.ABSTRACT_KEYWORD).toString()
                 m["visibilityModifierType"] = el.visibilityModifierType()?.toString() ?: "null"
             }

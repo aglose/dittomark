@@ -2066,7 +2066,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="<anonymous>"
@@ -2579,7 +2579,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="<anonymous>"
@@ -3164,7 +3164,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -4014,7 +4014,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="<anonymous>"
@@ -4378,7 +4378,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="<anonymous>"
@@ -4848,7 +4848,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="<anonymous>"
@@ -6246,7 +6246,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -7778,7 +7778,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -8036,7 +8036,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name=null
@@ -8075,7 +8075,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   nonStrictParent.KtClassOrObject=#54
@@ -8108,7 +8108,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="invalidImport"
@@ -8148,7 +8148,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="validImport"
@@ -8560,7 +8560,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -9467,7 +9467,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -10125,7 +10125,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="invalidImport"

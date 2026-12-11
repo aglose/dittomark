@@ -1,0 +1,3 @@
+version = 2.0.0-alpha.7
+# psiUtil's `isPublic` is false for a local declaration (members of local classes and object
+# literals, accessors and parameters as `KtPsiUtil.isLocal` sees them).

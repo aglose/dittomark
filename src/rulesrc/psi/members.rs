@@ -240,8 +240,16 @@ fn g_is_internal(cx: &FileCx<'_>, n: PsiId) -> V {
 fn g_is_abstract_modifier(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(q(cx).has_modifier(n, "abstract"))
 }
+/// psiUtil's `isPublic`: `false` for a local declaration (`KtPsiUtil.isLocal`: in a function,
+/// an initialiser or a lambda, members of local classes and object literals included), else no
+/// visibility modifier or `public`. `isPrivate()`, `isProtected()`, `visibilityModifierType()`
+/// read the modifier alone, local or not.
 fn g_is_public(cx: &FileCx<'_>, n: PsiId) -> V {
-    V::Bool(matches!(q(cx).visibility_modifier_type(n), None | Some("public")))
+    let q = q(cx);
+    if q.is(n, "KtDeclaration") && is_local(q, n) {
+        return V::Bool(false);
+    }
+    V::Bool(matches!(q.visibility_modifier_type(n), None | Some("public")))
 }
 fn g_visibility_modifier_type(cx: &FileCx<'_>, n: PsiId) -> V {
     let q = q(cx);
@@ -372,25 +380,105 @@ fn g_super_type_list_entries(cx: &FileCx<'_>, n: PsiId) -> V {
 fn g_class_is_local(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(is_local(q(cx), n))
 }
-/// `KtPsiUtil.isLocal`: not a member of the file, a class body or a script.
+/// `KtPsiUtil.isLocal(declaration)`: `getEnclosingElementForLocalDeclaration(declaration, true)`
+/// is not null. Transcribed from the compiler (alpha.7's and 1.23.8's bytecode agree); every
+/// declaration of the member corpus is checked against the real one (`KtPsiUtil.isLocal` lines).
 pub(super) fn is_local(q: Q<'_>, n: PsiId) -> bool {
-    let mut x = n;
-    loop {
-        let Some(p) = q.parent(x) else { return false };
-        if p == q.v.root() {
-            return false;
-        }
-        match q.ty(p) {
-            "CLASS_BODY" => {
-                x = match q.parent(p) {
-                    Some(c) => c,
-                    None => return false,
-                };
+    enclosing_for_local(q, n)
+}
+
+fn enclosing_for_local(q: Q<'_>, n: PsiId) -> bool {
+    let strict_parent_is = |x: PsiId, c: &str| {
+        let mut p = q.parent(x);
+        while let Some(y) = p {
+            if q.is(y, c) {
+                return Some(y);
             }
-            "BLOCK" if q.parent(p).is_some_and(|s| q.ty(s) == "SCRIPT") => return false,
-            _ => return true,
+            p = q.parent(y);
+        }
+        None
+    };
+    let mut decl = n;
+    if q.is(decl, "KtTypeParameter") {
+        match strict_parent_is(decl, "KtNamedDeclaration") {
+            Some(d) => decl = d,
+            // `getParentOfType` null: the compiler would fail; a type parameter always has one.
+            None => return false,
+        }
+    } else if q.is(decl, "KtParameter") {
+        if strict_parent_is(decl, "KtFunctionType").is_some() {
+            return true;
+        }
+        let parent = q.parent(decl);
+        let grand = parent.and_then(|p| q.parent(p));
+        let val_or_var = q.has_child_ty(decl, "val") || q.has_child_ty(decl, "var");
+        if val_or_var && grand.is_some_and(|g| q.is(g, "KtPrimaryConstructor")) {
+            // The constructor's class.
+            return match grand.and_then(|g| containing_class_or_object(q, g)) {
+                Some(c) => enclosing_for_local(q, c),
+                None => false,
+            };
+        }
+        if let (Some(p), Some(g)) = (parent, grand) {
+            if !q.is(p, "KtForExpression") && q.is(g, "KtNamedFunction") {
+                decl = g;
+            }
         }
     }
+    // `isNonLocalCallable`: a property or function that is not local by its own `isLocal`.
+    let non_local_callable = if q.is(decl, "KtProperty") || q.is(decl, "KtNamedFunction") {
+        let p = q.parent(decl);
+        p.is_some_and(|p| p == q.v.root() || q.ty(p) == "CLASS_BODY" || (q.ty(p) == "BLOCK" && q.parent(p).is_some_and(|s| q.ty(s) == "SCRIPT")))
+    } else {
+        // Other functions: a literal is local, a constructor is not.
+        q.is(decl, "KtConstructor")
+    };
+    let mut current = q.parent(decl);
+    while let Some(c) = current {
+        if c == q.v.root() {
+            return false;
+        }
+        let parent = q.parent(c);
+        if parent.is_some_and(|p| q.is(p, "KtScript")) {
+            return false;
+        }
+        if q.is(c, "KtAnonymousInitializer") {
+            return true;
+        }
+        if q.is(c, "KtProperty") || q.is(c, "KtFunction") {
+            match parent {
+                Some(p) if p == q.v.root() => return true,
+                Some(p) if q.ty(p) == "CLASS_BODY" && !member_of_object_literal(q, c) => return true,
+                Some(p) if q.is(p, "KtBlockExpression") && q.parent(p).is_some_and(|s| q.is(s, "KtScript")) => return true,
+                _ => {}
+            }
+        }
+        if q.is(c, "KtParameter") {
+            return true;
+        }
+        if q.is(c, "KtValueArgument") && !non_local_callable {
+            return true;
+        }
+        if q.is(c, "KtBlockExpression") && (!non_local_callable || !q.parent(c).is_some_and(|p| q.is(p, "KtFunctionLiteral"))) {
+            return true;
+        }
+        if q.is(c, "KtDelegatedSuperTypeEntry") || q.is(c, "KtSuperTypeCallEntry") {
+            if let Some(cls) = q.parent(c).and_then(|l| q.parent(l)) {
+                if q.is(cls, "KtClassOrObject") && !q.parent(cls).is_some_and(|p| q.is(p, "KtObjectLiteralExpression")) {
+                    return true;
+                }
+            }
+        }
+        current = parent;
+    }
+    false
+}
+
+/// `KtPsiUtil.isMemberOfObjectExpression`: in the body of an object literal.
+fn member_of_object_literal(q: Q<'_>, n: PsiId) -> bool {
+    let Some(body) = q.parent(n).filter(|&b| q.ty(b) == "CLASS_BODY") else { return false };
+    let Some(obj) = q.parent(body).filter(|&o| q.is(o, "KtObjectDeclaration")) else { return false };
+    q.parent(obj).is_some_and(|l| q.is(l, "KtObjectLiteralExpression"))
 }
 fn g_class_is_top_level(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(cx.view.parent(n) == Some(cx.view.root()))

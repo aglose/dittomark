@@ -894,7 +894,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isSetter=false
   modifierList=null
   modifiers=[]
@@ -970,7 +970,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isSetter=true
   modifierList=null
   modifiers=[]
@@ -1028,7 +1028,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="value"
@@ -1334,7 +1334,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isSetter=true
   modifierList=null
   modifiers=[]
@@ -1392,7 +1392,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="value"
@@ -1769,7 +1769,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isSetter=true
   modifierList=null
   modifiers=[]
@@ -1827,7 +1827,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="value"

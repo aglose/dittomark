@@ -555,7 +555,7 @@
   isObjectLiteral=true
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   modifierList=null
   modifiers=[]
@@ -730,7 +730,7 @@
   isLocal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   modifierList=#32
   modifiers=[override]
@@ -942,7 +942,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name="<anonymous>"
@@ -1166,7 +1166,7 @@
   isInternal=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isSetter=false
   modifierList=null
   modifiers=[]

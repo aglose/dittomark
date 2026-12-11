@@ -2649,7 +2649,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -2898,7 +2898,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null
@@ -3119,7 +3119,7 @@
   isMember=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   isTopLevel=false
   isVar=false
   modifierList=null

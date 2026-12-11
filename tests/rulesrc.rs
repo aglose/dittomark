@@ -158,7 +158,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "kts-scripts", "sets-same-id", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -223,6 +223,12 @@ fn rules_that_import_a_helper_module_match_detekt() {
 #[test]
 fn kts_script_files_are_checked_as_detekt_checks_them() {
     case("kts-scripts");
+}
+
+#[test]
+fn is_public_is_false_for_local_declarations() {
+    case("is-public-local");
+    case("is-public-local-v1");
 }
 
 #[test]

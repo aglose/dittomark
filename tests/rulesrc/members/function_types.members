@@ -346,7 +346,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name=null
@@ -713,7 +713,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name=null
@@ -985,7 +985,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name=null
@@ -1285,7 +1285,7 @@
   isMutable=false
   isPrivate=false
   isProtected=false
-  isPublic=true
+  isPublic=false
   modifierList=null
   modifiers=[]
   name=null
