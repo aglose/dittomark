@@ -340,3 +340,19 @@ fun chooseVeryLongFunctionNameToExceedTheDefaultMaxLineLengthLimit(flag: Boolean
     let again = fix_source("Sig.kt", &fixed_sig.output, &props, &["function-signature".into(), "indent".into()]);
     assert!(!again.changed, "fix should converge cleanly: {}", again.output);
 }
+
+/// Where `ktlint -F` writes code that does not parse (docs/KNOWN-GAPS.md), the code stays as it was:
+/// a `catch` or `finally` after a line comment, and a super type call after a line comment.
+#[test]
+fn ktlint_fix_does_not_copy_output_that_does_not_parse() {
+    let props = greenlight::editorconfig::Props::default();
+    let cases = [
+        "package p\n\nfun f(g: () -> Unit) {\n    try {\n        g()\n    }\n    // Why.\n    catch (e: Exception) {\n        g()\n    }\n}\n",
+        "package p\n\nfun f(g: () -> Unit) {\n    try {\n        g()\n    }\n    // Always runs.\n    finally {\n        g()\n    }\n}\n",
+        "package p\n\nopen class C(\n    val v: Int,\n)\n\ninterface A\n\ninterface B\n\nclass D :\n    A,\n    // why\n    C(2),\n    B\n",
+    ];
+    for src in cases {
+        let res = fix_source("Case.kt", src, &props, &[]);
+        assert_eq!(res.output, src, "changed:\n{}", res.output);
+    }
+}

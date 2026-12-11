@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="DoubleDot.kt">
+        <error line="3" column="11" severity="error" message="Not a valid Kotlin file (3:11 closing bracket expected)" source="" />
+    </file>
+    <file name="InCodeSpan.kt">
+        <error line="3" column="13" severity="error" message="Not a valid Kotlin file (3:13 identifier expected)" source="" />
+    </file>
+    <file name="ParamSubject.kt">
+        <error line="4" column="13" severity="error" message="Not a valid Kotlin file (4:13 identifier expected)" source="" />
+    </file>
+    <file name="QuotedName.kt">
+        <error line="3" column="14" severity="error" message="Not a valid Kotlin file (3:14 identifier expected)" source="" />
+    </file>
+    <file name="ReferenceLink.kt">
+        <error line="3" column="18" severity="error" message="Not a valid Kotlin file (3:18 identifier expected)" source="" />
+    </file>
+    <file name="SeeSubject.kt">
+        <error line="4" column="10" severity="error" message="Not a valid Kotlin file (4:10 expression expected)" source="" />
+    </file>
+    <file name="TrailingDot.kt">
+        <error line="3" column="12" severity="error" message="Not a valid Kotlin file (3:12 identifier expected)" source="" />
+    </file>
+    <file name="ValidCodeFence.kt">
+        <error line="9" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="10" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="ValidEscaped.kt">
+        <error line="5" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="ValidIndentedCode.kt">
+        <error line="9" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="10" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="ValidInlineLink.kt">
+        <error line="5" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="ValidOtherTag.kt">
+        <error line="7" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="8" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="ValidQualified.kt">
+        <error line="5" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="ValidWithSpace.kt">
+        <error line="5" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+</checkstyle>

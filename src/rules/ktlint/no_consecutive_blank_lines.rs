@@ -30,38 +30,70 @@ impl KtRule for Rule {
     }
 
     fn gap(&self, f: &KtFile, t: u32, from: u32, to: u32, out: &mut Sink) {
-        let at_eof = f.tok(t).kind == T::Eof;
-        if is_script(f) && f.tree.child(0, K::Script).and_then(|n| first_tok(f, n)) == Some(t) {
-            // The white space before a script's first statement is its block's first child
-            // (what follows a comment there is not known here: none of it is checked).
-            return;
-        }
-        let mut first = t == 0;
-        each_gap_leaf(f, from, to, |l| {
-            let was_first = first;
-            first = false;
-            match l {
-                Leaf::Ws(s, e) => {
-                    if was_first && first_child_at_file_start(f) {
-                        return;
-                    }
-                    let between = e == to && !at_eof && between_class_and_primary_constructor(f, t);
-                    check(f, s, e, at_eof && e == to, between, out);
-                }
-                Leaf::Comment(c) => {
-                    let cm = f.lexed.comments[c as usize];
-                    if cm.kind == CommentKind::KDoc {
-                        kdoc(f, cm.start, cm.end, out);
-                    }
-                }
-                Leaf::Tok(_) => {}
-            }
-        });
+        visit_gap(f, t, from, to, &mut |site| out.ktlint(site.off, MSG));
     }
 }
 
+/// White space the rule reports: its range, where it is reported, and what is left of its blank
+/// lines when it is corrected (none at the end of the file or before a primary constructor).
+pub(super) struct Site {
+    pub s: u32,
+    pub e: u32,
+    pub off: u32,
+    pub keep_blank_line: bool,
+}
+
+/// Every site of the file, in order.
+pub(super) fn sites(f: &KtFile) -> Vec<Site> {
+    let mut v = Vec::new();
+    let toks = &f.lexed.toks;
+    for t in 0..toks.len() {
+        let from = if t > 0 {
+            toks[t - 1].end
+        } else if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) {
+            3
+        } else {
+            0
+        };
+        if from < toks[t].start {
+            visit_gap(f, t as u32, from, toks[t].start, &mut |site| v.push(site));
+        }
+    }
+    v
+}
+
+fn visit_gap(f: &KtFile, t: u32, from: u32, to: u32, out: &mut dyn FnMut(Site)) {
+    let at_eof = f.tok(t).kind == T::Eof;
+    if is_script(f) && f.tree.child(0, K::Script).and_then(|n| first_tok(f, n)) == Some(t) {
+        // The white space before a script's first statement is its block's first child
+        // (what follows a comment there is not known here: none of it is checked).
+        return;
+    }
+    let mut first = t == 0;
+    each_gap_leaf(f, from, to, |l| {
+        let was_first = first;
+        first = false;
+        match l {
+            Leaf::Ws(s, e) => {
+                if was_first && first_child_at_file_start(f) {
+                    return;
+                }
+                let between = e == to && !at_eof && between_class_and_primary_constructor(f, t);
+                check(f, s, e, at_eof && e == to, between, out);
+            }
+            Leaf::Comment(c) => {
+                let cm = f.lexed.comments[c as usize];
+                if cm.kind == CommentKind::KDoc {
+                    kdoc(f, cm.start, cm.end, out);
+                }
+            }
+            Leaf::Tok(_) => {}
+        }
+    });
+}
+
 /// The offsets just after each line break of `s..e`, as many as `n`.
-fn check(f: &KtFile, s: u32, e: u32, eof: bool, between: bool, out: &mut Sink) {
+fn check(f: &KtFile, s: u32, e: u32, eof: bool, between: bool, out: &mut dyn FnMut(Site)) {
     let b = text(f, s, e);
     let breaks: Vec<usize> = b.iter().enumerate().filter(|(_, &c)| c == b'\n').map(|(i, _)| i).take(3).collect();
     let count = breaks.len();
@@ -75,11 +107,11 @@ fn check(f: &KtFile, s: u32, e: u32, eof: bool, between: bool, out: &mut Sink) {
     } else {
         breaks[1] + 1
     };
-    out.ktlint(s + off as u32, MSG);
+    out(Site { s, e, off: s + off as u32, keep_blank_line: !eof && !between });
 }
 
 /// Inside a doc comment: each run of white space with more than one blank line.
-fn kdoc(f: &KtFile, s: u32, e: u32, out: &mut Sink) {
+fn kdoc(f: &KtFile, s: u32, e: u32, out: &mut dyn FnMut(Site)) {
     let b = text(f, s, e);
     let ws = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | b'\x0c');
     let mut i = 0;

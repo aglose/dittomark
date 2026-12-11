@@ -26,11 +26,7 @@ use crate::kotlin::{KtFile, Soft, K, T};
 use crate::rules::psi::psi_start;
 
 fn max_line_length_for(props: &Props) -> i32 {
-    let ec = EcView { props };
-    if ec.get("ktlint_standard_max-line-length").is_some_and(|v| v.eq_ignore_ascii_case("disabled")) {
-        return i32::MAX;
-    }
-    ec.max_line_length()
+    super::wrapping_max_line_length(props)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1281,7 +1277,6 @@ pub(super) fn fix_binary_expression_wrapping(
                     {
                         let child_ind = format!("{}{unit}", indent20(f, psi_start(f, p)));
                         upsert_ws_before(f, ns, child_ind, edits);
-                        continue;
                     }
                 }
             }
@@ -1293,9 +1288,12 @@ pub(super) fn fix_binary_expression_wrapping(
             {
                 let child_ind = format!("{}{unit}", indent20(f, f.span(p).0));
                 upsert_ws_before(f, ns, child_ind, edits);
-                continue;
             }
         }
+        // ktlint goes on with the same node on the file as the correction before left it: what
+        // follows is a site of its own, left for the next round when it shares a line with that
+        // correction.
+        super::fix::site_break(edits);
         if let Some(left) = tree.first_child(n) {
             if tree.k(left) == K::Call && causes_max(f, left, max) {
                 if let Some(fl) = tree
@@ -1318,6 +1316,7 @@ pub(super) fn fix_binary_expression_wrapping(
                 }
             }
         }
+        super::fix::site_break(edits);
         let Some(right) = tree.children(n).last() else { continue };
         if !(causes_max(f, right, max) || part_of_condition_exceeding(f, n, max)) {
             continue;
@@ -1592,6 +1591,13 @@ pub(super) fn fix_wrapping(f: &KtFile, props: &Props, supp: &Suppressions, edits
                 }
                 seen_before.push(t);
                 upsert_ws_before(f, f.tok(t).start, indent20(f, f.tok(t).start), edits);
+            }
+            WrapFix::BeforeIndentOf(t, at) => {
+                if supp.suppressed(f.tok(t).start - 1, "standard:wrapping") || seen_before.contains(&t) {
+                    continue;
+                }
+                seen_before.push(t);
+                upsert_ws_before(f, f.tok(t).start, indent20(f, at), edits);
             }
             WrapFix::BeforeOffset(off) => {
                 if supp.suppressed(off, "standard:wrapping") || seen_off.contains(&off) {
