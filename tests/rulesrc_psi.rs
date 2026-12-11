@@ -196,9 +196,9 @@ fn psi_members_equal_the_compilers_on_real_files() {
     walk_members("members", "2", "real files (2.x)", 7);
 }
 
-/// Files the 1.x view does not model (a `$$` string with a `$` in it, a doc comment with a
-/// backtick: `psi/doc.rs`): skipped, as files with errors are, instead of typed inexactly.
-const V1_SKIPPED: &[&str] = &["strings", "kdoc_forms", "real_banned_imports", "real_none_match", "real_public_constructor"];
+/// Files the 1.x view does not model (a `$$` string with a `$` in it, a doc comment with `](`:
+/// `psi/doc.rs`): skipped, as files with errors are, instead of typed inexactly.
+const V1_SKIPPED: &[&str] = &["strings", "kdoc_forms"];
 
 /// The walk goldens: element types, classes, ranges and the visitor calls, both compilers.
 #[test]

@@ -460,6 +460,25 @@ fn known_tag(name: &[u8]) -> (bool, bool) {
     (false, false)
 }
 
+/// 1.x: whether `s` starts with three backticks or tildes.
+fn v1_fence(s: &[u8]) -> bool {
+    s.starts_with(b"```") || s.starts_with(b"~~~")
+}
+
+/// The length of what JFlex's `.*` matches at `s`: up to a line terminator (LF, CR, VT, FF, NEL,
+/// LS, PS) or the end.
+fn line_len(s: &[u8]) -> usize {
+    let mut i = 0;
+    while i < s.len() {
+        let b = s[i];
+        if matches!(b, b'\n' | b'\r' | 0x0b | 0x0c) || s[i..].starts_with(&[0xc2, 0x85]) || s[i..].starts_with(&[0xe2, 0x80, 0xa8]) || s[i..].starts_with(&[0xe2, 0x80, 0xa9]) {
+            break;
+        }
+        i += 1;
+    }
+    i
+}
+
 /// White space the 1.x lexer treats as an indent: four or more spaces, or tabs only (it starts an
 /// indented code block, and a token after it takes it into itself).
 fn v1_end_prefix(ws: &[u8]) -> bool {
@@ -573,6 +592,10 @@ impl<'a> Lexer<'a> {
                     // Not `yybeginAndUpdate`: the asterisk keeps the line-break count.
                     self.st = St::ContentsBeginning;
                     (KT::LeadingAsterisk, run(s, b'*'))
+                } else if self.v1 && v1_fence(s) {
+                    self.last_block = CODE;
+                    self.begin(St::CodeBlock);
+                    (KT::Text, line_len(s))
                 } else {
                     self.content(s)
                 }
@@ -584,6 +607,11 @@ impl<'a> Lexer<'a> {
                     let (reference, _) = known_tag(&s[1..1 + tag]);
                     self.begin(if reference { St::TagBeginning } else { St::TagTextBeginning });
                     (KT::TagName, 1 + tag)
+                } else if self.v1 && v1_fence(s) {
+                    // 1.x: a fence starts a code block; the rest of its line is text.
+                    self.last_block = CODE;
+                    self.begin(St::CodeBlock);
+                    (KT::Text, line_len(s))
                 } else if (c == b'`' || c == b'~') && !self.v1 {
                     if let Some(n) = code_fence_start(s) {
                         self.last_block = CODE;
@@ -628,7 +656,11 @@ impl<'a> Lexer<'a> {
                 }
             }
             St::Contents => {
-                if c == b'`' && !self.v1 {
+                if self.v1 && v1_fence(s) {
+                    self.last_block = CODE;
+                    self.begin(St::CodeBlock);
+                    (KT::Text, line_len(s))
+                } else if c == b'`' && !self.v1 {
                     let n = run(s, c);
                     self.fence_char = c;
                     self.fence_len = n;
@@ -647,7 +679,7 @@ impl<'a> Lexer<'a> {
                     // Plain text: every character of it is a TEXT token that leaves the
                     // state as it is, and the tokens are merged afterwards; take the run.
                     let v1 = self.v1;
-                    let mut n = s.iter().take_while(|&&x| !matches!(x, b'\\' | b'(' | b')' | b'[' | b'*' | b'\n' | b'\r') && (v1 || x != b'`')).count();
+                    let mut n = (0..s.len()).take_while(|&i| !matches!(s[i], b'\\' | b'(' | b')' | b'[' | b'*' | b'\n' | b'\r') && (v1 || s[i] != b'`') && !(v1 && v1_fence(&s[i..]))).count();
                     if v1 {
                         // The white space before a line break is white space (1.x), and so is
                         // what the next token takes.
@@ -742,11 +774,16 @@ impl<'a> Lexer<'a> {
                     self.begin(St::CodeBlockLineBeginning);
                     (KT::WhiteSpace, lb)
                 } else if is_ws(c) {
-                    (if line_beginning { KT::WhiteSpace } else { KT::CodeBlockText }, ws_run(s))
+                    let n = ws_run(s);
+                    (if line_beginning || (self.v1 && lb_len(&s[n..]) > 0) { KT::WhiteSpace } else { KT::CodeBlockText }, n)
                 } else if line_beginning && c == b'*' {
                     self.st = St::CodeBlockContentsBeginning;
                     (KT::LeadingAsterisk, run(s, b'*'))
-                } else if let Some(n) = code_fence_end(s) {
+                } else if self.v1 && v1_fence(s) && lb_len(&s[3 + ws_run(&s[3..])..]) > 0 {
+                    // 1.x: three backticks or tildes alone on their line close any code block.
+                    self.begin(St::Contents);
+                    (KT::Text, 3)
+                } else if let Some(n) = if self.v1 { None } else { code_fence_end(s) } {
                     // The closing fence is the one as long as the opening one.
                     if n == self.fence_len && c == self.fence_char {
                         self.fence_char = 0;
@@ -795,7 +832,7 @@ fn lex(src: &[u8], start: u32, end: u32, out: &mut Vec<KTok>, v1: bool) {
     while let Some((mut kind, s, mut e)) = la {
         la = lx.next();
         match la {
-            Some((KT::Text, ls, le)) if kind == KT::CodeBlockText && is_fence(&lx.b[ls..le]) => {
+            Some((KT::Text, ls, le)) if kind == KT::CodeBlockText && !v1 && is_fence(&lx.b[ls..le]) => {
                 kind = KT::Text;
                 e = le;
                 la = lx.next();
@@ -841,11 +878,29 @@ pub fn tokens_v1<R>(src: &[u8], start: u32, end: u32, then: impl FnOnce(&[Token]
 }
 
 /// Whether the doc comment at `start..end` is one whose tokens `tokens_v1` has verified against
-/// 1.23.8's lexer: no code fence (three backticks or tildes anywhere), no `](` (1.x lexes
-/// `[text](url)` as one token) and no backtick in a link or a tag's subject.
+/// 1.23.8's lexer: no `](` (1.x lexes `[text](url)` as one token) and no code fence on the
+/// comment's last line (a fence takes the rest of its line as text, and on the last line that
+/// would be the closing `*/` too, which is not verified).
 pub fn v1_lexable(src: &[u8], start: u32, end: u32) -> bool {
     let t = &src[start as usize..end as usize];
-    !(t.windows(3).any(|w| w == b"```" || w == b"~~~") || t.windows(2).any(|w| w == b"]("))
+    if t.windows(2).any(|w| w == b"](") {
+        return false;
+    }
+    let mut i = 0;
+    while i + 3 <= t.len() {
+        if v1_fence(&t[i..]) {
+            let rest = &t[i..];
+            // Only a line feed or carriage return is a verified end of the fence's line.
+            let n = line_len(rest);
+            if !matches!(rest.get(n), Some(b'\n' | b'\r')) {
+                return false;
+            }
+            i += n;
+        } else {
+            i += 1;
+        }
+    }
+    true
 }
 
 /// The next token from `i` on that is not white space (the parser never sees white space).
