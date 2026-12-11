@@ -53,7 +53,19 @@ fn empty_msg(r: &Value) -> &'static str {
 
 /// The elements of a string / iterable as the result type of `filter`-like functions: a string
 /// for a string receiver, else a list.
+/// A list result, or a sequence over the computed items when the receiver was a sequence (an
+/// eager stand-in for the operators that are barriers or have no lazy `SeqOp`).
+fn wrap(recv: &Value, items: Vec<Value>) -> Value {
+    if let Value::Seq(_) = recv {
+        return seq_of(items);
+    }
+    Value::list(items)
+}
+
 fn build_like(recv: &Value, items: Vec<Value>) -> Value {
+    if let Value::Seq(_) = recv {
+        return seq_of(items);
+    }
     if let Value::Str(_) = recv {
         let u: Vec<u16> = items.iter().filter_map(|v| if let Value::Char(c) = v { Some(*c) } else { None }).collect();
         return Value::Str(KStr::from_units(&u));
@@ -598,7 +610,7 @@ fn map_indexed(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
         out.push(h.invoke(&f, &[Value::Int(i), x])?);
         i += 1;
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 fn map_indexed_not_null(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -615,7 +627,7 @@ fn map_indexed_not_null(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
         }
         i += 1;
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 fn flat_map(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -646,7 +658,7 @@ fn flatten(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
         h.tick(1)?;
         out.extend(elements(h, &x)?);
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 fn filter_impl(h: &mut dyn Host, a: &Args<'_>, what: &str, keep: bool) -> Res<Value> {
@@ -897,7 +909,7 @@ fn distinct(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     }
     let items = elements(h, &r)?;
     let s = new_set(h, items, false)?;
-    Ok(Value::list(elements(h, &s)?))
+    { let v = elements(h, &s)?; Ok(wrap(&r, v)) }
 }
 
 fn distinct_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -913,7 +925,7 @@ fn distinct_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
             out.push(x);
         }
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 fn cmp_values(h: &mut dyn Host, x: &Value, y: &Value) -> Res<Ordering> {
@@ -923,13 +935,13 @@ fn cmp_values(h: &mut dyn Host, x: &Value, y: &Value) -> Res<Ordering> {
 fn sorted(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let r = recv(h, &a, "sorted")?;
     let items = elements(h, &r)?;
-    Ok(Value::list(sort_by(h, items, &mut |h, x, y| cmp_values(h, x, y))?))
+    { let v = sort_by(h, items, &mut |h, x, y| cmp_values(h, x, y))?; Ok(wrap(&r, v)) }
 }
 
 fn sorted_descending(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let r = recv(h, &a, "sortedDescending")?;
     let items = elements(h, &r)?;
-    Ok(Value::list(sort_by(h, items, &mut |h, x, y| cmp_values(h, y, x))?))
+    { let v = sort_by(h, items, &mut |h, x, y| cmp_values(h, y, x))?; Ok(wrap(&r, v)) }
 }
 
 fn sorted_by_impl(h: &mut dyn Host, a: &Args<'_>, what: &str, desc: bool) -> Res<Value> {
@@ -950,7 +962,7 @@ fn sorted_by_impl(h: &mut dyn Host, a: &Args<'_>, what: &str, desc: bool) -> Res
             h.compare(&p.0, &q.0)
         }
     })?;
-    Ok(Value::list(sorted.into_iter().filter_map(|p| if let Value::Pair(p) = p { Some(p.1.clone()) } else { None }).collect()))
+    { let v: Vec<Value> = sorted.into_iter().filter_map(|p| if let Value::Pair(p) = p { Some(p.1.clone()) } else { None }).collect(); Ok(wrap(&r, v)) }
 }
 
 fn sorted_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1314,7 +1326,9 @@ fn partition(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
             no.push(x);
         }
     }
-    Ok(Value::Pair(Rc::new((build_like(&r, yes), build_like(&r, no)))))
+    // a sequence partitions into two lists
+    let mk = |v: Vec<Value>| if matches!(r, Value::Seq(_)) { Value::list(v) } else { build_like(&r, v) };
+    Ok(Value::Pair(Rc::new((mk(yes), mk(no)))))
 }
 
 fn chunked(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1330,13 +1344,13 @@ fn chunked(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     };
     let mut out = Vec::new();
     for c in items.chunks(n as usize) {
-        let l = Value::list(c.to_vec());
+        let l = if let Value::Str(_) = &r { build_like(&r, c.to_vec()) } else { Value::list(c.to_vec()) };
         out.push(match &f {
             Some(f) => h.invoke(f, &[l])?,
             None => l,
         });
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 fn zip(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1354,7 +1368,7 @@ fn zip(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
             None => Value::Pair(Rc::new((x, y))),
         });
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 fn zip_with_next(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1371,7 +1385,7 @@ fn zip_with_next(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
             None => Value::Pair(Rc::new((w[0].clone(), w[1].clone()))),
         });
     }
-    Ok(Value::list(out))
+    Ok(wrap(&r, out))
 }
 
 /// Whether a value stands for several elements when passed to `plus` / `minus`.
@@ -1541,7 +1555,7 @@ pub fn register(t: &mut Table) {
     ext(ISC, "single", 0, 1, single).inl().add(t);
     ext(ISC, "singleOrNull", 0, 1, single_or_null).inl().add(t);
     mem(&[B::Collection], "contains", 1, 1, contains).d("`x in list`").add(t);
-    ext(IS, "contains", 1, 1, contains).add(t);
+    ext(&[B::Sequence], "contains", 1, 1, contains).add(t);
     ext(ITER, "containsAll", 1, 1, contains_all).add(t);
     ext(IS, "indexOf", 1, 1, index_of).add(t);
     ext(IS, "lastIndexOf", 1, 1, last_index_of).add(t);
@@ -1590,7 +1604,7 @@ pub fn register(t: &mut Table) {
     ext(ISC, "toList", 0, 0, to_list).add(t);
     ext(ISC, "toMutableList", 0, 0, to_mutable_list).add(t);
     ext(ISC, "toSet", 0, 0, to_set).add(t);
-    ext(ISC, "toMutableSet", 0, 0, to_mutable_set).add(t);
+    ext(IS, "toMutableSet", 0, 0, to_mutable_set).add(t);
     ext(IS, "toMap", 0, 0, to_map).add(t);
     ext(IS, "distinct", 0, 0, distinct).add(t);
     ext(IS, "distinctBy", 1, 1, distinct_by).inl().add(t);

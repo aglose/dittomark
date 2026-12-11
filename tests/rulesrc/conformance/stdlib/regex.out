@@ -71,3 +71,6 @@ escape.matches.no: false
 unicode.class: true
 word.ascii: false
 lookahead: [0]
+options.comments: true
+options.unix.lines: true
+options.unix.lines.newline: false

@@ -174,4 +174,7 @@ fun main() {
     t("abs.int") { abs(-5) }
     t("abs.long") { abs(-5L) }
     t("abs.min") { abs(-2147483648) }
+    t("coerceAtMost.double") { 7.5.coerceAtMost(5.5) }
+    t("coerceIn.double") { 7.5.coerceIn(1.5, 5.5) }
+    t("coerceIn.double.below") { 0.5.coerceIn(1.5, 5.5) }
 }

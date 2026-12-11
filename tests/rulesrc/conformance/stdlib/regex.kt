@@ -135,4 +135,7 @@ fun main() {
     u("groupValues") { Regex("(a)(b)").find("ab")!!.groupValues }
     u("groups") { Regex("(a)(b)").find("ab")!!.groups }
     u("destructured") { Regex("(a)(b)").find("ab")!!.destructured }
+    t("options.comments") { Regex("a b # comment", RegexOption.COMMENTS).matches("ab") }
+    t("options.unix.lines") { Regex("a.b", RegexOption.UNIX_LINES).matches("a\rb") }
+    t("options.unix.lines.newline") { Regex("a.b", RegexOption.UNIX_LINES).matches("a\nb") }
 }

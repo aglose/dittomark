@@ -261,9 +261,10 @@ pub fn register(t: &mut Table) {
     prop(&[B::Pair, B::Triple], "first", part).data(0).add(t);
     prop(&[B::Pair, B::Triple], "second", part).data(1).add(t);
     prop(&[B::Triple], "third", part).data(2).add(t);
-    for (i, n) in ["component1", "component2", "component3"].into_iter().enumerate() {
+    for (i, n) in ["component1", "component2"].into_iter().enumerate() {
         mem(&[B::Pair, B::Triple, B::MapEntry, B::IndexedValue], n, 0, 0, part).data(i as u32).add(t);
     }
+    mem(&[B::Triple], "component3", 0, 0, part).data(2).add(t);
     ext(&[B::Pair, B::Triple], "toList", 0, 0, pair_to_list).add(t);
     prop(&[B::MapEntry], "key", entry_member).data(0).add(t);
     prop(&[B::MapEntry], "value", entry_member).data(1).add(t);

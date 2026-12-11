@@ -114,3 +114,6 @@ maxOf.char: 'z'
 abs.int: 5
 abs.long: 5L
 abs.min: -2147483648
+coerceAtMost.double: 5.5
+coerceIn.double: 5.5
+coerceIn.double.below: 1.5

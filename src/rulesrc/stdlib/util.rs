@@ -163,36 +163,45 @@ pub fn iter(h: &mut dyn Host, v: &Value) -> Res<It> {
 }
 
 fn cme(h: &dyn Host) -> Unwind {
-    unsup(h, "the collection changed size while it was iterated (ConcurrentModificationException in the JVM)")
+    exc(h, "ConcurrentModificationException", "the collection changed size while it was iterated")
 }
 
 impl It {
     pub fn next(&mut self, h: &mut dyn Host) -> Res<Option<Value>> {
         match self {
             It::List { rc, i, len0 } => {
+                // ArrayList.Itr: `hasNext` is `cursor != size`, then `next` checks the modification count
+                // (modelled by the size: an add and a remove inside one step go unnoticed)
                 let l = rc.borrow();
+                if *i == l.items.len() {
+                    return Ok(None);
+                }
                 if l.items.len() != *len0 {
                     return Err(cme(h));
                 }
                 let r = l.items.get(*i).cloned();
-                if r.is_some() {
-                    *i += 1;
-                }
+                *i += 1;
                 Ok(r)
             }
             It::Set { rc, i, len0 } => {
+                // LinkedHashMap's iterators cache the next node: `hasNext` is decided when the previous
+                // element was returned, so a change during the last step ends the loop silently
                 let l = rc.borrow();
+                if *i >= *len0 {
+                    return Ok(None);
+                }
                 if l.items.len() != *len0 {
                     return Err(cme(h));
                 }
                 let r = l.items.get(*i).cloned();
-                if r.is_some() {
-                    *i += 1;
-                }
+                *i += 1;
                 Ok(r)
             }
             It::Map { rc, i, len0 } => {
                 let m = rc.borrow();
+                if *i >= *len0 {
+                    return Ok(None);
+                }
                 if m.keys.len() != *len0 {
                     return Err(cme(h));
                 }

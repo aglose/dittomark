@@ -365,7 +365,23 @@ fn minus_assign(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let c = the_coll(h, &a, "minusAssign")?;
     let x = a.arg(0);
     if matches!(x, Value::List(_) | Value::Set(_) | Value::Seq(_) | Value::Range(_)) {
-        return Err(unsup(h, "minusAssign: an element or a collection of elements cannot be told apart"));
+        // `minusAssign(elements)` removes every occurrence; an element that is itself a collection
+        // cannot be told apart from it unless the receiver holds no collections
+        let me = this(h, &a, "minusAssign")?.clone();
+        let existing = elements(h, &me)?;
+        if existing.iter().any(|e| matches!(e, Value::List(_) | Value::Set(_) | Value::Seq(_) | Value::Range(_))) {
+            return Err(unsup(h, "minusAssign: an element or a collection of elements cannot be told apart"));
+        }
+        let rem = elements(h, &x)?;
+        filter_in_place(h, &c, &mut |h, e| {
+            for y in &rem {
+                if h.equals(e, y)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        })?;
+        return Ok(Value::Unit);
     }
     remove_one(h, &c, &x)?;
     Ok(Value::Unit)

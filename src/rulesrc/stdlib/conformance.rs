@@ -406,6 +406,18 @@ impl P {
                     Some(Tok::Id(x)) => {
                         names.push(x.clone());
                         self.i += 1;
+                        // nested arguments (`List<Int>`) are skipped: only the outer name matters
+                        if self.eat_sym("<") {
+                            let mut depth = 1;
+                            while depth > 0 && self.peek().is_some() {
+                                if self.is_sym("<") {
+                                    depth += 1;
+                                } else if self.is_sym(">") {
+                                    depth -= 1;
+                                }
+                                self.i += 1;
+                            }
+                        }
                         self.eat_sym("?");
                     }
                     _ => break,
@@ -414,7 +426,7 @@ impl P {
                     break;
                 }
             }
-            if self.eat_sym(">") && self.is_sym("(") {
+            if self.eat_sym(">") && (self.is_sym("(") || self.is_sym("{")) {
                 return names;
             }
         }
@@ -569,9 +581,12 @@ impl P {
                         let c = self.expr();
                         self.expect(")");
                         let a = self.expr();
-                        assert!(self.is_id("else"));
-                        self.i += 1;
-                        let b = self.expr();
+                        let b = if self.is_id("else") {
+                            self.i += 1;
+                            self.expr()
+                        } else {
+                            E::Lit(Value::Unit)
+                        };
                         E::If(Box::new(c), Box::new(a), Box::new(b))
                     }
                     _ => {
@@ -943,14 +958,14 @@ impl Fake {
         let nargs = pos.len() + named.len() + l.iter().count();
         match rv {
             Some(Value::Class(c)) => {
-                let id = self.find_static(c, name, nargs).unwrap_or_else(|| panic!("no static row {name}"));
+                let Some(id) = self.find_static(c, name, nargs) else { return Err(no_row(format!("no static row {name}"))) };
                 let row = Table::global().row(id).clone();
                 let (slots, _) = self.place(&row, pos, named, l);
                 self.call_row(id, None, &slots, &tys)
             }
             Some(r) => {
                 let cls = class_of_value(&r);
-                let Some(id) = self.find_member(cls, name, nargs, false) else { panic!("no row for {cls:?}.{name}/{nargs}") };
+                let Some(id) = self.find_member(cls, name, nargs, false) else { return Err(no_row(format!("no row for {cls:?}.{name}/{nargs}"))) };
                 let row = Table::global().row(id).clone();
                 let (slots, _) = self.place(&row, pos, named, l);
                 self.call_row(id, Some(r), &slots, &tys)
@@ -976,7 +991,7 @@ impl Fake {
                     let r = t.row(id);
                     r.source == Source::Stdlib && matches!(r.owner, Owner::TopLevel(_)) && r.arity.takes(nargs)
                 }) else {
-                    panic!("no top-level row {name}/{nargs}")
+                    return Err(no_row(format!("no top-level row {name}/{nargs}")));
                 };
                 let row = t.row(id).clone();
                 let (slots, _) = self.place(&row, pos, named, l);
@@ -1129,6 +1144,26 @@ impl Fake {
                 }));
             }
             _ => {}
+        }
+        let as_f64 = |v: &Value| match v {
+            Value::Int(i) => Some(*i as f64),
+            Value::Long(i) => Some(*i as f64),
+            Value::Double(d) => Some(*d),
+            _ => None,
+        };
+        if matches!(a, Value::Double(_)) || matches!(b, Value::Double(_)) {
+            if let (Some(x), Some(y)) = (as_f64(&a), as_f64(&b)) {
+                let r = match op {
+                    "+" => Some(x + y),
+                    "-" => Some(x - y),
+                    "*" => Some(x * y),
+                    "/" => Some(x / y),
+                    _ => None,
+                };
+                if let Some(r) = r {
+                    return Ok(Value::Double(r));
+                }
+            }
         }
         Ok(match (&a, &b, op) {
             (Value::Int(x), Value::Int(y), "+") => Value::Int(x.wrapping_add(*y)),
@@ -1479,6 +1514,11 @@ fn run_group(group: &str, used: &mut HashSet<RowId>) -> Vec<String> {
         }
     }
     fails
+}
+
+/// What the evaluator does for a call no row answers: it stops (admission refuses the program).
+fn no_row(detail: String) -> Unwind {
+    Unwind::Stop(Box::new(Stop::unsupported(detail)))
 }
 
 fn groups() -> Vec<String> {
