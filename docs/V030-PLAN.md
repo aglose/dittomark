@@ -44,15 +44,24 @@ what shipped. **measured** / **read** / **inferred** are as defined below.
   for and merges them into the model on disk (on a scratch three-module build the merged model is
   byte-identical to a full run's); `[model] stale = "hold" | "drop" | "fail"` and
   `--stale-model hold|drop|fail` (`[types] stale-model`, `partial` and `ignore` still read).
+- **Source-rule speed.** A PSI member is computed once per element and file, and `startsWith` /
+  `endsWith` of valid UTF-8 strings compare bytes: rules that check a file's imports on every call
+  (structured-coroutines, 38 rules) went from over 6 minutes to 78 s on a 1,273-file tree, same
+  findings. Source rules are interpreted, so a rule doing that much work per node is still several
+  times slower than the JVM's compiled code.
 - **`check --stats`:** the setup breakdown, the conclusion, the project checks, the set stats kept,
   and the 15 slowest rules.
 
 Not done:
 
-- The large differential runs were made on the table of the first partition (93 rules). The 74
-  rules admitted after it are covered by the end-to-end cases, the probes and the conformance
-  programs, not by a repeat of the corpus-scale run (read from `DIFFERENTIAL*.md`, which still
-  say 93).
+- The differential gate was re-run on the final table (170 rules) but stopped before it finished:
+  2.x over 11 modules (184,263 real findings, 0 extra) and 1.x over 23 modules (288,747 real
+  findings). The 1.x run found 184 extra findings: 182 from one bug, a trailing lambda after a named
+  argument bound to the first parameter (`joinToString(separator = "") { ... }` printed `", "`
+  between words), fixed and proven by the `named_args` conformance program, after which that module
+  has 0 extra; 2 were the comparison script turning `&#x85;` into `…` (HTML unescape), not
+  greenlight. The modules it did not reach are covered by the end-to-end cases, the probes and the
+  conformance programs only.
 - The 155 refused rules: type resolution (typed source rules over the resolver, 69), members
   not yet proven or not known (53), comment, whitespace and KDoc navigation, PSI mutation and autocorrect,
   `try`/`catch` and the rest of section 6.8. No published rule jar is run (`-sources.jar` input).

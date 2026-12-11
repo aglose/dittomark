@@ -126,7 +126,7 @@ fn run(p: &Program) -> Result<String, String> {
     }
 }
 
-const CASES: &[&str] = &["basics", "classes", "classes_subset", "collections", "control", "declarations", "equality", "equality_subset", "functions", "functions_subset", "nullsafety", "stops", "stops_subset"];
+const CASES: &[&str] = &["basics", "classes", "classes_subset", "collections", "control", "declarations", "equality", "equality_subset", "functions", "functions_subset", "named_args", "nullsafety", "stops", "stops_subset"];
 
 /// The programs that use a construct outside the subset: lowering refuses it at its place (so a
 /// rule using it is refused, never run), and the program, whose `main` reaches it, is not run.

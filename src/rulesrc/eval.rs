@@ -959,10 +959,11 @@ impl<'a> Interp<'a> {
     /// arguments it declares no parameter for.
     fn place_params(&self, params: &[Param], args: CallArgs, lambda: bool) -> Res<Vec<Option<Value>>> {
         let mut out: Vec<Option<Value>> = vec![None; params.len()];
-        let mut next = 0;
-        for (name, v) in args {
+        let (count, mut named) = (args.len(), false);
+        for (k, (name, v)) in args.into_iter().enumerate() {
             match name {
                 None => {
+                    let next = positional_slot(k, count, named, &v, params.len());
                     if next >= out.len() {
                         if lambda {
                             continue;
@@ -970,10 +971,12 @@ impl<'a> Interp<'a> {
                         return Err(self.stop(Stop::unsupported("more arguments than parameters")));
                     }
                     out[next] = Some(v);
-                    next += 1;
                 }
                 Some(n) => match params.iter().position(|p| p.name == n) {
-                    Some(i) => out[i] = Some(v),
+                    Some(i) => {
+                        named = true;
+                        out[i] = Some(v)
+                    }
                     None => return Err(self.stop(Stop::unsupported(format!("no parameter {}", self.program.sym(n))))),
                 },
             }
@@ -1134,14 +1137,12 @@ impl<'a> Interp<'a> {
             RowStatus::Refused(k) => return Err(self.stop(Stop::unsupported(format!("{} is refused ({})", row_owner_name(row), k.id())))),
         }
         let mut placed: Vec<Option<Value>> = Vec::with_capacity(args.len().max(row.params.len()));
-        let mut next = 0;
-        for (name, v) in args {
+        let (count, mut named) = (args.len(), false);
+        for (k, (name, v)) in args.into_iter().enumerate() {
             let i = match name {
-                None => {
-                    next += 1;
-                    next - 1
-                }
+                None => positional_slot(k, count, named, &v, row.params.len()),
                 Some(n) => {
+                    named = true;
                     let n = self.program.sym(n);
                     match row.params.iter().position(|p| *p == n) {
                         Some(i) => i,
@@ -2996,6 +2997,18 @@ fn java_string_compare(a: &KStr, b: &KStr) -> i32 {
         }
     }
     x.len() as i32 - y.len() as i32
+}
+
+/// The parameter a positional argument (the `k`th of `count`) binds to. Before any named
+/// argument, its own position. After one, Kotlin allows only a named argument in its own
+/// position before it (`f(a = 1, 2)`: still its position) or a trailing lambda, which binds to
+/// the last parameter (`joinToString(separator = "") { ... }`: `transform`, not `separator`).
+fn positional_slot(k: usize, count: usize, named: bool, v: &Value, params: usize) -> usize {
+    if named && k + 1 == count && matches!(v, Value::Fun(_)) && params > 0 {
+        params - 1
+    } else {
+        k
+    }
 }
 
 fn kstr_contains(s: &KStr, t: &KStr) -> bool {
