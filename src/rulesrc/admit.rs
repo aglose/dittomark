@@ -1260,3 +1260,135 @@ pub fn expr_children(p: &Program, e: ExprId, out: &mut Vec<ExprId>) {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rulesrc::allow::{Args, Arity, Gens, Host, Row, Source};
+    use crate::rulesrc::index::ModuleIndex;
+    use crate::rulesrc::lower::{lower_with, Lowered};
+    use crate::rulesrc::psi::PsiClass;
+    use crate::rulesrc::value::{Unwind, Value};
+
+    fn nothing(_: &mut dyn Host, _: Args<'_>) -> Result<Value, Unwind> {
+        Ok(Value::Unit)
+    }
+
+    fn row(owner: ClassRef, name: &'static str, kind: MemberKind, n: u8, status: RowStatus) -> Row {
+        let evidence = if status == RowStatus::Verified { Evidence::Conformance } else { Evidence::None };
+        Row { source: Source::Detekt, owner: Owner::Class(owner), name, kind, arity: Arity::exactly(n), params: &[], extension: false, import: None, gens: Gens::Both, status, evidence, inline: false, f: nothing, data: 0, doc: "" }
+    }
+
+    const RULE: &str = "package a\n\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.KtNamedFunction\n\nclass R(config: Config) : Rule(config, \"d\") {\n    override fun visitNamedFunction(function: KtNamedFunction) {\n        if (isLong(function)) report(Finding(Entity.from(function), \"m\"))\n    }\n\n    private fun isLong(f: KtNamedFunction): Boolean = f.text.length > 3\n}\n";
+
+    /// The rows `RULE` reaches; `text` with the status given, `report` left out with `None`.
+    fn table(text: RowStatus, report: bool) -> Table {
+        let mut t = Table::new();
+        let host = |h| ClassRef::Host(h);
+        t.add(row(host(HostClass::Rule), "Rule", MemberKind::Constructor, 2, RowStatus::Verified));
+        t.add(row(host(HostClass::Finding), "Finding", MemberKind::Constructor, 2, RowStatus::Verified));
+        t.add(row(host(HostClass::Entity), "from", MemberKind::Static, 1, RowStatus::Verified));
+        t.add(row(ClassRef::Psi(PsiClass::PSI_ELEMENT), "text", MemberKind::Property, 0, text));
+        t.add(row(ClassRef::Builtin(BuiltinClass::CharSequence), "length", MemberKind::Property, 0, RowStatus::Verified));
+        if report {
+            t.add(row(host(HostClass::Rule), "report", MemberKind::Method, 1, RowStatus::Verified));
+        }
+        t
+    }
+
+    fn lowered(src: &str, rows: &dyn Rows) -> Lowered {
+        let mut problems = Vec::new();
+        let idx = ModuleIndex::from_sources(vec![("m/R.kt".to_string(), src.as_bytes().to_vec())], &mut problems);
+        lower_with(Some(ApiGen::V2), &idx, rows)
+    }
+
+    fn admit(t: &Table) -> (Admission, Option<RuleEntry>) {
+        let rows = TableRows(t);
+        let l = lowered(RULE, &rows);
+        let class = l.program.class_by_fq("a.R").expect("class R");
+        admit_rule_with(&l.program, &rows, class, ApiGen::V2, Factory::Ctor(class))
+    }
+
+    #[test]
+    fn a_rule_is_admitted_when_every_row_it_reaches_is_verified() {
+        let (a, e) = admit(&table(RowStatus::Verified, true));
+        assert_eq!(a, Admission::Admitted);
+        let e = e.unwrap();
+        assert_eq!(e.factory, Factory::Ctor(e.class));
+        assert_eq!(e.visits.len(), 1);
+        assert_eq!(e.visits[0].0, visit::by_name(ApiGen::V2, "visitNamedFunction").unwrap());
+        assert!(e.hooks.is_empty());
+    }
+
+    #[test]
+    fn an_unverified_row_refuses_the_rule_at_its_use_with_the_path_to_it() {
+        let (a, e) = admit(&table(RowStatus::Unverified, true));
+        let Admission::Refused(r) = a else { panic!("admitted") };
+        assert!(e.is_none());
+        assert_eq!(r.kind, RefusalKind::UnknownMember("PsiElement.text".into()));
+        assert_eq!((r.loc.file.as_str(), r.loc.line, r.loc.col), ("m/R.kt", 11, 57));
+        assert_eq!(r.via, ["visitNamedFunction", "isLong"]);
+    }
+
+    #[test]
+    fn a_refused_row_gives_its_kind() {
+        let (a, _) = admit(&table(RowStatus::Refused(RefusalKind::CommentNavigation), true));
+        let Admission::Refused(r) = a else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::CommentNavigation);
+    }
+
+    #[test]
+    fn a_name_no_row_and_no_declaration_has_is_refused_where_it_is_written() {
+        let (a, _) = admit(&table(RowStatus::Verified, false));
+        let Admission::Refused(r) = a else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::UnknownMember("report".into()));
+        assert_eq!((r.loc.line, r.loc.col), (8, 31));
+    }
+
+    #[test]
+    fn the_language_only_view_admits_what_the_subset_lowers() {
+        let l = lowered(RULE, &AssumeRows);
+        let class = l.program.class_by_fq("a.R").unwrap();
+        let (a, _) = admit_rule_with(&l.program, &AssumeRows, class, ApiGen::V2, Factory::Ctor(class));
+        assert_eq!(a, Admission::Admitted);
+    }
+
+    #[test]
+    fn entry_points_are_the_constructor_hooks_and_identity() {
+        let src = "package a\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.*\nabstract class Base(config: Config) : Rule(config, \"d\") {\n    override fun visitClass(klass: KtClass) {}\n    override fun preVisit(root: KtFile) {}\n}\nclass R(config: Config) : Base(config) {\n    override fun visitClass(klass: KtClass) {}\n    fun helper() {}\n}\n";
+        let l = lowered(src, &AssumeRows);
+        let p = &l.program;
+        let r = p.class_by_fq("a.R").unwrap();
+        let names: Vec<String> = entry_points(p, r, ApiGen::V2)
+            .into_iter()
+            .map(|e| match e {
+                Entry::Ctor(c) => format!("{}()", p.sym(p.classes[c as usize].name)),
+                Entry::Fun(f) => format!("{}.{}", p.sym(p.classes[p.funs[f as usize].owner.unwrap() as usize].name), p.sym(p.funs[f as usize].name)),
+                Entry::Global(_) => "global".into(),
+            })
+            .collect();
+        assert_eq!(names, ["R()", "R.visitClass", "Base.preVisit"]);
+        let (a, e) = admit_rule_with(p, &AssumeRows, r, ApiGen::V2, Factory::Ctor(r));
+        assert_eq!(a, Admission::Admitted);
+        let e = e.unwrap();
+        assert_eq!(e.hooks.len(), 1);
+        assert_eq!(e.hooks[0].0, FileHook::PreVisit);
+        assert_eq!(p.sym(p.funs[e.visits[0].1 as usize].name), "visitClass");
+        assert_eq!(p.funs[e.visits[0].1 as usize].owner, Some(r));
+    }
+
+    #[test]
+    fn library_hierarchies() {
+        let s = ClassRef::Builtin(BuiltinClass::String);
+        assert!(is_sub(ApiGen::V2, s, ClassRef::Builtin(BuiltinClass::CharSequence)));
+        assert!(is_sub(ApiGen::V2, s, ClassRef::Builtin(BuiltinClass::Any)));
+        assert!(!is_sub(ApiGen::V2, ClassRef::Builtin(BuiltinClass::CharSequence), s));
+        assert!(is_sub(ApiGen::V1, ClassRef::Host(HostClass::Rule), ClassRef::Host(HostClass::BaseRule)));
+        assert!(!is_sub(ApiGen::V2, ClassRef::Host(HostClass::Rule), ClassRef::Host(HostClass::BaseRule)));
+        let f = ClassRef::Psi(psic::by_name("KtNamedFunction").unwrap());
+        assert!(is_sub(ApiGen::V2, f, ClassRef::Psi(PsiClass::PSI_ELEMENT)));
+        assert_eq!(known_refusal("nextSibling"), Some(RefusalKind::CommentNavigation));
+        assert_eq!(known_refusal("replace"), None);
+        assert!(LANGUAGE.iter().all(|r| r.status == RowStatus::Unverified));
+    }
+}

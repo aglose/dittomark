@@ -1,2 +1,2 @@
 . fx provider FxProvider: admitted
-. fx > FxRule: refused `groupValues` (regex-captures) at src/main/kotlin/fx/Fx.kt:21:47
+. fx > FxRule: refused `groupValues` (regex-captures) at src/main/kotlin/fx/Fx.kt:21:49

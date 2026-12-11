@@ -2829,7 +2829,7 @@ impl Lw<'_> {
                     }
                 }
                 let s = self.sym(&name);
-                Ok(self.emit(cx, n, Expr::Get { recv, name: s, safe }))
+                Ok(self.emit(cx, sel, Expr::Get { recv, name: s, safe }))
             }
             K::Call => {
                 let callee_name = tree.first_child(sel).filter(|&c| tree.k(c) == K::NameRef).map(|c| f.text_str(c).trim_matches('`').to_string());

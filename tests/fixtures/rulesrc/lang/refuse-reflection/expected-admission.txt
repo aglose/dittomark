@@ -1,2 +1,2 @@
 . fx provider FxProvider: admitted
-. fx > FxRule: refused `memberProperties` (reflection) at src/main/kotlin/fx/Fx.kt:20:21
+. fx > FxRule: refused `memberProperties` (reflection) at src/main/kotlin/fx/Fx.kt:20:35

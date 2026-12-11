@@ -1,2 +1,2 @@
 . fx provider FxProvider: admitted
-. fx > FxRule: refused `nextSibling` (comment-navigation) at src/main/kotlin/fx/Fx.kt:20:20
+. fx > FxRule: refused `nextSibling` (comment-navigation) at src/main/kotlin/fx/Fx.kt:20:29
