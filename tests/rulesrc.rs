@@ -421,6 +421,35 @@ fn or_empty_does_not_assume_a_project_let_produces_a_string() {
     assert!(engine.cfg.rulesrc_session.warnings().iter().any(|w| w.contains("orEmpty")), "{:?}", engine.cfg.rulesrc_session.warnings());
 }
 
+/// A local, a parameter or an import alias named `let` is what `n?.let { "x" }` calls (Kotlin takes
+/// it before the standard library's; detekt reports `v[x]` / `v[]` for these): the rule is refused.
+#[test]
+fn a_local_parameter_or_alias_named_let_is_not_the_standard_librarys() {
+    let shapes = [
+        ("local", "", r#"val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }
+        val s = klass.name?.takeIf { it == "First" }?.let { "x" }.orEmpty()"#, ""),
+        ("param", "", r#"val s = pick(klass.name) { g -> listOf(g(this)) }"#, "\nfun pick(n: String?, let: String.((String) -> String) -> List<String>): List<String> = n?.takeIf { it == \"First\" }?.let { \"x\" }.orEmpty()\n"),
+        ("alias", "import kotlin.collections.map as let\n", r#"val s = listOf(klass.name.orEmpty()).takeIf { klass.name == "First" }?.let { "x" }.orEmpty()"#, ""),
+    ];
+    for (name, import, body, extra) in shapes {
+        let rules = SYNTH_RULES.replace("import org.jetbrains.kotlin.psi.KtClass\n", &format!("import org.jetbrains.kotlin.psi.KtClass\n{import}")).replace(
+            r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+            &format!("{body}\n        report(Finding(Entity.atName(klass), \"v$s\"))"),
+        ) + extra;
+        let root = synthetic_project(&format!("let-{name}"), &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+            ("src/A.kt", "class First\nclass Second\n"),
+        ]);
+        let engine = engine(&root);
+        let run = engine.run();
+        let messages: Vec<_> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "EveryClass").map(|f| f.msg.as_str()).collect();
+        assert!(messages.is_empty(), "{name}: {messages:?}");
+        let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
+        let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
+        assert!(refusals.iter().any(|r| r.contains("StaticDispatch") && r.contains(".let(")), "{name}: {refusals:?}");
+    }
+}
+
 /// `setCharAt` and `deleteCharAt` change a top-level builder that detekt keeps from one file to
 /// the next, as `append` does: the rule is refused when it is loaded.
 #[test]
@@ -439,7 +468,8 @@ fn set_char_at_on_a_top_level_builder_is_shared_state() {
         assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"), "{call}");
         let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
         let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
-        assert!(refusals.len() == 1 && refusals[0].contains("SharedState"), "{call}: {refusals:?}");
+        let construct = call.trim_start_matches("SB.");
+        assert!(refusals.len() == 1 && refusals[0].contains("SharedState") && refusals[0].contains(construct), "{call}: {refusals:?}");
     }
 }
 
