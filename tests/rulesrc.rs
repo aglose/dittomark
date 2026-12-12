@@ -175,7 +175,13 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["actual-modifier", "autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+}
+
+#[test]
+fn has_modifier_actual_keyword_matches_detekt_alpha_7_and_alpha_5() {
+    // `KtTokens.ACTUAL_KEYWORD` on ordinary, `actual` and `actual`-named properties (issue 168).
+    case("actual-modifier");
 }
 
 #[test]

@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ModifierCheck:Count.kt:val count: Int = 2</ID>
+    <ID>ModifierCheck:Mixed.kt:Box$val actual = 7</ID>
+    <ID>ModifierCheck:Mixed.kt:Box$val outer = actual</ID>
+    <ID>ModifierCheck:Mixed.kt:val actual = 4</ID>
+  </CurrentIssues>
+</SmellBaseline>
