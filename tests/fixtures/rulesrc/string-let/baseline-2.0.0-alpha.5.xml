@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LetOrEmpty:Sample.kt:Holder$fun remember</ID>
+    <ID>LetOrEmpty:Sample.kt:fun go</ID>
+    <ID>LetOrEmpty:Sample.kt:fun other</ID>
+    <ID>LetOrEmpty:Sample.kt:fun run</ID>
+    <ID>LetOrEmpty:Sample.kt:fun: Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

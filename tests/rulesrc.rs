@@ -175,7 +175,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["actual-modifier", "autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["actual-modifier", "autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "string-let", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -214,6 +214,13 @@ fn scope_functions_run_on_a_null_receiver() {
     // (differential gate: MartinStyk/apk-analyzer's `typeReference?.baseTypeName().let { ... }`);
     // `declaration.name.orEmpty()` of a PSI element with no name is the empty String.
     case("diff2-null-let");
+}
+
+/// `x?.let { "…" }.orEmpty()` with a template or literal body is the empty String when `x` is null,
+/// and `StringBuilder.setCharAt` changes one unit in place (detekt alpha.7 and alpha.5 agree).
+#[test]
+fn a_safe_string_let_or_empty_and_set_char_at_match_detekt() {
+    case("string-let");
 }
 
 #[test]
@@ -357,6 +364,122 @@ fn synthetic_project(name: &str, sources: &[(&str, &str)]) -> PathBuf {
     ];
     files.extend_from_slice(sources);
     synthetic(name, &files)
+}
+
+#[test]
+fn a_safe_let_returning_a_string_can_use_or_empty() {
+    let rules = SYNTH_RULES.replace(
+        r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+        r#"val suffix = klass.name?.takeIf { it == "First" }?.let { " [$it]" }.orEmpty()
+        report(Finding(Entity.atName(klass), "class$suffix"))"#,
+    );
+    let root = synthetic_project("string-let", &[
+        ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+        ("src/A.kt", "class First\nclass Second\n"),
+    ]);
+    let engine = engine(&root);
+    let run = engine.run();
+    let messages: Vec<_> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "EveryClass").map(|f| f.msg.as_str()).collect();
+    assert_eq!(messages, ["class [First]", "class"], "{:?}", engine.cfg.rulesrc_session.warnings());
+}
+
+#[test]
+fn or_empty_does_not_assume_a_list_returning_let_produces_a_string() {
+    let rules = SYNTH_RULES.replace(
+        r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+        r#"val items = klass.name?.takeIf { it == "Other" }?.let { listOf(it) }.orEmpty()
+        report(Finding(Entity.atName(klass), "items $items"))"#,
+    );
+    let root = synthetic_project("list-let", &[
+        ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+        ("src/A.kt", "class First\n"),
+    ]);
+    let engine = engine(&root);
+    let run = engine.run();
+    assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"));
+    assert!(engine.cfg.rulesrc_session.warnings().iter().any(|w| w.contains("orEmpty")));
+}
+
+/// `h?.let { "x" }` calls a project's own `let` where one is declared (here a member returning a
+/// `List`, so `orEmpty()` on its null makes `[]`): only the standard library's `let` is known to make
+/// a `String?`, so the rule is refused (and the evaluator would stop on the null).
+#[test]
+fn or_empty_does_not_assume_a_project_let_produces_a_string() {
+    let rules = SYNTH_RULES.replace(
+        r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+        r#"val h: Holder? = if (klass.name == "First") Box() else null
+        val s = h?.let { "x" }.orEmpty()
+        report(Finding(Entity.atName(klass), "v$s"))"#,
+    ) + "\ninterface Holder {\n    fun let(f: (Holder) -> String): List<String>\n}\n\nclass Box : Holder {\n    override fun let(f: (Holder) -> String): List<String> = listOf(f(this))\n}\n";
+    let root = synthetic_project("member-let", &[
+        ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+        ("src/A.kt", "class First\nclass Second\n"),
+    ]);
+    let engine = engine(&root);
+    let run = engine.run();
+    assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"));
+    let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
+    let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
+    assert!(refusals.iter().any(|r| r.contains("StaticDispatch") && r.contains(".let(")), "{refusals:?}");
+}
+
+/// A local, a parameter or an import alias named `let` is what `n?.let { "x" }` calls (Kotlin takes
+/// it before the standard library's; detekt reports `v[x]` / `v[]` for these): the rule is refused.
+#[test]
+fn a_local_parameter_or_alias_named_let_is_not_the_standard_librarys() {
+    let shapes = [
+        ("local", "", r#"val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }
+        val s = klass.name?.takeIf { it == "First" }?.let { "x" }.orEmpty()"#, ""),
+        ("param", "", r#"val s = pick(klass.name) { g -> listOf(g(this)) }"#, "\nfun pick(n: String?, let: String.((String) -> String) -> List<String>): List<String> = n?.takeIf { it == \"First\" }?.let { \"x\" }.orEmpty()\n"),
+        ("member-property", "", r#"val s = klass.name?.let { "x" }.orEmpty()"#, ""),
+        ("top-property", "", r#"val s = klass.name?.let { "x" }.orEmpty()"#, "\nprivate val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }\n"),
+        ("alias", "import kotlin.collections.map as let\n", r#"val s = listOf(klass.name.orEmpty()).takeIf { klass.name == "First" }?.let { "x" }.orEmpty()"#, ""),
+    ];
+    for (name, import, body, extra) in shapes {
+        let rules = if name == "member-property" {
+            SYNTH_RULES.replace("override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        report(Finding(Entity.atName(klass), \"class ${klass.name}\"))", "private val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }\n\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        report(Finding(Entity.atName(klass), \"class ${klass.name}\"))")
+        } else {
+            SYNTH_RULES.to_string()
+        };
+        let rules = rules.replace("import org.jetbrains.kotlin.psi.KtClass\n", &format!("import org.jetbrains.kotlin.psi.KtClass\n{import}")).replace(
+            r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+            &format!("{body}\n        report(Finding(Entity.atName(klass), \"v$s\"))"),
+        ) + extra;
+        let root = synthetic_project(&format!("let-{name}"), &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+            ("src/A.kt", "class First\nclass Second\n"),
+        ]);
+        let engine = engine(&root);
+        let run = engine.run();
+        let messages: Vec<_> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "EveryClass").map(|f| f.msg.as_str()).collect();
+        assert!(messages.is_empty(), "{name}: {messages:?}");
+        let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
+        let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
+        assert!(refusals.iter().any(|r| r.contains("StaticDispatch") && r.contains(".let(")), "{name}: {refusals:?}");
+    }
+}
+
+/// `setCharAt` and `deleteCharAt` change a top-level builder that detekt keeps from one file to
+/// the next, as `append` does: the rule is refused when it is loaded.
+#[test]
+fn set_char_at_on_a_top_level_builder_is_shared_state() {
+    for call in ["SB.setCharAt(0, 'z')", "SB.deleteCharAt(0)"] {
+        let rules = SYNTH_RULES.replace(
+            r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+            &format!("{call}\n        report(Finding(Entity.atName(klass), \"class ${{klass.name}}\"))"),
+        ) + "\nval SB = StringBuilder(\"ab\")\n";
+        let root = synthetic_project("shared-set-char", &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+            ("src/A.kt", "class First\n"),
+        ]);
+        let engine = engine(&root);
+        let run = engine.run();
+        assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"), "{call}");
+        let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
+        let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
+        let construct = call.trim_start_matches("SB.");
+        assert!(refusals.len() == 1 && refusals[0].contains("SharedState") && refusals[0].contains(construct), "{call}: {refusals:?}");
+    }
 }
 
 #[test]
