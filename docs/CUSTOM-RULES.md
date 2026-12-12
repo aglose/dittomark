@@ -1,9 +1,13 @@
 # Writing your own rules
 
 greenlight runs detekt's rules, Android lint's checks and compose-rules out of the box. A project's own
-rules come in three forms, from the simplest to the most powerful. All three are rules like the
+rules come in three forms, from the simplest to the most powerful, and a fourth for rules that
+already exist as detekt rules in the repository ([section 4](#detekt-rules-in-the-repository-detekt-rule-sources):
+greenlight reads their Kotlin source and runs the ones it can match exactly). All of them are rules like the
 built-in ones: they run in the same single pass over each file, are suppressed the same way
 (`@Suppress("Id")`, `tools:ignore="Id"`), share the one baseline, and report in the same formats.
+
+**Before replacing a CI check**, run `greenlight rules --sources` and compare the listed rules with your expected plugin inventory. Set `require-rule-sources = true` under `[detekt]` to fail when an active source rule cannot run. This does not verify discovery of missing plugins. Keep the original checks for uncovered rules.
 
 Rules you already ship as detekt plugin jars or lint check jars don't have to be ported first:
 they can keep running in detekt and lint, with their reports fed to greenlight
@@ -423,10 +427,115 @@ if (providers.gradleProperty("customRulesOnly").isPresent) {
 Keep the checkstyle (XML) report on, and use no detekt baseline for this run (the plugin picks up
 `detekt-baseline.xml` by default: move it away).
 
+### detekt rules in the repository: `[detekt] rule-sources`
+
+The fourth form. When the rules are a module of the repository
+(`detektPlugins(project(":tests:detekt-rules"))`), greenlight reads them from their Kotlin source and
+runs the ones it can match exactly, with no build and no JVM. Editing a rule takes effect on the
+next run. Of the 325 rules of a corpus of 46 repositories, 170 run (measured,
+`tools/rulesrc/CORPUS-PARTITION.md`); the rest are named with their first blocker and left to
+detekt. How it works is `docs/RULESRC.md`.
+
+To adopt it:
+
+1. `greenlight init` writes `rule-sources` when it finds the module in a script or convention
+   plugin; otherwise add the line below by hand (or pass `--rule-sources DIR` for one run).
+2. `greenlight rules --sources` shows, for each rule, whether it runs, is off, or is not run and why.
+3. `greenlight check` runs the rules that run. For each one that is on and does not, it warns once
+   (and with `require-rule-sources = true` it exits 2 instead).
+4. For those, `greenlight rules --sources --not-running --format detekt-yml` writes the detekt
+   run that covers exactly them (the "Hand-off" item below), and greenlight imports its
+   report, so the gate still sees one baseline.
+
+```toml
+[detekt]
+rule-sources = ["tests/detekt-rules"]   # Gradle module directories or source roots, from the root
+require-rule-sources = false            # true: exit 2 if an active source rule does not run
+rule-sources-off = []                   # rule ids to keep out of greenlight
+```
+
+`greenlight init` writes `rule-sources` when a module script or a convention plugin adds a project
+to `detektPlugins` (in any of the forms `project(":x")`, `project(path = ":x")`,
+`project(mapOf("path" to ":x"))`, `projects.x.y`). `--rule-sources DIR` adds one for a run.
+
+greenlight runs the rules it can match exactly, in-process, over every file detekt would check
+(the main run and each `[[detekt.sets]]` run), and reports each finding with detekt's file, line,
+column, message, severity and baseline signature. A rule it cannot match exactly is not run, and
+says why:
+
+- `greenlight rules --sources` lists every rule the modules register: rule set, id, detekt API
+  generation (1.x or 2.x), and its status under the project's detekt configuration: `runs`,
+  `off: …`, or `not run: <the first construct that keeps it from running> at file:line:col`
+  (with the call path from the rule when it is in a helper). `--json` gives the same as objects,
+  with each rule's options and their defaults.
+- A 2.x rule that implements `RequiresAnalysisApi` runs when the Analysis API it uses is the
+  subset greenlight models: `analyze(element) { … }`, `returnType` of a declaration,
+  `KaType.isBooleanType` / `isStringType` / `isIntType` / `isUnitType` / `isMarkedNullable` /
+  `isClassType(ClassId)`, and `ClassId(FqName, Name)`, `ClassId.topLevel`, `ClassId.fromString`,
+  `FqName(…)`, `Name.identifier(…)` (`docs/RULESRC.md` section 18). Such a rule is gated like
+  detekt's own typed rules (`[detekt] type-resolution`). Where it asks for a type greenlight cannot
+  tell for certain (inferred, a platform type, a name that does not resolve with the classpath
+  given), it reports nothing for that declaration, or for the whole file when the rule keeps
+  state from one visit to the next (a `var`, a mutable collection), and `check` prints a note: it
+  never guesses, so it can miss findings detekt reports, never add one. A rule that also reaches
+  code that throws by design (`throw`, `!!`, `check`, `require`, `error`, an index) stops there
+  instead (no finding, one warning): the code greenlight would skip may throw in detekt, which then
+  fails the run.
+- A rule is not run when it needs type resolution beyond that subset (any other Analysis API
+  member, `bindingContext`, `@RequiresTypeResolution` in 1.x; `rules --sources` names the
+  construct, such as `KaSession.expressionType`), navigates comments or whitespace, autocorrects
+  or changes the PSI, keeps state shared across files, does I/O, reflection or concurrency,
+  uses a Kotlin construct outside the verified subset (`try`/`catch`, an anonymous function, an
+  inner class, a spread argument, ...), or calls a library member greenlight has not proven
+  against the compiler and detekt (`unknown-member:Regex()`). `greenlight rules
+  --source-subset` lists what is proven.
+- A rule that meets something at run time it cannot reproduce (an exception the JVM would
+  throw, a budget) loses all its findings for the run, and `check` warns once. A file with
+  syntax errors is not given to source rules.
+- The ids are read as detekt reads them: in 2.x the class name, `override val ruleName`, or the
+  provider's `mapOf(RuleName("X") to …)` key; in 1.x the first argument of `Issue(…)`
+  (`javaClass.simpleName`, a string, a constant, or what a subclass passes a base class) or
+  `override val ruleId`. A value that is not a constant in the source is shown as not read
+  (`?ClassName`), never guessed; such a rule counts as possibly on.
+- A rule is on as detekt decides for a plugin's rule (measured on 1.23.8, 2.0.0-alpha.5 and
+  alpha.7, `tools/rulesrc/PROBE-FINDINGS.md`): only if a configuration in effect says
+  `active: true`. The module's own `src/main/resources/config/config.yml` counts with
+  `build-upon-default-config = true` or with no detekt configuration, not otherwise.
+- `greenlight check` warns once for each rule that is on and is not run, and for a rule the
+  configuration turns on that no provider registers. With `require-rule-sources = true` it exits
+  2 instead. A rule in `rule-sources-off` is neither warned about nor fails the run (detekt still
+  runs it if it is on).
+- Hand-off: `greenlight rules --sources --not-running --format detekt-yml` writes the detekt configuration
+  for exactly the rules that are not run (each with the settings in effect for it), with the
+  command line and the `[import]` lines that bring the report back. Run detekt with it as in
+  "detekt rule sets" above; greenlight then gates on those findings with its own.
+
+A rule pack, plugin or rule crate rule of the same rule set and id (a port) runs in the source
+rule's place: `rules --sources` shows it as running, and it is not handed off.
+
 ### lint check jars
 
-In each module's `android { lint { … } }`, list the issue ids (as in `lint-baseline.xml`'s `id=`,
-not the detectors' class names):
+Lint runs the checks of `lintChecks` and `lintPublish` jars and of libraries' `lint.jar`s with its
+own. greenlight does not know the ids of your own jars, so leave them to lint and skip only what
+greenlight runs itself:
+
+```bash
+greenlight rules --lint-handoff --output greenlight-lint.init.gradle
+./gradlew lintDebug -I greenlight-lint.init.gradle
+```
+
+The init script disables, in every Android module, the issues `greenlight check` runs under the
+project's configuration, and sets `abortOnError = false`. Lint keeps its own defaults and the
+project's `lint.xml` for the rest: your jars' checks, and the checks greenlight has not ported. The
+module writes `build/reports/lint-results-debug.xml`; leave `xmlReport` and `absolutePaths` on, as
+they are by default. `lintDebug` does not run in a module with product flavors (it has
+`lint<Flavor>Debug`, which writes `lint-results-<flavor>Debug.xml`) or in a `com.android.lint` JVM
+module (it has `lint`, which writes `lint-results.xml`): name those tasks too. "One baseline, one gate" below reads the reports back. The whole recipe, with
+what the generator leaves with lint and why, is under "Two jobs, one baseline".
+
+To run only your own checks instead (a nightly job that should do nothing else), list their ids (as
+in `lint-baseline.xml`'s `id=`, not the detectors' class names) in each module's
+`android { lint { } }`:
 
 ```kotlin
 lint {
@@ -440,9 +549,8 @@ lint {
 }
 ```
 
-Then `./gradlew lintDebug -PcustomRulesOnly` writes `build/reports/lint-results-debug.xml` in the
-module. Leave `xmlReport` and `absolutePaths` on, as they are by default. A project that lint's
-command line can read (no Gradle build files) can use
+`./gradlew lintDebug -PcustomRulesOnly` writes the same report. A project that lint's command line
+can read (no Gradle build files) can use
 `lint --lint-rule-jars team-lint.jar --check MyIssueId,MyOtherIssueId --xml lint-custom.xml .` instead.
 
 ### One baseline, one gate
@@ -463,9 +571,14 @@ detekt = ["build/reports/detekt-custom.xml"]
 lint = ["app/build/reports/lint-results-debug.xml"]
 ```
 
-Name every report (one per module, say): there are no globs, and a file that does not exist is
-skipped without a word. With the flags, only the job that passes them reads reports; with the table,
-so does a local run that finds an old report under `build/`.
+Name every report (one per module, say). The flags take globs (`--import-lint
+'**/build/reports/lint-results*.xml'`, expanded from the current directory); the table does not,
+so that a local run does not pick up an old report under `build/`. A report that does not exist is
+skipped without a word, unless `--require-imports` (or `required = true` under `[import]`) is set:
+then a missing file, or a flag's glob that matches nothing, is an error (exit 2). The same finding in
+two reports (a module named twice, the report of an app that checks its dependencies and the
+library's own) counts once. With the flags, only the job that passes them reads reports; with the
+table, so does a local run that finds an old report under `build/`.
 
 - **Ids, places and messages are the report's.** Custom ids need no declaring. greenlight's settings
   (`include`, `[lint] disable`, `lint.xml`, `--only`) do not filter imported findings; set the rules
@@ -484,13 +597,140 @@ so does a local run that finds an old report under `build/`.
   on leaves those findings out of the report. Run the JVM step above without them, then
   `greenlight baseline . --baseline greenlight-baseline.txt` with the same reports. Don't list an old
   baseline under `[import]`: its entries would count as current findings after they are fixed.
-- **Without the reports**, as on the pull request, the baseline's imported entries are counted as
-  "no longer found". That alone does not fail the check, unless it runs with `--strict`. Don't
-  rewrite the baseline there, whatever that message suggests: `greenlight baseline` without the
-  reports drops those entries, and the next run with reports calls them all new.
+- **Without the reports**, as in the fast job below, the baseline's imported entries are held: the
+  baseline marks each one with the tool whose report it came from (`GuardedBy @lint 1033cc4f`), and
+  a run that read no report of that tool neither matches them nor counts them as "no longer found"
+  (`--strict` passes). `greenlight baseline`, `--prune` and `--update` keep them as they are. A
+  baseline written before greenlight marked them (0.3.0 and earlier) has no marks: write it once
+  with the reports to add them (`greenlight baseline --import-lint ...`, or `--imported-only` with
+  the same flags, which marks an unmarked entry an imported finding matches and none of
+  greenlight's own does).
 
 When you later port one of these rules, keep its id (its baseline entries still match where the port
 reports the same lines) and take it out of the JVM run.
+
+### Two jobs, one baseline
+
+A project can split its checks across two CI jobs that share `greenlight-baseline.txt`. Nothing here
+is required: a project that runs only the fast job, or one job with `[import]`, is unchanged.
+
+- **Fast job**, on every pull request: `greenlight check` runs ktlint, detekt and every lint check
+  greenlight has, with no compilation.
+- **Deep job**, in the job that builds the APK: Gradle lint runs the checks greenlight does not have
+  (and your own lint jars), and greenlight gates its report against the same baseline.
+
+```yaml
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aglose/greenlight@v0
+        with:
+          args: check . --strict
+
+  deep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aglose/greenlight@v0
+        with:
+          args: ""                          # only install it
+      # No `greenlight model` here: the fast job has none (see below).
+      - run: greenlight rules --lint-handoff . --output greenlight-lint.init.gradle
+      - run: ./gradlew assembleDebug lintDebug -I greenlight-lint.init.gradle
+      - run: |
+          greenlight check . --imported-only --require-imports --strict \
+            --import-lint '**/build/reports/lint-results*.xml'
+```
+
+Make the hand-off with what the fast job has. Without `.greenlight/model` or `--classpath` the
+generator keeps with lint the checks that need the libraries' types or read the model, because
+greenlight finds less or nothing with them there; with them it hands those checks off. A deep job
+that runs `greenlight model` before the hand-off while the fast job runs without one skips checks
+(`CommitPrefEdits`, `MockLocation`) that neither job then reports. Give both jobs the model (it is
+not committed: build it in each, or cache it), or neither. When the output was made with the model
+or `--classpath`, a note in it says so.
+
+`lintDebug` runs only in Android modules without product flavors. Add `lint<Flavor>Debug` for a
+module with flavors and `lint` for a `com.android.lint` JVM module (`./gradlew lintDebug
+:lib:lintFreeDebug :checks:lint`), or lint does not run there. The glob above reads their reports
+too (`lint-results-freeDebug.xml`, `lint-results.xml`); `--require-imports` cannot tell that a
+module wrote none.
+
+What each part does, as implemented:
+
+- **`rules --lint-handoff`** prints the lint issues `check` runs under this project's configuration
+  (`greenlight.toml`, `lint.xml`, the build's lint options, `.greenlight/model`) as a skip list for
+  Gradle lint. `--format init-script` (the default) is a Gradle init script, used as
+  `./gradlew lintDebug -I FILE`: it disables those issues in every Android module and sets
+  `abortOnError = false`, because greenlight gates the report. `--format gradle-kts` is an
+  `android { lint { } }` block to paste into each module's build file, for a build the init script
+  does not reach, and `--format ids` is the plain list, one id per line. `--output FILE` writes to a
+  file. The comments at the top of the output say where the reports go and how to read them back.
+- **Lint keeps its own defaults and `lint.xml`** for everything else, your own lint jars included
+  (the list is a skip list, not a `checkOnly` list, so an issue that is off by default stays off).
+  The list also keeps with lint what greenlight would not report everywhere lint would, each with a
+  note in the output: the checks that need types or the libraries when there is no model and no
+  `--classpath` (with `--no-types` or `[types] enabled = false` too), the checks that read the
+  model when there is none, `--keep-typed` and `--keep ID,...` by choice, checks held in a module
+  whose model is out of date, the minSdk checks (`NewApi`, `InlinedApi`, `UnusedAttribute`,
+  `RtlCompat`) while minSdk is not known for every module, every check of Kotlin sources when the
+  project has a `.java` file (lint checks Java with the same detectors; greenlight reads no Java),
+  and every check of build scripts when a module has a Groovy `build.gradle`. A check greenlight
+  runs but misses some of lint's findings for (`docs/KNOWN-GAPS.md`) is handed off all the same:
+  keep it with `--keep` if those findings matter. Libraries' `lint.jar`
+  checks are skipped only in the modules the model says have them: lint reports `UnknownIssueId` for
+  an id a module does not know, so with no model they stay with lint everywhere. Run it on the
+  configuration the fast job uses: a different `--no-types` hands off a different list.
+- **A lint baseline in the build stays in effect** (it cannot be unset from the build script).
+  Take it over once with `greenlight baseline --import lint-baseline.xml` and remove it from the
+  build, or the report will not hold what it hides.
+- **The ids are lint 9.6's.** A lint that does not know one reports `UnknownIssueId` (a warning,
+  at the module's build file) for it.
+- **`check --imported-only`** reports and gates only the findings of the reports named
+  (`--import-*` or `[import]`; exit 2 with none). greenlight's own rules still run, because the
+  merge needs them to drop a report's duplicates of what greenlight finds (that keeps fingerprints
+  the same as a full run's), but their findings are not reported and their baseline entries are
+  held. Only entries marked as imported are judged, so a native error does not fail the deep job,
+  and a new imported error does.
+- **`--require-imports`** makes a report that is not there, or a glob that matches nothing, an
+  error instead of a pass. Without it a lint step that wrote nothing leaves the deep job green.
+- **The fast job needs no change and no report.** A run that read no report of the tool an imported
+  entry came from holds it (see "Without the reports" above), with or without `greenlight model`:
+  `check --strict`, `baseline`, `baseline --prune` and `baseline --update` leave those entries as
+  they are. `greenlight baseline` writes with `keeping N entries of reports this run did not read`.
+
+Updating the baseline:
+
+```bash
+# in the deep job's checkout, or on a developer machine with the CI artifact's reports
+greenlight baseline . --imported-only --import-lint '**/build/reports/lint-results*.xml'
+```
+
+rewrites only the entries of the tools whose reports were read, from those reports, and leaves
+greenlight's own entries as they are: it accepts new deep findings and drops fixed ones without a
+full rewrite. It cannot be combined with `--prune`, `--update` or `--import`. A plain `greenlight
+baseline` in the fast job rewrites greenlight's own entries and carries the imported ones, so it does
+not drop an imported entry `check` reports as no longer found: the hint names the report flags
+then.
+
+What stays open:
+
+- **A partial report.** If the deep job reads some modules' reports and not others, the entries of
+  the missing modules are counted as gone. `--require-imports` catches a missing file, not a report
+  that covers fewer modules than before.
+- **One report, one commit.** A report must be of the checkout being checked.
+- **Lint's time.** The skip list removes detector work, not lint's parsing and type analysis. On
+  Element X (measured, a loaded Mac, lint 9.3.2 with the 590 ported ids disabled) a module's
+  `lintDebug` took about half its time or less: 52 s to 18.6 s for `:features:messages:impl`, 20.5 s
+  to 9.8 s for `:libraries:designsystem`. Configuration and model generation remain.
+- **An older lint** than 9.6 reports `UnknownIssueId` for the ids it lacks (29 on Element X with
+  lint 9.3.2). greenlight does not drop them from `--import-lint`.
+- **Where the init script reaches.** It was tried on AGP 8.13 and 9.1 to 9.6 alpha, with application,
+  library, convention-plugin and `com.android.lint` JVM modules, and under Isolated Projects and the
+  configuration cache. Not tried: AGP 7.x, `com.android.dynamic-feature`, `com.android.test`, and
+  the Kotlin Multiplatform Android library plugin (not hooked, so lint runs every check there).
 
 ## 5. Porting a lint detector or a detekt rule
 
@@ -507,8 +747,9 @@ Either goes into a Rust rule crate (section 2) or a plugin (section 3) unchanged
 pass as everything else, and is configured, suppressed and baselined like a built-in rule: a lint
 `Issue` as lint's issues are (`lint.xml`, `[lint] enable/disable`, `@SuppressLint`,
 `tools:ignore`, test sources left out, `greenlight baseline --import` of `lint-baseline.xml`); a
-detekt-shaped rule as a detekt plugin's rule is (options, `active`, `excludes` and `includes`
-under `<rule set>: <id>:` in the detekt-style configuration, `@Suppress("Id")`).
+detekt-shaped rule as a detekt plugin's rule is (options, `active`, `excludes`, `includes`,
+`severity`, `aliases` and `ignoreAnnotated` under `<rule set>: <id>:` in the detekt-style
+configuration, `severity` also under `<rule set>:`, `@Suppress("Id")`).
 
 `examples/ported/` holds three real-world-shaped rules ported this way, each file beginning with
 the original Kotlin; `examples/ported_greenlight.rs` builds them into a `greenlight`, the example
