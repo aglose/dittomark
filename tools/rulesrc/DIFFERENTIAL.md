@@ -114,11 +114,11 @@ stops (all of that rule's findings dropped, one warning), by design: unsure mean
 The stop is a documented design decision (`docs/KNOWN-GAPS.md`): admission does not type
 receivers, so `null.orEmpty()` cannot choose between `""` and an empty list. It would be exact for
 `x?.declarations.orEmpty()` (a PSI member typed `List`), but a rule's own class could hold a
-`String` `declarations`; the value is not typed, so greenlight stops. The one other null it types is
-a safe standard-library `let` whose body is a single string literal or template
-(`x?.let { "…" }.orEmpty()` is `""`): where the module declares a `let` of its own (a function, a
-property, a local, a parameter or an import alias) the call is that one, and greenlight stops or
-refuses instead. Case `string-let`.
+`String` `declarations`; the value is not typed, so greenlight stops. Two other nulls are typed: a PSI
+element's `name` (item 5 below), and a safe standard-library `let` whose body is a single string
+literal or template (`x?.let { "…" }.orEmpty()` is `""`). Where the module declares a `let` of its
+own (a function, a property, a local, a parameter or an import alias) the call is that one, and
+greenlight refuses the rule instead. Case `string-let`.
 
 ### Timings
 

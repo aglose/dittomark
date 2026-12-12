@@ -3184,10 +3184,11 @@ impl Lw<'_> {
 
     /// `x.f(args)`.
     fn member_call_target(&mut self, cx: &mut Cx, n: u32, recv: Recv, sty: STy, name: &str, argc: usize) -> R<Target> {
-        // `x.let { … }` calls a local or parameter named `let` (of an extension function type), or
-        // what an import names `let`, before the standard library's: its own result, which the
-        // evaluator's `let` (and `orEmpty()` on a null of it) does not know.
-        if name == "let" && (self.lookup_local(cx, name).is_some() || self.idx.file(cx.file).imports.iter().any(|i| !i.star && i.local_name() == name && i.path != "kotlin.let")) {
+        // `x.let { … }` calls a local, a parameter or a project property named `let` (of an
+        // extension function type), a project function of that name, or what an import names
+        // `let`, before the standard library's: its own result, which the evaluator's `let` (and
+        // `orEmpty()` on a null of it) does not know.
+        if name == "let" && (self.lookup_local(cx, name).is_some() || self.project_declares(name) || self.idx.file(cx.file).imports.iter().any(|i| !i.star && i.local_name() == name && i.path != "kotlin.let")) {
             return self.refuse(cx, n, RefusalKind::StaticDispatch, format!(".{name}(…)"));
         }
         // A project class's own member.

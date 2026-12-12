@@ -402,7 +402,7 @@ fn or_empty_does_not_assume_a_list_returning_let_produces_a_string() {
 
 /// `h?.let { "x" }` calls a project's own `let` where one is declared (here a member returning a
 /// `List`, so `orEmpty()` on its null makes `[]`): only the standard library's `let` is known to make
-/// a `String?`, so the rule stops instead.
+/// a `String?`, so the rule is refused (and the evaluator would stop on the null).
 #[test]
 fn or_empty_does_not_assume_a_project_let_produces_a_string() {
     let rules = SYNTH_RULES.replace(
@@ -418,7 +418,9 @@ fn or_empty_does_not_assume_a_project_let_produces_a_string() {
     let engine = engine(&root);
     let run = engine.run();
     assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"));
-    assert!(engine.cfg.rulesrc_session.warnings().iter().any(|w| w.contains("orEmpty")), "{:?}", engine.cfg.rulesrc_session.warnings());
+    let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
+    let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
+    assert!(refusals.iter().any(|r| r.contains("StaticDispatch") && r.contains(".let(")), "{refusals:?}");
 }
 
 /// A local, a parameter or an import alias named `let` is what `n?.let { "x" }` calls (Kotlin takes
@@ -429,10 +431,17 @@ fn a_local_parameter_or_alias_named_let_is_not_the_standard_librarys() {
         ("local", "", r#"val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }
         val s = klass.name?.takeIf { it == "First" }?.let { "x" }.orEmpty()"#, ""),
         ("param", "", r#"val s = pick(klass.name) { g -> listOf(g(this)) }"#, "\nfun pick(n: String?, let: String.((String) -> String) -> List<String>): List<String> = n?.takeIf { it == \"First\" }?.let { \"x\" }.orEmpty()\n"),
+        ("member-property", "", r#"val s = klass.name?.let { "x" }.orEmpty()"#, ""),
+        ("top-property", "", r#"val s = klass.name?.let { "x" }.orEmpty()"#, "\nprivate val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }\n"),
         ("alias", "import kotlin.collections.map as let\n", r#"val s = listOf(klass.name.orEmpty()).takeIf { klass.name == "First" }?.let { "x" }.orEmpty()"#, ""),
     ];
     for (name, import, body, extra) in shapes {
-        let rules = SYNTH_RULES.replace("import org.jetbrains.kotlin.psi.KtClass\n", &format!("import org.jetbrains.kotlin.psi.KtClass\n{import}")).replace(
+        let rules = if name == "member-property" {
+            SYNTH_RULES.replace("override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        report(Finding(Entity.atName(klass), \"class ${klass.name}\"))", "private val let: String.((String) -> String) -> List<String> = { g -> listOf(g(this)) }\n\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        report(Finding(Entity.atName(klass), \"class ${klass.name}\"))")
+        } else {
+            SYNTH_RULES.to_string()
+        };
+        let rules = rules.replace("import org.jetbrains.kotlin.psi.KtClass\n", &format!("import org.jetbrains.kotlin.psi.KtClass\n{import}")).replace(
             r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
             &format!("{body}\n        report(Finding(Entity.atName(klass), \"v$s\"))"),
         ) + extra;
