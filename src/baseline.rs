@@ -293,7 +293,7 @@ impl Baseline {
         let mut left: HashMap<(&str, &str), Vec<u32>> = HashMap::new();
         for ((file, rule), v) in &self.entries {
             if !v.is_empty() && pick(file, rule) {
-                left.insert((file.as_str(), rule.as_str()), v.clone());
+                left.insert((file.as_str(), rule.as_str()), v.iter().map(|p| p.fp).collect());
             }
         }
         if left.is_empty() {
