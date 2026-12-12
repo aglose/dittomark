@@ -2,25 +2,33 @@
 <checkstyle version="4.3">
 <file name="typed-broken-src/Broken.kt">
 	<error line="3" column="5" severity="error" message="unresolvedType mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="3" column="5" severity="error" message="property not integer (expression helper): unresolvedType" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="3" column="5" severity="error" message="not Boolean: unresolvedType" source="detekt.ProbeNotBoolean" />
 	<error line="3" column="5" severity="error" message="property unresolvedType bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
 	<error line="4" column="5" severity="error" message="unresolvedInit mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="4" column="5" severity="error" message="property not integer (expression helper): unresolvedInit" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="4" column="5" severity="error" message="not Boolean: unresolvedInit" source="detekt.ProbeNotBoolean" />
 	<error line="4" column="5" severity="error" message="property unresolvedInit bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
 	<error line="5" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is unresolvedBoolean" source="detekt.ProbeBooleanNaming" />
 	<error line="5" column="5" severity="error" message="unresolvedBoolean mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="5" column="5" severity="error" message="property not integer (expression helper): unresolvedBoolean" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="5" column="5" severity="error" message="property unresolvedBoolean bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="5" severity="error" message="function not integer (expression helper): unresolvedParam" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="6" column="5" severity="error" message="not Boolean: unresolvedParam" source="detekt.ProbeNotBoolean" />
 	<error line="6" column="5" severity="error" message="function unresolvedParam bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
 	<error line="6" column="21" severity="error" message="flag mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="21" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="6" column="21" severity="error" message="not Boolean: flag" source="detekt.ProbeNotBoolean" />
 	<error line="6" column="21" severity="error" message="param flag bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
 	<error line="6" column="40" severity="error" message="ok mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="40" severity="error" message="param not integer (expression helper): ok" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="6" column="40" severity="error" message="param ok bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="7" column="5" severity="error" message="function not integer (expression helper): unresolvedReturn" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="7" column="5" severity="error" message="not Boolean: unresolvedReturn" source="detekt.ProbeNotBoolean" />
 	<error line="7" column="5" severity="error" message="function unresolvedReturn bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
 	<error line="8" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is okFlag" source="detekt.ProbeBooleanNaming" />
 	<error line="8" column="5" severity="error" message="okFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="5" severity="error" message="property not integer (expression helper): okFlag" source="detekt.ProbeDeclarationHelperExpr" />
 	<error line="8" column="5" severity="error" message="property okFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
 </file>
 </checkstyle>

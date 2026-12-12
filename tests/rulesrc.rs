@@ -175,7 +175,13 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["actual-modifier", "autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+}
+
+#[test]
+fn has_modifier_actual_keyword_matches_detekt_alpha_7_and_alpha_5() {
+    // `KtTokens.ACTUAL_KEYWORD` on ordinary, `actual` and `actual`-named properties (issue 168).
+    case("actual-modifier");
 }
 
 #[test]
@@ -725,14 +731,14 @@ fn check_typed_probe(version: &str) -> Vec<String> {
     if !warnings.is_empty() {
         failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
     }
-    // What greenlight answers for certain with no classpath: 468 of detekt's 591 (written types,
+    // What greenlight answers for certain with no classpath: 656 of detekt's 831 (written types,
     // literals, the Booleans it infers). Fewer is a regression; more, raise the floor.
-    if matched < 468 {
+    if matched < 656 {
         failures.push(format!("{name}: only {matched} of detekt's {} findings reported", expected.len()));
     }
     // Every rule reports, and BooleanPropertyNaming's template reports what detekt reports on the
     // written and literal Booleans.
-    for rule in ["ProbeReturnType", "ProbeNotBoolean", "ProbeNullable", "ProbeClassIdForms", "ProbeBooleanNaming"] {
+    for rule in ["ProbeReturnType", "ProbeNotBoolean", "ProbeNullable", "ProbeClassIdForms", "ProbeBooleanNaming", "ProbeDeclarationHelper", "ProbeDeclarationHelperExpr"] {
         if !run.findings.iter().any(|f| run.metas[f.rule as usize].id == rule) {
             failures.push(format!("{name}: {rule} reports nothing"));
         }
@@ -991,4 +997,86 @@ fn a_typed_rule_that_may_throw_past_a_withheld_node_stops() {
     let warnings = engine.cfg.rulesrc_session.warnings();
     assert!(warnings.iter().any(|w| w.contains("ProbeNotBoolean") && w.contains("may throw") && w.contains("`require`")), "{warnings:?}");
     let _ = std::fs::remove_dir_all(&root);
+}
+
+/// `returnType` on a `KtDeclaration` is the deprecated overload, which casts to
+/// `KtDeclarationWithReturnType` (`javap`, alpha.5 and alpha.7; the explorer's
+/// `ProbeExploreDeclaration`: `ERR:ClassCastException` on a class). On a property it answers as the
+/// property's own row; on a class detekt throws and fails the run: the rule stops, nothing reported.
+#[test]
+fn return_type_on_a_declaration_answers_for_a_property_and_stops_on_a_class() {
+    let rules = r#"package vh
+
+import dev.detekt.api.Config
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
+import dev.detekt.api.RequiresAnalysisApi
+import dev.detekt.api.Rule
+import dev.detekt.api.RuleSet
+import dev.detekt.api.RuleSetId
+import dev.detekt.api.RuleSetProvider
+import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.psi.KtClass
+import org.jetbrains.kotlin.psi.KtDeclaration
+import org.jetbrains.kotlin.psi.KtProperty
+
+class VhProvider : RuleSetProvider {
+    override val ruleSetId = RuleSetId("Vh")
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::ViaHelper))
+}
+
+private fun KaSession.numeric(p: KtDeclaration): Boolean {
+    val t = p.returnType
+    return t.isIntType
+}
+
+class ViaHelper(config: Config) : Rule(config, "Integer declarations"), RequiresAnalysisApi {
+    override fun visitProperty(property: KtProperty) {
+        if (analyze(property) { numeric(property) }) {
+            report(Finding(Entity.atName(property), "integer via helper"))
+        }
+    }
+
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        if (CLASSES && analyze(klass) { numeric(klass) }) {
+            report(Finding(Entity.atName(klass), "integer class"))
+        }
+    }
+}
+"#;
+    let run_with = |label: &str, classes: bool| {
+        let root = std::env::temp_dir().join(format!("greenlight-rulesrc-decl-return-type-{label}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let module = root.join("rules/src/main");
+        std::fs::create_dir_all(module.join("kotlin/vh")).unwrap();
+        std::fs::create_dir_all(module.join("resources/META-INF/services")).unwrap();
+        std::fs::write(module.join("kotlin/vh/Rules.kt"), rules.replace("CLASSES", if classes { "true" } else { "false" })).unwrap();
+        std::fs::write(module.join("resources/META-INF/services/dev.detekt.api.RuleSetProvider"), "vh.VhProvider\n").unwrap();
+        std::fs::create_dir_all(root.join("src/example")).unwrap();
+        std::fs::write(root.join("src/example/Count.kt"), "package example\n\nval count: Int = 2\n").unwrap();
+        std::fs::write(root.join("src/example/Name.kt"), "package example\n\nval name: String = \"x\"\n\nclass K\n").unwrap();
+        std::fs::write(root.join("detekt.yml"), "Vh:\n  active: true\n  ViaHelper:\n    active: true\n").unwrap();
+        std::fs::write(root.join("greenlight.toml"), "exclude = [\"rules/**\", \"*.xml\", \"*.yml\"]\n\n[detekt]\nconfig = \"detekt.yml\"\ntype-resolution = \"full\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\nconfig-version = \"2.0.0-alpha.7\"\n").unwrap();
+        let mut engine = engine(&root);
+        for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+            if !greenlight::rulesrc::run::is_source_meta(m) {
+                st.active = false;
+            }
+        }
+        let run = engine.run();
+        let found: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg)).collect();
+        let warnings = engine.cfg.rulesrc_session.warnings();
+        let _ = std::fs::remove_dir_all(&root);
+        (found, warnings)
+    };
+    // The issue's rule: the Int property reported where detekt reports it, the String not.
+    let (found, warnings) = run_with("property", false);
+    assert_eq!(found, ["src/example/Count.kt:3:5 integer via helper"], "{warnings:?}");
+    assert!(warnings.is_empty(), "{warnings:?}");
+    // On a class: detekt's run fails on the cast; the rule stops and reports nothing.
+    let (found, warnings) = run_with("class", true);
+    assert!(found.is_empty(), "{found:?}");
+    assert!(warnings.iter().any(|w| w.contains("ViaHelper") && w.contains("ClassCastException")), "{warnings:?}");
 }

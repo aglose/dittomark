@@ -10,3 +10,7 @@ ProbeTyped:
     active: true
   ProbeBooleanNaming:
     active: true
+  ProbeDeclarationHelper:
+    active: true
+  ProbeDeclarationHelperExpr:
+    active: true

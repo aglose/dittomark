@@ -22,5 +22,13 @@
 	<error line="8" column="5" severity="error" message="okFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="5" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is unresolvedBoolean" source="detekt.ProbeBooleanNaming" />
 	<error line="8" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is okFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="3" column="5" severity="error" message="property not integer (expression helper): unresolvedType" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="4" column="5" severity="error" message="property not integer (expression helper): unresolvedInit" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="5" column="5" severity="error" message="property not integer (expression helper): unresolvedBoolean" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="21" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="40" severity="error" message="param not integer (expression helper): ok" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="5" severity="error" message="function not integer (expression helper): unresolvedParam" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="7" column="5" severity="error" message="function not integer (expression helper): unresolvedReturn" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="5" severity="error" message="property not integer (expression helper): okFlag" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 </checkstyle>

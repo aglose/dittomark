@@ -16,6 +16,14 @@
 	<error line="6" column="9" severity="error" message="isOn mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="6" column="24" severity="error" message="label mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="7" column="5" severity="error" message="contextProperty mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="4" column="17" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="7" column="5" severity="error" message="property integer via helper: contextProperty" source="detekt.ProbeDeclarationHelper" />
+	<error line="3" column="9" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="4" column="17" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="4" column="5" severity="error" message="function not integer (expression helper): withContext" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="9" severity="error" message="param not integer (expression helper): isOn" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="24" severity="error" message="param not integer (expression helper): label" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="7" column="5" severity="error" message="property integer (expression helper): contextProperty" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/Inferred.kt">
 	<error line="4" column="5" severity="error" message="function compute bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
@@ -119,6 +127,41 @@
 	<error line="38" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localIf" source="detekt.ProbeBooleanNaming" />
 	<error line="39" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localNot" source="detekt.ProbeBooleanNaming" />
 	<error line="41" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localFirst" source="detekt.ProbeBooleanNaming" />
+	<error line="19" column="5" severity="error" message="property integer via helper: inferredInt" source="detekt.ProbeDeclarationHelper" />
+	<error line="4" column="5" severity="error" message="function not integer (expression helper): compute" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="21" severity="error" message="param not integer (expression helper): x" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="5" severity="error" message="function not integer (expression helper): computeNullable" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="5" severity="error" message="property not integer (expression helper): inferredCall" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="9" column="5" severity="error" message="property not integer (expression helper): inferredStdlib" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="10" column="5" severity="error" message="property not integer (expression helper): inferredNull" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="11" column="5" severity="error" message="property not integer (expression helper): inferredIf" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="12" column="5" severity="error" message="property not integer (expression helper): inferredGetter" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="13" column="5" severity="error" message="property not integer (expression helper): inferredLazy" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="14" column="5" severity="error" message="property not integer (expression helper): inferredNot" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="15" column="5" severity="error" message="property not integer (expression helper): inferredCompare" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="16" column="5" severity="error" message="property not integer (expression helper): inferredIs" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="17" column="5" severity="error" message="property not integer (expression helper): inferredElvis" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="18" column="5" severity="error" message="property not integer (expression helper): inferredNullCall" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="19" column="5" severity="error" message="property integer (expression helper): inferredInt" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="20" column="5" severity="error" message="property not integer (expression helper): inferredString" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="21" column="5" severity="error" message="property not integer (expression helper): inferredList" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="22" column="5" severity="error" message="property not integer (expression helper): inferredAlias" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="23" column="5" severity="error" message="property not integer (expression helper): inferredFromProperty" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="24" column="5" severity="error" message="property not integer (expression helper): inferredFromNullable" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="27" column="9" severity="error" message="property not integer (expression helper): fromCall" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="28" column="9" severity="error" message="property not integer (expression helper): fromLiteral" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="29" column="9" severity="error" message="property not integer (expression helper): fromGetter" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="30" column="9" severity="error" message="property not integer (expression helper): delegated" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="31" column="9" severity="error" message="property not integer (expression helper): fromOther" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="32" column="9" severity="error" message="property not integer (expression helper): mutable" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="35" column="19" severity="error" message="param not integer (expression helper): x" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="36" column="9" severity="error" message="property not integer (expression helper): local" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="37" column="9" severity="error" message="property not integer (expression helper): localCall" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="38" column="9" severity="error" message="property not integer (expression helper): localIf" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="39" column="9" severity="error" message="property not integer (expression helper): localNot" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="40" column="9" severity="error" message="property not integer (expression helper): localMap" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="41" column="9" severity="error" message="property not integer (expression helper): localFirst" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="35" column="5" severity="error" message="function not integer (expression helper): localInferred" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/JavaBoolean.kt">
 	<error line="4" column="5" severity="error" message="property jb bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=true" source="detekt.ProbeReturnType" />
@@ -148,6 +191,13 @@
 	<error line="4" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jb" source="detekt.ProbeBooleanNaming" />
 	<error line="5" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jbNonNull" source="detekt.ProbeBooleanNaming" />
 	<error line="12" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jbAlias" source="detekt.ProbeBooleanNaming" />
+	<error line="4" column="5" severity="error" message="property not integer (expression helper): jb" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="5" column="5" severity="error" message="property not integer (expression helper): jbNonNull" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="5" severity="error" message="property not integer (expression helper): jbString" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="22" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="48" severity="error" message="param not integer (expression helper): other" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="5" severity="error" message="function not integer (expression helper): javaBooleanParam" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="12" column="5" severity="error" message="property not integer (expression helper): jbAlias" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/Known.kt">
 	<error line="9" column="9" severity="error" message="property isFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
@@ -412,6 +462,112 @@
 	<error line="74" column="23" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inner" source="detekt.ProbeBooleanNaming" />
 	<error line="112" column="18" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is abstractFlag" source="detekt.ProbeBooleanNaming" />
 	<error line="113" column="14" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is openFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="18" column="9" severity="error" message="param integer via helper: intVal" source="detekt.ProbeDeclarationHelper" />
+	<error line="28" column="9" severity="error" message="property integer via helper: memberInt" source="detekt.ProbeDeclarationHelper" />
+	<error line="37" column="19" severity="error" message="property integer via helper: CONST_INT" source="detekt.ProbeDeclarationHelper" />
+	<error line="55" column="5" severity="error" message="property integer via helper: topInt" source="detekt.ProbeDeclarationHelper" />
+	<error line="59" column="11" severity="error" message="property integer via helper: TOP_CONST_NEG" source="detekt.ProbeDeclarationHelper" />
+	<error line="65" column="5" severity="error" message="property integer via helper: topLiteralInt" source="detekt.ProbeDeclarationHelper" />
+	<error line="75" column="5" severity="error" message="function integer via helper: intFun" source="detekt.ProbeDeclarationHelper" />
+	<error line="83" column="27" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="93" column="34" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="95" column="10" severity="error" message="param integer via helper: n" source="detekt.ProbeDeclarationHelper" />
+	<error line="9" column="9" severity="error" message="property not integer (expression helper): isFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="10" column="9" severity="error" message="property not integer (expression helper): maybeFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="14" column="9" severity="error" message="param not integer (expression helper): ctorVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="15" column="9" severity="error" message="param not integer (expression helper): ctorVar" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="16" column="5" severity="error" message="param not integer (expression helper): plainParam" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="17" column="9" severity="error" message="param not integer (expression helper): nullableVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="18" column="9" severity="error" message="param integer (expression helper): intVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="19" column="9" severity="error" message="param not integer (expression helper): strVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="20" column="9" severity="error" message="param not integer (expression helper): aliasVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="21" column="9" severity="error" message="param not integer (expression helper): nAliasVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="22" column="9" severity="error" message="param not integer (expression helper): textVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="23" column="9" severity="error" message="param not integer (expression helper): unitVal" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="25" column="18" severity="error" message="property not integer (expression helper): isFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="26" column="18" severity="error" message="property not integer (expression helper): maybeFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="27" column="9" severity="error" message="property not integer (expression helper): memberFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="28" column="9" severity="error" message="property integer (expression helper): memberInt" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="29" column="9" severity="error" message="property not integer (expression helper): memberVar" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="30" column="9" severity="error" message="property not integer (expression helper): memberString" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="31" column="9" severity="error" message="property not integer (expression helper): aliasMember" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="32" column="9" severity="error" message="property not integer (expression helper): nAliasMember" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="35" column="19" severity="error" message="property not integer (expression helper): CONST_TRUE" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="36" column="19" severity="error" message="property not integer (expression helper): CONST_FALSE" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="37" column="19" severity="error" message="property integer (expression helper): CONST_INT" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="38" column="19" severity="error" message="property not integer (expression helper): CONST_BIG" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="39" column="19" severity="error" message="property not integer (expression helper): CONST_STR" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="40" column="19" severity="error" message="property not integer (expression helper): CONST_LONG" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="41" column="19" severity="error" message="property not integer (expression helper): CONST_CHAR" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="42" column="13" severity="error" message="property not integer (expression helper): companionFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="47" column="9" severity="error" message="property not integer (expression helper): objectFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="48" column="15" severity="error" message="property not integer (expression helper): OBJECT_CONST" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="49" column="9" severity="error" message="property not integer (expression helper): objectVar" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="52" column="5" severity="error" message="property not integer (expression helper): topFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="53" column="5" severity="error" message="property not integer (expression helper): topNullable" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="54" column="5" severity="error" message="property not integer (expression helper): topVar" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="55" column="5" severity="error" message="property integer (expression helper): topInt" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="56" column="5" severity="error" message="property not integer (expression helper): topString" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="57" column="5" severity="error" message="property not integer (expression helper): topUnit" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="58" column="11" severity="error" message="property not integer (expression helper): TOP_CONST" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="59" column="11" severity="error" message="property integer (expression helper): TOP_CONST_NEG" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="60" column="5" severity="error" message="property not integer (expression helper): topAlias" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="61" column="5" severity="error" message="property not integer (expression helper): topNAlias" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="62" column="13" severity="error" message="property not integer (expression helper): extensionFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="63" column="5" severity="error" message="property not integer (expression helper): topLiteralTrue" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="64" column="5" severity="error" message="property not integer (expression helper): topLiteralFalse" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="65" column="5" severity="error" message="property integer (expression helper): topLiteralInt" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="66" column="5" severity="error" message="property not integer (expression helper): topLiteralLong" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="67" column="5" severity="error" message="property not integer (expression helper): topLiteralString" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="68" column="5" severity="error" message="property not integer (expression helper): topLiteralChar" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="69" column="5" severity="error" message="property not integer (expression helper): topLiteralHuge" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="70" column="5" severity="error" message="property not integer (expression helper): topLiteralDouble" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="72" column="5" severity="error" message="function not integer (expression helper): boolFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="73" column="5" severity="error" message="function not integer (expression helper): unitFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="74" column="23" severity="error" message="property not integer (expression helper): inner" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="74" column="5" severity="error" message="function not integer (expression helper): unitBlock" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="75" column="5" severity="error" message="function integer (expression helper): intFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="76" column="5" severity="error" message="function not integer (expression helper): nullableFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="77" column="5" severity="error" message="function not integer (expression helper): aliasFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="78" column="5" severity="error" message="function not integer (expression helper): exprFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="80" column="17" severity="error" message="param not integer (expression helper): t" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="80" column="23" severity="error" message="param not integer (expression helper): u" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="80" column="9" severity="error" message="function not integer (expression helper): generic" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="81" column="34" severity="error" message="param not integer (expression helper): t" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="81" column="40" severity="error" message="param not integer (expression helper): u" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="81" column="19" severity="error" message="function not integer (expression helper): boundedGeneric" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="12" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="27" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="39" severity="error" message="param not integer (expression helper): text" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="53" severity="error" message="param not integer (expression helper): maybe" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="70" severity="error" message="param not integer (expression helper): aliased" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="85" severity="error" message="param not integer (expression helper): nAliased" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="102" severity="error" message="param not integer (expression helper): nothing" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="83" column="5" severity="error" message="function not integer (expression helper): params" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="88" column="14" severity="error" message="param not integer (expression helper): e" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="85" column="5" severity="error" message="function not integer (expression helper): withCatch" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="93" column="19" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="93" column="34" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="93" column="9" severity="error" message="property not integer (expression helper): typed" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="94" column="36" severity="error" message="param not integer (expression helper): it" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="94" column="9" severity="error" message="property not integer (expression helper): ret" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="95" column="10" severity="error" message="param integer (expression helper): n" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="97" column="10" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="92" column="5" severity="error" message="function not integer (expression helper): typedLambdas" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="101" column="5" severity="error" message="property not integer (expression helper): functionTypeProperty" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="102" column="5" severity="error" message="property not integer (expression helper): suspendFunctionTypeProperty" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="103" column="5" severity="error" message="property not integer (expression helper): nullableFunctionType" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="104" column="5" severity="error" message="property not integer (expression helper): receiverFunctionType" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="107" column="18" severity="error" message="property not integer (expression helper): isFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="108" column="18" severity="error" message="property not integer (expression helper): maybeFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="112" column="18" severity="error" message="property not integer (expression helper): abstractFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="113" column="14" severity="error" message="property not integer (expression helper): openFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="114" column="30" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="114" column="18" severity="error" message="function not integer (expression helper): abstractFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="118" column="18" severity="error" message="property not integer (expression helper): abstractFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="119" column="18" severity="error" message="property not integer (expression helper): openFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="120" column="30" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="120" column="18" severity="error" message="function not integer (expression helper): abstractFun" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/Odd.kt">
 	<error line="4" column="20" severity="error" message="param flags bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
@@ -540,6 +696,63 @@
 	<error line="54" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jvmField" source="detekt.ProbeBooleanNaming" />
 	<error line="60" column="21" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localCtor" source="detekt.ProbeBooleanNaming" />
 	<error line="65" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is delegatedFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="4" column="36" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="8" column="40" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="8" column="67" severity="error" message="param integer via helper: _" source="detekt.ProbeDeclarationHelper" />
+	<error line="30" column="17" severity="error" message="param integer via helper: b" source="detekt.ProbeDeclarationHelper" />
+	<error line="36" column="32" severity="error" message="param integer via helper: b" source="detekt.ProbeDeclarationHelper" />
+	<error line="38" column="40" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="4" column="20" severity="error" message="param not integer (expression helper): flags" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="4" column="36" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="4" column="5" severity="error" message="function not integer (expression helper): varargs" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="5" column="26" severity="error" message="param not integer (expression helper): names" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="5" column="5" severity="error" message="function not integer (expression helper): varargStrings" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="27" severity="error" message="param not integer (expression helper): maybe" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="5" severity="error" message="function not integer (expression helper): varargNullable" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="25" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="40" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="64" severity="error" message="param not integer (expression helper): _" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="67" severity="error" message="param integer (expression helper): _" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="5" severity="error" message="property not integer (expression helper): namedFunctionType" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="9" column="41" severity="error" message="param not integer (expression helper): enabled" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="9" column="30" severity="error" message="param not integer (expression helper): callback" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="9" column="5" severity="error" message="function not integer (expression helper): acceptsNamedFunctionType" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="10" column="41" severity="error" message="param not integer (expression helper): enabled" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="10" column="5" severity="error" message="property not integer (expression helper): namedReceiverFunctionType" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="14" column="13" severity="error" message="param not integer (expression helper): value" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="13" column="9" severity="error" message="property not integer (expression helper): setterFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="19" column="13" severity="error" message="param not integer (expression helper): newValue" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="17" column="9" severity="error" message="property not integer (expression helper): getterAndSetter" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="24" column="29" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="24" column="5" severity="error" message="property not integer (expression helper): anonymousFunction" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="25" column="58" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="25" column="5" severity="error" message="property not integer (expression helper): anonymousFunctionUntyped" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="27" column="25" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="27" column="13" severity="error" message="function not integer (expression helper): receiverFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="29" column="21" severity="error" message="param not integer (expression helper): a" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="30" column="17" severity="error" message="param integer (expression helper): b" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="30" column="25" severity="error" message="param not integer (expression helper): c" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="32" column="13" severity="error" message="property not integer (expression helper): inInit" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="36" column="20" severity="error" message="param not integer (expression helper): a" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="36" column="32" severity="error" message="param integer (expression helper): b" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="37" column="23" severity="error" message="param not integer (expression helper): isDark" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="38" column="21" severity="error" message="param not integer (expression helper): isOk" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="38" column="40" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="40" column="25" severity="error" message="param not integer (expression helper): isWrapped" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="41" column="29" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="43" column="18" severity="error" message="param not integer (expression helper): enabled" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="43" column="9" severity="error" message="function not integer (expression helper): onChange" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="44" column="9" severity="error" message="property not integer (expression helper): callbackFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="48" column="15" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="48" column="9" severity="error" message="function not integer (expression helper): inner" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="47" column="5" severity="error" message="function not integer (expression helper): localFunction" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="54" column="9" severity="error" message="property not integer (expression helper): jvmField" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="56" column="22" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="56" column="9" severity="error" message="function not integer (expression helper): jvmStaticFun" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="60" column="21" severity="error" message="param not integer (expression helper): localCtor" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="59" column="5" severity="error" message="function not integer (expression helper): lateinit" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="64" column="18" severity="error" message="property not integer (expression helper): late" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="65" column="9" severity="error" message="property not integer (expression helper): delegatedFlag" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/Platform.kt">
 	<error line="4" column="5" severity="error" message="property platformGet bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
@@ -557,6 +770,11 @@
 	<error line="8" column="5" severity="error" message="platformArg mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="4" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is platformGet" source="detekt.ProbeBooleanNaming" />
 	<error line="8" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is platformArg" source="detekt.ProbeBooleanNaming" />
+	<error line="4" column="5" severity="error" message="property not integer (expression helper): platformGet" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="5" column="5" severity="error" message="property not integer (expression helper): platformValueOf" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="6" column="5" severity="error" message="property not integer (expression helper): platformBoolean" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="7" column="5" severity="error" message="property not integer (expression helper): platformString" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="8" column="5" severity="error" message="property not integer (expression helper): platformArg" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/Script.kts">
 	<error line="1" column="5" severity="error" message="property scriptFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
@@ -569,6 +787,10 @@
 	<error line="3" column="15" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="1" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is scriptFlag" source="detekt.ProbeBooleanNaming" />
 	<error line="2" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is scriptInferred" source="detekt.ProbeBooleanNaming" />
+	<error line="1" column="5" severity="error" message="property not integer (expression helper): scriptFlag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="2" column="5" severity="error" message="property not integer (expression helper): scriptInferred" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="3" column="15" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="3" column="5" severity="error" message="function not integer (expression helper): scriptFun" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 <file name="typed-src/Untyped.kt">
 	<error line="5" column="28" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
@@ -606,5 +828,23 @@
 	<error line="20" column="12" severity="error" message="block mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="25" column="14" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
 	<error line="25" column="20" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="7" column="21" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="12" column="10" severity="error" message="param integer via helper: index" source="detekt.ProbeDeclarationHelper" />
+	<error line="20" column="35" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="25" column="20" severity="error" message="param integer via helper: count" source="detekt.ProbeDeclarationHelper" />
+	<error line="5" column="28" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="7" column="21" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="9" column="32" severity="error" message="param not integer (expression helper): entry" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="10" column="10" severity="error" message="param not integer (expression helper): item" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="12" column="10" severity="error" message="param integer (expression helper): index" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="16" column="9" severity="error" message="property not integer (expression helper): pair" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="4" column="5" severity="error" message="function not integer (expression helper): untypedLambdas" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="20" column="20" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="20" column="35" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="20" column="12" severity="error" message="param not integer (expression helper): block" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="20" column="5" severity="error" message="function not integer (expression helper): higher" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="25" column="14" severity="error" message="param not integer (expression helper): flag" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="25" column="20" severity="error" message="param integer (expression helper): count" source="detekt.ProbeDeclarationHelperExpr" />
+	<error line="24" column="5" severity="error" message="function not integer (expression helper): callHigher" source="detekt.ProbeDeclarationHelperExpr" />
 </file>
 </checkstyle>

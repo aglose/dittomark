@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
+import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtDeclarationWithReturnType
 import org.jetbrains.kotlin.psi.KtDestructuringDeclarationEntry
@@ -28,7 +29,7 @@ import org.jetbrains.kotlin.psi.KtPropertyAccessor
 class TypedExploreProvider : RuleSetProvider {
     override val ruleSetId = RuleSetId("ProbeTypedExplore")
 
-    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::ProbeExplore))
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::ProbeExplore, ::ProbeExploreDeclaration))
 }
 
 /**
@@ -101,5 +102,34 @@ class ProbeExplore(config: Config) : Rule(config, "Explore returnType and the ty
         val named = declaration as? KtNamedDeclaration
         val at = if (named?.nameIdentifier != null) Entity.atName(named) else Entity.from(declaration)
         report(Finding(at, "$kind $name " + parts.joinToString(" ") { "${it.first}=${it.second}" }))
+    }
+}
+
+/** Issue 167: `returnType` through a `KaSession` helper taking a `KtDeclaration`. */
+private fun KaSession.declarationIsInt(declaration: KtDeclaration): Boolean = declaration.returnType.isIntType
+
+/**
+ * Detekt only: the `KtDeclaration` overload of `returnType` on a declaration that is not a
+ * `KtDeclarationWithReturnType` (a class or object), read through `runCatching`, and on a property
+ * for comparison. `ERR:<exception class>` marks a throw.
+ */
+class ProbeExploreDeclaration(config: Config) : Rule(config, "Explore returnType on a KtDeclaration"),
+    RequiresAnalysisApi {
+
+    override fun visitClassOrObject(classOrObject: KtClassOrObject) {
+        super.visitClassOrObject(classOrObject)
+        explore("class", classOrObject)
+    }
+
+    override fun visitProperty(property: KtProperty) {
+        super.visitProperty(property)
+        explore("property", property)
+    }
+
+    private fun explore(kind: String, declaration: KtNamedDeclaration) {
+        if (declaration.nameIdentifier == null) return
+        val int = runCatching { analyze(declaration) { declarationIsInt(declaration) }.toString() }
+            .getOrElse { "ERR:" + it.javaClass.simpleName }
+        report(Finding(Entity.atName(declaration), "$kind ${declaration.name} declarationInt=$int"))
     }
 }
