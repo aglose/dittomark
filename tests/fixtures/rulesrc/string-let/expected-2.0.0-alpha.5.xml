@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/Sample.kt">
+	<error line="3" column="1" severity="error" message="fun [run] lit= sb=_un!" source="detekt.LetOrEmpty" />
+	<error line="5" column="1" severity="error" message="fun lit=long sb=_ther!" source="detekt.LetOrEmpty" />
+	<error line="7" column="1" severity="error" message="fun lit= sb=_o!" source="detekt.LetOrEmpty" />
+	<error line="9" column="17" severity="error" message="fun lit= sb=_" source="detekt.LetOrEmpty" />
+	<error line="12" column="5" severity="error" message="fun [remember] lit=long sb=_emember!" source="detekt.LetOrEmpty" />
+</file>
+</checkstyle>

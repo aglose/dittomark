@@ -1715,7 +1715,7 @@ impl<'a> Interp<'a> {
     fn string_let(&self, e: ExprId) -> bool {
         let p = self.program;
         let Expr::Call { callee: Callee::Method(name), safe: true, args, type_args, .. } = p.expr(e) else { return false };
-        if p.sym(*name) != "let" || args.len() != 1 || !type_args.is_empty() {
+        if p.sym(*name) != "let" || args.len() != 1 || !type_args.is_empty() || !self.let_is_stdlib(*name) {
             return false;
         }
         let Expr::Lambda(f) = p.expr(args[0].value) else { return false };
@@ -1725,6 +1725,16 @@ impl<'a> Interp<'a> {
             expr => expr,
         };
         matches!(result, Expr::Lit(Lit::Str(_)) | Expr::Template(_))
+    }
+
+    /// Whether a `let` call can only be the standard library's: the module declares no function
+    /// or property of that name. A member, an extension or a local `let` is chosen before it and has
+    /// its own result type (a member `let` returning a `List` makes `orEmpty()` an empty list).
+    fn let_is_stdlib(&self, let_: Sym) -> bool {
+        let p = self.program;
+        !p.funs.iter().any(|f| f.name == let_ && !matches!(f.kind, FunKind::Lambda | FunKind::Anonymous))
+            && !p.classes.iter().any(|c| c.props.iter().any(|q| q.name == let_) || c.fields.iter().any(|q| q.name == let_))
+            && !p.globals.iter().any(|g| g.name == let_)
     }
 
     /// Whether `e` is `x.name` on a local or `this` that holds a PSI element: PSI's `getName()`

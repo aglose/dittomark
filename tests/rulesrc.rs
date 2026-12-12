@@ -175,7 +175,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["actual-modifier", "autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["actual-modifier", "autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "string-let", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -214,6 +214,13 @@ fn scope_functions_run_on_a_null_receiver() {
     // (differential gate: MartinStyk/apk-analyzer's `typeReference?.baseTypeName().let { ... }`);
     // `declaration.name.orEmpty()` of a PSI element with no name is the empty String.
     case("diff2-null-let");
+}
+
+/// `x?.let { "…" }.orEmpty()` with a template or literal body is the empty String when `x` is null,
+/// and `StringBuilder.setCharAt` changes one unit in place (detekt alpha.7 and alpha.5 agree).
+#[test]
+fn a_safe_string_let_or_empty_and_set_char_at_match_detekt() {
+    case("string-let");
 }
 
 #[test]
@@ -391,6 +398,49 @@ fn or_empty_does_not_assume_a_list_returning_let_produces_a_string() {
     let run = engine.run();
     assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"));
     assert!(engine.cfg.rulesrc_session.warnings().iter().any(|w| w.contains("orEmpty")));
+}
+
+/// `h?.let { "x" }` calls a project's own `let` where one is declared (here a member returning a
+/// `List`, so `orEmpty()` on its null makes `[]`): only the standard library's `let` is known to make
+/// a `String?`, so the rule stops instead.
+#[test]
+fn or_empty_does_not_assume_a_project_let_produces_a_string() {
+    let rules = SYNTH_RULES.replace(
+        r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+        r#"val h: Holder? = if (klass.name == "First") Box() else null
+        val s = h?.let { "x" }.orEmpty()
+        report(Finding(Entity.atName(klass), "v$s"))"#,
+    ) + "\ninterface Holder {\n    fun let(f: (Holder) -> String): List<String>\n}\n\nclass Box : Holder {\n    override fun let(f: (Holder) -> String): List<String> = listOf(f(this))\n}\n";
+    let root = synthetic_project("member-let", &[
+        ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+        ("src/A.kt", "class First\nclass Second\n"),
+    ]);
+    let engine = engine(&root);
+    let run = engine.run();
+    assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"));
+    assert!(engine.cfg.rulesrc_session.warnings().iter().any(|w| w.contains("orEmpty")), "{:?}", engine.cfg.rulesrc_session.warnings());
+}
+
+/// `setCharAt` and `deleteCharAt` change a top-level builder that detekt keeps from one file to
+/// the next, as `append` does: the rule is refused when it is loaded.
+#[test]
+fn set_char_at_on_a_top_level_builder_is_shared_state() {
+    for call in ["SB.setCharAt(0, 'z')", "SB.deleteCharAt(0)"] {
+        let rules = SYNTH_RULES.replace(
+            r#"report(Finding(Entity.atName(klass), "class ${klass.name}"))"#,
+            &format!("{call}\n        report(Finding(Entity.atName(klass), \"class ${{klass.name}}\"))"),
+        ) + "\nval SB = StringBuilder(\"ab\")\n";
+        let root = synthetic_project("shared-set-char", &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules),
+            ("src/A.kt", "class First\n"),
+        ]);
+        let engine = engine(&root);
+        let run = engine.run();
+        assert!(!run.findings.iter().any(|f| run.metas[f.rule as usize].id == "EveryClass"), "{call}");
+        let loaded = engine.cfg.rulesrc_session.loaded(&engine.cfg);
+        let refusals: Vec<String> = loaded.modules.iter().flat_map(|m| &m.sets).flat_map(|s| &s.rules).filter_map(|r| r.refusal()).map(|r| format!("{r:?}")).collect();
+        assert!(refusals.len() == 1 && refusals[0].contains("SharedState"), "{call}: {refusals:?}");
+    }
 }
 
 #[test]

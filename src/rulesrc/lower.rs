@@ -437,7 +437,7 @@ fn receiver_lambda_fn(name: &str, has_recv: bool) -> Option<STy> {
 const NO_IT: &[&str] = &["run", "apply", "with", "buildString", "buildList", "buildSet", "buildMap", "lazy", "require", "requireNotNull", "check", "checkNotNull", "getOrPut", "ifEmpty", "ifBlank", "synchronized", "assert", "runCatching", "sequence", "iterator", "repeatUntil", "measureTimeMillis", "lazyOf", "Lazy", "analyze"];
 
 /// Methods that change a collection (a call on shared state with one of these is `shared-state`).
-const MUTATORS: &[&str] = &["add", "addAll", "remove", "removeAll", "removeIf", "retainAll", "clear", "put", "putAll", "set", "getOrPut", "removeAt", "removeFirst", "removeLast", "addFirst", "addLast", "plusAssign", "minusAssign", "sort", "sortBy", "sortWith", "reverse", "shuffle", "replaceAll", "compute", "computeIfAbsent", "merge", "append", "appendLine", "insert", "setLength"];
+const MUTATORS: &[&str] = &["add", "addAll", "remove", "removeAll", "removeIf", "retainAll", "clear", "put", "putAll", "set", "getOrPut", "removeAt", "removeFirst", "removeLast", "addFirst", "addLast", "plusAssign", "minusAssign", "sort", "sortBy", "sortWith", "reverse", "shuffle", "replaceAll", "compute", "computeIfAbsent", "merge", "append", "appendLine", "insert", "setLength", "setCharAt", "deleteCharAt"];
 
 /// `operator fun`s whose conventions the evaluator does not call into project code for.
 const UNSUPPORTED_OPERATORS: &[&str] = &["invoke", "iterator", "next", "hasNext", "getValue", "setValue", "provideDelegate", "plusAssign", "minusAssign", "timesAssign", "divAssign", "remAssign", "inc", "dec"];
