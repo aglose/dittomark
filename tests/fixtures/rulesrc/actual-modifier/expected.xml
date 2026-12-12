@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/Count.kt">
+	<error line="3" column="5" severity="error" message="ordinary property" source="detekt.ModifierCheck" />
+</file>
+<file name="src/Mixed.kt">
+	<error line="4" column="5" severity="error" message="ordinary property" source="detekt.ModifierCheck" />
+	<error line="11" column="9" severity="error" message="ordinary property" source="detekt.ModifierCheck" />
+	<error line="14" column="13" severity="error" message="ordinary property" source="detekt.ModifierCheck" />
+</file>
+</checkstyle>

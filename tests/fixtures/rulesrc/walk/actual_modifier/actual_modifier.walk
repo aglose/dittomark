@@ -1,0 +1,2241 @@
+# walk-v1 file=actual_modifier.kt utf16_len=1159 elements=681 errors=false
+#0 0 kotlin.FILE KtFile 0..1159
+#1 1 EOL_COMMENT PsiCommentImpl 0..103
+#2 1 WHITE_SPACE PsiWhiteSpaceImpl 103..104
+#3 1 PACKAGE_DIRECTIVE KtPackageDirective 104..119
+#4 2 package LeafPsiElement 104..111
+#5 2 WHITE_SPACE PsiWhiteSpaceImpl 111..112
+#6 2 REFERENCE_EXPRESSION KtNameReferenceExpression 112..119
+#7 3 IDENTIFIER LeafPsiElement 112..119
+#8 1 IMPORT_LIST KtImportList 119..119
+#9 1 WHITE_SPACE PsiWhiteSpaceImpl 119..121
+#10 1 PROPERTY KtProperty 121..146
+#11 2 MODIFIER_LIST KtDeclarationModifierList 121..127
+#12 3 actual LeafPsiElement 121..127
+#13 2 WHITE_SPACE PsiWhiteSpaceImpl 127..128
+#14 2 val LeafPsiElement 128..131
+#15 2 WHITE_SPACE PsiWhiteSpaceImpl 131..132
+#16 2 IDENTIFIER LeafPsiElement 132..137
+#17 2 COLON LeafPsiElement 137..138
+#18 2 WHITE_SPACE PsiWhiteSpaceImpl 138..139
+#19 2 TYPE_REFERENCE KtTypeReference 139..142
+#20 3 USER_TYPE KtUserType 139..142
+#21 4 REFERENCE_EXPRESSION KtNameReferenceExpression 139..142
+#22 5 IDENTIFIER LeafPsiElement 139..142
+#23 2 WHITE_SPACE PsiWhiteSpaceImpl 142..143
+#24 2 EQ LeafPsiElement 143..144
+#25 2 WHITE_SPACE PsiWhiteSpaceImpl 144..145
+#26 2 INTEGER_CONSTANT KtConstantExpression 145..146
+#27 3 INTEGER_LITERAL LeafPsiElement 145..146
+#28 1 WHITE_SPACE PsiWhiteSpaceImpl 146..147
+#29 1 FUN KtNamedFunction 147..166
+#30 2 MODIFIER_LIST KtDeclarationModifierList 147..153
+#31 3 actual LeafPsiElement 147..153
+#32 2 WHITE_SPACE PsiWhiteSpaceImpl 153..154
+#33 2 fun LeafPsiElement 154..157
+#34 2 WHITE_SPACE PsiWhiteSpaceImpl 157..158
+#35 2 IDENTIFIER LeafPsiElement 158..161
+#36 2 VALUE_PARAMETER_LIST KtParameterList 161..163
+#37 3 LPAR LeafPsiElement 161..162
+#38 3 RPAR LeafPsiElement 162..163
+#39 2 WHITE_SPACE PsiWhiteSpaceImpl 163..164
+#40 2 BLOCK KtBlockExpression 164..166
+#41 3 LBRACE LeafPsiElement 164..165
+#42 3 RBRACE LeafPsiElement 165..166
+#43 1 WHITE_SPACE PsiWhiteSpaceImpl 166..167
+#44 1 CLASS KtClass 167..307
+#45 2 MODIFIER_LIST KtDeclarationModifierList 167..173
+#46 3 actual LeafPsiElement 167..173
+#47 2 WHITE_SPACE PsiWhiteSpaceImpl 173..174
+#48 2 class LeafPsiElement 174..179
+#49 2 WHITE_SPACE PsiWhiteSpaceImpl 179..180
+#50 2 IDENTIFIER LeafPsiElement 180..183
+#51 2 WHITE_SPACE PsiWhiteSpaceImpl 183..184
+#52 2 PRIMARY_CONSTRUCTOR KtPrimaryConstructor 184..217
+#53 3 MODIFIER_LIST KtDeclarationModifierList 184..190
+#54 4 actual LeafPsiElement 184..190
+#55 3 WHITE_SPACE PsiWhiteSpaceImpl 190..191
+#56 3 constructor LeafPsiElement 191..202
+#57 3 VALUE_PARAMETER_LIST KtParameterList 202..217
+#58 4 LPAR LeafPsiElement 202..203
+#59 4 VALUE_PARAMETER KtParameter 203..216
+#60 5 val LeafPsiElement 203..206
+#61 5 WHITE_SPACE PsiWhiteSpaceImpl 206..207
+#62 5 IDENTIFIER LeafPsiElement 207..211
+#63 5 COLON LeafPsiElement 211..212
+#64 5 WHITE_SPACE PsiWhiteSpaceImpl 212..213
+#65 5 TYPE_REFERENCE KtTypeReference 213..216
+#66 6 USER_TYPE KtUserType 213..216
+#67 7 REFERENCE_EXPRESSION KtNameReferenceExpression 213..216
+#68 8 IDENTIFIER LeafPsiElement 213..216
+#69 4 RPAR LeafPsiElement 216..217
+#70 2 WHITE_SPACE PsiWhiteSpaceImpl 217..218
+#71 2 CLASS_BODY KtClassBody 218..307
+#72 3 LBRACE LeafPsiElement 218..219
+#73 3 WHITE_SPACE PsiWhiteSpaceImpl 219..224
+#74 3 SECONDARY_CONSTRUCTOR KtSecondaryConstructor 224..254
+#75 4 MODIFIER_LIST KtDeclarationModifierList 224..230
+#76 5 actual LeafPsiElement 224..230
+#77 4 WHITE_SPACE PsiWhiteSpaceImpl 230..231
+#78 4 constructor LeafPsiElement 231..242
+#79 4 VALUE_PARAMETER_LIST KtParameterList 242..244
+#80 5 LPAR LeafPsiElement 242..243
+#81 5 RPAR LeafPsiElement 243..244
+#82 4 WHITE_SPACE PsiWhiteSpaceImpl 244..245
+#83 4 COLON LeafPsiElement 245..246
+#84 4 WHITE_SPACE PsiWhiteSpaceImpl 246..247
+#85 4 CONSTRUCTOR_DELEGATION_CALL KtConstructorDelegationCall 247..254
+#86 5 CONSTRUCTOR_DELEGATION_REFERENCE KtConstructorDelegationReferenceExpression 247..251
+#87 6 this LeafPsiElement 247..251
+#88 5 VALUE_ARGUMENT_LIST KtValueArgumentList 251..254
+#89 6 LPAR LeafPsiElement 251..252
+#90 6 VALUE_ARGUMENT KtValueArgument 252..253
+#91 7 INTEGER_CONSTANT KtConstantExpression 252..253
+#92 8 INTEGER_LITERAL LeafPsiElement 252..253
+#93 6 RPAR LeafPsiElement 253..254
+#94 3 WHITE_SPACE PsiWhiteSpaceImpl 254..259
+#95 3 FUN KtNamedFunction 259..305
+#96 4 MODIFIER_LIST KtDeclarationModifierList 259..274
+#97 5 actual LeafPsiElement 259..265
+#98 5 WHITE_SPACE PsiWhiteSpaceImpl 265..266
+#99 5 override LeafPsiElement 266..274
+#100 4 WHITE_SPACE PsiWhiteSpaceImpl 274..275
+#101 4 fun LeafPsiElement 275..278
+#102 4 WHITE_SPACE PsiWhiteSpaceImpl 278..279
+#103 4 IDENTIFIER LeafPsiElement 279..287
+#104 4 VALUE_PARAMETER_LIST KtParameterList 287..289
+#105 5 LPAR LeafPsiElement 287..288
+#106 5 RPAR LeafPsiElement 288..289
+#107 4 COLON LeafPsiElement 289..290
+#108 4 WHITE_SPACE PsiWhiteSpaceImpl 290..291
+#109 4 TYPE_REFERENCE KtTypeReference 291..297
+#110 5 USER_TYPE KtUserType 291..297
+#111 6 REFERENCE_EXPRESSION KtNameReferenceExpression 291..297
+#112 7 IDENTIFIER LeafPsiElement 291..297
+#113 4 WHITE_SPACE PsiWhiteSpaceImpl 297..298
+#114 4 EQ LeafPsiElement 298..299
+#115 4 WHITE_SPACE PsiWhiteSpaceImpl 299..300
+#116 4 STRING_TEMPLATE KtStringTemplateExpression 300..305
+#117 5 OPEN_QUOTE LeafPsiElement 300..301
+#118 5 LITERAL_STRING_TEMPLATE_ENTRY KtLiteralStringTemplateEntry 301..304
+#119 6 REGULAR_STRING_PART LeafPsiElement 301..304
+#120 5 CLOSING_QUOTE LeafPsiElement 304..305
+#121 3 WHITE_SPACE PsiWhiteSpaceImpl 305..306
+#122 3 RBRACE LeafPsiElement 306..307
+#123 1 WHITE_SPACE PsiWhiteSpaceImpl 307..308
+#124 1 TYPEALIAS KtTypeAlias 308..336
+#125 2 MODIFIER_LIST KtDeclarationModifierList 308..314
+#126 3 actual LeafPsiElement 308..314
+#127 2 WHITE_SPACE PsiWhiteSpaceImpl 314..315
+#128 2 typealias LeafPsiElement 315..324
+#129 2 WHITE_SPACE PsiWhiteSpaceImpl 324..325
+#130 2 IDENTIFIER LeafPsiElement 325..330
+#131 2 WHITE_SPACE PsiWhiteSpaceImpl 330..331
+#132 2 EQ LeafPsiElement 331..332
+#133 2 WHITE_SPACE PsiWhiteSpaceImpl 332..333
+#134 2 TYPE_REFERENCE KtTypeReference 333..336
+#135 3 USER_TYPE KtUserType 333..336
+#136 4 REFERENCE_EXPRESSION KtNameReferenceExpression 333..336
+#137 5 IDENTIFIER LeafPsiElement 333..336
+#138 1 WHITE_SPACE PsiWhiteSpaceImpl 336..337
+#139 1 PROPERTY KtProperty 337..361
+#140 2 MODIFIER_LIST KtDeclarationModifierList 337..350
+#141 3 actual LeafPsiElement 337..343
+#142 3 WHITE_SPACE PsiWhiteSpaceImpl 343..344
+#143 3 public LeafPsiElement 344..350
+#144 2 WHITE_SPACE PsiWhiteSpaceImpl 350..351
+#145 2 val LeafPsiElement 351..354
+#146 2 WHITE_SPACE PsiWhiteSpaceImpl 354..355
+#147 2 IDENTIFIER LeafPsiElement 355..357
+#148 2 WHITE_SPACE PsiWhiteSpaceImpl 357..358
+#149 2 EQ LeafPsiElement 358..359
+#150 2 WHITE_SPACE PsiWhiteSpaceImpl 359..360
+#151 2 INTEGER_CONSTANT KtConstantExpression 360..361
+#152 3 INTEGER_LITERAL LeafPsiElement 360..361
+#153 1 WHITE_SPACE PsiWhiteSpaceImpl 361..362
+#154 1 PROPERTY KtProperty 362..386
+#155 2 MODIFIER_LIST KtDeclarationModifierList 362..375
+#156 3 public LeafPsiElement 362..368
+#157 3 WHITE_SPACE PsiWhiteSpaceImpl 368..369
+#158 3 actual LeafPsiElement 369..375
+#159 2 WHITE_SPACE PsiWhiteSpaceImpl 375..376
+#160 2 val LeafPsiElement 376..379
+#161 2 WHITE_SPACE PsiWhiteSpaceImpl 379..380
+#162 2 IDENTIFIER LeafPsiElement 380..382
+#163 2 WHITE_SPACE PsiWhiteSpaceImpl 382..383
+#164 2 EQ LeafPsiElement 383..384
+#165 2 WHITE_SPACE PsiWhiteSpaceImpl 384..385
+#166 2 INTEGER_CONSTANT KtConstantExpression 385..386
+#167 3 INTEGER_LITERAL LeafPsiElement 385..386
+#168 1 WHITE_SPACE PsiWhiteSpaceImpl 386..387
+#169 1 FUN KtNamedFunction 387..414
+#170 2 MODIFIER_LIST KtDeclarationModifierList 387..402
+#171 3 actual LeafPsiElement 387..393
+#172 3 WHITE_SPACE PsiWhiteSpaceImpl 393..394
+#173 3 internal LeafPsiElement 394..402
+#174 2 WHITE_SPACE PsiWhiteSpaceImpl 402..403
+#175 2 fun LeafPsiElement 403..406
+#176 2 WHITE_SPACE PsiWhiteSpaceImpl 406..407
+#177 2 IDENTIFIER LeafPsiElement 407..409
+#178 2 VALUE_PARAMETER_LIST KtParameterList 409..411
+#179 3 LPAR LeafPsiElement 409..410
+#180 3 RPAR LeafPsiElement 410..411
+#181 2 WHITE_SPACE PsiWhiteSpaceImpl 411..412
+#182 2 BLOCK KtBlockExpression 412..414
+#183 3 LBRACE LeafPsiElement 412..413
+#184 3 RBRACE LeafPsiElement 413..414
+#185 1 WHITE_SPACE PsiWhiteSpaceImpl 414..415
+#186 1 FUN KtNamedFunction 415..442
+#187 2 MODIFIER_LIST KtDeclarationModifierList 415..430
+#188 3 internal LeafPsiElement 415..423
+#189 3 WHITE_SPACE PsiWhiteSpaceImpl 423..424
+#190 3 actual LeafPsiElement 424..430
+#191 2 WHITE_SPACE PsiWhiteSpaceImpl 430..431
+#192 2 fun LeafPsiElement 431..434
+#193 2 WHITE_SPACE PsiWhiteSpaceImpl 434..435
+#194 2 IDENTIFIER LeafPsiElement 435..437
+#195 2 VALUE_PARAMETER_LIST KtParameterList 437..439
+#196 3 LPAR LeafPsiElement 437..438
+#197 3 RPAR LeafPsiElement 438..439
+#198 2 WHITE_SPACE PsiWhiteSpaceImpl 439..440
+#199 2 BLOCK KtBlockExpression 440..442
+#200 3 LBRACE LeafPsiElement 440..441
+#201 3 RBRACE LeafPsiElement 441..442
+#202 1 WHITE_SPACE PsiWhiteSpaceImpl 442..443
+#203 1 FUN KtNamedFunction 443..468
+#204 2 MODIFIER_LIST KtDeclarationModifierList 443..456
+#205 3 actual LeafPsiElement 443..449
+#206 3 WHITE_SPACE PsiWhiteSpaceImpl 449..450
+#207 3 inline LeafPsiElement 450..456
+#208 2 WHITE_SPACE PsiWhiteSpaceImpl 456..457
+#209 2 fun LeafPsiElement 457..460
+#210 2 WHITE_SPACE PsiWhiteSpaceImpl 460..461
+#211 2 IDENTIFIER LeafPsiElement 461..463
+#212 2 VALUE_PARAMETER_LIST KtParameterList 463..465
+#213 3 LPAR LeafPsiElement 463..464
+#214 3 RPAR LeafPsiElement 464..465
+#215 2 WHITE_SPACE PsiWhiteSpaceImpl 465..466
+#216 2 BLOCK KtBlockExpression 466..468
+#217 3 LBRACE LeafPsiElement 466..467
+#218 3 RBRACE LeafPsiElement 467..468
+#219 1 WHITE_SPACE PsiWhiteSpaceImpl 468..469
+#220 1 FUN KtNamedFunction 469..494
+#221 2 MODIFIER_LIST KtDeclarationModifierList 469..482
+#222 3 inline LeafPsiElement 469..475
+#223 3 WHITE_SPACE PsiWhiteSpaceImpl 475..476
+#224 3 actual LeafPsiElement 476..482
+#225 2 WHITE_SPACE PsiWhiteSpaceImpl 482..483
+#226 2 fun LeafPsiElement 483..486
+#227 2 WHITE_SPACE PsiWhiteSpaceImpl 486..487
+#228 2 IDENTIFIER LeafPsiElement 487..489
+#229 2 VALUE_PARAMETER_LIST KtParameterList 489..491
+#230 3 LPAR LeafPsiElement 489..490
+#231 3 RPAR LeafPsiElement 490..491
+#232 2 WHITE_SPACE PsiWhiteSpaceImpl 491..492
+#233 2 BLOCK KtBlockExpression 492..494
+#234 3 LBRACE LeafPsiElement 492..493
+#235 3 RBRACE LeafPsiElement 493..494
+#236 1 WHITE_SPACE PsiWhiteSpaceImpl 494..495
+#237 1 CLASS KtClass 495..527
+#238 2 MODIFIER_LIST KtDeclarationModifierList 495..506
+#239 3 actual LeafPsiElement 495..501
+#240 3 WHITE_SPACE PsiWhiteSpaceImpl 501..502
+#241 3 data LeafPsiElement 502..506
+#242 2 WHITE_SPACE PsiWhiteSpaceImpl 506..507
+#243 2 class LeafPsiElement 507..512
+#244 2 WHITE_SPACE PsiWhiteSpaceImpl 512..513
+#245 2 IDENTIFIER LeafPsiElement 513..515
+#246 2 PRIMARY_CONSTRUCTOR KtPrimaryConstructor 515..527
+#247 3 VALUE_PARAMETER_LIST KtParameterList 515..527
+#248 4 LPAR LeafPsiElement 515..516
+#249 4 VALUE_PARAMETER KtParameter 516..526
+#250 5 val LeafPsiElement 516..519
+#251 5 WHITE_SPACE PsiWhiteSpaceImpl 519..520
+#252 5 IDENTIFIER LeafPsiElement 520..521
+#253 5 COLON LeafPsiElement 521..522
+#254 5 WHITE_SPACE PsiWhiteSpaceImpl 522..523
+#255 5 TYPE_REFERENCE KtTypeReference 523..526
+#256 6 USER_TYPE KtUserType 523..526
+#257 7 REFERENCE_EXPRESSION KtNameReferenceExpression 523..526
+#258 8 IDENTIFIER LeafPsiElement 523..526
+#259 4 RPAR LeafPsiElement 526..527
+#260 1 WHITE_SPACE PsiWhiteSpaceImpl 527..528
+#261 1 CLASS KtClass 528..560
+#262 2 MODIFIER_LIST KtDeclarationModifierList 528..539
+#263 3 data LeafPsiElement 528..532
+#264 3 WHITE_SPACE PsiWhiteSpaceImpl 532..533
+#265 3 actual LeafPsiElement 533..539
+#266 2 WHITE_SPACE PsiWhiteSpaceImpl 539..540
+#267 2 class LeafPsiElement 540..545
+#268 2 WHITE_SPACE PsiWhiteSpaceImpl 545..546
+#269 2 IDENTIFIER LeafPsiElement 546..548
+#270 2 PRIMARY_CONSTRUCTOR KtPrimaryConstructor 548..560
+#271 3 VALUE_PARAMETER_LIST KtParameterList 548..560
+#272 4 LPAR LeafPsiElement 548..549
+#273 4 VALUE_PARAMETER KtParameter 549..559
+#274 5 val LeafPsiElement 549..552
+#275 5 WHITE_SPACE PsiWhiteSpaceImpl 552..553
+#276 5 IDENTIFIER LeafPsiElement 553..554
+#277 5 COLON LeafPsiElement 554..555
+#278 5 WHITE_SPACE PsiWhiteSpaceImpl 555..556
+#279 5 TYPE_REFERENCE KtTypeReference 556..559
+#280 6 USER_TYPE KtUserType 556..559
+#281 7 REFERENCE_EXPRESSION KtNameReferenceExpression 556..559
+#282 8 IDENTIFIER LeafPsiElement 556..559
+#283 4 RPAR LeafPsiElement 559..560
+#284 1 WHITE_SPACE PsiWhiteSpaceImpl 560..561
+#285 1 PROPERTY KtProperty 561..598
+#286 2 MODIFIER_LIST KtDeclarationModifierList 561..587
+#287 3 ANNOTATION_ENTRY KtAnnotationEntry 561..580
+#288 4 AT LeafPsiElement 561..562
+#289 4 CONSTRUCTOR_CALLEE KtConstructorCalleeExpression 562..570
+#290 5 TYPE_REFERENCE KtTypeReference 562..570
+#291 6 USER_TYPE KtUserType 562..570
+#292 7 REFERENCE_EXPRESSION KtNameReferenceExpression 562..570
+#293 8 IDENTIFIER LeafPsiElement 562..570
+#294 4 VALUE_ARGUMENT_LIST KtValueArgumentList 570..580
+#295 5 LPAR LeafPsiElement 570..571
+#296 5 VALUE_ARGUMENT KtValueArgument 571..579
+#297 6 STRING_TEMPLATE KtStringTemplateExpression 571..579
+#298 7 OPEN_QUOTE LeafPsiElement 571..572
+#299 7 LITERAL_STRING_TEMPLATE_ENTRY KtLiteralStringTemplateEntry 572..578
+#300 8 REGULAR_STRING_PART LeafPsiElement 572..578
+#301 7 CLOSING_QUOTE LeafPsiElement 578..579
+#302 5 RPAR LeafPsiElement 579..580
+#303 3 WHITE_SPACE PsiWhiteSpaceImpl 580..581
+#304 3 actual LeafPsiElement 581..587
+#305 2 WHITE_SPACE PsiWhiteSpaceImpl 587..588
+#306 2 val LeafPsiElement 588..591
+#307 2 WHITE_SPACE PsiWhiteSpaceImpl 591..592
+#308 2 IDENTIFIER LeafPsiElement 592..594
+#309 2 WHITE_SPACE PsiWhiteSpaceImpl 594..595
+#310 2 EQ LeafPsiElement 595..596
+#311 2 WHITE_SPACE PsiWhiteSpaceImpl 596..597
+#312 2 INTEGER_CONSTANT KtConstantExpression 597..598
+#313 3 INTEGER_LITERAL LeafPsiElement 597..598
+#314 1 WHITE_SPACE PsiWhiteSpaceImpl 598..599
+#315 1 PROPERTY KtProperty 599..616
+#316 2 MODIFIER_LIST KtDeclarationModifierList 599..605
+#317 3 actual LeafPsiElement 599..605
+#318 2 WHITE_SPACE PsiWhiteSpaceImpl 605..606
+#319 2 val LeafPsiElement 606..609
+#320 2 WHITE_SPACE PsiWhiteSpaceImpl 609..610
+#321 2 IDENTIFIER LeafPsiElement 610..612
+#322 2 WHITE_SPACE PsiWhiteSpaceImpl 612..613
+#323 2 EQ LeafPsiElement 613..614
+#324 2 WHITE_SPACE PsiWhiteSpaceImpl 614..615
+#325 2 INTEGER_CONSTANT KtConstantExpression 615..616
+#326 3 INTEGER_LITERAL LeafPsiElement 615..616
+#327 1 WHITE_SPACE PsiWhiteSpaceImpl 616..617
+#328 1 PROPERTY KtProperty 617..635
+#329 2 MODIFIER_LIST KtDeclarationModifierList 617..623
+#330 3 expect LeafPsiElement 617..623
+#331 2 WHITE_SPACE PsiWhiteSpaceImpl 623..624
+#332 2 val LeafPsiElement 624..627
+#333 2 WHITE_SPACE PsiWhiteSpaceImpl 627..628
+#334 2 IDENTIFIER LeafPsiElement 628..630
+#335 2 COLON LeafPsiElement 630..631
+#336 2 WHITE_SPACE PsiWhiteSpaceImpl 631..632
+#337 2 TYPE_REFERENCE KtTypeReference 632..635
+#338 3 USER_TYPE KtUserType 632..635
+#339 4 REFERENCE_EXPRESSION KtNameReferenceExpression 632..635
+#340 5 IDENTIFIER LeafPsiElement 632..635
+#341 1 WHITE_SPACE PsiWhiteSpaceImpl 635..636
+#342 1 FUN KtNamedFunction 636..651
+#343 2 MODIFIER_LIST KtDeclarationModifierList 636..642
+#344 3 expect LeafPsiElement 636..642
+#345 2 WHITE_SPACE PsiWhiteSpaceImpl 642..643
+#346 2 fun LeafPsiElement 643..646
+#347 2 WHITE_SPACE PsiWhiteSpaceImpl 646..647
+#348 2 IDENTIFIER LeafPsiElement 647..649
+#349 2 VALUE_PARAMETER_LIST KtParameterList 649..651
+#350 3 LPAR LeafPsiElement 649..650
+#351 3 RPAR LeafPsiElement 650..651
+#352 1 WHITE_SPACE PsiWhiteSpaceImpl 651..652
+#353 1 CLASS KtClass 652..691
+#354 2 MODIFIER_LIST KtDeclarationModifierList 652..665
+#355 3 public LeafPsiElement 652..658
+#356 3 WHITE_SPACE PsiWhiteSpaceImpl 658..659
+#357 3 expect LeafPsiElement 659..665
+#358 2 WHITE_SPACE PsiWhiteSpaceImpl 665..666
+#359 2 class LeafPsiElement 666..671
+#360 2 WHITE_SPACE PsiWhiteSpaceImpl 671..672
+#361 2 IDENTIFIER LeafPsiElement 672..674
+#362 2 WHITE_SPACE PsiWhiteSpaceImpl 674..675
+#363 2 CLASS_BODY KtClassBody 675..691
+#364 3 LBRACE LeafPsiElement 675..676
+#365 3 WHITE_SPACE PsiWhiteSpaceImpl 676..681
+#366 3 FUN KtNamedFunction 681..689
+#367 4 fun LeafPsiElement 681..684
+#368 4 WHITE_SPACE PsiWhiteSpaceImpl 684..685
+#369 4 IDENTIFIER LeafPsiElement 685..687
+#370 4 VALUE_PARAMETER_LIST KtParameterList 687..689
+#371 5 LPAR LeafPsiElement 687..688
+#372 5 RPAR LeafPsiElement 688..689
+#373 3 WHITE_SPACE PsiWhiteSpaceImpl 689..690
+#374 3 RBRACE LeafPsiElement 690..691
+#375 1 WHITE_SPACE PsiWhiteSpaceImpl 691..692
+#376 1 CLASS KtClass 692..733
+#377 2 MODIFIER_LIST KtDeclarationModifierList 692..703
+#378 3 expect LeafPsiElement 692..698
+#379 3 WHITE_SPACE PsiWhiteSpaceImpl 698..699
+#380 3 open LeafPsiElement 699..703
+#381 2 WHITE_SPACE PsiWhiteSpaceImpl 703..704
+#382 2 class LeafPsiElement 704..709
+#383 2 WHITE_SPACE PsiWhiteSpaceImpl 709..710
+#384 2 IDENTIFIER LeafPsiElement 710..712
+#385 2 WHITE_SPACE PsiWhiteSpaceImpl 712..713
+#386 2 PRIMARY_CONSTRUCTOR KtPrimaryConstructor 713..733
+#387 3 MODIFIER_LIST KtDeclarationModifierList 713..719
+#388 4 expect LeafPsiElement 713..719
+#389 3 WHITE_SPACE PsiWhiteSpaceImpl 719..720
+#390 3 constructor LeafPsiElement 720..731
+#391 3 VALUE_PARAMETER_LIST KtParameterList 731..733
+#392 4 LPAR LeafPsiElement 731..732
+#393 4 RPAR LeafPsiElement 732..733
+#394 1 WHITE_SPACE PsiWhiteSpaceImpl 733..735
+#395 1 PROPERTY KtProperty 735..748
+#396 2 val LeafPsiElement 735..738
+#397 2 WHITE_SPACE PsiWhiteSpaceImpl 738..739
+#398 2 IDENTIFIER LeafPsiElement 739..744
+#399 2 WHITE_SPACE PsiWhiteSpaceImpl 744..745
+#400 2 EQ LeafPsiElement 745..746
+#401 2 WHITE_SPACE PsiWhiteSpaceImpl 746..747
+#402 2 INTEGER_CONSTANT KtConstantExpression 747..748
+#403 3 INTEGER_LITERAL LeafPsiElement 747..748
+#404 1 WHITE_SPACE PsiWhiteSpaceImpl 748..749
+#405 1 FUN KtNamedFunction 749..767
+#406 2 fun LeafPsiElement 749..752
+#407 2 WHITE_SPACE PsiWhiteSpaceImpl 752..753
+#408 2 IDENTIFIER LeafPsiElement 753..761
+#409 2 VALUE_PARAMETER_LIST KtParameterList 761..763
+#410 3 LPAR LeafPsiElement 761..762
+#411 3 RPAR LeafPsiElement 762..763
+#412 2 WHITE_SPACE PsiWhiteSpaceImpl 763..764
+#413 2 EQ LeafPsiElement 764..765
+#414 2 WHITE_SPACE PsiWhiteSpaceImpl 765..766
+#415 2 INTEGER_CONSTANT KtConstantExpression 766..767
+#416 3 INTEGER_LITERAL LeafPsiElement 766..767
+#417 1 WHITE_SPACE PsiWhiteSpaceImpl 767..768
+#418 1 CLASS KtClass 768..791
+#419 2 class LeafPsiElement 768..773
+#420 2 WHITE_SPACE PsiWhiteSpaceImpl 773..774
+#421 2 IDENTIFIER LeafPsiElement 774..779
+#422 2 PRIMARY_CONSTRUCTOR KtPrimaryConstructor 779..791
+#423 3 VALUE_PARAMETER_LIST KtParameterList 779..791
+#424 4 LPAR LeafPsiElement 779..780
+#425 4 VALUE_PARAMETER KtParameter 780..790
+#426 5 val LeafPsiElement 780..783
+#427 5 WHITE_SPACE PsiWhiteSpaceImpl 783..784
+#428 5 IDENTIFIER LeafPsiElement 784..785
+#429 5 COLON LeafPsiElement 785..786
+#430 5 WHITE_SPACE PsiWhiteSpaceImpl 786..787
+#431 5 TYPE_REFERENCE KtTypeReference 787..790
+#432 6 USER_TYPE KtUserType 787..790
+#433 7 REFERENCE_EXPRESSION KtNameReferenceExpression 787..790
+#434 8 IDENTIFIER LeafPsiElement 787..790
+#435 4 RPAR LeafPsiElement 790..791
+#436 1 WHITE_SPACE PsiWhiteSpaceImpl 791..792
+#437 1 TYPEALIAS KtTypeAlias 792..820
+#438 2 typealias LeafPsiElement 792..801
+#439 2 WHITE_SPACE PsiWhiteSpaceImpl 801..802
+#440 2 IDENTIFIER LeafPsiElement 802..812
+#441 2 WHITE_SPACE PsiWhiteSpaceImpl 812..813
+#442 2 EQ LeafPsiElement 813..814
+#443 2 WHITE_SPACE PsiWhiteSpaceImpl 814..815
+#444 2 TYPE_REFERENCE KtTypeReference 815..820
+#445 3 USER_TYPE KtUserType 815..820
+#446 4 REFERENCE_EXPRESSION KtNameReferenceExpression 815..820
+#447 5 IDENTIFIER LeafPsiElement 815..820
+#448 1 WHITE_SPACE PsiWhiteSpaceImpl 820..822
+#449 1 PROPERTY KtProperty 822..836
+#450 2 val LeafPsiElement 822..825
+#451 2 WHITE_SPACE PsiWhiteSpaceImpl 825..826
+#452 2 IDENTIFIER LeafPsiElement 826..832
+#453 2 WHITE_SPACE PsiWhiteSpaceImpl 832..833
+#454 2 EQ LeafPsiElement 833..834
+#455 2 WHITE_SPACE PsiWhiteSpaceImpl 834..835
+#456 2 INTEGER_CONSTANT KtConstantExpression 835..836
+#457 3 INTEGER_LITERAL LeafPsiElement 835..836
+#458 1 WHITE_SPACE PsiWhiteSpaceImpl 836..837
+#459 1 FUN KtNamedFunction 837..878
+#460 2 fun LeafPsiElement 837..840
+#461 2 WHITE_SPACE PsiWhiteSpaceImpl 840..841
+#462 2 IDENTIFIER LeafPsiElement 841..847
+#463 2 VALUE_PARAMETER_LIST KtParameterList 847..860
+#464 3 LPAR LeafPsiElement 847..848
+#465 3 VALUE_PARAMETER KtParameter 848..859
+#466 4 IDENTIFIER LeafPsiElement 848..854
+#467 4 COLON LeafPsiElement 854..855
+#468 4 WHITE_SPACE PsiWhiteSpaceImpl 855..856
+#469 4 TYPE_REFERENCE KtTypeReference 856..859
+#470 5 USER_TYPE KtUserType 856..859
+#471 6 REFERENCE_EXPRESSION KtNameReferenceExpression 856..859
+#472 7 IDENTIFIER LeafPsiElement 856..859
+#473 3 RPAR LeafPsiElement 859..860
+#474 2 COLON LeafPsiElement 860..861
+#475 2 WHITE_SPACE PsiWhiteSpaceImpl 861..862
+#476 2 TYPE_REFERENCE KtTypeReference 862..865
+#477 3 USER_TYPE KtUserType 862..865
+#478 4 REFERENCE_EXPRESSION KtNameReferenceExpression 862..865
+#479 5 IDENTIFIER LeafPsiElement 862..865
+#480 2 WHITE_SPACE PsiWhiteSpaceImpl 865..866
+#481 2 EQ LeafPsiElement 866..867
+#482 2 WHITE_SPACE PsiWhiteSpaceImpl 867..868
+#483 2 BINARY_EXPRESSION KtBinaryExpression 868..878
+#484 3 REFERENCE_EXPRESSION KtNameReferenceExpression 868..874
+#485 4 IDENTIFIER LeafPsiElement 868..874
+#486 3 WHITE_SPACE PsiWhiteSpaceImpl 874..875
+#487 3 OPERATION_REFERENCE KtOperationReferenceExpression 875..876
+#488 4 PLUS LeafPsiElement 875..876
+#489 3 WHITE_SPACE PsiWhiteSpaceImpl 876..877
+#490 3 INTEGER_CONSTANT KtConstantExpression 877..878
+#491 4 INTEGER_LITERAL LeafPsiElement 877..878
+#492 1 WHITE_SPACE PsiWhiteSpaceImpl 878..879
+#493 1 CLASS KtClass 879..940
+#494 2 class LeafPsiElement 879..884
+#495 2 WHITE_SPACE PsiWhiteSpaceImpl 884..885
+#496 2 IDENTIFIER LeafPsiElement 885..891
+#497 2 PRIMARY_CONSTRUCTOR KtPrimaryConstructor 891..908
+#498 3 VALUE_PARAMETER_LIST KtParameterList 891..908
+#499 4 LPAR LeafPsiElement 891..892
+#500 4 VALUE_PARAMETER KtParameter 892..907
+#501 5 val LeafPsiElement 892..895
+#502 5 WHITE_SPACE PsiWhiteSpaceImpl 895..896
+#503 5 IDENTIFIER LeafPsiElement 896..902
+#504 5 COLON LeafPsiElement 902..903
+#505 5 WHITE_SPACE PsiWhiteSpaceImpl 903..904
+#506 5 TYPE_REFERENCE KtTypeReference 904..907
+#507 6 USER_TYPE KtUserType 904..907
+#508 7 REFERENCE_EXPRESSION KtNameReferenceExpression 904..907
+#509 8 IDENTIFIER LeafPsiElement 904..907
+#510 4 RPAR LeafPsiElement 907..908
+#511 2 WHITE_SPACE PsiWhiteSpaceImpl 908..909
+#512 2 CLASS_BODY KtClassBody 909..940
+#513 3 LBRACE LeafPsiElement 909..910
+#514 3 WHITE_SPACE PsiWhiteSpaceImpl 910..915
+#515 3 FUN KtNamedFunction 915..938
+#516 4 fun LeafPsiElement 915..918
+#517 4 WHITE_SPACE PsiWhiteSpaceImpl 918..919
+#518 4 IDENTIFIER LeafPsiElement 919..922
+#519 4 VALUE_PARAMETER_LIST KtParameterList 922..924
+#520 5 LPAR LeafPsiElement 922..923
+#521 5 RPAR LeafPsiElement 923..924
+#522 4 COLON LeafPsiElement 924..925
+#523 4 WHITE_SPACE PsiWhiteSpaceImpl 925..926
+#524 4 TYPE_REFERENCE KtTypeReference 926..929
+#525 5 USER_TYPE KtUserType 926..929
+#526 6 REFERENCE_EXPRESSION KtNameReferenceExpression 926..929
+#527 7 IDENTIFIER LeafPsiElement 926..929
+#528 4 WHITE_SPACE PsiWhiteSpaceImpl 929..930
+#529 4 EQ LeafPsiElement 930..931
+#530 4 WHITE_SPACE PsiWhiteSpaceImpl 931..932
+#531 4 REFERENCE_EXPRESSION KtNameReferenceExpression 932..938
+#532 5 IDENTIFIER LeafPsiElement 932..938
+#533 3 WHITE_SPACE PsiWhiteSpaceImpl 938..939
+#534 3 RBRACE LeafPsiElement 939..940
+#535 1 WHITE_SPACE PsiWhiteSpaceImpl 940..941
+#536 1 FUN KtNamedFunction 941..1077
+#537 2 fun LeafPsiElement 941..944
+#538 2 WHITE_SPACE PsiWhiteSpaceImpl 944..945
+#539 2 IDENTIFIER LeafPsiElement 945..951
+#540 2 VALUE_PARAMETER_LIST KtParameterList 951..953
+#541 3 LPAR LeafPsiElement 951..952
+#542 3 RPAR LeafPsiElement 952..953
+#543 2 COLON LeafPsiElement 953..954
+#544 2 WHITE_SPACE PsiWhiteSpaceImpl 954..955
+#545 2 TYPE_REFERENCE KtTypeReference 955..958
+#546 3 USER_TYPE KtUserType 955..958
+#547 4 REFERENCE_EXPRESSION KtNameReferenceExpression 955..958
+#548 5 IDENTIFIER LeafPsiElement 955..958
+#549 2 WHITE_SPACE PsiWhiteSpaceImpl 958..959
+#550 2 BLOCK KtBlockExpression 959..1077
+#551 3 LBRACE LeafPsiElement 959..960
+#552 3 WHITE_SPACE PsiWhiteSpaceImpl 960..965
+#553 3 PROPERTY KtProperty 965..979
+#554 4 val LeafPsiElement 965..968
+#555 4 WHITE_SPACE PsiWhiteSpaceImpl 968..969
+#556 4 IDENTIFIER LeafPsiElement 969..975
+#557 4 WHITE_SPACE PsiWhiteSpaceImpl 975..976
+#558 4 EQ LeafPsiElement 976..977
+#559 4 WHITE_SPACE PsiWhiteSpaceImpl 977..978
+#560 4 INTEGER_CONSTANT KtConstantExpression 978..979
+#561 5 INTEGER_LITERAL LeafPsiElement 978..979
+#562 3 WHITE_SPACE PsiWhiteSpaceImpl 979..984
+#563 3 PROPERTY KtProperty 984..1004
+#564 4 MODIFIER_LIST KtDeclarationModifierList 984..990
+#565 5 actual LeafPsiElement 984..990
+#566 4 WHITE_SPACE PsiWhiteSpaceImpl 990..995
+#567 4 val LeafPsiElement 995..998
+#568 4 WHITE_SPACE PsiWhiteSpaceImpl 998..999
+#569 4 IDENTIFIER LeafPsiElement 999..1000
+#570 4 WHITE_SPACE PsiWhiteSpaceImpl 1000..1001
+#571 4 EQ LeafPsiElement 1001..1002
+#572 4 WHITE_SPACE PsiWhiteSpaceImpl 1002..1003
+#573 4 INTEGER_CONSTANT KtConstantExpression 1003..1004
+#574 5 INTEGER_LITERAL LeafPsiElement 1003..1004
+#575 3 WHITE_SPACE PsiWhiteSpaceImpl 1004..1009
+#576 3 DOT_QUALIFIED_EXPRESSION KtDotQualifiedExpression 1009..1023
+#577 4 REFERENCE_EXPRESSION KtNameReferenceExpression 1009..1015
+#578 5 IDENTIFIER LeafPsiElement 1009..1015
+#579 4 DOT LeafPsiElement 1015..1016
+#580 4 CALL_EXPRESSION KtCallExpression 1016..1023
+#581 5 REFERENCE_EXPRESSION KtNameReferenceExpression 1016..1020
+#582 6 IDENTIFIER LeafPsiElement 1016..1020
+#583 5 VALUE_ARGUMENT_LIST KtValueArgumentList 1020..1023
+#584 6 LPAR LeafPsiElement 1020..1021
+#585 6 VALUE_ARGUMENT KtValueArgument 1021..1022
+#586 7 REFERENCE_EXPRESSION KtNameReferenceExpression 1021..1022
+#587 8 IDENTIFIER LeafPsiElement 1021..1022
+#588 6 RPAR LeafPsiElement 1022..1023
+#589 3 WHITE_SPACE PsiWhiteSpaceImpl 1023..1028
+#590 3 REFERENCE_EXPRESSION KtNameReferenceExpression 1028..1034
+#591 4 IDENTIFIER LeafPsiElement 1028..1034
+#592 3 SEMICOLON LeafPsiElement 1034..1035
+#593 3 WHITE_SPACE PsiWhiteSpaceImpl 1035..1036
+#594 3 PROPERTY KtProperty 1036..1045
+#595 4 val LeafPsiElement 1036..1039
+#596 4 WHITE_SPACE PsiWhiteSpaceImpl 1039..1040
+#597 4 IDENTIFIER LeafPsiElement 1040..1041
+#598 4 WHITE_SPACE PsiWhiteSpaceImpl 1041..1042
+#599 4 EQ LeafPsiElement 1042..1043
+#600 4 WHITE_SPACE PsiWhiteSpaceImpl 1043..1044
+#601 4 INTEGER_CONSTANT KtConstantExpression 1044..1045
+#602 5 INTEGER_LITERAL LeafPsiElement 1044..1045
+#603 3 WHITE_SPACE PsiWhiteSpaceImpl 1045..1050
+#604 3 RETURN KtReturnExpression 1050..1075
+#605 4 return LeafPsiElement 1050..1056
+#606 4 WHITE_SPACE PsiWhiteSpaceImpl 1056..1057
+#607 4 BINARY_EXPRESSION KtBinaryExpression 1057..1075
+#608 5 CALL_EXPRESSION KtCallExpression 1057..1071
+#609 6 REFERENCE_EXPRESSION KtNameReferenceExpression 1057..1063
+#610 7 IDENTIFIER LeafPsiElement 1057..1063
+#611 6 VALUE_ARGUMENT_LIST KtValueArgumentList 1063..1071
+#612 7 LPAR LeafPsiElement 1063..1064
+#613 7 VALUE_ARGUMENT KtValueArgument 1064..1070
+#614 8 REFERENCE_EXPRESSION KtNameReferenceExpression 1064..1070
+#615 9 IDENTIFIER LeafPsiElement 1064..1070
+#616 7 RPAR LeafPsiElement 1070..1071
+#617 5 WHITE_SPACE PsiWhiteSpaceImpl 1071..1072
+#618 5 OPERATION_REFERENCE KtOperationReferenceExpression 1072..1073
+#619 6 PLUS LeafPsiElement 1072..1073
+#620 5 WHITE_SPACE PsiWhiteSpaceImpl 1073..1074
+#621 5 REFERENCE_EXPRESSION KtNameReferenceExpression 1074..1075
+#622 6 IDENTIFIER LeafPsiElement 1074..1075
+#623 3 WHITE_SPACE PsiWhiteSpaceImpl 1075..1076
+#624 3 RBRACE LeafPsiElement 1076..1077
+#625 1 WHITE_SPACE PsiWhiteSpaceImpl 1077..1078
+#626 1 FUN KtNamedFunction 1078..1158
+#627 2 fun LeafPsiElement 1078..1081
+#628 2 WHITE_SPACE PsiWhiteSpaceImpl 1081..1082
+#629 2 IDENTIFIER LeafPsiElement 1082..1087
+#630 2 VALUE_PARAMETER_LIST KtParameterList 1087..1089
+#631 3 LPAR LeafPsiElement 1087..1088
+#632 3 RPAR LeafPsiElement 1088..1089
+#633 2 WHITE_SPACE PsiWhiteSpaceImpl 1089..1090
+#634 2 BLOCK KtBlockExpression 1090..1158
+#635 3 LBRACE LeafPsiElement 1090..1091
+#636 3 WHITE_SPACE PsiWhiteSpaceImpl 1091..1096
+#637 3 DOT_QUALIFIED_EXPRESSION KtDotQualifiedExpression 1096..1113
+#638 4 REFERENCE_EXPRESSION KtNameReferenceExpression 1096..1102
+#639 5 IDENTIFIER LeafPsiElement 1096..1102
+#640 4 DOT LeafPsiElement 1102..1103
+#641 4 CALL_EXPRESSION KtCallExpression 1103..1113
+#642 5 REFERENCE_EXPRESSION KtNameReferenceExpression 1103..1111
+#643 6 IDENTIFIER LeafPsiElement 1103..1111
+#644 5 VALUE_ARGUMENT_LIST KtValueArgumentList 1111..1113
+#645 6 LPAR LeafPsiElement 1111..1112
+#646 6 RPAR LeafPsiElement 1112..1113
+#647 3 WHITE_SPACE PsiWhiteSpaceImpl 1113..1118
+#648 3 PROPERTY KtProperty 1118..1142
+#649 4 val LeafPsiElement 1118..1121
+#650 4 WHITE_SPACE PsiWhiteSpaceImpl 1121..1122
+#651 4 IDENTIFIER LeafPsiElement 1122..1123
+#652 4 WHITE_SPACE PsiWhiteSpaceImpl 1123..1124
+#653 4 EQ LeafPsiElement 1124..1125
+#654 4 WHITE_SPACE PsiWhiteSpaceImpl 1125..1126
+#655 4 DOT_QUALIFIED_EXPRESSION KtDotQualifiedExpression 1126..1142
+#656 5 CALL_EXPRESSION KtCallExpression 1126..1135
+#657 6 REFERENCE_EXPRESSION KtNameReferenceExpression 1126..1132
+#658 7 IDENTIFIER LeafPsiElement 1126..1132
+#659 6 VALUE_ARGUMENT_LIST KtValueArgumentList 1132..1135
+#660 7 LPAR LeafPsiElement 1132..1133
+#661 7 VALUE_ARGUMENT KtValueArgument 1133..1134
+#662 8 INTEGER_CONSTANT KtConstantExpression 1133..1134
+#663 9 INTEGER_LITERAL LeafPsiElement 1133..1134
+#664 7 RPAR LeafPsiElement 1134..1135
+#665 5 DOT LeafPsiElement 1135..1136
+#666 5 REFERENCE_EXPRESSION KtNameReferenceExpression 1136..1142
+#667 6 IDENTIFIER LeafPsiElement 1136..1142
+#668 3 WHITE_SPACE PsiWhiteSpaceImpl 1142..1147
+#669 3 CALL_EXPRESSION KtCallExpression 1147..1156
+#670 4 REFERENCE_EXPRESSION KtNameReferenceExpression 1147..1153
+#671 5 IDENTIFIER LeafPsiElement 1147..1153
+#672 4 VALUE_ARGUMENT_LIST KtValueArgumentList 1153..1156
+#673 5 LPAR LeafPsiElement 1153..1154
+#674 5 VALUE_ARGUMENT KtValueArgument 1154..1155
+#675 6 REFERENCE_EXPRESSION KtNameReferenceExpression 1154..1155
+#676 7 IDENTIFIER LeafPsiElement 1154..1155
+#677 5 RPAR LeafPsiElement 1155..1156
+#678 3 WHITE_SPACE PsiWhiteSpaceImpl 1156..1157
+#679 3 RBRACE LeafPsiElement 1157..1158
+#680 1 WHITE_SPACE PsiWhiteSpaceImpl 1158..1159
+visit visitKtFile #0
+visit visitFile #0
+visit visitElement #0
+visit visitComment #1
+visit visitElement #1
+visit visitWhiteSpace #2
+visit visitElement #2
+visit visitPackageDirective #3
+visit visitKtElement #3
+visit visitElement #3
+visit visitElement #4
+visit visitWhiteSpace #5
+visit visitElement #5
+visit visitSimpleNameExpression #6
+visit visitReferenceExpression #6
+visit visitExpression #6
+visit visitKtElement #6
+visit visitElement #6
+visit visitElement #7
+visit visitImportList #8
+visit visitKtElement #8
+visit visitElement #8
+visit visitWhiteSpace #9
+visit visitElement #9
+visit visitProperty #10
+visit visitNamedDeclaration #10
+visit visitDeclaration #10
+visit visitExpression #10
+visit visitKtElement #10
+visit visitElement #10
+visit visitModifierList #11
+visit visitKtElement #11
+visit visitElement #11
+visit visitElement #12
+visit visitWhiteSpace #13
+visit visitElement #13
+visit visitElement #14
+visit visitWhiteSpace #15
+visit visitElement #15
+visit visitElement #16
+visit visitElement #17
+visit visitWhiteSpace #18
+visit visitElement #18
+visit visitTypeReference #19
+visit visitKtElement #19
+visit visitElement #19
+visit visitUserType #20
+visit visitKtElement #20
+visit visitElement #20
+visit visitSimpleNameExpression #21
+visit visitReferenceExpression #21
+visit visitExpression #21
+visit visitKtElement #21
+visit visitElement #21
+visit visitElement #22
+visit visitWhiteSpace #23
+visit visitElement #23
+visit visitElement #24
+visit visitWhiteSpace #25
+visit visitElement #25
+visit visitConstantExpression #26
+visit visitExpression #26
+visit visitKtElement #26
+visit visitElement #26
+visit visitElement #27
+visit visitWhiteSpace #28
+visit visitElement #28
+visit visitNamedFunction #29
+visit visitNamedDeclaration #29
+visit visitDeclaration #29
+visit visitExpression #29
+visit visitKtElement #29
+visit visitElement #29
+visit visitModifierList #30
+visit visitKtElement #30
+visit visitElement #30
+visit visitElement #31
+visit visitWhiteSpace #32
+visit visitElement #32
+visit visitElement #33
+visit visitWhiteSpace #34
+visit visitElement #34
+visit visitElement #35
+visit visitParameterList #36
+visit visitKtElement #36
+visit visitElement #36
+visit visitElement #37
+visit visitElement #38
+visit visitWhiteSpace #39
+visit visitElement #39
+visit visitBlockExpression #40
+visit visitExpression #40
+visit visitKtElement #40
+visit visitElement #40
+visit visitElement #41
+visit visitElement #42
+visit visitWhiteSpace #43
+visit visitElement #43
+visit visitClass #44
+visit visitClassOrObject #44
+visit visitNamedDeclaration #44
+visit visitDeclaration #44
+visit visitExpression #44
+visit visitKtElement #44
+visit visitElement #44
+visit visitModifierList #45
+visit visitKtElement #45
+visit visitElement #45
+visit visitElement #46
+visit visitWhiteSpace #47
+visit visitElement #47
+visit visitElement #48
+visit visitWhiteSpace #49
+visit visitElement #49
+visit visitElement #50
+visit visitWhiteSpace #51
+visit visitElement #51
+visit visitPrimaryConstructor #52
+visit visitConstructor #52
+visit visitNamedDeclaration #52
+visit visitDeclaration #52
+visit visitExpression #52
+visit visitKtElement #52
+visit visitElement #52
+visit visitModifierList #53
+visit visitKtElement #53
+visit visitElement #53
+visit visitElement #54
+visit visitWhiteSpace #55
+visit visitElement #55
+visit visitElement #56
+visit visitParameterList #57
+visit visitKtElement #57
+visit visitElement #57
+visit visitElement #58
+visit visitParameter #59
+visit visitNamedDeclaration #59
+visit visitDeclaration #59
+visit visitExpression #59
+visit visitKtElement #59
+visit visitElement #59
+visit visitElement #60
+visit visitWhiteSpace #61
+visit visitElement #61
+visit visitElement #62
+visit visitElement #63
+visit visitWhiteSpace #64
+visit visitElement #64
+visit visitTypeReference #65
+visit visitKtElement #65
+visit visitElement #65
+visit visitUserType #66
+visit visitKtElement #66
+visit visitElement #66
+visit visitSimpleNameExpression #67
+visit visitReferenceExpression #67
+visit visitExpression #67
+visit visitKtElement #67
+visit visitElement #67
+visit visitElement #68
+visit visitElement #69
+visit visitWhiteSpace #70
+visit visitElement #70
+visit visitClassBody #71
+visit visitKtElement #71
+visit visitElement #71
+visit visitElement #72
+visit visitWhiteSpace #73
+visit visitElement #73
+visit visitSecondaryConstructor #74
+visit visitConstructor #74
+visit visitNamedDeclaration #74
+visit visitDeclaration #74
+visit visitExpression #74
+visit visitKtElement #74
+visit visitElement #74
+visit visitModifierList #75
+visit visitKtElement #75
+visit visitElement #75
+visit visitElement #76
+visit visitWhiteSpace #77
+visit visitElement #77
+visit visitElement #78
+visit visitParameterList #79
+visit visitKtElement #79
+visit visitElement #79
+visit visitElement #80
+visit visitElement #81
+visit visitWhiteSpace #82
+visit visitElement #82
+visit visitElement #83
+visit visitWhiteSpace #84
+visit visitElement #84
+visit visitConstructorDelegationCall #85
+visit visitKtElement #85
+visit visitElement #85
+visit visitExpression #86
+visit visitKtElement #86
+visit visitElement #86
+visit visitElement #87
+visit visitValueArgumentList #88
+visit visitKtElement #88
+visit visitElement #88
+visit visitElement #89
+visit visitArgument #90
+visit visitKtElement #90
+visit visitElement #90
+visit visitConstantExpression #91
+visit visitExpression #91
+visit visitKtElement #91
+visit visitElement #91
+visit visitElement #92
+visit visitElement #93
+visit visitWhiteSpace #94
+visit visitElement #94
+visit visitNamedFunction #95
+visit visitNamedDeclaration #95
+visit visitDeclaration #95
+visit visitExpression #95
+visit visitKtElement #95
+visit visitElement #95
+visit visitModifierList #96
+visit visitKtElement #96
+visit visitElement #96
+visit visitElement #97
+visit visitWhiteSpace #98
+visit visitElement #98
+visit visitElement #99
+visit visitWhiteSpace #100
+visit visitElement #100
+visit visitElement #101
+visit visitWhiteSpace #102
+visit visitElement #102
+visit visitElement #103
+visit visitParameterList #104
+visit visitKtElement #104
+visit visitElement #104
+visit visitElement #105
+visit visitElement #106
+visit visitElement #107
+visit visitWhiteSpace #108
+visit visitElement #108
+visit visitTypeReference #109
+visit visitKtElement #109
+visit visitElement #109
+visit visitUserType #110
+visit visitKtElement #110
+visit visitElement #110
+visit visitSimpleNameExpression #111
+visit visitReferenceExpression #111
+visit visitExpression #111
+visit visitKtElement #111
+visit visitElement #111
+visit visitElement #112
+visit visitWhiteSpace #113
+visit visitElement #113
+visit visitElement #114
+visit visitWhiteSpace #115
+visit visitElement #115
+visit visitStringTemplateExpression #116
+visit visitExpression #116
+visit visitKtElement #116
+visit visitElement #116
+visit visitElement #117
+visit visitLiteralStringTemplateEntry #118
+visit visitStringTemplateEntry #118
+visit visitKtElement #118
+visit visitElement #118
+visit visitElement #119
+visit visitElement #120
+visit visitWhiteSpace #121
+visit visitElement #121
+visit visitElement #122
+visit visitWhiteSpace #123
+visit visitElement #123
+visit visitTypeAlias #124
+visit visitNamedDeclaration #124
+visit visitDeclaration #124
+visit visitExpression #124
+visit visitKtElement #124
+visit visitElement #124
+visit visitModifierList #125
+visit visitKtElement #125
+visit visitElement #125
+visit visitElement #126
+visit visitWhiteSpace #127
+visit visitElement #127
+visit visitElement #128
+visit visitWhiteSpace #129
+visit visitElement #129
+visit visitElement #130
+visit visitWhiteSpace #131
+visit visitElement #131
+visit visitElement #132
+visit visitWhiteSpace #133
+visit visitElement #133
+visit visitTypeReference #134
+visit visitKtElement #134
+visit visitElement #134
+visit visitUserType #135
+visit visitKtElement #135
+visit visitElement #135
+visit visitSimpleNameExpression #136
+visit visitReferenceExpression #136
+visit visitExpression #136
+visit visitKtElement #136
+visit visitElement #136
+visit visitElement #137
+visit visitWhiteSpace #138
+visit visitElement #138
+visit visitProperty #139
+visit visitNamedDeclaration #139
+visit visitDeclaration #139
+visit visitExpression #139
+visit visitKtElement #139
+visit visitElement #139
+visit visitModifierList #140
+visit visitKtElement #140
+visit visitElement #140
+visit visitElement #141
+visit visitWhiteSpace #142
+visit visitElement #142
+visit visitElement #143
+visit visitWhiteSpace #144
+visit visitElement #144
+visit visitElement #145
+visit visitWhiteSpace #146
+visit visitElement #146
+visit visitElement #147
+visit visitWhiteSpace #148
+visit visitElement #148
+visit visitElement #149
+visit visitWhiteSpace #150
+visit visitElement #150
+visit visitConstantExpression #151
+visit visitExpression #151
+visit visitKtElement #151
+visit visitElement #151
+visit visitElement #152
+visit visitWhiteSpace #153
+visit visitElement #153
+visit visitProperty #154
+visit visitNamedDeclaration #154
+visit visitDeclaration #154
+visit visitExpression #154
+visit visitKtElement #154
+visit visitElement #154
+visit visitModifierList #155
+visit visitKtElement #155
+visit visitElement #155
+visit visitElement #156
+visit visitWhiteSpace #157
+visit visitElement #157
+visit visitElement #158
+visit visitWhiteSpace #159
+visit visitElement #159
+visit visitElement #160
+visit visitWhiteSpace #161
+visit visitElement #161
+visit visitElement #162
+visit visitWhiteSpace #163
+visit visitElement #163
+visit visitElement #164
+visit visitWhiteSpace #165
+visit visitElement #165
+visit visitConstantExpression #166
+visit visitExpression #166
+visit visitKtElement #166
+visit visitElement #166
+visit visitElement #167
+visit visitWhiteSpace #168
+visit visitElement #168
+visit visitNamedFunction #169
+visit visitNamedDeclaration #169
+visit visitDeclaration #169
+visit visitExpression #169
+visit visitKtElement #169
+visit visitElement #169
+visit visitModifierList #170
+visit visitKtElement #170
+visit visitElement #170
+visit visitElement #171
+visit visitWhiteSpace #172
+visit visitElement #172
+visit visitElement #173
+visit visitWhiteSpace #174
+visit visitElement #174
+visit visitElement #175
+visit visitWhiteSpace #176
+visit visitElement #176
+visit visitElement #177
+visit visitParameterList #178
+visit visitKtElement #178
+visit visitElement #178
+visit visitElement #179
+visit visitElement #180
+visit visitWhiteSpace #181
+visit visitElement #181
+visit visitBlockExpression #182
+visit visitExpression #182
+visit visitKtElement #182
+visit visitElement #182
+visit visitElement #183
+visit visitElement #184
+visit visitWhiteSpace #185
+visit visitElement #185
+visit visitNamedFunction #186
+visit visitNamedDeclaration #186
+visit visitDeclaration #186
+visit visitExpression #186
+visit visitKtElement #186
+visit visitElement #186
+visit visitModifierList #187
+visit visitKtElement #187
+visit visitElement #187
+visit visitElement #188
+visit visitWhiteSpace #189
+visit visitElement #189
+visit visitElement #190
+visit visitWhiteSpace #191
+visit visitElement #191
+visit visitElement #192
+visit visitWhiteSpace #193
+visit visitElement #193
+visit visitElement #194
+visit visitParameterList #195
+visit visitKtElement #195
+visit visitElement #195
+visit visitElement #196
+visit visitElement #197
+visit visitWhiteSpace #198
+visit visitElement #198
+visit visitBlockExpression #199
+visit visitExpression #199
+visit visitKtElement #199
+visit visitElement #199
+visit visitElement #200
+visit visitElement #201
+visit visitWhiteSpace #202
+visit visitElement #202
+visit visitNamedFunction #203
+visit visitNamedDeclaration #203
+visit visitDeclaration #203
+visit visitExpression #203
+visit visitKtElement #203
+visit visitElement #203
+visit visitModifierList #204
+visit visitKtElement #204
+visit visitElement #204
+visit visitElement #205
+visit visitWhiteSpace #206
+visit visitElement #206
+visit visitElement #207
+visit visitWhiteSpace #208
+visit visitElement #208
+visit visitElement #209
+visit visitWhiteSpace #210
+visit visitElement #210
+visit visitElement #211
+visit visitParameterList #212
+visit visitKtElement #212
+visit visitElement #212
+visit visitElement #213
+visit visitElement #214
+visit visitWhiteSpace #215
+visit visitElement #215
+visit visitBlockExpression #216
+visit visitExpression #216
+visit visitKtElement #216
+visit visitElement #216
+visit visitElement #217
+visit visitElement #218
+visit visitWhiteSpace #219
+visit visitElement #219
+visit visitNamedFunction #220
+visit visitNamedDeclaration #220
+visit visitDeclaration #220
+visit visitExpression #220
+visit visitKtElement #220
+visit visitElement #220
+visit visitModifierList #221
+visit visitKtElement #221
+visit visitElement #221
+visit visitElement #222
+visit visitWhiteSpace #223
+visit visitElement #223
+visit visitElement #224
+visit visitWhiteSpace #225
+visit visitElement #225
+visit visitElement #226
+visit visitWhiteSpace #227
+visit visitElement #227
+visit visitElement #228
+visit visitParameterList #229
+visit visitKtElement #229
+visit visitElement #229
+visit visitElement #230
+visit visitElement #231
+visit visitWhiteSpace #232
+visit visitElement #232
+visit visitBlockExpression #233
+visit visitExpression #233
+visit visitKtElement #233
+visit visitElement #233
+visit visitElement #234
+visit visitElement #235
+visit visitWhiteSpace #236
+visit visitElement #236
+visit visitClass #237
+visit visitClassOrObject #237
+visit visitNamedDeclaration #237
+visit visitDeclaration #237
+visit visitExpression #237
+visit visitKtElement #237
+visit visitElement #237
+visit visitModifierList #238
+visit visitKtElement #238
+visit visitElement #238
+visit visitElement #239
+visit visitWhiteSpace #240
+visit visitElement #240
+visit visitElement #241
+visit visitWhiteSpace #242
+visit visitElement #242
+visit visitElement #243
+visit visitWhiteSpace #244
+visit visitElement #244
+visit visitElement #245
+visit visitPrimaryConstructor #246
+visit visitConstructor #246
+visit visitNamedDeclaration #246
+visit visitDeclaration #246
+visit visitExpression #246
+visit visitKtElement #246
+visit visitElement #246
+visit visitParameterList #247
+visit visitKtElement #247
+visit visitElement #247
+visit visitElement #248
+visit visitParameter #249
+visit visitNamedDeclaration #249
+visit visitDeclaration #249
+visit visitExpression #249
+visit visitKtElement #249
+visit visitElement #249
+visit visitElement #250
+visit visitWhiteSpace #251
+visit visitElement #251
+visit visitElement #252
+visit visitElement #253
+visit visitWhiteSpace #254
+visit visitElement #254
+visit visitTypeReference #255
+visit visitKtElement #255
+visit visitElement #255
+visit visitUserType #256
+visit visitKtElement #256
+visit visitElement #256
+visit visitSimpleNameExpression #257
+visit visitReferenceExpression #257
+visit visitExpression #257
+visit visitKtElement #257
+visit visitElement #257
+visit visitElement #258
+visit visitElement #259
+visit visitWhiteSpace #260
+visit visitElement #260
+visit visitClass #261
+visit visitClassOrObject #261
+visit visitNamedDeclaration #261
+visit visitDeclaration #261
+visit visitExpression #261
+visit visitKtElement #261
+visit visitElement #261
+visit visitModifierList #262
+visit visitKtElement #262
+visit visitElement #262
+visit visitElement #263
+visit visitWhiteSpace #264
+visit visitElement #264
+visit visitElement #265
+visit visitWhiteSpace #266
+visit visitElement #266
+visit visitElement #267
+visit visitWhiteSpace #268
+visit visitElement #268
+visit visitElement #269
+visit visitPrimaryConstructor #270
+visit visitConstructor #270
+visit visitNamedDeclaration #270
+visit visitDeclaration #270
+visit visitExpression #270
+visit visitKtElement #270
+visit visitElement #270
+visit visitParameterList #271
+visit visitKtElement #271
+visit visitElement #271
+visit visitElement #272
+visit visitParameter #273
+visit visitNamedDeclaration #273
+visit visitDeclaration #273
+visit visitExpression #273
+visit visitKtElement #273
+visit visitElement #273
+visit visitElement #274
+visit visitWhiteSpace #275
+visit visitElement #275
+visit visitElement #276
+visit visitElement #277
+visit visitWhiteSpace #278
+visit visitElement #278
+visit visitTypeReference #279
+visit visitKtElement #279
+visit visitElement #279
+visit visitUserType #280
+visit visitKtElement #280
+visit visitElement #280
+visit visitSimpleNameExpression #281
+visit visitReferenceExpression #281
+visit visitExpression #281
+visit visitKtElement #281
+visit visitElement #281
+visit visitElement #282
+visit visitElement #283
+visit visitWhiteSpace #284
+visit visitElement #284
+visit visitProperty #285
+visit visitNamedDeclaration #285
+visit visitDeclaration #285
+visit visitExpression #285
+visit visitKtElement #285
+visit visitElement #285
+visit visitModifierList #286
+visit visitKtElement #286
+visit visitElement #286
+visit visitAnnotationEntry #287
+visit visitKtElement #287
+visit visitElement #287
+visit visitElement #288
+visit visitConstructorCalleeExpression #289
+visit visitKtElement #289
+visit visitElement #289
+visit visitTypeReference #290
+visit visitKtElement #290
+visit visitElement #290
+visit visitUserType #291
+visit visitKtElement #291
+visit visitElement #291
+visit visitSimpleNameExpression #292
+visit visitReferenceExpression #292
+visit visitExpression #292
+visit visitKtElement #292
+visit visitElement #292
+visit visitElement #293
+visit visitValueArgumentList #294
+visit visitKtElement #294
+visit visitElement #294
+visit visitElement #295
+visit visitArgument #296
+visit visitKtElement #296
+visit visitElement #296
+visit visitStringTemplateExpression #297
+visit visitExpression #297
+visit visitKtElement #297
+visit visitElement #297
+visit visitElement #298
+visit visitLiteralStringTemplateEntry #299
+visit visitStringTemplateEntry #299
+visit visitKtElement #299
+visit visitElement #299
+visit visitElement #300
+visit visitElement #301
+visit visitElement #302
+visit visitWhiteSpace #303
+visit visitElement #303
+visit visitElement #304
+visit visitWhiteSpace #305
+visit visitElement #305
+visit visitElement #306
+visit visitWhiteSpace #307
+visit visitElement #307
+visit visitElement #308
+visit visitWhiteSpace #309
+visit visitElement #309
+visit visitElement #310
+visit visitWhiteSpace #311
+visit visitElement #311
+visit visitConstantExpression #312
+visit visitExpression #312
+visit visitKtElement #312
+visit visitElement #312
+visit visitElement #313
+visit visitWhiteSpace #314
+visit visitElement #314
+visit visitProperty #315
+visit visitNamedDeclaration #315
+visit visitDeclaration #315
+visit visitExpression #315
+visit visitKtElement #315
+visit visitElement #315
+visit visitModifierList #316
+visit visitKtElement #316
+visit visitElement #316
+visit visitElement #317
+visit visitWhiteSpace #318
+visit visitElement #318
+visit visitElement #319
+visit visitWhiteSpace #320
+visit visitElement #320
+visit visitElement #321
+visit visitWhiteSpace #322
+visit visitElement #322
+visit visitElement #323
+visit visitWhiteSpace #324
+visit visitElement #324
+visit visitConstantExpression #325
+visit visitExpression #325
+visit visitKtElement #325
+visit visitElement #325
+visit visitElement #326
+visit visitWhiteSpace #327
+visit visitElement #327
+visit visitProperty #328
+visit visitNamedDeclaration #328
+visit visitDeclaration #328
+visit visitExpression #328
+visit visitKtElement #328
+visit visitElement #328
+visit visitModifierList #329
+visit visitKtElement #329
+visit visitElement #329
+visit visitElement #330
+visit visitWhiteSpace #331
+visit visitElement #331
+visit visitElement #332
+visit visitWhiteSpace #333
+visit visitElement #333
+visit visitElement #334
+visit visitElement #335
+visit visitWhiteSpace #336
+visit visitElement #336
+visit visitTypeReference #337
+visit visitKtElement #337
+visit visitElement #337
+visit visitUserType #338
+visit visitKtElement #338
+visit visitElement #338
+visit visitSimpleNameExpression #339
+visit visitReferenceExpression #339
+visit visitExpression #339
+visit visitKtElement #339
+visit visitElement #339
+visit visitElement #340
+visit visitWhiteSpace #341
+visit visitElement #341
+visit visitNamedFunction #342
+visit visitNamedDeclaration #342
+visit visitDeclaration #342
+visit visitExpression #342
+visit visitKtElement #342
+visit visitElement #342
+visit visitModifierList #343
+visit visitKtElement #343
+visit visitElement #343
+visit visitElement #344
+visit visitWhiteSpace #345
+visit visitElement #345
+visit visitElement #346
+visit visitWhiteSpace #347
+visit visitElement #347
+visit visitElement #348
+visit visitParameterList #349
+visit visitKtElement #349
+visit visitElement #349
+visit visitElement #350
+visit visitElement #351
+visit visitWhiteSpace #352
+visit visitElement #352
+visit visitClass #353
+visit visitClassOrObject #353
+visit visitNamedDeclaration #353
+visit visitDeclaration #353
+visit visitExpression #353
+visit visitKtElement #353
+visit visitElement #353
+visit visitModifierList #354
+visit visitKtElement #354
+visit visitElement #354
+visit visitElement #355
+visit visitWhiteSpace #356
+visit visitElement #356
+visit visitElement #357
+visit visitWhiteSpace #358
+visit visitElement #358
+visit visitElement #359
+visit visitWhiteSpace #360
+visit visitElement #360
+visit visitElement #361
+visit visitWhiteSpace #362
+visit visitElement #362
+visit visitClassBody #363
+visit visitKtElement #363
+visit visitElement #363
+visit visitElement #364
+visit visitWhiteSpace #365
+visit visitElement #365
+visit visitNamedFunction #366
+visit visitNamedDeclaration #366
+visit visitDeclaration #366
+visit visitExpression #366
+visit visitKtElement #366
+visit visitElement #366
+visit visitElement #367
+visit visitWhiteSpace #368
+visit visitElement #368
+visit visitElement #369
+visit visitParameterList #370
+visit visitKtElement #370
+visit visitElement #370
+visit visitElement #371
+visit visitElement #372
+visit visitWhiteSpace #373
+visit visitElement #373
+visit visitElement #374
+visit visitWhiteSpace #375
+visit visitElement #375
+visit visitClass #376
+visit visitClassOrObject #376
+visit visitNamedDeclaration #376
+visit visitDeclaration #376
+visit visitExpression #376
+visit visitKtElement #376
+visit visitElement #376
+visit visitModifierList #377
+visit visitKtElement #377
+visit visitElement #377
+visit visitElement #378
+visit visitWhiteSpace #379
+visit visitElement #379
+visit visitElement #380
+visit visitWhiteSpace #381
+visit visitElement #381
+visit visitElement #382
+visit visitWhiteSpace #383
+visit visitElement #383
+visit visitElement #384
+visit visitWhiteSpace #385
+visit visitElement #385
+visit visitPrimaryConstructor #386
+visit visitConstructor #386
+visit visitNamedDeclaration #386
+visit visitDeclaration #386
+visit visitExpression #386
+visit visitKtElement #386
+visit visitElement #386
+visit visitModifierList #387
+visit visitKtElement #387
+visit visitElement #387
+visit visitElement #388
+visit visitWhiteSpace #389
+visit visitElement #389
+visit visitElement #390
+visit visitParameterList #391
+visit visitKtElement #391
+visit visitElement #391
+visit visitElement #392
+visit visitElement #393
+visit visitWhiteSpace #394
+visit visitElement #394
+visit visitProperty #395
+visit visitNamedDeclaration #395
+visit visitDeclaration #395
+visit visitExpression #395
+visit visitKtElement #395
+visit visitElement #395
+visit visitElement #396
+visit visitWhiteSpace #397
+visit visitElement #397
+visit visitElement #398
+visit visitWhiteSpace #399
+visit visitElement #399
+visit visitElement #400
+visit visitWhiteSpace #401
+visit visitElement #401
+visit visitConstantExpression #402
+visit visitExpression #402
+visit visitKtElement #402
+visit visitElement #402
+visit visitElement #403
+visit visitWhiteSpace #404
+visit visitElement #404
+visit visitNamedFunction #405
+visit visitNamedDeclaration #405
+visit visitDeclaration #405
+visit visitExpression #405
+visit visitKtElement #405
+visit visitElement #405
+visit visitElement #406
+visit visitWhiteSpace #407
+visit visitElement #407
+visit visitElement #408
+visit visitParameterList #409
+visit visitKtElement #409
+visit visitElement #409
+visit visitElement #410
+visit visitElement #411
+visit visitWhiteSpace #412
+visit visitElement #412
+visit visitElement #413
+visit visitWhiteSpace #414
+visit visitElement #414
+visit visitConstantExpression #415
+visit visitExpression #415
+visit visitKtElement #415
+visit visitElement #415
+visit visitElement #416
+visit visitWhiteSpace #417
+visit visitElement #417
+visit visitClass #418
+visit visitClassOrObject #418
+visit visitNamedDeclaration #418
+visit visitDeclaration #418
+visit visitExpression #418
+visit visitKtElement #418
+visit visitElement #418
+visit visitElement #419
+visit visitWhiteSpace #420
+visit visitElement #420
+visit visitElement #421
+visit visitPrimaryConstructor #422
+visit visitConstructor #422
+visit visitNamedDeclaration #422
+visit visitDeclaration #422
+visit visitExpression #422
+visit visitKtElement #422
+visit visitElement #422
+visit visitParameterList #423
+visit visitKtElement #423
+visit visitElement #423
+visit visitElement #424
+visit visitParameter #425
+visit visitNamedDeclaration #425
+visit visitDeclaration #425
+visit visitExpression #425
+visit visitKtElement #425
+visit visitElement #425
+visit visitElement #426
+visit visitWhiteSpace #427
+visit visitElement #427
+visit visitElement #428
+visit visitElement #429
+visit visitWhiteSpace #430
+visit visitElement #430
+visit visitTypeReference #431
+visit visitKtElement #431
+visit visitElement #431
+visit visitUserType #432
+visit visitKtElement #432
+visit visitElement #432
+visit visitSimpleNameExpression #433
+visit visitReferenceExpression #433
+visit visitExpression #433
+visit visitKtElement #433
+visit visitElement #433
+visit visitElement #434
+visit visitElement #435
+visit visitWhiteSpace #436
+visit visitElement #436
+visit visitTypeAlias #437
+visit visitNamedDeclaration #437
+visit visitDeclaration #437
+visit visitExpression #437
+visit visitKtElement #437
+visit visitElement #437
+visit visitElement #438
+visit visitWhiteSpace #439
+visit visitElement #439
+visit visitElement #440
+visit visitWhiteSpace #441
+visit visitElement #441
+visit visitElement #442
+visit visitWhiteSpace #443
+visit visitElement #443
+visit visitTypeReference #444
+visit visitKtElement #444
+visit visitElement #444
+visit visitUserType #445
+visit visitKtElement #445
+visit visitElement #445
+visit visitSimpleNameExpression #446
+visit visitReferenceExpression #446
+visit visitExpression #446
+visit visitKtElement #446
+visit visitElement #446
+visit visitElement #447
+visit visitWhiteSpace #448
+visit visitElement #448
+visit visitProperty #449
+visit visitNamedDeclaration #449
+visit visitDeclaration #449
+visit visitExpression #449
+visit visitKtElement #449
+visit visitElement #449
+visit visitElement #450
+visit visitWhiteSpace #451
+visit visitElement #451
+visit visitElement #452
+visit visitWhiteSpace #453
+visit visitElement #453
+visit visitElement #454
+visit visitWhiteSpace #455
+visit visitElement #455
+visit visitConstantExpression #456
+visit visitExpression #456
+visit visitKtElement #456
+visit visitElement #456
+visit visitElement #457
+visit visitWhiteSpace #458
+visit visitElement #458
+visit visitNamedFunction #459
+visit visitNamedDeclaration #459
+visit visitDeclaration #459
+visit visitExpression #459
+visit visitKtElement #459
+visit visitElement #459
+visit visitElement #460
+visit visitWhiteSpace #461
+visit visitElement #461
+visit visitElement #462
+visit visitParameterList #463
+visit visitKtElement #463
+visit visitElement #463
+visit visitElement #464
+visit visitParameter #465
+visit visitNamedDeclaration #465
+visit visitDeclaration #465
+visit visitExpression #465
+visit visitKtElement #465
+visit visitElement #465
+visit visitElement #466
+visit visitElement #467
+visit visitWhiteSpace #468
+visit visitElement #468
+visit visitTypeReference #469
+visit visitKtElement #469
+visit visitElement #469
+visit visitUserType #470
+visit visitKtElement #470
+visit visitElement #470
+visit visitSimpleNameExpression #471
+visit visitReferenceExpression #471
+visit visitExpression #471
+visit visitKtElement #471
+visit visitElement #471
+visit visitElement #472
+visit visitElement #473
+visit visitElement #474
+visit visitWhiteSpace #475
+visit visitElement #475
+visit visitTypeReference #476
+visit visitKtElement #476
+visit visitElement #476
+visit visitUserType #477
+visit visitKtElement #477
+visit visitElement #477
+visit visitSimpleNameExpression #478
+visit visitReferenceExpression #478
+visit visitExpression #478
+visit visitKtElement #478
+visit visitElement #478
+visit visitElement #479
+visit visitWhiteSpace #480
+visit visitElement #480
+visit visitElement #481
+visit visitWhiteSpace #482
+visit visitElement #482
+visit visitBinaryExpression #483
+visit visitExpression #483
+visit visitKtElement #483
+visit visitElement #483
+visit visitSimpleNameExpression #484
+visit visitReferenceExpression #484
+visit visitExpression #484
+visit visitKtElement #484
+visit visitElement #484
+visit visitElement #485
+visit visitWhiteSpace #486
+visit visitElement #486
+visit visitSimpleNameExpression #487
+visit visitReferenceExpression #487
+visit visitExpression #487
+visit visitKtElement #487
+visit visitElement #487
+visit visitElement #488
+visit visitWhiteSpace #489
+visit visitElement #489
+visit visitConstantExpression #490
+visit visitExpression #490
+visit visitKtElement #490
+visit visitElement #490
+visit visitElement #491
+visit visitWhiteSpace #492
+visit visitElement #492
+visit visitClass #493
+visit visitClassOrObject #493
+visit visitNamedDeclaration #493
+visit visitDeclaration #493
+visit visitExpression #493
+visit visitKtElement #493
+visit visitElement #493
+visit visitElement #494
+visit visitWhiteSpace #495
+visit visitElement #495
+visit visitElement #496
+visit visitPrimaryConstructor #497
+visit visitConstructor #497
+visit visitNamedDeclaration #497
+visit visitDeclaration #497
+visit visitExpression #497
+visit visitKtElement #497
+visit visitElement #497
+visit visitParameterList #498
+visit visitKtElement #498
+visit visitElement #498
+visit visitElement #499
+visit visitParameter #500
+visit visitNamedDeclaration #500
+visit visitDeclaration #500
+visit visitExpression #500
+visit visitKtElement #500
+visit visitElement #500
+visit visitElement #501
+visit visitWhiteSpace #502
+visit visitElement #502
+visit visitElement #503
+visit visitElement #504
+visit visitWhiteSpace #505
+visit visitElement #505
+visit visitTypeReference #506
+visit visitKtElement #506
+visit visitElement #506
+visit visitUserType #507
+visit visitKtElement #507
+visit visitElement #507
+visit visitSimpleNameExpression #508
+visit visitReferenceExpression #508
+visit visitExpression #508
+visit visitKtElement #508
+visit visitElement #508
+visit visitElement #509
+visit visitElement #510
+visit visitWhiteSpace #511
+visit visitElement #511
+visit visitClassBody #512
+visit visitKtElement #512
+visit visitElement #512
+visit visitElement #513
+visit visitWhiteSpace #514
+visit visitElement #514
+visit visitNamedFunction #515
+visit visitNamedDeclaration #515
+visit visitDeclaration #515
+visit visitExpression #515
+visit visitKtElement #515
+visit visitElement #515
+visit visitElement #516
+visit visitWhiteSpace #517
+visit visitElement #517
+visit visitElement #518
+visit visitParameterList #519
+visit visitKtElement #519
+visit visitElement #519
+visit visitElement #520
+visit visitElement #521
+visit visitElement #522
+visit visitWhiteSpace #523
+visit visitElement #523
+visit visitTypeReference #524
+visit visitKtElement #524
+visit visitElement #524
+visit visitUserType #525
+visit visitKtElement #525
+visit visitElement #525
+visit visitSimpleNameExpression #526
+visit visitReferenceExpression #526
+visit visitExpression #526
+visit visitKtElement #526
+visit visitElement #526
+visit visitElement #527
+visit visitWhiteSpace #528
+visit visitElement #528
+visit visitElement #529
+visit visitWhiteSpace #530
+visit visitElement #530
+visit visitSimpleNameExpression #531
+visit visitReferenceExpression #531
+visit visitExpression #531
+visit visitKtElement #531
+visit visitElement #531
+visit visitElement #532
+visit visitWhiteSpace #533
+visit visitElement #533
+visit visitElement #534
+visit visitWhiteSpace #535
+visit visitElement #535
+visit visitNamedFunction #536
+visit visitNamedDeclaration #536
+visit visitDeclaration #536
+visit visitExpression #536
+visit visitKtElement #536
+visit visitElement #536
+visit visitElement #537
+visit visitWhiteSpace #538
+visit visitElement #538
+visit visitElement #539
+visit visitParameterList #540
+visit visitKtElement #540
+visit visitElement #540
+visit visitElement #541
+visit visitElement #542
+visit visitElement #543
+visit visitWhiteSpace #544
+visit visitElement #544
+visit visitTypeReference #545
+visit visitKtElement #545
+visit visitElement #545
+visit visitUserType #546
+visit visitKtElement #546
+visit visitElement #546
+visit visitSimpleNameExpression #547
+visit visitReferenceExpression #547
+visit visitExpression #547
+visit visitKtElement #547
+visit visitElement #547
+visit visitElement #548
+visit visitWhiteSpace #549
+visit visitElement #549
+visit visitBlockExpression #550
+visit visitExpression #550
+visit visitKtElement #550
+visit visitElement #550
+visit visitElement #551
+visit visitWhiteSpace #552
+visit visitElement #552
+visit visitProperty #553
+visit visitNamedDeclaration #553
+visit visitDeclaration #553
+visit visitExpression #553
+visit visitKtElement #553
+visit visitElement #553
+visit visitElement #554
+visit visitWhiteSpace #555
+visit visitElement #555
+visit visitElement #556
+visit visitWhiteSpace #557
+visit visitElement #557
+visit visitElement #558
+visit visitWhiteSpace #559
+visit visitElement #559
+visit visitConstantExpression #560
+visit visitExpression #560
+visit visitKtElement #560
+visit visitElement #560
+visit visitElement #561
+visit visitWhiteSpace #562
+visit visitElement #562
+visit visitProperty #563
+visit visitNamedDeclaration #563
+visit visitDeclaration #563
+visit visitExpression #563
+visit visitKtElement #563
+visit visitElement #563
+visit visitModifierList #564
+visit visitKtElement #564
+visit visitElement #564
+visit visitElement #565
+visit visitWhiteSpace #566
+visit visitElement #566
+visit visitElement #567
+visit visitWhiteSpace #568
+visit visitElement #568
+visit visitElement #569
+visit visitWhiteSpace #570
+visit visitElement #570
+visit visitElement #571
+visit visitWhiteSpace #572
+visit visitElement #572
+visit visitConstantExpression #573
+visit visitExpression #573
+visit visitKtElement #573
+visit visitElement #573
+visit visitElement #574
+visit visitWhiteSpace #575
+visit visitElement #575
+visit visitDotQualifiedExpression #576
+visit visitQualifiedExpression #576
+visit visitExpression #576
+visit visitKtElement #576
+visit visitElement #576
+visit visitSimpleNameExpression #577
+visit visitReferenceExpression #577
+visit visitExpression #577
+visit visitKtElement #577
+visit visitElement #577
+visit visitElement #578
+visit visitElement #579
+visit visitCallExpression #580
+visit visitReferenceExpression #580
+visit visitExpression #580
+visit visitKtElement #580
+visit visitElement #580
+visit visitSimpleNameExpression #581
+visit visitReferenceExpression #581
+visit visitExpression #581
+visit visitKtElement #581
+visit visitElement #581
+visit visitElement #582
+visit visitValueArgumentList #583
+visit visitKtElement #583
+visit visitElement #583
+visit visitElement #584
+visit visitArgument #585
+visit visitKtElement #585
+visit visitElement #585
+visit visitSimpleNameExpression #586
+visit visitReferenceExpression #586
+visit visitExpression #586
+visit visitKtElement #586
+visit visitElement #586
+visit visitElement #587
+visit visitElement #588
+visit visitWhiteSpace #589
+visit visitElement #589
+visit visitSimpleNameExpression #590
+visit visitReferenceExpression #590
+visit visitExpression #590
+visit visitKtElement #590
+visit visitElement #590
+visit visitElement #591
+visit visitElement #592
+visit visitWhiteSpace #593
+visit visitElement #593
+visit visitProperty #594
+visit visitNamedDeclaration #594
+visit visitDeclaration #594
+visit visitExpression #594
+visit visitKtElement #594
+visit visitElement #594
+visit visitElement #595
+visit visitWhiteSpace #596
+visit visitElement #596
+visit visitElement #597
+visit visitWhiteSpace #598
+visit visitElement #598
+visit visitElement #599
+visit visitWhiteSpace #600
+visit visitElement #600
+visit visitConstantExpression #601
+visit visitExpression #601
+visit visitKtElement #601
+visit visitElement #601
+visit visitElement #602
+visit visitWhiteSpace #603
+visit visitElement #603
+visit visitReturnExpression #604
+visit visitExpressionWithLabel #604
+visit visitExpression #604
+visit visitKtElement #604
+visit visitElement #604
+visit visitElement #605
+visit visitWhiteSpace #606
+visit visitElement #606
+visit visitBinaryExpression #607
+visit visitExpression #607
+visit visitKtElement #607
+visit visitElement #607
+visit visitCallExpression #608
+visit visitReferenceExpression #608
+visit visitExpression #608
+visit visitKtElement #608
+visit visitElement #608
+visit visitSimpleNameExpression #609
+visit visitReferenceExpression #609
+visit visitExpression #609
+visit visitKtElement #609
+visit visitElement #609
+visit visitElement #610
+visit visitValueArgumentList #611
+visit visitKtElement #611
+visit visitElement #611
+visit visitElement #612
+visit visitArgument #613
+visit visitKtElement #613
+visit visitElement #613
+visit visitSimpleNameExpression #614
+visit visitReferenceExpression #614
+visit visitExpression #614
+visit visitKtElement #614
+visit visitElement #614
+visit visitElement #615
+visit visitElement #616
+visit visitWhiteSpace #617
+visit visitElement #617
+visit visitSimpleNameExpression #618
+visit visitReferenceExpression #618
+visit visitExpression #618
+visit visitKtElement #618
+visit visitElement #618
+visit visitElement #619
+visit visitWhiteSpace #620
+visit visitElement #620
+visit visitSimpleNameExpression #621
+visit visitReferenceExpression #621
+visit visitExpression #621
+visit visitKtElement #621
+visit visitElement #621
+visit visitElement #622
+visit visitWhiteSpace #623
+visit visitElement #623
+visit visitElement #624
+visit visitWhiteSpace #625
+visit visitElement #625
+visit visitNamedFunction #626
+visit visitNamedDeclaration #626
+visit visitDeclaration #626
+visit visitExpression #626
+visit visitKtElement #626
+visit visitElement #626
+visit visitElement #627
+visit visitWhiteSpace #628
+visit visitElement #628
+visit visitElement #629
+visit visitParameterList #630
+visit visitKtElement #630
+visit visitElement #630
+visit visitElement #631
+visit visitElement #632
+visit visitWhiteSpace #633
+visit visitElement #633
+visit visitBlockExpression #634
+visit visitExpression #634
+visit visitKtElement #634
+visit visitElement #634
+visit visitElement #635
+visit visitWhiteSpace #636
+visit visitElement #636
+visit visitDotQualifiedExpression #637
+visit visitQualifiedExpression #637
+visit visitExpression #637
+visit visitKtElement #637
+visit visitElement #637
+visit visitSimpleNameExpression #638
+visit visitReferenceExpression #638
+visit visitExpression #638
+visit visitKtElement #638
+visit visitElement #638
+visit visitElement #639
+visit visitElement #640
+visit visitCallExpression #641
+visit visitReferenceExpression #641
+visit visitExpression #641
+visit visitKtElement #641
+visit visitElement #641
+visit visitSimpleNameExpression #642
+visit visitReferenceExpression #642
+visit visitExpression #642
+visit visitKtElement #642
+visit visitElement #642
+visit visitElement #643
+visit visitValueArgumentList #644
+visit visitKtElement #644
+visit visitElement #644
+visit visitElement #645
+visit visitElement #646
+visit visitWhiteSpace #647
+visit visitElement #647
+visit visitProperty #648
+visit visitNamedDeclaration #648
+visit visitDeclaration #648
+visit visitExpression #648
+visit visitKtElement #648
+visit visitElement #648
+visit visitElement #649
+visit visitWhiteSpace #650
+visit visitElement #650
+visit visitElement #651
+visit visitWhiteSpace #652
+visit visitElement #652
+visit visitElement #653
+visit visitWhiteSpace #654
+visit visitElement #654
+visit visitDotQualifiedExpression #655
+visit visitQualifiedExpression #655
+visit visitExpression #655
+visit visitKtElement #655
+visit visitElement #655
+visit visitCallExpression #656
+visit visitReferenceExpression #656
+visit visitExpression #656
+visit visitKtElement #656
+visit visitElement #656
+visit visitSimpleNameExpression #657
+visit visitReferenceExpression #657
+visit visitExpression #657
+visit visitKtElement #657
+visit visitElement #657
+visit visitElement #658
+visit visitValueArgumentList #659
+visit visitKtElement #659
+visit visitElement #659
+visit visitElement #660
+visit visitArgument #661
+visit visitKtElement #661
+visit visitElement #661
+visit visitConstantExpression #662
+visit visitExpression #662
+visit visitKtElement #662
+visit visitElement #662
+visit visitElement #663
+visit visitElement #664
+visit visitElement #665
+visit visitSimpleNameExpression #666
+visit visitReferenceExpression #666
+visit visitExpression #666
+visit visitKtElement #666
+visit visitElement #666
+visit visitElement #667
+visit visitWhiteSpace #668
+visit visitElement #668
+visit visitCallExpression #669
+visit visitReferenceExpression #669
+visit visitExpression #669
+visit visitKtElement #669
+visit visitElement #669
+visit visitSimpleNameExpression #670
+visit visitReferenceExpression #670
+visit visitExpression #670
+visit visitKtElement #670
+visit visitElement #670
+visit visitElement #671
+visit visitValueArgumentList #672
+visit visitKtElement #672
+visit visitElement #672
+visit visitElement #673
+visit visitArgument #674
+visit visitKtElement #674
+visit visitElement #674
+visit visitSimpleNameExpression #675
+visit visitReferenceExpression #675
+visit visitExpression #675
+visit visitKtElement #675
+visit visitElement #675
+visit visitElement #676
+visit visitElement #677
+visit visitWhiteSpace #678
+visit visitElement #678
+visit visitElement #679
+visit visitWhiteSpace #680
+visit visitElement #680

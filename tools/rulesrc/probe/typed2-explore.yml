@@ -2,3 +2,5 @@ ProbeTypedExplore:
   active: true
   ProbeExplore:
     active: true
+  ProbeExploreDeclaration:
+    active: true

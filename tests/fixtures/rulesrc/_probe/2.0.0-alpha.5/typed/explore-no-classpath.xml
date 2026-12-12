@@ -8,6 +8,7 @@
 	<error line="6" column="24" severity="error" message="param label owner=KtContextReceiverList&gt;KtDeclarationModifierList bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/String fqName=kotlin.String" source="detekt.ProbeExplore" />
 	<error line="7" column="26" severity="error" message="accessor &lt;anonymous&gt; owner=KtProperty&gt;KtFile bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Int fqName=kotlin.Int" source="detekt.ProbeExplore" />
 	<error line="7" column="5" severity="error" message="property contextProperty owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Int fqName=kotlin.Int" source="detekt.ProbeExplore" />
+	<error line="7" column="5" severity="error" message="property contextProperty declarationInt=true" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/Inferred.kt">
 	<error line="4" column="5" severity="error" message="function compute owner=KtFile&gt;PsiDirectoryImpl bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
@@ -49,6 +50,36 @@
 	<error line="40" column="9" severity="error" message="property localMap owner=KtBlockExpression&gt;KtNamedFunction bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirClassErrorType classId=null fqName=null" source="detekt.ProbeExplore" />
 	<error line="41" column="9" severity="error" message="property localFirst owner=KtBlockExpression&gt;KtNamedFunction bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirClassErrorType classId=null fqName=null" source="detekt.ProbeExplore" />
 	<error line="35" column="5" severity="error" message="function localInferred owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Unit fqName=kotlin.Unit" source="detekt.ProbeExplore" />
+	<error line="8" column="5" severity="error" message="property inferredCall declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="9" column="5" severity="error" message="property inferredStdlib declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="10" column="5" severity="error" message="property inferredNull declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="11" column="5" severity="error" message="property inferredIf declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="12" column="5" severity="error" message="property inferredGetter declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="13" column="5" severity="error" message="property inferredLazy declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="14" column="5" severity="error" message="property inferredNot declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="15" column="5" severity="error" message="property inferredCompare declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="16" column="5" severity="error" message="property inferredIs declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="17" column="5" severity="error" message="property inferredElvis declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="18" column="5" severity="error" message="property inferredNullCall declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="19" column="5" severity="error" message="property inferredInt declarationInt=true" source="detekt.ProbeExploreDeclaration" />
+	<error line="20" column="5" severity="error" message="property inferredString declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="21" column="5" severity="error" message="property inferredList declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="22" column="5" severity="error" message="property inferredAlias declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="23" column="5" severity="error" message="property inferredFromProperty declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="24" column="5" severity="error" message="property inferredFromNullable declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="27" column="9" severity="error" message="property fromCall declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="28" column="9" severity="error" message="property fromLiteral declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="29" column="9" severity="error" message="property fromGetter declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="30" column="9" severity="error" message="property delegated declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="31" column="9" severity="error" message="property fromOther declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="32" column="9" severity="error" message="property mutable declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="26" column="7" severity="error" message="class InferredMembers declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="36" column="9" severity="error" message="property local declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="37" column="9" severity="error" message="property localCall declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="38" column="9" severity="error" message="property localIf declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="39" column="9" severity="error" message="property localNot declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="40" column="9" severity="error" message="property localMap declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="41" column="9" severity="error" message="property localFirst declarationInt=false" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/JavaBoolean.kt">
 	<error line="4" column="5" severity="error" message="property jb owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=true mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=java/lang/Boolean fqName=java.lang.Boolean" source="detekt.ProbeExplore" />
@@ -58,6 +89,10 @@
 	<error line="8" column="48" severity="error" message="param other owner=KtParameterList&gt;KtNamedFunction bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=true mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=java/lang/Boolean fqName=java.lang.Boolean" source="detekt.ProbeExplore" />
 	<error line="8" column="5" severity="error" message="function javaBooleanParam owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Unit fqName=kotlin.Unit" source="detekt.ProbeExplore" />
 	<error line="12" column="5" severity="error" message="property jbAlias owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=true mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=java/lang/Boolean fqName=java.lang.Boolean" source="detekt.ProbeExplore" />
+	<error line="4" column="5" severity="error" message="property jb declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="5" column="5" severity="error" message="property jbNonNull declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="6" column="5" severity="error" message="property jbString declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="12" column="5" severity="error" message="property jbAlias declarationInt=false" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/Known.kt">
 	<error line="9" column="9" severity="error" message="property isFlag owner=KtClassBody&gt;KtClass bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
@@ -167,6 +202,65 @@
 	<error line="119" column="18" severity="error" message="property openFlag owner=KtClassBody&gt;KtClass bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
 	<error line="120" column="30" severity="error" message="param flag owner=KtParameterList&gt;KtNamedFunction bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
 	<error line="120" column="18" severity="error" message="function abstractFun owner=KtClassBody&gt;KtClass bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
+	<error line="9" column="9" severity="error" message="property isFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="10" column="9" severity="error" message="property maybeFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="8" column="11" severity="error" message="class HasFlag declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="25" column="18" severity="error" message="property isFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="26" column="18" severity="error" message="property maybeFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="27" column="9" severity="error" message="property memberFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="28" column="9" severity="error" message="property memberInt declarationInt=true" source="detekt.ProbeExploreDeclaration" />
+	<error line="29" column="9" severity="error" message="property memberVar declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="30" column="9" severity="error" message="property memberString declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="31" column="9" severity="error" message="property aliasMember declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="32" column="9" severity="error" message="property nAliasMember declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="35" column="19" severity="error" message="property CONST_TRUE declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="36" column="19" severity="error" message="property CONST_FALSE declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="37" column="19" severity="error" message="property CONST_INT declarationInt=true" source="detekt.ProbeExploreDeclaration" />
+	<error line="38" column="19" severity="error" message="property CONST_BIG declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="39" column="19" severity="error" message="property CONST_STR declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="40" column="19" severity="error" message="property CONST_LONG declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="41" column="19" severity="error" message="property CONST_CHAR declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="42" column="13" severity="error" message="property companionFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="13" column="7" severity="error" message="class Holder declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="47" column="9" severity="error" message="property objectFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="48" column="15" severity="error" message="property OBJECT_CONST declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="49" column="9" severity="error" message="property objectVar declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="46" column="8" severity="error" message="class Registry declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="52" column="5" severity="error" message="property topFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="53" column="5" severity="error" message="property topNullable declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="54" column="5" severity="error" message="property topVar declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="55" column="5" severity="error" message="property topInt declarationInt=true" source="detekt.ProbeExploreDeclaration" />
+	<error line="56" column="5" severity="error" message="property topString declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="57" column="5" severity="error" message="property topUnit declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="58" column="11" severity="error" message="property TOP_CONST declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="59" column="11" severity="error" message="property TOP_CONST_NEG declarationInt=true" source="detekt.ProbeExploreDeclaration" />
+	<error line="60" column="5" severity="error" message="property topAlias declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="61" column="5" severity="error" message="property topNAlias declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="62" column="13" severity="error" message="property extensionFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="63" column="5" severity="error" message="property topLiteralTrue declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="64" column="5" severity="error" message="property topLiteralFalse declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="65" column="5" severity="error" message="property topLiteralInt declarationInt=true" source="detekt.ProbeExploreDeclaration" />
+	<error line="66" column="5" severity="error" message="property topLiteralLong declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="67" column="5" severity="error" message="property topLiteralString declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="68" column="5" severity="error" message="property topLiteralChar declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="69" column="5" severity="error" message="property topLiteralHuge declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="70" column="5" severity="error" message="property topLiteralDouble declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="74" column="23" severity="error" message="property inner declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="93" column="9" severity="error" message="property typed declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="94" column="9" severity="error" message="property ret declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="101" column="5" severity="error" message="property functionTypeProperty declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="102" column="5" severity="error" message="property suspendFunctionTypeProperty declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="103" column="5" severity="error" message="property nullableFunctionType declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="104" column="5" severity="error" message="property receiverFunctionType declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="107" column="18" severity="error" message="property isFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="108" column="18" severity="error" message="property maybeFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="106" column="7" severity="error" message="class Overrides declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="112" column="18" severity="error" message="property abstractFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="113" column="14" severity="error" message="property openFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="111" column="16" severity="error" message="class Base declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="118" column="18" severity="error" message="property abstractFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="119" column="18" severity="error" message="property openFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="117" column="7" severity="error" message="class Derived declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/Odd.kt">
 	<error line="4" column="20" severity="error" message="param flags owner=KtParameterList&gt;KtNamedFunction bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/BooleanArray fqName=kotlin.BooleanArray" source="detekt.ProbeExplore" />
@@ -229,6 +323,30 @@
 	<error line="64" column="18" severity="error" message="property late owner=KtClassBody&gt;KtClass bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/String fqName=kotlin.String" source="detekt.ProbeExplore" />
 	<error line="65" column="40" severity="error" message="lambda &lt;anonymous&gt; owner=KtLambdaExpression&gt;KtLambdaArgument bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
 	<error line="65" column="9" severity="error" message="property delegatedFlag owner=KtClassBody&gt;KtClass bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
+	<error line="8" column="5" severity="error" message="property namedFunctionType declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="10" column="5" severity="error" message="property namedReceiverFunctionType declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="13" column="9" severity="error" message="property setterFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="17" column="9" severity="error" message="property getterAndSetter declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="12" column="7" severity="error" message="class WithSetter declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="24" column="5" severity="error" message="property anonymousFunction declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="25" column="5" severity="error" message="property anonymousFunctionUntyped declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="32" column="13" severity="error" message="property inInit declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="29" column="7" severity="error" message="class Secondary declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="36" column="7" severity="error" message="class PrimaryPlain declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="37" column="42" severity="error" message="class Black declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="37" column="55" severity="error" message="class White declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="37" column="12" severity="error" message="class Colors declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="38" column="12" severity="error" message="class Data declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="40" column="13" severity="error" message="class Wrapper declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="41" column="18" severity="error" message="class Marker declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="44" column="9" severity="error" message="property callbackFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="42" column="11" severity="error" message="class Callback declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="54" column="9" severity="error" message="property jvmField declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="52" column="8" severity="error" message="class Obj declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="60" column="11" severity="error" message="class Local declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
+	<error line="64" column="18" severity="error" message="property late declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="65" column="9" severity="error" message="property delegatedFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="63" column="7" severity="error" message="class Lateinit declarationInt=ERR:ClassCastException" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/Platform.kt">
 	<error line="4" column="5" severity="error" message="property platformGet owner=KtFile&gt;PsiDirectoryImpl bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
@@ -236,12 +354,19 @@
 	<error line="6" column="5" severity="error" message="property platformBoolean owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirFlexibleType classId=null fqName=null" source="detekt.ProbeExplore" />
 	<error line="7" column="5" severity="error" message="property platformString owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirFlexibleType classId=null fqName=null" source="detekt.ProbeExplore" />
 	<error line="8" column="5" severity="error" message="property platformArg owner=KtFile&gt;PsiDirectoryImpl bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
+	<error line="4" column="5" severity="error" message="property platformGet declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="5" column="5" severity="error" message="property platformValueOf declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="6" column="5" severity="error" message="property platformBoolean declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="7" column="5" severity="error" message="property platformString declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="8" column="5" severity="error" message="property platformArg declarationInt=false" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/Script.kts">
 	<error line="1" column="5" severity="error" message="property scriptFlag owner=KtBlockExpression&gt;KtScript bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
 	<error line="2" column="5" severity="error" message="property scriptInferred owner=KtBlockExpression&gt;KtScript bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
 	<error line="3" column="15" severity="error" message="param flag owner=KtParameterList&gt;KtNamedFunction bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false mapEntry=false topLevel=true fromString=true typeKind=KaFirUsualClassType classId=kotlin/Boolean fqName=kotlin.Boolean" source="detekt.ProbeExplore" />
 	<error line="3" column="5" severity="error" message="function scriptFun owner=KtBlockExpression&gt;KtScript bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Unit fqName=kotlin.Unit" source="detekt.ProbeExplore" />
+	<error line="1" column="5" severity="error" message="property scriptFlag declarationInt=false" source="detekt.ProbeExploreDeclaration" />
+	<error line="2" column="5" severity="error" message="property scriptInferred declarationInt=false" source="detekt.ProbeExploreDeclaration" />
 </file>
 <file name="typed-src/Untyped.kt">
 	<error line="5" column="28" severity="error" message="param flag owner=KtParameterList&gt;KtFunctionLiteral bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirErrorType classId=null fqName=null" source="detekt.ProbeExplore" />
@@ -272,5 +397,6 @@
 	<error line="25" column="20" severity="error" message="param count owner=KtParameterList&gt;KtFunctionLiteral bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Int fqName=kotlin.Int" source="detekt.ProbeExplore" />
 	<error line="25" column="12" severity="error" message="lambda &lt;anonymous&gt; owner=KtLambdaExpression&gt;KtLambdaArgument bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Unit fqName=kotlin.Unit" source="detekt.ProbeExplore" />
 	<error line="24" column="5" severity="error" message="function callHigher owner=KtFile&gt;PsiDirectoryImpl bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false mapEntry=false topLevel=false fromString=false typeKind=KaFirUsualClassType classId=kotlin/Unit fqName=kotlin.Unit" source="detekt.ProbeExplore" />
+	<error line="16" column="9" severity="error" message="property pair declarationInt=false" source="detekt.ProbeExploreDeclaration" />
 </file>
 </checkstyle>

@@ -236,6 +236,229 @@
     <ID>ProbeClassIdForms:Untyped.kt:index</ID>
     <ID>ProbeClassIdForms:Untyped.kt:item</ID>
     <ID>ProbeClassIdForms:Untyped.kt:val pair = 1 to true</ID>
+    <ID>ProbeDeclarationHelper:Context.kt:context(isOn: Boolean, label: String) val contextProperty: Int get() = 1</ID>
+    <ID>ProbeDeclarationHelper:Context.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelper:Inferred.kt:val inferredInt = 1 + 2</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:Holder$val intVal: Int</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:Holder$val memberInt: Int = 1</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:Holder.Companion$const val CONST_INT = 3</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:const val TOP_CONST_NEG = -1</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:fun intFun: Int</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:n: Int</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:val topInt: Int = 4</ID>
+    <ID>ProbeDeclarationHelper:Known.kt:val topLiteralInt = 7</ID>
+    <ID>ProbeDeclarationHelper:Odd.kt:Data$val count: Int</ID>
+    <ID>ProbeDeclarationHelper:Odd.kt:PrimaryPlain$b: Int</ID>
+    <ID>ProbeDeclarationHelper:Odd.kt:Secondary$b: Int</ID>
+    <ID>ProbeDeclarationHelper:Odd.kt:_</ID>
+    <ID>ProbeDeclarationHelper:Odd.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelper:Untyped.kt:count</ID>
+    <ID>ProbeDeclarationHelper:Untyped.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelper:Untyped.kt:index</ID>
+    <ID>ProbeDeclarationHelperExpr:Context.kt:context(flag: Boolean) fun withContext</ID>
+    <ID>ProbeDeclarationHelperExpr:Context.kt:context(isOn: Boolean, label: String) val contextProperty: Int get() = 1</ID>
+    <ID>ProbeDeclarationHelperExpr:Context.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Context.kt:flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Context.kt:isOn: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Context.kt:label: String</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:InferredMembers$val delegated by lazy { false }</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:InferredMembers$val fromCall = compute()</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:InferredMembers$val fromGetter get() = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:InferredMembers$val fromLiteral = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:InferredMembers$val fromOther = fromLiteral</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:InferredMembers$var mutable = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:fun compute</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:fun computeNullable</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:fun localInferred</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredAlias: Flag = compute()</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredCall = compute()</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredCompare = 1 &lt; 2</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredElvis = (null as Boolean?) ?: false</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredFromNullable = topNullable</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredFromProperty = topFlag</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredGetter get() = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredIf = if (topFlag) true else null</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredInt = 1 + 2</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredIs = "x" is String</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredLazy by lazy { true }</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredList = listOf(true)</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredNot = !topFlag</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredNull = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredNullCall = computeNullable(true)</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredStdlib = listOf(1).isEmpty()</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val inferredString = "a" + "b"</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val local = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val localCall = compute()</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val localFirst = localMap.first()</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val localIf = if (x) true else null</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val localMap = listOf(1).map { it &gt; 0 }</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:val localNot = !x</ID>
+    <ID>ProbeDeclarationHelperExpr:Inferred.kt:x: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:flag: java.lang.Boolean?</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:fun javaBooleanParam</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:other: java.lang.Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:val jb: java.lang.Boolean? = null</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:val jbAlias: JavaFlag? = null</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:val jbNonNull: java.lang.Boolean = java.lang.Boolean.TRUE as java.lang.Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:JavaBoolean.kt:val jbString: java.lang.String? = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Base$abstract fun abstractFun: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Base$abstract val abstractFlag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Base$flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Base$open val openFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Derived$flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Derived$override fun abstractFun: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Derived$override val abstractFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Derived$override val openFlag: Boolean = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:HasFlag$val isFlag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:HasFlag$val maybeFlag: Boolean?</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$override val isFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$override val maybeFlag: Boolean? = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$plainParam: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val aliasMember: Flag = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val aliasVal: Flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val ctorVal: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val intVal: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val memberFlag: Boolean = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val memberInt: Int = 1</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val memberString: String = "s"</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val nAliasMember: NFlag = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val nAliasVal: NFlag</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val nullableVal: Boolean?</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val strVal: String</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val textVal: Text</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$val unitVal: Unit</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$var ctorVar: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder$var memberVar: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_BIG = 3_000_000_000</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_CHAR = 'c'</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_FALSE: Boolean = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_INT = 3</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_LONG = 5L</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_STR = "text"</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$const val CONST_TRUE = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Holder.Companion$val companionFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Overrides$override val isFlag: Boolean get() = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Overrides$override val maybeFlag: Boolean? get() = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Registry$const val OBJECT_CONST = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Registry$val objectFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:Registry$var objectVar: Boolean = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:aliased: Flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:const val TOP_CONST = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:const val TOP_CONST_NEG = -1</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:e: Exception</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun &lt;T : Boolean&gt; boundedGeneric: T</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun &lt;T&gt; generic: T</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun aliasFun: Flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun boolFun: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun exprFun</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun intFun: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun nullableFun: Boolean?</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun params</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun typedLambdas</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun unitBlock</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun unitFun</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:fun withCatch</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:it: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:maybe: Boolean?</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:n: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:nAliased: NFlag</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:nothing: Nothing?</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:t: T</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:text: String</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:u: T?</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val Boolean.extensionFlag: Boolean get() = this</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val functionTypeProperty: (Boolean) -&gt; Unit = {}</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val inner: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val nullableFunctionType: ((Boolean) -&gt; Unit)? = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val receiverFunctionType: Boolean.() -&gt; Boolean = { this }</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val ret: (Boolean) -&gt; Unit = { it: Boolean -&gt; }</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val suspendFunctionTypeProperty: suspend () -&gt; Unit = {}</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topAlias: Flag = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topInt: Int = 4</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralChar = 'c'</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralDouble = 1.5</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralFalse = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralHuge = 3_000_000_000</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralInt = 7</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralLong = 7L</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralString = "text"</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topLiteralTrue = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topNAlias: NFlag = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topNullable: Boolean? = null</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topString: String = "x"</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val topUnit: Unit = Unit</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:val typed = { flag: Boolean, count: Int -&gt; flag &amp;&amp; count &gt; 0 }</ID>
+    <ID>ProbeDeclarationHelperExpr:Known.kt:var topVar: Boolean = false</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Callback$enabled: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Callback$fun onChange</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Callback$val callbackFlag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Colors$val isDark: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Data$val count: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Data$val isOk: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Lateinit$lateinit var late: String</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Lateinit$val delegatedFlag: Boolean by lazy { true }</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Local$val localCtor: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Marker$val flag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Obj$@JvmField val jvmField: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Obj$@JvmStatic fun jvmStaticFun</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Obj$flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:PrimaryPlain$a: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:PrimaryPlain$b: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Secondary$b: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Secondary$c: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Secondary$val a: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Secondary$val inInit: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:WithSetter$newValue</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:WithSetter$value</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:WithSetter$var getterAndSetter: Boolean = true get() = field set(newValue) { field = newValue }</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:WithSetter$var setterFlag: Boolean = false set(value) { field = value }</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:Wrapper$val isWrapped: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:_</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:callback: (enabled: Boolean) -&gt; Unit</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:enabled: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun Boolean.receiverFun</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun acceptsNamedFunctionType</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun inner</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun lateinit</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun localFunction</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun varargNullable</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun varargStrings</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:fun varargs</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:val anonymousFunction = fun(flag: Boolean): Boolean = flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:val anonymousFunctionUntyped: (Boolean) -&gt; Boolean = fun(flag) = flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:val namedFunctionType: (flag: Boolean, count: Int) -&gt; Unit = { _, _ -&gt; }</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:val namedReceiverFunctionType: Boolean.(enabled: Boolean) -&gt; Unit = {}</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:vararg flags: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:vararg maybe: Boolean?</ID>
+    <ID>ProbeDeclarationHelperExpr:Odd.kt:vararg names: String</ID>
+    <ID>ProbeDeclarationHelperExpr:Platform.kt:val platformArg: Boolean = java.util.Optional.of(true).get()</ID>
+    <ID>ProbeDeclarationHelperExpr:Platform.kt:val platformBoolean = java.lang.Boolean.TRUE</ID>
+    <ID>ProbeDeclarationHelperExpr:Platform.kt:val platformGet = java.util.Optional.of(true).get()</ID>
+    <ID>ProbeDeclarationHelperExpr:Platform.kt:val platformString = System.getProperty("x")</ID>
+    <ID>ProbeDeclarationHelperExpr:Platform.kt:val platformValueOf = java.lang.Boolean.valueOf("true")</ID>
+    <ID>ProbeDeclarationHelperExpr:Script.kts:flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Script.kts:fun scriptFun</ID>
+    <ID>ProbeDeclarationHelperExpr:Script.kts:val scriptFlag: Boolean = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Script.kts:val scriptInferred = true</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:block: (flag: Boolean, count: Int) -&gt; Unit</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:count</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:count: Int</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:entry</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:flag</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:flag: Boolean</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:fun callHigher</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:fun higher</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:fun untypedLambdas</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:index</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:item</ID>
+    <ID>ProbeDeclarationHelperExpr:Untyped.kt:val pair = 1 to true</ID>
     <ID>ProbeNotBoolean:Context.kt:context(flag: Boolean) fun withContext</ID>
     <ID>ProbeNotBoolean:Context.kt:context(isOn: Boolean, label: String) val contextProperty: Int get() = 1</ID>
     <ID>ProbeNotBoolean:Context.kt:count: Int</ID>

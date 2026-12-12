@@ -159,7 +159,7 @@ fn holder_class(h: Holder) -> Option<HostClass> {
 /// the view gives the type to nothing else (`tests/rulesrc_psi.rs`'s walk test is exact, line for
 /// line, on every element of the walk corpus, both compilers). Every type the walk goldens show.
 pub static PROVEN: &[&str] = &[
-    "ABSTRACT_KEYWORD", "AND", "ANDAND", "ANNOTATED_EXPRESSION", "ANNOTATION_ENTRY", "ARRAY_ACCESS_EXPRESSION", "ARROW",
+    "ABSTRACT_KEYWORD", "ACTUAL_KEYWORD", "AND", "ANDAND", "ANNOTATED_EXPRESSION", "ANNOTATION_ENTRY", "ARRAY_ACCESS_EXPRESSION", "ARROW",
     "AS_SAFE", "AT", "BINARY_EXPRESSION", "BINARY_WITH_TYPE", "BLOCK", "BLOCK_COMMENT", "BODY",
     "BOOLEAN_CONSTANT", "BY_KEYWORD", "CALLABLE_REFERENCE_EXPRESSION", "CALL_EXPRESSION", "CATCH",
     "CATCH_KEYWORD", "CLASS", "CLASS_BODY", "CLASS_KEYWORD", "CLOSING_QUOTE", "COLON", "COLONCOLON",
@@ -169,6 +169,7 @@ pub static PROVEN: &[&str] = &[
     "DESTRUCTURING_DECLARATION_ENTRY", "DOT", "DOT_QUALIFIED_EXPRESSION", "DO_KEYWORD", "DO_WHILE",
     "ELSE", "ELSE_KEYWORD", "ELVIS", "ENUM_ENTRY", "ENUM_KEYWORD", "EOL_COMMENT", "EQ", "EQEQ",
     "ERROR_ELEMENT", "ESCAPE_SEQUENCE", "ESCAPE_STRING_TEMPLATE_ENTRY", "EXCL", "EXCLEQ", "EXCLEXCL",
+    "EXPECT_KEYWORD",
     "FALSE_KEYWORD", "FOR", "FOR_KEYWORD", "FUN", "FUNCTION_LITERAL", "FUNCTION_TYPE",
     "FUNCTION_TYPE_RECEIVER", "FUN_KEYWORD", "GET_KEYWORD", "GT", "IDENTIFIER", "IF", "IF_KEYWORD",
     "IMPORT_DIRECTIVE", "IMPORT_KEYWORD", "IMPORT_LIST", "INDICES", "INTEGER_CONSTANT",
@@ -325,6 +326,8 @@ mod tests {
             assert!(composite(name).is_some() || by_field(Holder::KtTokens, name).is_some(), "{name}");
         }
         assert!(proven(kt("PRIVATE_KEYWORD")) && proven(kt("LATEINIT_KEYWORD")) && !proven(kt("INLINE_KEYWORD")));
+        // `tests/fixtures/rulesrc/walk/actual_modifier`.
+        assert!(proven(kt("ACTUAL_KEYWORD")) && proven(kt("EXPECT_KEYWORD")));
     }
 
     #[test]

@@ -148,6 +148,19 @@ fn return_type(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     Ok(Value::Host(Rc::new(KaTypeVal { session, ty })))
 }
 
+/// `KtDeclaration.returnType`: the deprecated overload, whose body (both pinned releases) casts
+/// to `KtDeclarationWithReturnType` and calls the other. A declaration that is not one throws
+/// `ClassCastException`, which fails detekt's run: a stop.
+fn declaration_return_type(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let this = a.this();
+    let with = psic::by_name("KtDeclarationWithReturnType").map(ClassRef::Psi);
+    let class = h.class_of(&this);
+    if !matches!(this, Value::Psi(_)) || !with.is_some_and(|w| h.is_subclass(class, w)) {
+        return Err(h.stop(Stop::exception("ClassCastException", format!("returnType of a KtDeclaration: {} cannot be cast to KtDeclarationWithReturnType", h.class_name(class)))));
+    }
+    return_type(h, a)
+}
+
 const PREDICATES: [&str; 6] = ["isBooleanType", "isStringType", "isIntType", "isUnitType", "isMarkedNullable", "isClassType"];
 
 /// The predicates on `KaType` (`data`: the index in `PREDICATES`).
@@ -277,6 +290,11 @@ pub fn register(t: &mut Table) {
     });
     if let Some(decl) = psic::by_name("KtDeclarationWithReturnType") {
         t.add(Row { implicit: Some(HostClass::KaSession), ..row(Owner::Class(ClassRef::Psi(decl)), "returnType", Property, 0, return_type, 0, "the declared type: written, a literal's, or inferred where greenlight's resolver infers it; any other is unknown (the rule reports nothing for the node)") });
+    }
+    // After the row above: `implicit_member` takes the first that fits, so a receiver that is
+    // statically a `KtDeclarationWithReturnType` binds to it, and only a wider one to this.
+    if let Some(decl) = psic::by_name("KtDeclaration") {
+        t.add(Row { implicit: Some(HostClass::KaSession), ..row(Owner::Class(ClassRef::Psi(decl)), "returnType", Property, 0, declaration_return_type, 0, "the deprecated KtDeclaration overload: casts to KtDeclarationWithReturnType (javap, both pinned releases), then as that row; any other declaration throws ClassCastException (a stop)") });
     }
     let docs = [
         "kotlin.Boolean (aliases expanded, nullable or not); false for java.lang.Boolean, a platform Boolean!, a type parameter or a function type",
