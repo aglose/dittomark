@@ -7,6 +7,8 @@ greenlight reads their Kotlin source and runs the ones it can match exactly). Al
 built-in ones: they run in the same single pass over each file, are suppressed the same way
 (`@Suppress("Id")`, `tools:ignore="Id"`), share the one baseline, and report in the same formats.
 
+**Before replacing a CI check**, run `greenlight rules --sources` and compare the listed rules with your expected plugin inventory. Set `require-rule-sources = true` under `[detekt]` to fail when an active source rule cannot run. This does not verify discovery of missing plugins. Keep the original checks for uncovered rules.
+
 Rules you already ship as detekt plugin jars or lint check jars don't have to be ported first:
 they can keep running in detekt and lint, with their reports fed to greenlight
 ([section 4](#4-rules-you-already-have-as-jars)). Porting them is a translation: greenlight has a
