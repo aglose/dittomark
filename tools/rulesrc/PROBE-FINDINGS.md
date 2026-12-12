@@ -170,3 +170,169 @@ A copy of `probe/config2` (2.x API) whose services file is renamed to
 copy `probe/config2`, rename the file and run `oracle.sh --version 2.0.0-alpha.7 --rules COPY
 --src probe/config-src --config probe/config2.yml --out-xml OUT --no-baseline probe`. The other
 direction (a 1.x provider in `dev.detekt.api.RuleSetProvider`, run by 1.23.8) was not measured.
+
+## 11. Type resolution: `RequiresAnalysisApi` rules in `--analysis-mode full` (typed probe)
+
+Measured with `detekt-cli-2.0.0-alpha.5-all.jar` and `detekt-cli-2.0.0-alpha.7-all.jar`; both
+**report the same findings, line for line** in every run below (alpha.7 only writes them in a
+different order, section 9). 1.23.8 has no Analysis API and is not part of this probe.
+
+Toolchain: JDK 21.0.6 Adoptium (`JAVA_HOME`, also detekt's `--jdk-home`), `kotlinc-jvm 2.2.0`
+(compiles the rule modules), classpath = the list `tools/ci/classpath.sh` prints (kotlin-stdlib
+2.4.21, kotlinx-coroutines 1.9.0; `java.base.jmod` is dropped by `oracle.sh`, as
+`tools/types/oracle.sh` does). alpha.5 accepts that stdlib (metadata 2.4) with no complaint, so
+no other pin was needed. Flags: `--analysis-mode full --classpath ... --jdk-home ...`, no
+`--jvm-target`; the oracle fails when the log reports compiler errors unless
+`--allow-compiler-errors`.
+
+Regenerate (maintainers; `PROBES=typed` is part of the default `all` too):
+
+```sh
+export JAVA_HOME=<a JDK 21>
+PROBES=typed     tools/rulesrc/run-probes.sh 2.0.0-alpha.5 2.0.0-alpha.7
+PROBES=transform tools/rulesrc/run-probes.sh 2.0.0-alpha.5 2.0.0-alpha.7
+```
+
+| Output (`_probe/<version>/typed/`) | Run |
+| --- | --- |
+| `explore.xml` | detekt only (`probe/typed2-explore`): every field through `runCatching`; full mode, classpath |
+| `explore-no-classpath.xml` | the same with no `--classpath` (JDK only; 40 compiler errors accepted) |
+| `explore-broken.xml` | the same over `probe/typed-broken-src` (unresolved names; compiler errors accepted) |
+| `expected.xml`, `baseline.xml` | the parity rules (`probe/typed2`: `ProbeReturnType`, `ProbeNotBoolean`, `ProbeNullable`, `ProbeClassIdForms`, `ProbeBooleanNaming`) over `probe/typed-src`, full mode |
+| `expected-light.xml` | the same in light mode (detekt's default): **empty**, rules that `RequiresAnalysisApi` do not run |
+| `expected-no-classpath.xml` | the parity rules with no `--classpath` |
+| `expected-broken.xml` | the parity rules over `probe/typed-broken-src` |
+| `expected-state.xml` | `probe/typed2-state` over `probe/typed-state-src` (section 11.6) |
+| `expected-platform.xml` | the parity rules over `probe/typed-platform-src`, full mode, classpath (section 11.7) |
+
+`_probe/<version>/transform/{expected.xml, baseline.xml, expected-defaults.xml}` is the
+`by config(default) { transform }` probe (`probe/transform2`, light mode, section 11.4).
+
+Rule sets and rules: the CLI reports a rule as `source="detekt.<RuleName>"` as before; a rule set
+id needs at least two characters (`RuleSetId("S")` fails validation).
+
+### 11.1 Gating
+
+- Light mode runs no rule that implements `dev.detekt.api.RequiresAnalysisApi`: the whole
+  parity probe gives an empty report (`expected-light.xml`). Full mode runs them.
+- `.kts` files are analysed in full mode too: `Script.kts` has findings from four of the five rules
+  (`ProbeNullable` has nothing to report there; the owner chain is `KtBlockExpression>KtScript`).
+- `ProbeExplore` never threw: no field of any of the 257 declarations is `ERR:` in any run
+  (classpath or not, broken source or not), so the parity probe has no input to hide.
+
+### 11.2 What `returnType` answers, by probe case
+
+`bool` = `isBooleanType`, `kb` / `jb` = `isClassType(kotlin/Boolean)` / `isClassType(java/lang/Boolean)`,
+`null` = `isMarkedNullable`, `class` = the `classId` of the `KaClassType`. alpha.5 = alpha.7 in
+every row.
+
+| Probe case (file in `typed-src/`) | Declaration | alpha.5 and alpha.7 report |
+| --- | --- | --- |
+| written `Boolean`, `Boolean?`, `Int`, `String`, `Unit` (`Known.kt`) | `val` / `var` / plain constructor parameters, members, top-level, object, companion | the written class; `bool` iff Boolean; `null` iff `?`; `kb` = `bool` |
+| `const val X = true`, `const val X: Boolean = false` | companion / object / top level | Boolean (`bool`, `kb` true) |
+| inferred `const val` / literal: `= 3`, `= -1`, `= 7L`, `= 'c'`, `= "s"`, `= 1.5` | `Known.kt` | `Int`, `Int`, `Long`, `Char`, `String`, `Double` |
+| `= 3_000_000_000` (const or plain `val`) | `Known.kt` | **`kotlin/Long`**, not Int |
+| literal `= true` / `= false` (no written type) | `topLiteralTrue`, `topLiteralFalse` | Boolean, not nullable |
+| `typealias Flag = Boolean`, `NFlag = Boolean?`, `Text = String` | properties, parameters, `fun f(): Flag` | the expanded class (`classId` is `kotlin/Boolean`), nullability of the alias kept (`NFlag` is nullable); `bool`, `kb` true |
+| `typealias JavaFlag = java.lang.Boolean`, `val x: JavaFlag?` | `JavaBoolean.kt` | `java/lang/Boolean`, nullable; `bool` false, `jb` true |
+| `val jb: java.lang.Boolean?` / non-null / as a parameter | `JavaBoolean.kt` | `java/lang/Boolean` stays `java/lang/Boolean`: **`bool` false, `kb` false, `jb` true**, `null` follows `?` |
+| `val jbString: java.lang.String?` | `JavaBoolean.kt` | `java/lang/String` (not `kotlin/String`): `isStringType` false |
+| generic `<T> f(t: T, u: T?)`, `<T : Boolean>` | `Known.kt` | a type parameter type (`classId` null): every predicate false, `null` true for `T?` |
+| `fun h(): Boolean`, `fun u() {}`, block body without a type, `fun e() = true` | `Known.kt` | `Boolean`, `Unit`, `Unit`, `Boolean` (expression body inferred) |
+| `fun compute() = true`, `val a = compute()` (call initialiser) | `Inferred.kt` | Boolean (`bool` true), also through `if (x) true else null` -> `Boolean?` |
+| `val b = listOf(1).isEmpty()`, `val c = !flag`, `1 < 2`, `"x" is String`, `x ?: false` | `Inferred.kt` | Boolean (stdlib on the classpath) |
+| `val n = null` | `Inferred.kt` | `kotlin/Nothing`, nullable; `bool` false |
+| `val g get() = true`, `by lazy { true }` | `Inferred.kt` | `Boolean`; the getter (accessor) and the `lazy` lambda also report `Boolean` |
+| `val local = true` and call initialisers in a function body | `Inferred.kt` | Boolean (local properties are visited) |
+| `catch (e: Exception)` parameter | `Known.kt` | `java/lang/Exception` |
+| typed lambda parameters `{ flag: Boolean -> }`, typed `for (flag: Boolean in ..)` | `Known.kt` | `Boolean` |
+| `(Boolean) -> Unit`, `suspend () -> Unit`, `((Boolean) -> Unit)?`, `Boolean.() -> Boolean` properties | `Known.kt` | a function type: `kotlin/Function1`, `kotlin/coroutines/SuspendFunction0`, `kotlin/Function1` (nullable), `kotlin/Function1`; every predicate false |
+| parameters of a function type, named or not: `(flag: Boolean, count: Int) -> Unit` | `Odd.kt`, `Known.kt` | each a `KtParameter` (owner `KtFunctionType`), typed as written; unnamed ones have no name |
+| `vararg flags: Boolean`, `vararg names: String`, `vararg maybe: Boolean?` | `Odd.kt` | **`kotlin/BooleanArray`, `kotlin/Array`, `kotlin/Array`**: `bool` false |
+| setter parameter `set(value) { .. }` | `Odd.kt` | `Boolean` (written type of the property); the setter accessor itself is `Unit`, a getter is the property's type |
+| context parameters `context(flag: Boolean) fun f()` | `Context.kt` | compile with no compiler error; owner `KtContextReceiverList`; the written type (`flag`: Boolean) |
+| anonymous function `fun(flag: Boolean): Boolean`, `fun(flag) = flag` | `Odd.kt` | the function declaration is `Boolean` (unnamed); its parameter as written / inferred |
+| primary and secondary constructor parameters, enum / data / value class, annotation | `Odd.kt`, `Known.kt` | the written type |
+| untyped lambda parameter `{ flag -> }` (from `listOf(true).forEach`) | `Untyped.kt` | `Boolean`, from the call (**inferred**): the answer needs the stdlib |
+| untyped `for (item in listOf(true))`, `for (i in 1..3)`, destructuring `(key, value)` | `Untyped.kt` | `Boolean`, `Int`, entries `Boolean` / `Int`: the loop parameter of a map entry is `kotlin/collections/Map.Entry` |
+| `System.getProperty(..)`, `java.lang.Boolean.valueOf(..)`, `java.lang.Boolean.TRUE` (Java declared, platform type) | `Platform.kt` | a **flexible type** (no `classId`): `bool` false, `kb` false, `jb` false, `null` false. detekt does not call a platform `Boolean!` a Boolean |
+| `Optional.of(true).get()` (a type parameter of Java substituted by Kotlin's `Boolean`) | `Platform.kt` | `Boolean` (not flexible) |
+| `val x: Boolean = Optional.of(true).get()` | `Platform.kt` | `Boolean` (written) |
+| `Script.kts`: written and inferred | `Script.kts` | reported; same answers as in a `.kt` file |
+| `override val isFlag: Boolean`, abstract and open members | `Known.kt` | the declared type, no difference for `override` |
+
+### 11.3 `isClassType` and `ClassId`
+
+- `ClassId(FqName("kotlin"), Name.identifier("Boolean"))`, `ClassId.topLevel(FqName("kotlin.Boolean"))` and
+  `ClassId.fromString("kotlin/Boolean")` are `==` (`ProbeClassIdForms`: `equal=true`) and
+  `isClassType` answers the same for all three.
+- `ClassId(FqName("kotlin.collections"), Name.identifier("Map.Entry"))` matches a `Map.Entry`
+  (the `classId` is `kotlin/collections/Map.Entry`): a dot in the `Name` is not validated.
+- `isClassType` ignores nullability (`Boolean?` is `kb` true) and is false for flexible, type
+  parameter and error types.
+- `ClassId.fromString("java/lang/Boolean")` is true exactly for a written `java.lang.Boolean`.
+- `isBooleanType` is the same as `isClassType(kotlin/Boolean)` in every row of `expected.xml`.
+
+### 11.4 `by config(default) { transform }` (`probe/transform2`, light mode)
+
+`ProbeOptionsTransform` (`allowed: Regex by config("^(is|has)", String::toRegex)`,
+`names: List<String> by config("a,b") { it.split(",") }`,
+`unique: Set<String> by config("x,y,x") { it.split(",").toSet() }`,
+`count: Int by config("3") { it.toInt() }`, `upper: String by config("up") { it.uppercase() }`).
+
+| Run | Reported (alpha.5 = alpha.7) |
+| --- | --- |
+| project config `allowed: '^(has\|Xt)'`, `names: 'other,x'`, `unique: 'a,b'`, `count: '9'`, `upper: 'down'` | `allowed=^(has\|Xt) names=other\|x unique=a\|b count=10 upper=DOWN`; `hasThing`, `Xtra` match the regex; `other`, `x` are in `names`; `a` is in `unique` |
+| `active: true` only | `allowed=^(is\|has) names=a\|b unique=x\|y count=4 upper=UP`: the transform runs on the default too; the `Set` drops the duplicate `x` |
+
+`$allowed` prints the pattern (`Regex.toString`), as `BooleanPropertyNaming`'s message does.
+
+### 11.5 No classpath, broken source
+
+- **No `--classpath` (JDK only, `expected-no-classpath.xml`)**: the written built-in types
+  (`Boolean`, `Int`, `String`, `Unit`), `java.lang.*` types, aliases and literals are answered
+  exactly as with the classpath (no row differs). What needs the stdlib becomes an **error type**
+  with `bool` false and `null` false: `listOf(1).isEmpty()`, `by lazy { true }`, `.first()`, untyped
+  lambda / loop parameters from stdlib calls. So a **negated** rule (`!isBooleanType`) reports there
+  (`not Boolean: inferredStdlib`, `not Boolean: flag`, ...) where it does not report with the stdlib:
+  detekt over-reports on a missing classpath, greenlight must not follow it. The log says
+  `There were 40 compiler errors found during analysis`; detekt still exits normally.
+- **Unresolved names (`expected-broken.xml`)**: `val x: Missing = true`, `val y = missingCall()`, a
+  parameter of an unresolved type and an unresolved return type are error types
+  (`ClassErrorType`): `bool` false, `kb` false, `null` false, `isClassType` false, no throw;
+  `val z: Boolean = missingBoolean` is still `Boolean`. A negated rule reports them.
+- A run with compiler errors still writes its report and exits normally; `oracle.sh` stops on
+  them unless `--allow-compiler-errors`, so a golden made over clean source is never made over
+  an unresolved one by accident.
+
+### 11.6 Rules with state between visits (`probe/typed2-state`, `expected-state.xml`)
+
+- detekt makes one rule instance per file: a `var` field starts fresh on every file (alpha.5 and
+  alpha.7 agree). `ProbeFirstBoolean` (a `done` flag set after `isBooleanType`) reports only the
+  first Boolean property of each file; `ProbeAllBoolean` (a counter of non-Boolean properties
+  read by `visitKtFile` after `super`) and `ProbeNoBoolean` (a flag read the same way) report on
+  the file at 1:1.
+- Over `typed-state-src`, the property greenlight cannot type is inferred from a JDK call
+  (`System.getenv("X").isEmpty()`, `.length`): detekt types it (`Boolean`, `Int`), so it reports
+  `first boolean: first` (not `second`), no `all booleans` on `Count.kt` and no `no Boolean
+  property` on `Inferred.kt`. Withholding that one node and walking on would report all three
+  wrongly; greenlight withholds those files whole for these rules.
+
+### 11.7 Inferred types through Java members (`probe/typed-platform-src`, `expected-platform.xml`)
+
+- A Java method whose result is a type parameter of its class gives a **platform type** once
+  inference binds it: `AtomicReference(true).get()` and `Optional.of(true).orElse(false)` are
+  `Boolean!`, and `isBooleanType` is **false** for them (a flexible type is no class type), as for
+  `java.lang.Boolean.valueOf("true")` and `java.lang.Boolean.TRUE`. So is anything that passes such
+  a value on unchanged: `if (c) ref.get() else false`, `run { ref.get() }`, `(ref.get())`, a getter
+  `get() = ref.get()`, `listOf(ref.get()).first()`, a property or function that returns it.
+- What makes it a plain `Boolean` again: `!!`, `?: false`, `== true`, `&&` / `||`, `!x`, `.not()`,
+  `.and(true)`, `as Boolean`. A Java `boolean` result (`AtomicBoolean().get()`,
+  `Boolean.getBoolean`, `Objects.equals`) is `Boolean`, and so are the members Kotlin maps
+  (`ArrayList.get`, `HashMap.getOrDefault`, `Optional.get`, whose signature the compiler enhances).
+- alpha.5 and alpha.7 report the same 147 findings.
+- greenlight's resolver binds `V := kotlin.Boolean` and loses the platform flag (`sem::ty::subst`):
+  `types.rs` answers an inferred `Boolean` only where its value expression can be no platform type
+  (`not_flexible`), and withholds the rest (the Java `boolean` results and mapped members too).
+  The test runs greenlight with the classpath detekt had, over `typed-src` and this source: no
+  finding more than detekt.

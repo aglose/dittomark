@@ -429,6 +429,39 @@ fn a_file_with_syntax_errors_is_not_run() {
     assert!(engine.cfg.rulesrc_session.warnings().is_empty());
 }
 
+/// A module's own `isOverride()` (here deliberately inverted, so the binding shows) and detekt's
+/// `dev.detekt.psi.isOverride()`: a file that does not import detekt's calls the module's (it is
+/// the only one Kotlin sees); a file that imports it explicitly calls detekt's (an explicit
+/// import beats the file's package).
+#[test]
+fn a_modules_own_is_override_binds_unless_detekts_is_imported() {
+    let helper = "package com.example.rules\n\nimport org.jetbrains.kotlin.lexer.KtTokens\nimport org.jetbrains.kotlin.psi.KtModifierListOwner\n\ninternal fun KtModifierListOwner.isOverride(): Boolean = !hasModifier(KtTokens.OVERRIDE_KEYWORD)\n";
+    let rule = |name: &str, imports: &str| format!("package com.example.rules\n\nimport dev.detekt.api.Config\nimport dev.detekt.api.Entity\nimport dev.detekt.api.Finding\nimport dev.detekt.api.Rule\n{imports}import org.jetbrains.kotlin.psi.KtNamedFunction\n\nclass {name}(config: Config) : Rule(config, \"d\") {{\n    override fun visitNamedFunction(function: KtNamedFunction) {{\n        super.visitNamedFunction(function)\n        if (function.isOverride()) report(Finding(Entity.atName(function), \"{name} ${{function.name}}\"))\n    }}\n}}\n");
+    let provider = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", "listOf(::EveryClass, ::Helper, ::Imported)");
+    let helper_rule = rule("Helper", "");
+    let imported_rule = rule("Imported", "import dev.detekt.psi.isOverride\n");
+    let config = format!("{SYNTH_CONFIG}  Helper:\n    active: true\n  Imported:\n    active: true\n");
+    let root = synthetic_project(
+        "is-override",
+        &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", provider.as_str()),
+            ("rules/src/main/kotlin/com/example/rules/Psi.kt", helper),
+            ("rules/src/main/kotlin/com/example/rules/Helper.kt", helper_rule.as_str()),
+            ("rules/src/main/kotlin/com/example/rules/Imported.kt", imported_rule.as_str()),
+            ("detekt.yml", config.as_str()),
+            ("src/A.kt", "open class Base {\n    open fun f() {}\n}\n\nclass Derived : Base() {\n    override fun f() {}\n\n    fun g() {}\n}\n"),
+        ],
+    );
+    let engine = engine(&root);
+    let run = engine.run();
+    let mut msgs: Vec<String> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id != "EveryClass").map(|f| f.msg.clone()).collect();
+    msgs.sort();
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    // The module's (inverted): the functions without `override`; detekt's: the one with it.
+    assert_eq!(msgs, ["Helper f", "Helper g", "Imported f"]);
+}
+
 #[test]
 fn a_stop_in_a_detekt_set_run_drops_the_rule_everywhere_and_warns_once() {
     let toml = "exclude = [\"rules/**\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n\n[[detekt.sets]]\ninclude = [\"src/other/**\"]\nconfig = \"detekt.yml\"\n";
@@ -525,6 +558,252 @@ fn the_probe_rule_sets_match_what_each_detekt_release_recorded() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// The `by config(default) { transform }` probe (`probe/transform2`, `PROBE-FINDINGS.md` 11.4):
+/// the transform runs on the configured value and on the default.
+fn check_transform_probe(version: &str) -> Vec<String> {
+    let golden = base().join("_probe").join(version).join("transform");
+    let runs = [("transform", "transform2.yml", golden.join("expected.xml"), Some(golden.join("baseline.xml"))), ("transform-defaults", "transform2-defaults.yml", golden.join("expected-defaults.xml"), None)];
+    let mut failures = Vec::new();
+    for (label, config, expected_xml, baseline) in runs {
+        let name = format!("_probe {label} ({version})");
+        let root = probe_project(version, label, "transform2", "transform-src", Some(config), false, false);
+        let expected = oracle::read_detekt(&expected_xml, &root).unwrap();
+        let mut engine = engine(&root);
+        for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+            if !greenlight::rulesrc::run::is_source_meta(m) {
+                st.active = false;
+            }
+        }
+        let run = engine.run();
+        failures.extend(differences(&run, &expected, &name));
+        let warnings = engine.cfg.rulesrc_session.warnings();
+        if !warnings.is_empty() {
+            failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
+        }
+        if let Some(b) = baseline {
+            failures.extend(baseline_failures(&root, &engine, &run, &b, &name, &[]));
+        }
+    }
+    failures
+}
+
+#[test]
+fn a_config_delegate_with_a_transform_reads_what_detekt_reads() {
+    let mut failures = Vec::new();
+    for version in ["2.0.0-alpha.7", "2.0.0-alpha.5"] {
+        failures.extend(check_transform_probe(version));
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// One typed probe run (`probe/typed2`, `PROBE-FINDINGS.md` 11) with `type-resolution` set: the
+/// engine after the run, the run, and the expected findings.
+fn typed_probe_run(version: &str, label: &str, src: &str, resolution: &str) -> (PathBuf, Engine, Run) {
+    typed_probe_run_with(version, label, "typed2", src, "typed2.yml", resolution)
+}
+
+fn typed_probe_run_with(version: &str, label: &str, rules: &str, src: &str, config: &str, resolution: &str) -> (PathBuf, Engine, Run) {
+    let root = probe_project(version, label, rules, src, Some(config), false, false);
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    std::fs::write(root.join("greenlight.toml"), toml.replace("[detekt]\n", &format!("[detekt]\ntype-resolution = \"{resolution}\"\n"))).unwrap();
+    let mut engine = engine(&root);
+    for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+        if !greenlight::rulesrc::run::is_source_meta(m) {
+            st.active = false;
+        }
+    }
+    let run = engine.run();
+    (root, engine, run)
+}
+
+/// `typed_probe_run`, full mode, with the libraries of the list `classpath`.
+fn typed_probe_run_with_classpath(version: &str, label: &str, src: &str, classpath: &Path) -> (PathBuf, Engine, Run) {
+    let root = probe_project(version, label, "typed2", src, Some("typed2.yml"), false, false);
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    std::fs::write(root.join("greenlight.toml"), toml.replace("[detekt]\n", "[detekt]\ntype-resolution = \"full\"\n")).unwrap();
+    let mut cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.read_classpath_file(classpath);
+    cfg.lib_cache = None;
+    let mut engine = Engine::new(cfg);
+    assert!(engine.config_errors.is_empty(), "{:?}", engine.config_errors);
+    for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+        if !greenlight::rulesrc::run::is_source_meta(m) {
+            st.active = false;
+        }
+    }
+    let run = engine.run();
+    (root, engine, run)
+}
+
+/// greenlight against detekt where a typed rule may withhold: every greenlight finding is one of
+/// detekt's (file, line, column, rule, message), never one more; in a file where no rule withheld
+/// anything, exactly detekt's. Returns the failures and how many of detekt's findings matched.
+fn typed_differences(engine: &Engine, run: &Run, expected: &[oracle::Expected], label: &str) -> (Vec<String>, usize) {
+    let mut failures = Vec::new();
+    let key = |file: &str, line: u32, col: u32, rule: &str, msg: &str| format!("{file}:{line}:{col} {rule}: {msg}");
+    let mut want: Vec<String> = expected.iter().map(|e| key(&e.file, e.line, e.col, &e.rule, &e.msg)).collect();
+    want.sort();
+    let mut got: Vec<(String, String, String)> = run
+        .findings
+        .iter()
+        .map(|f| {
+            let file = run.files[f.file as usize].rel.clone();
+            let rule = run.metas[f.rule as usize].id.to_string();
+            (key(&file, f.line, f.col, &rule, &f.msg), file, rule)
+        })
+        .collect();
+    got.sort();
+    let mut matched = 0;
+    for (k, _, _) in &got {
+        match want.binary_search(k) {
+            Ok(_) => matched += 1,
+            Err(_) => failures.push(format!("{label}: extra (detekt does not report it): {k}")),
+        }
+    }
+    let session = &engine.cfg.rulesrc_session;
+    for e in expected {
+        let k = key(&e.file, e.line, e.col, &e.rule, &e.msg);
+        if got.iter().any(|(g, _, _)| *g == k) {
+            continue;
+        }
+        if !session.withheld_on(&e.file, &e.rule) {
+            failures.push(format!("{label}: missed where nothing was withheld: {k}"));
+        } else if std::env::var_os("GREENLIGHT_TYPED_PROBE_DEBUG").is_some() {
+            eprintln!("withheld: {k}");
+        }
+    }
+    (failures, matched)
+}
+
+fn check_typed_probe(version: &str) -> Vec<String> {
+    let golden = base().join("_probe").join(version).join("typed");
+    let mut failures = Vec::new();
+    // Full: a subset of detekt's, exact where nothing is withheld; the baseline entries of what
+    // greenlight reports are detekt's.
+    let name = format!("_probe typed ({version})");
+    let (root, engine, run) = typed_probe_run(version, "typed", "typed-src", "full");
+    let expected = oracle::read_detekt(&golden.join("expected.xml"), &root).unwrap();
+    let (f, matched) = typed_differences(&engine, &run, &expected, &name);
+    failures.extend(f);
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    if !warnings.is_empty() {
+        failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
+    }
+    // What greenlight answers for certain with no classpath: 468 of detekt's 591 (written types,
+    // literals, the Booleans it infers). Fewer is a regression; more, raise the floor.
+    if matched < 468 {
+        failures.push(format!("{name}: only {matched} of detekt's {} findings reported", expected.len()));
+    }
+    // Every rule reports, and BooleanPropertyNaming's template reports what detekt reports on the
+    // written and literal Booleans.
+    for rule in ["ProbeReturnType", "ProbeNotBoolean", "ProbeNullable", "ProbeClassIdForms", "ProbeBooleanNaming"] {
+        if !run.findings.iter().any(|f| run.metas[f.rule as usize].id == rule) {
+            failures.push(format!("{name}: {rule} reports nothing"));
+        }
+    }
+    let notes = engine.cfg.rulesrc_session.notes();
+    if std::env::var_os("GREENLIGHT_TYPED_PROBE_DEBUG").is_some() {
+        eprintln!("notes: {notes:#?}");
+    }
+    if notes.is_empty() {
+        failures.push(format!("{name}: nothing withheld, though the probe has inferred and platform types"));
+    }
+    // The baseline: each entry of a finding greenlight reports names it.
+    failures.extend(typed_baseline_failures(&root, &engine, &run, &golden.join("baseline.xml"), &name));
+    // Light: detekt runs no RequiresAnalysisApi rule; nor does greenlight with type resolution off.
+    let name = format!("_probe typed light ({version})");
+    let (root, engine, run) = typed_probe_run(version, "typed-light", "typed-src", "off");
+    let expected = oracle::read_detekt(&golden.join("expected-light.xml"), &root).unwrap();
+    failures.extend(differences(&run, &expected, &name));
+    if !engine.cfg.rulesrc_session.warnings().is_empty() {
+        failures.push(format!("{name}: {:?}", engine.cfg.rulesrc_session.warnings()));
+    }
+    // Unresolved names: detekt calls an error type not Boolean (and a negated rule reports it);
+    // greenlight withholds.
+    let name = format!("_probe typed broken ({version})");
+    let (root, engine, run) = typed_probe_run(version, "typed-broken", "typed-broken-src", "full");
+    let expected = oracle::read_detekt(&golden.join("expected-broken.xml"), &root).unwrap();
+    failures.extend(typed_differences(&engine, &run, &expected, &name).0);
+    for (file, rule, msg) in [("typed-broken-src/Broken.kt", "ProbeNotBoolean", "not Boolean: unresolvedType"), ("typed-broken-src/Broken.kt", "ProbeNotBoolean", "not Boolean: flag")] {
+        if run.findings.iter().any(|f| run.files[f.file as usize].rel == file && run.metas[f.rule as usize].id == rule && f.msg == msg) {
+            failures.push(format!("{name}: reports `{msg}`, an unresolved type"));
+        }
+    }
+    // Rules that carry state from one visit to the next (`probe/typed2-state`): a node whose type
+    // greenlight cannot tell is not withheld alone, since the rest of its visit (which detekt
+    // runs) changes what later visits and the file hook report; the whole file is withheld.
+    let name = format!("_probe typed state ({version})");
+    let (root, engine, run) = typed_probe_run_with(version, "typed-state", "typed2-state", "typed-state-src", "typed2-state.yml", "full");
+    let expected = oracle::read_detekt(&golden.join("expected-state.xml"), &root).unwrap();
+    failures.extend(typed_differences(&engine, &run, &expected, &name).0);
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    if !warnings.is_empty() {
+        failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
+    }
+    // With the classpath detekt had (kotlin-stdlib, coroutines, java.base): a Java member's type
+    // parameter bound to `Boolean` is `Boolean!` (`AtomicReference(true).get()`), no class type to
+    // the Analysis API, where the resolver binds it to `kotlin.Boolean`; never one more finding.
+    match std::env::var_os("GREENLIGHT_TEST_CLASSPATH") {
+        Some(cp) => {
+            for (label, src, expected) in [("typed-cp", "typed-src", "expected.xml"), ("typed-platform", "typed-platform-src", "expected-platform.xml")] {
+                let name = format!("_probe {label} ({version})");
+                let (root, engine, run) = typed_probe_run_with_classpath(version, label, src, Path::new(&cp));
+                let expected = oracle::read_detekt(&golden.join(expected), &root).unwrap();
+                let (f, matched) = typed_differences(&engine, &run, &expected, &name);
+                failures.extend(f);
+                let warnings = engine.cfg.rulesrc_session.warnings();
+                if !warnings.is_empty() {
+                    failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
+                }
+                if matched == 0 {
+                    failures.push(format!("{name}: nothing of detekt's reported"));
+                }
+            }
+        }
+        None if std::env::var_os("GREENLIGHT_REQUIRE_CLASSPATH").is_some() => failures.push(format!("_probe typed ({version}): GREENLIGHT_TEST_CLASSPATH is not set")),
+        None => eprintln!("_probe typed ({version}): the classpath runs skipped (GREENLIGHT_TEST_CLASSPATH is not set)"),
+    }
+    let session = &engine.cfg.rulesrc_session;
+    for (file, rule) in [("typed-state-src/First.kt", "ProbeFirstBoolean"), ("typed-state-src/Count.kt", "ProbeAllBoolean"), ("typed-state-src/Inferred.kt", "ProbeNoBoolean")] {
+        if !session.withheld_on(file, rule) {
+            failures.push(format!("{name}: {rule} withheld nothing on {file} (greenlight now types the JDK call: pick another)"));
+        }
+        if run.findings.iter().any(|f| run.files[f.file as usize].rel == file && run.metas[f.rule as usize].id == rule) {
+            failures.push(format!("{name}: {rule} reports on {file}, past a node it withheld"));
+        }
+    }
+    failures
+}
+
+/// detekt's baseline over the typed probe: every entry of a finding greenlight reports is matched
+/// by it (the entries of withheld findings are held, not judged).
+fn typed_baseline_failures(root: &Path, engine: &Engine, run: &Run, baseline: &Path, label: &str) -> Vec<String> {
+    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| origin_is(m, o) && m.id == id && st.active);
+    let out = root.join("imported-baseline.xml");
+    let _ = std::fs::remove_file(&out);
+    if let Err(e) = baseline_import::import(run, root, &[baseline.to_string_lossy().into_owned()], &out, &active) {
+        return vec![format!("{label}: baseline: {e}")];
+    }
+    // The imported baseline holds, as greenlight's fingerprints, each finding an entry matched.
+    let imported = greenlight::baseline::Baseline::load(&out).unwrap();
+    let (fresh, _) = imported.diff(run);
+    fresh.iter().map(|&i| {
+        let f = &run.findings[i];
+        format!("{label}: baseline: no entry of detekt's names {}:{} {} {}", run.files[f.file as usize].rel, f.line, run.metas[f.rule as usize].id, f.msg)
+    }).collect()
+}
+
+#[test]
+fn typed_rules_report_what_detekt_reports_where_greenlight_knows_the_type() {
+    let mut failures = Vec::new();
+    for version in ["2.0.0-alpha.7", "2.0.0-alpha.5"] {
+        failures.extend(check_typed_probe(version));
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
 const HELPER_RULES: &str = r#"package com.example.rules
 
 import dev.detekt.api.Config
@@ -601,4 +880,81 @@ fn a_helper_directory_outside_the_root_is_not_read() {
     let run = engine.run();
     assert!(run.findings.iter().all(|f| run.metas[f.rule as usize].id != "EveryClass"), "a name from outside the root is not resolved");
     let _ = std::fs::remove_dir_all(&outside);
+}
+
+/// A typed source rule that withheld a node in a file where it also reports: `greenlight
+/// baseline` rewrites a baseline whose entries the run reproduces (the baseline it wrote itself,
+/// with `--update` and `--import` too), and refuses only where an entry of such a rule in such a
+/// file matches nothing of the run (a finding it may have withheld), which `--prune` keeps.
+#[test]
+fn a_baseline_is_rewritten_where_a_typed_rule_withheld_unless_entries_would_be_lost() {
+    let probe = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/rulesrc/probe");
+    let root = std::env::temp_dir().join(format!("greenlight-rulesrc-typed-baseline-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&probe.join("typed2"), &root.join("rules"));
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    // `s` is reported; `q` (a platform type) is withheld.
+    std::fs::write(root.join("src/A.kt"), "package p\n\nval s: String = \"\"\nval q = System.getProperty(\"x\")\n").unwrap();
+    std::fs::write(root.join("detekt.yml"), "ProbeTyped:\n  active: true\n  ProbeNotBoolean:\n    active: true\n").unwrap();
+    std::fs::write(root.join("detekt-baseline.xml"), "<?xml version=\"1.0\" ?>\n<SmellBaseline>\n  <ManuallySuppressedIssues/>\n  <CurrentIssues>\n    <ID>ProbeNotBoolean:A.kt$q</ID>\n  </CurrentIssues>\n</SmellBaseline>\n").unwrap();
+    std::fs::write(
+        root.join("greenlight.toml"),
+        "exclude = [\"rules/**\", \"*.xml\", \"*.yml\"]\nbaseline = \"baseline.xml\"\n\n[detekt]\nconfig = \"detekt.yml\"\ntype-resolution = \"full\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\nconfig-version = \"2.0.0-alpha.7\"\n",
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        let o = std::process::Command::new(env!("CARGO_BIN_EXE_greenlight")).args(args).current_dir(&root).env("GREENLIGHT_CACHE_DIR", root.join("cache")).output().unwrap();
+        (o.status.code().unwrap_or(-1), String::from_utf8_lossy(&o.stderr).into_owned())
+    };
+    let baseline = root.join("baseline.xml");
+    for args in [&["baseline"][..], &["baseline"], &["baseline", "--update", "src/A.kt"], &["baseline", "--import", "detekt-baseline.xml"]] {
+        let (code, err) = run(args);
+        assert_eq!(code, 0, "{args:?}: {err}");
+        assert!(err.contains("reports nothing for 1 declarations"), "{args:?}: nothing withheld: {err}");
+    }
+    let text = std::fs::read_to_string(&baseline).unwrap();
+    assert!(text.contains("ProbeNotBoolean"), "{text}");
+    // An entry the run does not reproduce, of the rule, in the file where it withheld `q`.
+    std::fs::write(&baseline, format!("{text}src/A.kt\n  ProbeNotBoolean deadbeef\n")).unwrap();
+    for args in [&["baseline"][..], &["baseline", "--update", "src/A.kt"]] {
+        let (code, err) = run(args);
+        assert_eq!(code, 2, "{args:?}: {err}");
+        assert!(err.contains("does not reproduce"), "{args:?}: {err}");
+    }
+    let (code, err) = run(&["baseline", "--prune"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(std::fs::read_to_string(&baseline).unwrap().contains("deadbeef"), "--prune dropped the withheld entry");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// A typed rule that throws by design somewhere it reaches (`require`, `!!`, ...): where greenlight
+/// withholds, the code it skips may throw in detekt, which then fails the run and reports
+/// nothing. The rule stops (no finding) rather than withhold.
+#[test]
+fn a_typed_rule_that_may_throw_past_a_withheld_node_stops() {
+    let probe = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/rulesrc/probe");
+    let root = std::env::temp_dir().join(format!("greenlight-rulesrc-typed-throws-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&probe.join("typed2"), &root.join("rules"));
+    let rules = root.join("rules/src/main/kotlin/probe/TypedRules.kt");
+    let text = std::fs::read_to_string(&rules).unwrap();
+    // ProbeNotBoolean, with a `require` after the type question.
+    let from = "        val notBoolean = analyze(declaration) { !(declaration as KtDeclarationWithReturnType).returnType.isBooleanType }\n";
+    assert!(text.contains(from), "ProbeNotBoolean changed: {rules:?}");
+    std::fs::write(&rules, text.replace(from, &format!("{from}        require(name != \"never\") {{ \"never\" }}\n"))).unwrap();
+    std::fs::create_dir_all(root.join("src")).unwrap();
+    std::fs::write(root.join("src/A.kt"), "package p\n\nval s: String = \"\"\nval q = System.getProperty(\"x\")\n").unwrap();
+    std::fs::write(root.join("detekt.yml"), "ProbeTyped:\n  active: true\n  ProbeNotBoolean:\n    active: true\n").unwrap();
+    std::fs::write(root.join("greenlight.toml"), "exclude = [\"rules/**\", \"*.xml\", \"*.yml\"]\n\n[detekt]\nconfig = \"detekt.yml\"\ntype-resolution = \"full\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\nconfig-version = \"2.0.0-alpha.7\"\n").unwrap();
+    let mut engine = engine(&root);
+    for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+        if !greenlight::rulesrc::run::is_source_meta(m) {
+            st.active = false;
+        }
+    }
+    let run = engine.run();
+    assert!(run.findings.is_empty(), "{:?}", run.findings.iter().map(|f| &f.msg).collect::<Vec<_>>());
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert!(warnings.iter().any(|w| w.contains("ProbeNotBoolean") && w.contains("may throw") && w.contains("`require`")), "{warnings:?}");
+    let _ = std::fs::remove_dir_all(&root);
 }

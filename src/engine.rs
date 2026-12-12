@@ -956,7 +956,7 @@ impl Engine {
             }
         } else if cfg.detekt_type_resolution == DetektTypeResolution::Off {
             for (i, r) in registry.kt.iter().enumerate() {
-                if states[i].active && metas[i].origin == Origin::Detekt && (!r.sem_kinds().is_empty() || r.wants_sem_file()) {
+                if states[i].active && (metas[i].origin == Origin::Detekt || r.requires_detekt_types()) && (!r.sem_kinds().is_empty() || r.wants_sem_file()) {
                     states[i].active = false;
                     enabled[i] = false;
                 }
@@ -1009,7 +1009,7 @@ impl Engine {
             }
             if !r.sem_kinds().is_empty() || r.wants_sem_file() {
                 sem_active.push(i as u16);
-                if metas[i].origin == Origin::Custom {
+                if metas[i].origin == Origin::Custom && !r.requires_detekt_types() {
                     any_custom_sem = true;
                 }
                 if r.wants_scripts() {
@@ -1256,6 +1256,11 @@ impl Engine {
         }
         let set = set.and_then(|i| self.sets_types_off.get(i));
         if set.is_some_and(|ids| ids.contains(&rule)) {
+            return true;
+        }
+        // A typed source rule withheld what it would report on the file (a type greenlight cannot
+        // tell for certain): its entries there are not judged either.
+        if self.cfg.rulesrc_session.withheld_on(rel, rule) {
             return true;
         }
         self.metas.iter().zip(&self.types_off).any(|(m, &off)| off && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
@@ -2453,7 +2458,7 @@ impl<'e> Worker<'e> {
         if run_detekt_sem {
             for &r in &e.sem_active {
                 let st = &e.states[r as usize];
-                let allowed = detekt_types_ok || e.metas[r as usize].origin == Origin::Custom;
+                let allowed = detekt_types_ok || (e.metas[r as usize].origin == Origin::Custom && !e.registry.kt[r as usize].requires_detekt_types());
                 self.on[r as usize] = st.active && allowed && (!is_script || e.sem_scripts[r as usize]) && self.scope_on[e.rule_scope[r as usize] as usize];
                 any |= self.on[r as usize];
             }

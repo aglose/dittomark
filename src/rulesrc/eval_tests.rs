@@ -844,7 +844,7 @@ fn instantiate_passes_the_config_to_the_factory() {
     b.cls(c).ctor_params = Box::new([p]);
     b.cls(c).ctor_frame = 1;
     b.ctor_val(c, "config", 0);
-    let entry = RuleEntry { class: c, factory: crate::rulesrc::ir::Factory::Ctor(c), visits: Box::new([]), hooks: Box::new([]) };
+    let entry = RuleEntry { class: c, factory: crate::rulesrc::ir::Factory::Ctor(c), visits: Box::new([]), hooks: Box::new([]), throws: None };
     let mut i = Interp::new(&b.p, ApiGen::V2, None).with_table(table());
     let inst = i.instantiate(&entry, Value::str("the config")).map_err(Interp::into_stop).unwrap();
     let v = i.get_member(&inst, "config").map_err(Interp::into_stop).unwrap();
@@ -855,7 +855,7 @@ fn instantiate_passes_the_config_to_the_factory() {
     let mk = b.call(Callee::Ctor(c), Recv::None, &[cfg]);
     let p = b.param("config", 0);
     b.def(f, "", FunKind::Lambda, vec![p], 1, mk);
-    let entry = RuleEntry { class: c, factory: crate::rulesrc::ir::Factory::Fun(f), visits: Box::new([]), hooks: Box::new([]) };
+    let entry = RuleEntry { class: c, factory: crate::rulesrc::ir::Factory::Fun(f), visits: Box::new([]), hooks: Box::new([]), throws: None };
     let mut i = Interp::new(&b.p, ApiGen::V2, None).with_table(table());
     let inst = i.instantiate(&entry, Value::Int(3)).map_err(Interp::into_stop).unwrap();
     assert!(matches!(i.get_member(&inst, "config"), Ok(Value::Int(3))));

@@ -330,8 +330,8 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   verified. Of the 325 rules of the 46-repository corpus, 170 are admitted (52.3%,
   `tools/rulesrc/CORPUS-PARTITION.md`); the others (155) are listed with their first blocker by
   `rules --sources` and handed to detekt (`--not-running --format detekt-yml`). The refusals, each
-  rule counted once by its first blocker: type resolution (69 rules), members not yet proven
-  against the compiler or not known (53: `alias`, `path`, `chars`, `isOverride`, `renderName`, ...),
+  rule counted once by its first blocker: type resolution (56 rules), members not yet proven
+  against the compiler or not known (66: `alias`, `path`, `chars`, `isOverride`, `renderName`, ...),
   comment navigation (8), a provider that does something a source rule cannot reproduce
   (concurrency, I/O: 5), I/O or the environment in a rule (3), nested visitors (3), PSI mutation /
   autocorrect (3), syntax outside the subset (spread argument, inner class: 3), reflection (2),
@@ -365,6 +365,29 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   effects visible to the rule, which no corpus rule has
   (`tests/rulesrc/conformance/lang/classes_subset.kt`).
 - No published rule jar is run, only rule modules with their sources in the repository.
+- Typed source rules (2.x rules that implement `RequiresAnalysisApi`) run only on the Analysis API
+  subset of `docs/RULESRC.md` section 18 (`analyze`, `returnType`, the `KaType` predicates
+  `isBooleanType`, `isStringType`, `isIntType`, `isUnitType`, `isMarkedNullable`, `isClassType`,
+  and `ClassId`); any other Analysis API member or `bindingContext` keeps the rule refused
+  (`typed`). Where the type is not certain to greenlight (an inferred type other than a literal
+  or what `BooleanPropertyNaming`'s port proves, a platform type, a written name that does not
+  resolve: with no classpath, anything but the Kotlin built-ins and their `java.lang` boxes) the
+  rule reports nothing for that declaration or file (the whole file when the rule keeps state
+  from one visit to the next: `var` fields, mutable collections, closures), and `check` prints a
+  note per rule. With no classpath, a built-in classifier (`Boolean`, `List`, ...) is the Kotlin
+  one even under a star import of a package declaring the same name, as kotlinc 2.4 resolves it;
+  any other name under a star import of a package greenlight cannot see is unknown. On the
+  typed probe (`tests/fixtures/rulesrc/_probe/*/typed`, with a classpath for detekt and none for
+  greenlight) that is 468 of 591 findings reported, 0 extra; with the classpath, 0 extra over
+  it and over inferred types through Java members (`probe/typed-platform-src`). Also withheld: a
+  constructor parameter of an enum or annotation class with no classpath, `catch (e:
+  Exception)`, and an inferred `Boolean` through a Java member (the resolver binds a Java type
+  parameter without its platform flag, so greenlight cannot tell `Boolean` from `Boolean!` there).
+  A rule that reaches a construct that throws by design (`throw`, `!!`, an index, `error`,
+  `check`, `require`, `checkNotNull`, `requireNotNull`, `TODO`) stops instead of withholding, since
+  the code it would skip may throw in detekt (which then fails the run); other exceptions in
+  skipped code (a failing `as`, `first()` on an empty list) are not seen, so there greenlight still
+  reports the rule's other findings where detekt would fail the run.
 - State detekt keeps from one file to the next (`docs/RULESRC.md` section 6.1): a rule that
   changes a top-level property, object, companion or enum entry stops (all its findings dropped,
   one warning), even where detekt's result would not depend on the order of files. A rule that

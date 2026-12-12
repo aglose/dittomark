@@ -238,6 +238,7 @@ fn row(owner: HostClass, name: &'static str, kind: MemberKind, f: BuiltinFn, dat
         f,
         data,
         doc,
+        implicit: None,
     }
 }
 
@@ -274,8 +275,20 @@ fn class_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     }
 }
 
+/// `FqName(String)` (0) and `Name.identifier(String)` (1): neither validates its text (the typed
+/// probe's `Name.identifier("Map.Entry")`).
+fn name_new(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let Some(Value::Str(s)) = a.get(0) else { return Err(bad(h, if a.data == 0 { "FqName(…)" } else { "Name.identifier" })) };
+    let Some(s) = s.as_str().map(str::to_string) else { return Err(bad(h, "a name")) };
+    Ok(if a.data == 0 { fq(s) } else { name(s) })
+}
+
 pub fn register(t: &mut Table) {
     use HostClass::{FqName, ImportPath, Name};
+    // 2.x, the typed probe (`ClassId(FqName("kotlin"), Name.identifier("Boolean"))`).
+    let v2 = Gens::Only(crate::rulesrc::spec::ApiGen::V2);
+    t.add(Row { arity: Arity::exactly(1), gens: v2, evidence: Evidence::Probe, ..row(FqName, "FqName", MemberKind::Constructor, name_new, 0, true, "FqName(String): the dotted name as given") });
+    t.add(Row { arity: Arity::exactly(1), gens: v2, evidence: Evidence::Probe, ..row(Name, "identifier", MemberKind::Static, name_new, 1, true, "Name.identifier(String): the name as given (not validated)") });
     let class = |owner: BuiltinClass, name: &'static str, data: u32, extension: bool, doc: &'static str| Row {
         owner: Owner::Class(ClassRef::Builtin(owner)),
         extension,

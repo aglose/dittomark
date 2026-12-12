@@ -34,7 +34,7 @@ GL_CORPUS=~/scratch/detekt-custom-corpus GL_PARTITION_OUT=tools/rulesrc/CORPUS-P
   cargo test --test rulesrc_admit corpus_partition -- --ignored
 ```
 
-then restore this header. Run on 2026-12-11 (v0.3.0, after E4: run-time safety gate, `analyze` and extension-overload refusals narrowed, the getOrNull, TextRange.contains and while-condition rows; re-run after the review fixes (shared-state check, bundled config in `rule_state`, `isPublic` of locals), which change no admission).
+then restore this header. Run on 2026-12-11 (v0.3.0, after E4: run-time safety gate, `analyze` and extension-overload refusals narrowed, the getOrNull, TextRange.contains and while-condition rows; re-run after the review fixes (shared-state check, bundled config in `rule_state`, `isPublic` of locals), which change no admission). Re-run on 2026-12-11 for v0.3.1's typed source rules (RULESRC.md section 18): 170 admitted, the same rules as v0.3.0; 13 rules refused `typed` before now pass the Analysis API gate and are refused at their next blocker (`unknown-member`), and the language-only ceiling rises from 199 to 205.
 
 ## With the table as it stands on this branch
 
@@ -44,8 +44,8 @@ Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
-| unknown-member | 53 | DataDog__dd-sdk-android: `alias` (unknown-member:alias) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/AbstractTypedRule.kt:44:37 via PackageNameVisibility() > AbstractTypedRule() > visitImportDirective |
+| unknown-member | 66 | DataDog__dd-sdk-android: `asSingleFqName` (unknown-member:asSingleFqName) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/CheckInternal.kt:30:60 |
+| typed | 56 | AChep__keyguard-app: `KaSession.resolveToCall(…)` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:70:35 via visitCallExpression > checkOperation |
 | comment-navigation | 8 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
 | io-env | 3 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
@@ -62,8 +62,8 @@ Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 69 |
-| `unknown-member:annotationEntries` | 18 |
+| `typed` | 56 |
+| `unknown-member:annotationEntries` | 26 |
 | `comment-navigation` | 8 |
 | `provider` | 5 |
 | `io-env` | 3 |
@@ -74,6 +74,8 @@ Top refusal reasons (kind with its detail):
 | `syntax:inner class` | 2 |
 | `try-catch` | 2 |
 | `unknown-hook:visitResolvedFunctionCall` | 2 |
+| `unknown-member:alias` | 2 |
+| `unknown-member:asSingleFqName` | 2 |
 | `unknown-member:body` | 2 |
 | `unknown-member:chars` | 2 |
 | `unknown-member:isOverride` | 2 |
@@ -89,7 +91,7 @@ Top refusal reasons (kind with its detail):
 | `unknown-member:PsiTreeUtil.findChildOfType` | 1 |
 | `unknown-member:ThresholdedCodeSmell()` | 1 |
 | `unknown-member:absolutePath` | 1 |
-| `unknown-member:alias` | 1 |
+| `unknown-member:append` | 1 |
 | `unknown-member:argumentIndex` | 1 |
 | `unknown-member:arguments` | 1 |
 | `unknown-member:config` | 1 |
@@ -100,8 +102,6 @@ Top refusal reasons (kind with its detail):
 | `unknown-member:getOwner` | 1 |
 | `unknown-member:getValueArgumentsInParentheses` | 1 |
 | `unknown-member:identifierName` | 1 |
-| `unknown-member:isInline` | 1 |
-| `unknown-member:typeArgumentList` | 1 |
 
 By repo:
 
@@ -156,14 +156,14 @@ By repo:
 
 ## Language only: every PSI, stdlib and detekt row assumed present and verified
 
-46 repos, 50 modules, 325 rules: **199 admitted (61.2%)**, 126 refused.
+46 repos, 50 modules, 325 rules: **205 admitted (63.1%)**, 120 refused.
 
 Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
-| nested-visitor | 21 | appKODE__detekt-rules-compose: `object : visitor` (nested-visitor) at shared/src/main/kotlin/ru/kode/detekt/rule/compose/shared/analyzer/ConditionCouldBeLiftedAnalyzer.kt:71:7 via visitNamedFunction > analyze |
+| typed | 53 | AChep__keyguard-app: `KaSession.resolveToCall(…)` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:70:35 via visitCallExpression > checkOperation |
+| nested-visitor | 29 | appKODE__detekt-rules-compose: `object : visitor` (nested-visitor) at shared/src/main/kotlin/ru/kode/detekt/rule/compose/shared/analyzer/ConditionCouldBeLiftedAnalyzer.kt:71:7 via visitNamedFunction > analyze |
 | comment-navigation | 9 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | io-env | 5 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
@@ -171,30 +171,32 @@ Refusals by kind (each rule counted once, by its first blocking construct):
 | syntax | 3 | ProtonVPN__android-app: `*INJECT_SCOPE_ANNOTATIONS` (syntax:spread argument) at detekt-custom-rules/src/main/java/com/protonvpn/detektcustomrules/MissingInjectScope.kt:49:44 |
 | try-catch | 3 | Ivy-Apps__detekt-explicit: `try { … }` (try-catch) at src/main/kotlin/com/github/ivy/explicit/util/Message.kt:17:26 via visitClass > failureMessage > functionSignature |
 | psi-mutation | 2 | oss-review-toolkit__ort: `AutoCorrectable` (psi-mutation) at detekt-rules/src/main/kotlin/OrtImportOrder.kt:46:79 |
+| regex-captures | 2 | DataDog__dd-sdk-android: `groupValues` (regex-captures) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/InvalidStringFormat.kt:191:36 via visitCallExpression > checkFormat > checkSpecifiers |
 | unknown-hook | 2 | DataDog__dd-sdk-android: `override fun visitResolvedFunctionCall` (unknown-hook:visitResolvedFunctionCall) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/UnsafeThirdPartyFunctionCall.kt:86:18 |
 | hash-order | 1 | garfiec__Librechat-Mobile: `HashMap` (hash-order) at detekt-rules/src/main/kotlin/com/garfiec/librechat/detekt/AccountScopedDaoRule.kt:166:33 |
-| regex-captures | 1 | torlando-tech__columba: `groupValues` (regex-captures) at detekt-rules/src/main/kotlin/network/columba/app/detekt/rules/FabClearanceRule.kt:107:17 via visitCallExpression > hasClearance |
 | static-dispatch | 1 | DataDog__dd-sdk-android: `.isPrivate(…)` (static-dispatch) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/PackageNameVisibility.kt:49:42 |
+| unknown-class | 1 | cashapp__misk: `JvmOverloads` (unknown-class:JvmOverloads) at detektive/src/main/kotlin/cash/detektive/javacompat/AnnotatePublicApisWithJvmOverloads.kt:76:79 via visitNamedFunction > checkElement |
 | unknown-member | 1 | hbmartin__hbmartin-detekt-rules: `parameters` (unknown-member:parameters) at src/main/kotlin/me/haroldmartin/detektrules/NoCallbacksInFunctions.kt:82:39 via visitNamedFunction > get functionTypeParameters |
 
 Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 69 |
-| `nested-visitor` | 21 |
+| `typed` | 53 |
+| `nested-visitor` | 29 |
 | `comment-navigation` | 9 |
 | `io-env` | 5 |
 | `provider` | 5 |
 | `reflection` | 3 |
 | `try-catch` | 3 |
 | `psi-mutation` | 2 |
+| `regex-captures` | 2 |
 | `syntax:inner class` | 2 |
 | `unknown-hook:visitResolvedFunctionCall` | 2 |
 | `hash-order` | 1 |
-| `regex-captures` | 1 |
 | `static-dispatch` | 1 |
 | `syntax:spread argument` | 1 |
+| `unknown-class:JvmOverloads` | 1 |
 | `unknown-member:parameters` | 1 |
 
 By repo:
@@ -203,7 +205,7 @@ By repo:
 |---|---:|---:|---:|
 | AChep__keyguard-app | 1 | 5 | 2 |
 | Certora__CertoraProver | 1 | 7 | 0 |
-| DataDog__dd-sdk-android | 1 | 11 | 1 |
+| DataDog__dd-sdk-android | 1 | 11 | 4 |
 | DavidVentura__offline-translator | 1 | 1 | 1 |
 | Faire__faire-detekt-rules | 1 | 36 | 28 |
 | Ivy-Apps__detekt-explicit | 1 | 5 | 3 |
@@ -235,7 +237,7 @@ By repo:
 | hbmartin__hbmartin-detekt-rules | 1 | 15 | 7 |
 | inovait__kotlinova | 1 | 1 | 0 |
 | jonapoul__aktual | 1 | 5 | 3 |
-| kakao__prevue | 1 | 12 | 3 |
+| kakao__prevue | 1 | 12 | 6 |
 | livekit__client-sdk-android | 1 | 1 | 1 |
 | mapbox__mapbox-search-android | 1 | 1 | 1 |
 | mozilla-firefox__firefox | 2 | 13 | 13 |

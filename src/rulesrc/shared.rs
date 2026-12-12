@@ -70,6 +70,11 @@ pub struct Snapshot {
     toks: Vec<Tok>,
     /// Whether anything in it can change.
     pub mutable: bool,
+    /// Whether anything in it can change in a way the rule's code can read back later: what
+    /// one visit of a node can tell a later one (`Interp::withheld_visit`). `mutable` without it:
+    /// a rule's findings (only appended; the rule cannot read them) and a config option's cache
+    /// (the same value whenever it is filled).
+    pub carries: bool,
 }
 
 fn addr<T: ?Sized>(r: &Rc<T>) -> usize {
@@ -92,6 +97,12 @@ struct Walker<'p> {
 impl<'p> Walker<'p> {
     fn new(program: &'p Program, lazies: Rc<std::cell::RefCell<HashSet<usize>>>) -> Walker<'p> {
         Walker { program, out: Snapshot::default(), seen: HashSet::new(), lazies }
+    }
+
+    /// Something that can change, and be read back.
+    fn change(&mut self) {
+        self.out.mutable = true;
+        self.out.carries = true;
     }
 
     fn first(&mut self, a: usize) -> bool {
@@ -127,7 +138,7 @@ impl<'p> Walker<'p> {
                     self.out.toks.push(Tok::Data(fields.len() as u64));
                     for (i, f) in fields.iter().enumerate() {
                         if decl.get(i).is_none_or(|d| d.mutable || d.lateinit) {
-                            self.out.mutable = true;
+                            self.change();
                         }
                         self.walk(f);
                     }
@@ -184,7 +195,7 @@ impl<'p> Walker<'p> {
 
     fn collection(&mut self, read_only: bool, items: &[Value]) {
         if !read_only {
-            self.out.mutable = true;
+            self.change();
         }
         self.out.toks.push(Tok::Data(read_only as u64));
         self.out.toks.push(Tok::Data(items.len() as u64));
@@ -202,7 +213,7 @@ impl<'p> Walker<'p> {
             self.out.toks.push(Tok::Data(slots.len() as u64));
             for s in slots.iter() {
                 if !is_uninit(s) {
-                    self.out.mutable = true;
+                    self.change();
                 }
                 self.walk(s);
             }
@@ -246,13 +257,15 @@ impl<'p> Walker<'p> {
                 LazyState::Init(f) => LazyTok::Init(sub(self, f)),
                 LazyState::Done(v) => LazyTok::Done(sub(self, v)),
                 // Being initialised: never the case when a rule is done with a file.
-                LazyState::Running => LazyTok::Init(Snapshot { toks: Vec::new(), mutable: true }),
+                LazyState::Running => LazyTok::Init(Snapshot { toks: Vec::new(), mutable: true, carries: true }),
             };
             self.lazies.borrow_mut().remove(&a);
-            if match &t {
-                LazyTok::Init(s) | LazyTok::Done(s) => s.mutable,
-            } {
+            let (LazyTok::Init(s) | LazyTok::Done(s)) = &t;
+            if s.mutable {
                 self.out.mutable = true;
+            }
+            if s.carries {
+                self.out.carries = true;
             }
             self.out.toks.push(Tok::Lazy(h.clone(), t));
             return;
@@ -271,6 +284,10 @@ impl StateSink for Walker<'_> {
     }
 
     fn mutable(&mut self) {
+        self.change();
+    }
+
+    fn mutable_unread(&mut self) {
         self.out.mutable = true;
     }
 }

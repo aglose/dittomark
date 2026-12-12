@@ -173,6 +173,13 @@ pub trait KtRule: Send + Sync {
     fn wants_scripts(&self) -> bool {
         false
     }
+    /// Whether the rule runs only where detekt's own typed rules run (`type-resolution`): a
+    /// source rule that implements 2.x `RequiresAnalysisApi`. Other `Origin::Custom` rules of the
+    /// second pass run whatever it is.
+    #[doc(hidden)]
+    fn requires_detekt_types(&self) -> bool {
+        false
+    }
 
     /// The rule as `crate::api` runs it, for a plugin to run it with greenlight answering its
     /// type queries. Only `api::detekt::rule` makes one.

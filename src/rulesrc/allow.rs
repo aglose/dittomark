@@ -135,6 +135,16 @@ pub enum HostClass {
     KtPsiUtil,
     PsiTreeUtil,
     OperatorNameConventions,
+    // The Analysis API subset (`detekt/analysis.rs`, 2.x `RequiresAnalysisApi` rules only).
+    /// `KaSession`: the receiver of `analyze(element) { … }`.
+    KaSession,
+    /// 2.x `dev.detekt.api.RequiresAnalysisApi`: the marker of a rule that runs only with types
+    /// (`--analysis-mode full`), and may use the Analysis API subset.
+    RequiresAnalysisApi,
+    /// `KaType`: what `returnType` gives.
+    KaType,
+    /// `org.jetbrains.kotlin.name.ClassId`.
+    ClassId,
 }
 
 /// Which generations a row exists in.
@@ -306,6 +316,11 @@ pub struct Row {
     pub data: u32,
     /// One line for `--source-subset` (semantics, pitfalls).
     pub doc: &'static str,
+    /// A member extension of this class (`KaSession`'s `KtDeclarationWithReturnType.returnType`,
+    /// `KaType.isBooleanType`): callable only where such a receiver is in scope. Lowering binds
+    /// it statically there (`Callee::Builtin`); every other lookup (`Table::member`,
+    /// `admit::TableRows`) does not see it. `None` for every other row.
+    pub implicit: Option<HostClass>,
 }
 
 /// The table.
@@ -348,7 +363,7 @@ impl Table {
         for &id in self.named(name) {
             let r = self.row(id);
             let Owner::Class(owner) = r.owner else { continue };
-            if !r.gens.has(gen) || !r.arity.takes(args) || !is_sub(class, owner) {
+            if r.implicit.is_some() || !r.gens.has(gen) || !r.arity.takes(args) || !is_sub(class, owner) {
                 continue;
             }
             match best {
@@ -364,7 +379,19 @@ impl Table {
     pub fn top_level(&self, name: &str, args: usize, gen: ApiGen) -> Option<RowId> {
         self.named(name).iter().copied().find(|&id| {
             let r = self.row(id);
-            matches!(r.owner, Owner::TopLevel(_)) && r.gens.has(gen) && r.arity.takes(args)
+            matches!(r.owner, Owner::TopLevel(_)) && r.implicit.is_none() && r.gens.has(gen) && r.arity.takes(args)
+        })
+    }
+
+    /// A member extension of an implicit receiver of class `implicit` (`Row::implicit`) named
+    /// `name`, of that arity, whose owner `recv` may be (`is_sub(recv, owner)`), for lowering's
+    /// static binding in an analysis session.
+    pub fn implicit_member(&self, implicit: HostClass, recv: ClassRef, name: &str, call: bool, args: usize, gen: ApiGen, is_sub: &dyn Fn(ClassRef, ClassRef) -> bool) -> Option<RowId> {
+        self.named(name).iter().copied().find(|&id| {
+            let r = self.row(id);
+            let Owner::Class(owner) = r.owner else { return false };
+            let kind_ok = if call { r.kind == MemberKind::Method } else { r.kind == MemberKind::Property };
+            r.implicit == Some(implicit) && kind_ok && r.gens.has(gen) && r.arity.takes(args) && is_sub(recv, owner)
         })
     }
 
@@ -382,6 +409,7 @@ impl Table {
             super::psi::members::register(&mut t);
             super::psi::tokens::register(&mut t);
             super::detekt::register(&mut t);
+            super::detekt::analysis::register(&mut t);
             t
         })
     }
@@ -442,6 +470,29 @@ pub trait Host {
     /// A `lazy { }` finished initialising with `value` (the evaluator remembers it for the
     /// shared-state check, `shared.rs`).
     fn lazy_done(&mut self, _lazy: &super::value::LazyVal, _value: &Value) {}
+    /// `returnType` of the declaration `node` of the file, as `types::Types` answers it; `None`
+    /// when the evaluator has no resolver (a wiring bug: the row stops `Unsupported`).
+    fn return_type(&mut self, _node: PsiId) -> Option<super::types::KaTy> {
+        None
+    }
+    /// The package of a class the resolver knows (`types::Types::package_of`).
+    fn package_of(&mut self, _fq: &str) -> Option<String> {
+        None
+    }
+    /// An analysis session starts (`analyze`): its id.
+    fn session_enter(&mut self) -> u32 {
+        0
+    }
+    /// The session `id` ends, however its block ends.
+    fn session_exit(&mut self, _id: u32) {}
+    /// The innermost open session.
+    fn session_current(&self) -> Option<u32> {
+        None
+    }
+    /// Whether the session `id` is open.
+    fn session_live(&self, _id: u32) -> bool {
+        false
+    }
 }
 
 /// A construct of the language subset (not a call): what lowering accepts, for
@@ -490,7 +541,7 @@ mod tests {
     }
 
     fn row(owner: ClassRef, name: &'static str, arity: Arity) -> Row {
-        Row { source: Source::Stdlib, owner: Owner::Class(owner), name, kind: MemberKind::Method, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f: nothing, data: 0, doc: "" }
+        Row { source: Source::Stdlib, owner: Owner::Class(owner), name, kind: MemberKind::Method, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f: nothing, data: 0, doc: "", implicit: None }
     }
 
     #[test]

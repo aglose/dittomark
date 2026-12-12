@@ -26,6 +26,8 @@
 
 #![allow(dead_code)]
 
+pub mod analysis;
+pub mod ka_names;
 mod rows;
 mod values;
 
@@ -124,8 +126,9 @@ impl HostValue for RuleBase {
     }
 
     fn shared_state(&self, s: &mut dyn crate::rulesrc::value::StateSink) {
-        // `report` only appends: the count says whether it changed.
-        s.mutable();
+        // `report` only appends: the count says whether it changed. (The rule cannot read its
+        // findings back: no row reads `findings`.)
+        s.mutable_unread();
         s.data(self.findings.borrow().len() as u64);
     }
 }
@@ -163,6 +166,45 @@ pub fn run_rule_on(h: &mut dyn Host, rule: &Value) -> Res<Vec<Reported>> {
             None => Err(h.stop(super::spec::Stop::unsupported("a rule instance without its detekt base"))),
         },
         None => Err(h.stop(super::spec::Stop::unsupported("a rule instance without its detekt base"))),
+    }
+}
+
+/// How many findings a rule instance has reported so far (`None`: not a rule instance).
+pub fn findings_len(rule: &Value) -> Option<usize> {
+    let b = rows::base_of(rule)?;
+    b.as_any().downcast_ref::<RuleBase>().map(|rb| rb.findings.borrow().len())
+}
+
+/// Drop the findings a rule instance reported after its first `n` (a withheld node's).
+pub fn truncate_findings(rule: &Value, n: usize) {
+    if let Some(b) = rows::base_of(rule) {
+        if let Some(rb) = b.as_any().downcast_ref::<RuleBase>() {
+            rb.findings.borrow_mut().truncate(n);
+        }
+    }
+}
+
+/// The findings a rule instance reported after its first `n`, taken out of it.
+pub fn take_findings(rule: &Value, n: usize) -> Vec<Reported> {
+    match rows::base_of(rule) {
+        Some(b) => match b.as_any().downcast_ref::<RuleBase>() {
+            Some(rb) => {
+                let mut f = rb.findings.borrow_mut();
+                let n = n.min(f.len());
+                f.split_off(n)
+            }
+            None => Vec::new(),
+        },
+        None => Vec::new(),
+    }
+}
+
+/// Findings put back after the rule instance's others.
+pub fn push_findings(rule: &Value, more: Vec<Reported>) {
+    if let Some(b) = rows::base_of(rule) {
+        if let Some(rb) = b.as_any().downcast_ref::<RuleBase>() {
+            rb.findings.borrow_mut().extend(more);
+        }
     }
 }
 

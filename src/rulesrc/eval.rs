@@ -67,7 +67,8 @@ use super::ir::{
 use super::psi::{visit, FileCx, PsiId, VisitMethod, VisitorHost};
 use super::shared::{self, Root, Snapshot};
 use super::spec::{ApiGen, Budget, Budgets, Stop, StopKind, BUDGETS};
-use super::value::{check_size, host_as, java_double_to_string, java_string_hash, Closure, EntryVal, Env, Frame, FunVal, IndexedVal, IntRange, KStr, LazyVal, MapVal, Obj, Res, SeqIter, SetVal, ThrowableVal, Unwind, Value};
+use super::types::{KaTy, Types};
+use super::value::{check_size, host_as, HostValue, java_double_to_string, java_string_hash, Closure, EntryVal, Env, Frame, FunVal, IndexedVal, IntRange, KStr, LazyVal, MapVal, Obj, Res, SeqIter, SetVal, ThrowableVal, Unwind, Value};
 use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -100,6 +101,12 @@ type CallArgs = Vec<(Option<Sym>, Value)>;
 
 fn positional(args: &[Value]) -> CallArgs {
     args.iter().map(|v| (None, v.clone())).collect()
+}
+
+/// A `KaType` or `KaSession` (`detekt/analysis.rs`): what the compiler's `equals` and
+/// `hashCode` say of them is not modelled.
+fn ka_unmodelled(h: &Rc<dyn HostValue>) -> bool {
+    matches!(h.class(), ClassRef::Host(HostClass::KaType | HostClass::KaSession))
 }
 
 /// An assignable place, its receiver and indices evaluated once.
@@ -147,6 +154,19 @@ pub struct Interp<'a> {
     roots: Vec<(Root, Snapshot)>,
     /// What each `lazy { }` computed while a root existed, when it computed it, by address.
     lazy_done: HashMap<usize, Snapshot>,
+    /// A typed rule's resolver (`types::Types`): `returnType` asks it.
+    types: Option<&'a mut dyn Types>,
+    /// The analysis sessions open (`analyze`), innermost last, and the next id.
+    sessions: Vec<u32>,
+    next_session: u32,
+    /// The rule instance whose visits are withheld node by node on a `TypeUnknown` stop
+    /// (`RuleVisitor::call_override`), for a typed rule.
+    withhold: Option<Value>,
+    /// How many nodes' visits were withheld.
+    withheld: u32,
+    /// For each visit being withheld-checked (innermost last), the finding ranges of the visits
+    /// it made that finished.
+    done_visits: Vec<Vec<(usize, usize)>>,
 }
 
 /// What a rule did to the state detekt shares across files (`Interp::shared_check`).
@@ -185,7 +205,29 @@ impl<'a> Interp<'a> {
             nest: 0,
             roots: Vec::new(),
             lazy_done: HashMap::new(),
+            types: None,
+            sessions: Vec::new(),
+            next_session: 0,
+            withhold: None,
+            withheld: 0,
+            done_visits: Vec::new(),
         }
+    }
+
+    /// The same with a resolver for the Analysis API subset (a typed rule in the second pass).
+    pub fn with_types(mut self, types: &'a mut dyn Types) -> Interp<'a> {
+        self.types = Some(types);
+        self
+    }
+
+    /// Withhold, node by node, the visits of `rule` (an instance) that stop `TypeUnknown`.
+    pub fn withhold_nodes(&mut self, rule: Value) {
+        self.withhold = Some(rule);
+    }
+
+    /// How many nodes' visits were withheld so far.
+    pub fn withheld(&self) -> u32 {
+        self.withheld
     }
 
     /// The same with other budgets (tests).
@@ -320,6 +362,15 @@ impl<'a> Interp<'a> {
             let s = Snapshot::of(self.program, &vs);
             self.roots.push((r, s));
         }
+    }
+
+    /// Whether a global, object or enum the rule reached is a `var` or holds something one visit
+    /// can change and a later one read (`Snapshot::carries`): then a node withheld on its own may
+    /// have changed what the rest of the file saw (`withheld_visit`).
+    pub fn roots_carry(&self) -> bool {
+        self.roots.iter().any(|(r, then)| {
+            matches!(*r, Root::Global(g) if self.program.globals[g as usize].mutable) || then.carries || Snapshot::of(self.program, &self.root_values(*r).unwrap_or_default()).carries
+        })
     }
 
     /// After the rule is done with the file: whether it left a global, an object or an enum's
@@ -2668,6 +2719,9 @@ impl<'a> Interp<'a> {
             Value::Seq(s) => ident(s),
             Value::Fun(f) => ident(f),
             Value::Host(h) => {
+                if ka_unmodelled(h) {
+                    return Err(self.stop(Stop::unsupported(format!("hashCode of a {}", self.class_name(h.class())))));
+                }
                 if let Some(e) = host_as::<EntryVal>(v) {
                     let (k, e1) = self.java_hash(&e.key.clone())?;
                     let (x, e2) = self.java_hash(&e.value.clone())?;
@@ -2682,6 +2736,53 @@ impl<'a> Interp<'a> {
                 }
             }
         })
+    }
+
+    /// `visitor.m(node)` of a typed rule: a `TypeUnknown` stop withholds the node (what the call
+    /// reported is dropped, and the walk goes on) when the rule and the visitor hold nothing a
+    /// visit can change and a later one read (`Snapshot::carries`) and nothing they hold changed
+    /// during the call; otherwise the stop goes on (the file is withheld, `run.rs`).
+    fn withheld_visit(&mut self, f: FunId, visitor: &Value, node: PsiId) -> Res<()> {
+        let Some(rule) = self.withhold.clone() else {
+            self.invoke_fun(f, [Some(visitor.clone()), None], None, vec![Some(Value::Psi(node))])?;
+            return Ok(());
+        };
+        let Some(mark) = super::detekt::findings_len(&rule) else {
+            self.invoke_fun(f, [Some(visitor.clone()), None], None, vec![Some(Value::Psi(node))])?;
+            return Ok(());
+        };
+        let held = [rule.clone(), visitor.clone()];
+        let before = Snapshot::of(self.program, &held);
+        // The findings of the visits this one makes that finished (its children's): kept when
+        // this one is withheld, as detekt reports them whatever this node's own code does next.
+        self.done_visits.push(Vec::new());
+        let r = self.invoke_fun(f, [Some(visitor.clone()), None], None, vec![Some(Value::Psi(node))]);
+        let children = self.done_visits.pop().unwrap_or_default();
+        let end = match r {
+            Err(Unwind::Stop(stop)) if stop.kind == StopKind::TypeUnknown => {
+                let all = super::detekt::take_findings(&rule, mark);
+                // The ranges are disjoint, in order, and within what was taken.
+                let kept: Vec<_> = children.iter().flat_map(|&(from, to)| all[(from - mark).min(all.len())..(to - mark).min(all.len())].iter().cloned()).collect();
+                let after = Snapshot::of(self.program, &held);
+                // What the rest of this visit would have done (detekt runs it) is not known: only
+                // a rule and visitor with nothing a visit can leave for a later one to read (no
+                // `var`, mutable collection or closure state) are the same as detekt's after it.
+                // Otherwise the stop goes on, and the file is withheld whole (`run.rs`; shared
+                // roots are checked there, at the end of the file).
+                if before.carries || after.carries || !before.same(&after, &self.lazy_done) {
+                    return Err(Unwind::Stop(stop));
+                }
+                self.withheld += 1;
+                super::detekt::push_findings(&rule, kept);
+                super::detekt::findings_len(&rule).unwrap_or(mark)
+            }
+            Err(u) => return Err(u),
+            Ok(_) => super::detekt::findings_len(&rule).unwrap_or(mark),
+        };
+        if let Some(parent) = self.done_visits.last_mut() {
+            parent.push((mark, end));
+        }
+        Ok(())
     }
 
     fn equals_inner(&mut self, a: &Value, b: &Value) -> Res<bool> {
@@ -2784,6 +2885,9 @@ impl<'a> Interp<'a> {
             (Seq(x), Seq(y)) => Rc::ptr_eq(x, y),
             (Fun(x), Fun(y)) => Rc::ptr_eq(x, y),
             (Host(x), Host(y)) => {
+                if ka_unmodelled(x) || ka_unmodelled(y) {
+                    return Err(self.stop(Stop::unsupported("== of a KaType or KaSession")));
+                }
                 if Rc::ptr_eq(x, y) {
                     return Ok(true);
                 }
@@ -3186,6 +3290,39 @@ impl Host for Interp<'_> {
         self.gen
     }
 
+    fn return_type(&mut self, node: PsiId) -> Option<KaTy> {
+        let k = self.file.and_then(|cx| cx.view.k_node(node));
+        let types = self.types.as_deref_mut()?;
+        Some(match k {
+            Some(k) => types.return_type(k),
+            None => KaTy::Unknown("an element with no node in greenlight's tree".into()),
+        })
+    }
+
+    fn package_of(&mut self, fq: &str) -> Option<String> {
+        self.types.as_deref_mut()?.package_of(fq)
+    }
+
+    fn session_enter(&mut self) -> u32 {
+        self.next_session += 1;
+        self.sessions.push(self.next_session);
+        self.next_session
+    }
+
+    fn session_exit(&mut self, id: u32) {
+        if let Some(i) = self.sessions.iter().rposition(|&s| s == id) {
+            self.sessions.truncate(i);
+        }
+    }
+
+    fn session_current(&self) -> Option<u32> {
+        self.sessions.last().copied()
+    }
+
+    fn session_live(&self, id: u32) -> bool {
+        self.sessions.contains(&id)
+    }
+
     fn file(&self) -> Option<FileCx<'_>> {
         self.file
     }
@@ -3381,7 +3518,8 @@ impl VisitorHost for RuleVisitor<'_, '_> {
     fn call_override(&mut self, m: VisitMethod, node: PsiId) -> Res<bool> {
         let Value::Obj(o) = &self.visitor else { return Ok(false) };
         let Some(f) = self.interp.visit_override(o.class, m) else { return Ok(false) };
-        self.interp.invoke_fun(f, [Some(self.visitor.clone()), None], None, vec![Some(Value::Psi(node))])?;
+        let visitor = self.visitor.clone();
+        self.interp.withheld_visit(f, &visitor, node)?;
         Ok(true)
     }
 

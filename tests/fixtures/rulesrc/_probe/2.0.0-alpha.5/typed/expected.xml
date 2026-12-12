@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="typed-src/Context.kt">
+	<error line="3" column="9" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="17" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="5" severity="error" message="function withContext bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="9" severity="error" message="param isOn bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="24" severity="error" message="param label bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="7" column="5" severity="error" message="property contextProperty bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="17" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="5" severity="error" message="not Boolean: withContext" source="detekt.ProbeNotBoolean" />
+	<error line="6" column="24" severity="error" message="not Boolean: label" source="detekt.ProbeNotBoolean" />
+	<error line="7" column="5" severity="error" message="not Boolean: contextProperty" source="detekt.ProbeNotBoolean" />
+	<error line="3" column="9" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="4" column="17" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="9" severity="error" message="isOn mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="24" severity="error" message="label mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="7" column="5" severity="error" message="contextProperty mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+</file>
+<file name="typed-src/Inferred.kt">
+	<error line="4" column="5" severity="error" message="function compute bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="21" severity="error" message="param x bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="5" severity="error" message="function computeNullable bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="5" severity="error" message="property inferredCall bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="9" column="5" severity="error" message="property inferredStdlib bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="10" column="5" severity="error" message="property inferredNull bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="11" column="5" severity="error" message="property inferredIf bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="12" column="5" severity="error" message="property inferredGetter bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="13" column="5" severity="error" message="property inferredLazy bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="14" column="5" severity="error" message="property inferredNot bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="15" column="5" severity="error" message="property inferredCompare bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="16" column="5" severity="error" message="property inferredIs bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="17" column="5" severity="error" message="property inferredElvis bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="18" column="5" severity="error" message="property inferredNullCall bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="19" column="5" severity="error" message="property inferredInt bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="20" column="5" severity="error" message="property inferredString bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="21" column="5" severity="error" message="property inferredList bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="22" column="5" severity="error" message="property inferredAlias bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="23" column="5" severity="error" message="property inferredFromProperty bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="24" column="5" severity="error" message="property inferredFromNullable bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="27" column="9" severity="error" message="property fromCall bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="28" column="9" severity="error" message="property fromLiteral bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="29" column="9" severity="error" message="property fromGetter bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="30" column="9" severity="error" message="property delegated bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="31" column="9" severity="error" message="property fromOther bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="32" column="9" severity="error" message="property mutable bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="35" column="19" severity="error" message="param x bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="36" column="9" severity="error" message="property local bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="37" column="9" severity="error" message="property localCall bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="38" column="9" severity="error" message="property localIf bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="39" column="9" severity="error" message="property localNot bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="40" column="9" severity="error" message="property localMap bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="41" column="9" severity="error" message="property localFirst bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="35" column="5" severity="error" message="function localInferred bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="10" column="5" severity="error" message="not Boolean: inferredNull" source="detekt.ProbeNotBoolean" />
+	<error line="19" column="5" severity="error" message="not Boolean: inferredInt" source="detekt.ProbeNotBoolean" />
+	<error line="20" column="5" severity="error" message="not Boolean: inferredString" source="detekt.ProbeNotBoolean" />
+	<error line="21" column="5" severity="error" message="not Boolean: inferredList" source="detekt.ProbeNotBoolean" />
+	<error line="40" column="9" severity="error" message="not Boolean: localMap" source="detekt.ProbeNotBoolean" />
+	<error line="35" column="5" severity="error" message="not Boolean: localInferred" source="detekt.ProbeNotBoolean" />
+	<error line="6" column="5" severity="error" message="nullable: computeNullable" source="detekt.ProbeNullable" />
+	<error line="10" column="5" severity="error" message="nullable: inferredNull" source="detekt.ProbeNullable" />
+	<error line="11" column="5" severity="error" message="nullable: inferredIf" source="detekt.ProbeNullable" />
+	<error line="18" column="5" severity="error" message="nullable: inferredNullCall" source="detekt.ProbeNullable" />
+	<error line="24" column="5" severity="error" message="nullable: inferredFromNullable" source="detekt.ProbeNullable" />
+	<error line="38" column="9" severity="error" message="nullable: localIf" source="detekt.ProbeNullable" />
+	<error line="6" column="21" severity="error" message="x mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="5" severity="error" message="inferredCall mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="9" column="5" severity="error" message="inferredStdlib mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="10" column="5" severity="error" message="inferredNull mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="11" column="5" severity="error" message="inferredIf mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="12" column="5" severity="error" message="inferredGetter mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="13" column="5" severity="error" message="inferredLazy mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="14" column="5" severity="error" message="inferredNot mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="15" column="5" severity="error" message="inferredCompare mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="16" column="5" severity="error" message="inferredIs mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="17" column="5" severity="error" message="inferredElvis mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="18" column="5" severity="error" message="inferredNullCall mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="19" column="5" severity="error" message="inferredInt mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="20" column="5" severity="error" message="inferredString mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="21" column="5" severity="error" message="inferredList mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="22" column="5" severity="error" message="inferredAlias mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="23" column="5" severity="error" message="inferredFromProperty mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="24" column="5" severity="error" message="inferredFromNullable mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="27" column="9" severity="error" message="fromCall mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="28" column="9" severity="error" message="fromLiteral mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="29" column="9" severity="error" message="fromGetter mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="30" column="9" severity="error" message="delegated mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="31" column="9" severity="error" message="fromOther mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="32" column="9" severity="error" message="mutable mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="35" column="19" severity="error" message="x mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="36" column="9" severity="error" message="local mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="37" column="9" severity="error" message="localCall mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="38" column="9" severity="error" message="localIf mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="39" column="9" severity="error" message="localNot mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="40" column="9" severity="error" message="localMap mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="41" column="9" severity="error" message="localFirst mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredCall" source="detekt.ProbeBooleanNaming" />
+	<error line="9" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredStdlib" source="detekt.ProbeBooleanNaming" />
+	<error line="11" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredIf" source="detekt.ProbeBooleanNaming" />
+	<error line="12" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredGetter" source="detekt.ProbeBooleanNaming" />
+	<error line="13" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredLazy" source="detekt.ProbeBooleanNaming" />
+	<error line="14" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredNot" source="detekt.ProbeBooleanNaming" />
+	<error line="15" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredCompare" source="detekt.ProbeBooleanNaming" />
+	<error line="16" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredIs" source="detekt.ProbeBooleanNaming" />
+	<error line="17" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredElvis" source="detekt.ProbeBooleanNaming" />
+	<error line="18" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredNullCall" source="detekt.ProbeBooleanNaming" />
+	<error line="22" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredAlias" source="detekt.ProbeBooleanNaming" />
+	<error line="23" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredFromProperty" source="detekt.ProbeBooleanNaming" />
+	<error line="24" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inferredFromNullable" source="detekt.ProbeBooleanNaming" />
+	<error line="27" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is fromCall" source="detekt.ProbeBooleanNaming" />
+	<error line="28" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is fromLiteral" source="detekt.ProbeBooleanNaming" />
+	<error line="29" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is fromGetter" source="detekt.ProbeBooleanNaming" />
+	<error line="30" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is delegated" source="detekt.ProbeBooleanNaming" />
+	<error line="31" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is fromOther" source="detekt.ProbeBooleanNaming" />
+	<error line="32" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is mutable" source="detekt.ProbeBooleanNaming" />
+	<error line="36" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is local" source="detekt.ProbeBooleanNaming" />
+	<error line="37" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localCall" source="detekt.ProbeBooleanNaming" />
+	<error line="38" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localIf" source="detekt.ProbeBooleanNaming" />
+	<error line="39" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localNot" source="detekt.ProbeBooleanNaming" />
+	<error line="41" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localFirst" source="detekt.ProbeBooleanNaming" />
+</file>
+<file name="typed-src/JavaBoolean.kt">
+	<error line="4" column="5" severity="error" message="property jb bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=true" source="detekt.ProbeReturnType" />
+	<error line="5" column="5" severity="error" message="property jbNonNull bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=true" source="detekt.ProbeReturnType" />
+	<error line="6" column="5" severity="error" message="property jbString bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="22" severity="error" message="param flag bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=true" source="detekt.ProbeReturnType" />
+	<error line="8" column="48" severity="error" message="param other bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=true" source="detekt.ProbeReturnType" />
+	<error line="8" column="5" severity="error" message="function javaBooleanParam bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="12" column="5" severity="error" message="property jbAlias bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=true" source="detekt.ProbeReturnType" />
+	<error line="4" column="5" severity="error" message="not Boolean: jb" source="detekt.ProbeNotBoolean" />
+	<error line="5" column="5" severity="error" message="not Boolean: jbNonNull" source="detekt.ProbeNotBoolean" />
+	<error line="6" column="5" severity="error" message="not Boolean: jbString" source="detekt.ProbeNotBoolean" />
+	<error line="8" column="22" severity="error" message="not Boolean: flag" source="detekt.ProbeNotBoolean" />
+	<error line="8" column="48" severity="error" message="not Boolean: other" source="detekt.ProbeNotBoolean" />
+	<error line="8" column="5" severity="error" message="not Boolean: javaBooleanParam" source="detekt.ProbeNotBoolean" />
+	<error line="12" column="5" severity="error" message="not Boolean: jbAlias" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="5" severity="error" message="nullable: jb" source="detekt.ProbeNullable" />
+	<error line="6" column="5" severity="error" message="nullable: jbString" source="detekt.ProbeNullable" />
+	<error line="8" column="22" severity="error" message="nullable: flag" source="detekt.ProbeNullable" />
+	<error line="12" column="5" severity="error" message="nullable: jbAlias" source="detekt.ProbeNullable" />
+	<error line="4" column="5" severity="error" message="jb mapEntry=false topLevel=false fromString=false fromStringJava=true equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="5" column="5" severity="error" message="jbNonNull mapEntry=false topLevel=false fromString=false fromStringJava=true equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="5" severity="error" message="jbString mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="22" severity="error" message="flag mapEntry=false topLevel=false fromString=false fromStringJava=true equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="48" severity="error" message="other mapEntry=false topLevel=false fromString=false fromStringJava=true equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="12" column="5" severity="error" message="jbAlias mapEntry=false topLevel=false fromString=false fromStringJava=true equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="4" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jb" source="detekt.ProbeBooleanNaming" />
+	<error line="5" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jbNonNull" source="detekt.ProbeBooleanNaming" />
+	<error line="12" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jbAlias" source="detekt.ProbeBooleanNaming" />
+</file>
+<file name="typed-src/Known.kt">
+	<error line="9" column="9" severity="error" message="property isFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="10" column="9" severity="error" message="property maybeFlag bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="14" column="9" severity="error" message="param ctorVal bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="15" column="9" severity="error" message="param ctorVar bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="16" column="5" severity="error" message="param plainParam bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="17" column="9" severity="error" message="param nullableVal bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="18" column="9" severity="error" message="param intVal bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="19" column="9" severity="error" message="param strVal bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="20" column="9" severity="error" message="param aliasVal bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="21" column="9" severity="error" message="param nAliasVal bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="22" column="9" severity="error" message="param textVal bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="23" column="9" severity="error" message="param unitVal bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="25" column="18" severity="error" message="property isFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="26" column="18" severity="error" message="property maybeFlag bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="27" column="9" severity="error" message="property memberFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="28" column="9" severity="error" message="property memberInt bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="29" column="9" severity="error" message="property memberVar bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="30" column="9" severity="error" message="property memberString bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="31" column="9" severity="error" message="property aliasMember bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="32" column="9" severity="error" message="property nAliasMember bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="35" column="19" severity="error" message="property CONST_TRUE bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="36" column="19" severity="error" message="property CONST_FALSE bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="37" column="19" severity="error" message="property CONST_INT bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="38" column="19" severity="error" message="property CONST_BIG bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="39" column="19" severity="error" message="property CONST_STR bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="40" column="19" severity="error" message="property CONST_LONG bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="41" column="19" severity="error" message="property CONST_CHAR bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="42" column="13" severity="error" message="property companionFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="47" column="9" severity="error" message="property objectFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="48" column="15" severity="error" message="property OBJECT_CONST bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="49" column="9" severity="error" message="property objectVar bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="52" column="5" severity="error" message="property topFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="53" column="5" severity="error" message="property topNullable bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="54" column="5" severity="error" message="property topVar bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="55" column="5" severity="error" message="property topInt bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="56" column="5" severity="error" message="property topString bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="57" column="5" severity="error" message="property topUnit bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="58" column="11" severity="error" message="property TOP_CONST bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="59" column="11" severity="error" message="property TOP_CONST_NEG bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="60" column="5" severity="error" message="property topAlias bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="61" column="5" severity="error" message="property topNAlias bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="62" column="13" severity="error" message="property extensionFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="63" column="5" severity="error" message="property topLiteralTrue bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="64" column="5" severity="error" message="property topLiteralFalse bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="65" column="5" severity="error" message="property topLiteralInt bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="66" column="5" severity="error" message="property topLiteralLong bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="67" column="5" severity="error" message="property topLiteralString bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="68" column="5" severity="error" message="property topLiteralChar bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="69" column="5" severity="error" message="property topLiteralHuge bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="70" column="5" severity="error" message="property topLiteralDouble bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="72" column="5" severity="error" message="function boolFun bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="73" column="5" severity="error" message="function unitFun bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="74" column="23" severity="error" message="property inner bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="74" column="5" severity="error" message="function unitBlock bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="75" column="5" severity="error" message="function intFun bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="76" column="5" severity="error" message="function nullableFun bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="77" column="5" severity="error" message="function aliasFun bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="78" column="5" severity="error" message="function exprFun bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="80" column="17" severity="error" message="param t bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="80" column="23" severity="error" message="param u bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="80" column="9" severity="error" message="function generic bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="81" column="34" severity="error" message="param t bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="81" column="40" severity="error" message="param u bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="81" column="19" severity="error" message="function boundedGeneric bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="12" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="27" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="39" severity="error" message="param text bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="53" severity="error" message="param maybe bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="70" severity="error" message="param aliased bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="85" severity="error" message="param nAliased bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="102" severity="error" message="param nothing bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="83" column="5" severity="error" message="function params bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="88" column="14" severity="error" message="param e bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="85" column="5" severity="error" message="function withCatch bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="93" column="19" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="93" column="34" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="93" column="9" severity="error" message="property typed bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="94" column="36" severity="error" message="param it bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="94" column="9" severity="error" message="property ret bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="95" column="10" severity="error" message="param n bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="97" column="10" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="92" column="5" severity="error" message="function typedLambdas bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="101" column="5" severity="error" message="property functionTypeProperty bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="102" column="5" severity="error" message="property suspendFunctionTypeProperty bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="103" column="5" severity="error" message="property nullableFunctionType bool=false string=false int=false unit=false nullable=true kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="104" column="5" severity="error" message="property receiverFunctionType bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="107" column="18" severity="error" message="property isFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="108" column="18" severity="error" message="property maybeFlag bool=true string=false int=false unit=false nullable=true kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="112" column="18" severity="error" message="property abstractFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="113" column="14" severity="error" message="property openFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="114" column="30" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="114" column="18" severity="error" message="function abstractFun bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="118" column="18" severity="error" message="property abstractFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="119" column="18" severity="error" message="property openFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="120" column="30" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="120" column="18" severity="error" message="function abstractFun bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="18" column="9" severity="error" message="not Boolean: intVal" source="detekt.ProbeNotBoolean" />
+	<error line="19" column="9" severity="error" message="not Boolean: strVal" source="detekt.ProbeNotBoolean" />
+	<error line="22" column="9" severity="error" message="not Boolean: textVal" source="detekt.ProbeNotBoolean" />
+	<error line="23" column="9" severity="error" message="not Boolean: unitVal" source="detekt.ProbeNotBoolean" />
+	<error line="28" column="9" severity="error" message="not Boolean: memberInt" source="detekt.ProbeNotBoolean" />
+	<error line="30" column="9" severity="error" message="not Boolean: memberString" source="detekt.ProbeNotBoolean" />
+	<error line="37" column="19" severity="error" message="not Boolean: CONST_INT" source="detekt.ProbeNotBoolean" />
+	<error line="38" column="19" severity="error" message="not Boolean: CONST_BIG" source="detekt.ProbeNotBoolean" />
+	<error line="39" column="19" severity="error" message="not Boolean: CONST_STR" source="detekt.ProbeNotBoolean" />
+	<error line="40" column="19" severity="error" message="not Boolean: CONST_LONG" source="detekt.ProbeNotBoolean" />
+	<error line="41" column="19" severity="error" message="not Boolean: CONST_CHAR" source="detekt.ProbeNotBoolean" />
+	<error line="55" column="5" severity="error" message="not Boolean: topInt" source="detekt.ProbeNotBoolean" />
+	<error line="56" column="5" severity="error" message="not Boolean: topString" source="detekt.ProbeNotBoolean" />
+	<error line="57" column="5" severity="error" message="not Boolean: topUnit" source="detekt.ProbeNotBoolean" />
+	<error line="59" column="11" severity="error" message="not Boolean: TOP_CONST_NEG" source="detekt.ProbeNotBoolean" />
+	<error line="65" column="5" severity="error" message="not Boolean: topLiteralInt" source="detekt.ProbeNotBoolean" />
+	<error line="66" column="5" severity="error" message="not Boolean: topLiteralLong" source="detekt.ProbeNotBoolean" />
+	<error line="67" column="5" severity="error" message="not Boolean: topLiteralString" source="detekt.ProbeNotBoolean" />
+	<error line="68" column="5" severity="error" message="not Boolean: topLiteralChar" source="detekt.ProbeNotBoolean" />
+	<error line="69" column="5" severity="error" message="not Boolean: topLiteralHuge" source="detekt.ProbeNotBoolean" />
+	<error line="70" column="5" severity="error" message="not Boolean: topLiteralDouble" source="detekt.ProbeNotBoolean" />
+	<error line="73" column="5" severity="error" message="not Boolean: unitFun" source="detekt.ProbeNotBoolean" />
+	<error line="74" column="5" severity="error" message="not Boolean: unitBlock" source="detekt.ProbeNotBoolean" />
+	<error line="75" column="5" severity="error" message="not Boolean: intFun" source="detekt.ProbeNotBoolean" />
+	<error line="80" column="17" severity="error" message="not Boolean: t" source="detekt.ProbeNotBoolean" />
+	<error line="80" column="23" severity="error" message="not Boolean: u" source="detekt.ProbeNotBoolean" />
+	<error line="80" column="9" severity="error" message="not Boolean: generic" source="detekt.ProbeNotBoolean" />
+	<error line="81" column="34" severity="error" message="not Boolean: t" source="detekt.ProbeNotBoolean" />
+	<error line="81" column="40" severity="error" message="not Boolean: u" source="detekt.ProbeNotBoolean" />
+	<error line="81" column="19" severity="error" message="not Boolean: boundedGeneric" source="detekt.ProbeNotBoolean" />
+	<error line="83" column="27" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="83" column="39" severity="error" message="not Boolean: text" source="detekt.ProbeNotBoolean" />
+	<error line="83" column="102" severity="error" message="not Boolean: nothing" source="detekt.ProbeNotBoolean" />
+	<error line="83" column="5" severity="error" message="not Boolean: params" source="detekt.ProbeNotBoolean" />
+	<error line="88" column="14" severity="error" message="not Boolean: e" source="detekt.ProbeNotBoolean" />
+	<error line="85" column="5" severity="error" message="not Boolean: withCatch" source="detekt.ProbeNotBoolean" />
+	<error line="93" column="34" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="93" column="9" severity="error" message="not Boolean: typed" source="detekt.ProbeNotBoolean" />
+	<error line="94" column="9" severity="error" message="not Boolean: ret" source="detekt.ProbeNotBoolean" />
+	<error line="95" column="10" severity="error" message="not Boolean: n" source="detekt.ProbeNotBoolean" />
+	<error line="92" column="5" severity="error" message="not Boolean: typedLambdas" source="detekt.ProbeNotBoolean" />
+	<error line="101" column="5" severity="error" message="not Boolean: functionTypeProperty" source="detekt.ProbeNotBoolean" />
+	<error line="102" column="5" severity="error" message="not Boolean: suspendFunctionTypeProperty" source="detekt.ProbeNotBoolean" />
+	<error line="103" column="5" severity="error" message="not Boolean: nullableFunctionType" source="detekt.ProbeNotBoolean" />
+	<error line="104" column="5" severity="error" message="not Boolean: receiverFunctionType" source="detekt.ProbeNotBoolean" />
+	<error line="10" column="9" severity="error" message="nullable: maybeFlag" source="detekt.ProbeNullable" />
+	<error line="17" column="9" severity="error" message="nullable: nullableVal" source="detekt.ProbeNullable" />
+	<error line="21" column="9" severity="error" message="nullable: nAliasVal" source="detekt.ProbeNullable" />
+	<error line="26" column="18" severity="error" message="nullable: maybeFlag" source="detekt.ProbeNullable" />
+	<error line="32" column="9" severity="error" message="nullable: nAliasMember" source="detekt.ProbeNullable" />
+	<error line="53" column="5" severity="error" message="nullable: topNullable" source="detekt.ProbeNullable" />
+	<error line="61" column="5" severity="error" message="nullable: topNAlias" source="detekt.ProbeNullable" />
+	<error line="76" column="5" severity="error" message="nullable: nullableFun" source="detekt.ProbeNullable" />
+	<error line="80" column="23" severity="error" message="nullable: u" source="detekt.ProbeNullable" />
+	<error line="81" column="40" severity="error" message="nullable: u" source="detekt.ProbeNullable" />
+	<error line="83" column="53" severity="error" message="nullable: maybe" source="detekt.ProbeNullable" />
+	<error line="83" column="85" severity="error" message="nullable: nAliased" source="detekt.ProbeNullable" />
+	<error line="83" column="102" severity="error" message="nullable: nothing" source="detekt.ProbeNullable" />
+	<error line="103" column="5" severity="error" message="nullable: nullableFunctionType" source="detekt.ProbeNullable" />
+	<error line="108" column="18" severity="error" message="nullable: maybeFlag" source="detekt.ProbeNullable" />
+	<error line="9" column="9" severity="error" message="isFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="10" column="9" severity="error" message="maybeFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="14" column="9" severity="error" message="ctorVal mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="15" column="9" severity="error" message="ctorVar mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="16" column="5" severity="error" message="plainParam mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="17" column="9" severity="error" message="nullableVal mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="18" column="9" severity="error" message="intVal mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="19" column="9" severity="error" message="strVal mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="20" column="9" severity="error" message="aliasVal mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="21" column="9" severity="error" message="nAliasVal mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="22" column="9" severity="error" message="textVal mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="23" column="9" severity="error" message="unitVal mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="25" column="18" severity="error" message="isFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="26" column="18" severity="error" message="maybeFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="27" column="9" severity="error" message="memberFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="28" column="9" severity="error" message="memberInt mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="29" column="9" severity="error" message="memberVar mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="30" column="9" severity="error" message="memberString mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="31" column="9" severity="error" message="aliasMember mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="32" column="9" severity="error" message="nAliasMember mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="35" column="19" severity="error" message="CONST_TRUE mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="36" column="19" severity="error" message="CONST_FALSE mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="37" column="19" severity="error" message="CONST_INT mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="38" column="19" severity="error" message="CONST_BIG mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="39" column="19" severity="error" message="CONST_STR mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="40" column="19" severity="error" message="CONST_LONG mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="41" column="19" severity="error" message="CONST_CHAR mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="42" column="13" severity="error" message="companionFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="47" column="9" severity="error" message="objectFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="48" column="15" severity="error" message="OBJECT_CONST mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="49" column="9" severity="error" message="objectVar mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="52" column="5" severity="error" message="topFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="53" column="5" severity="error" message="topNullable mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="54" column="5" severity="error" message="topVar mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="55" column="5" severity="error" message="topInt mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="56" column="5" severity="error" message="topString mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="57" column="5" severity="error" message="topUnit mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="58" column="11" severity="error" message="TOP_CONST mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="59" column="11" severity="error" message="TOP_CONST_NEG mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="60" column="5" severity="error" message="topAlias mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="61" column="5" severity="error" message="topNAlias mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="62" column="13" severity="error" message="extensionFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="63" column="5" severity="error" message="topLiteralTrue mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="64" column="5" severity="error" message="topLiteralFalse mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="65" column="5" severity="error" message="topLiteralInt mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="66" column="5" severity="error" message="topLiteralLong mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="67" column="5" severity="error" message="topLiteralString mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="68" column="5" severity="error" message="topLiteralChar mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="69" column="5" severity="error" message="topLiteralHuge mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="70" column="5" severity="error" message="topLiteralDouble mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="74" column="23" severity="error" message="inner mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="80" column="17" severity="error" message="t mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="80" column="23" severity="error" message="u mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="81" column="34" severity="error" message="t mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="81" column="40" severity="error" message="u mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="12" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="27" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="39" severity="error" message="text mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="53" severity="error" message="maybe mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="70" severity="error" message="aliased mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="85" severity="error" message="nAliased mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="83" column="102" severity="error" message="nothing mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="88" column="14" severity="error" message="e mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="93" column="19" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="93" column="34" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="93" column="9" severity="error" message="typed mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="94" column="36" severity="error" message="it mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="94" column="9" severity="error" message="ret mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="95" column="10" severity="error" message="n mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="97" column="10" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="101" column="5" severity="error" message="functionTypeProperty mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="102" column="5" severity="error" message="suspendFunctionTypeProperty mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="103" column="5" severity="error" message="nullableFunctionType mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="104" column="5" severity="error" message="receiverFunctionType mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="107" column="18" severity="error" message="isFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="108" column="18" severity="error" message="maybeFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="112" column="18" severity="error" message="abstractFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="113" column="14" severity="error" message="openFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="114" column="30" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="118" column="18" severity="error" message="abstractFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="119" column="18" severity="error" message="openFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="120" column="30" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="10" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is maybeFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="14" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is ctorVal" source="detekt.ProbeBooleanNaming" />
+	<error line="15" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is ctorVar" source="detekt.ProbeBooleanNaming" />
+	<error line="17" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is nullableVal" source="detekt.ProbeBooleanNaming" />
+	<error line="20" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is aliasVal" source="detekt.ProbeBooleanNaming" />
+	<error line="21" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is nAliasVal" source="detekt.ProbeBooleanNaming" />
+	<error line="27" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is memberFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="29" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is memberVar" source="detekt.ProbeBooleanNaming" />
+	<error line="31" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is aliasMember" source="detekt.ProbeBooleanNaming" />
+	<error line="32" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is nAliasMember" source="detekt.ProbeBooleanNaming" />
+	<error line="42" column="13" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is companionFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="47" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is objectFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="49" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is objectVar" source="detekt.ProbeBooleanNaming" />
+	<error line="52" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="53" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topNullable" source="detekt.ProbeBooleanNaming" />
+	<error line="54" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topVar" source="detekt.ProbeBooleanNaming" />
+	<error line="60" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topAlias" source="detekt.ProbeBooleanNaming" />
+	<error line="61" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topNAlias" source="detekt.ProbeBooleanNaming" />
+	<error line="62" column="13" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is extensionFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="63" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topLiteralTrue" source="detekt.ProbeBooleanNaming" />
+	<error line="64" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is topLiteralFalse" source="detekt.ProbeBooleanNaming" />
+	<error line="74" column="23" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inner" source="detekt.ProbeBooleanNaming" />
+	<error line="112" column="18" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is abstractFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="113" column="14" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is openFlag" source="detekt.ProbeBooleanNaming" />
+</file>
+<file name="typed-src/Odd.kt">
+	<error line="4" column="20" severity="error" message="param flags bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="36" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="5" severity="error" message="function varargs bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="5" column="26" severity="error" message="param names bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="5" column="5" severity="error" message="function varargStrings bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="27" severity="error" message="param maybe bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="5" severity="error" message="function varargNullable bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="25" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="40" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="64" severity="error" message="param _ bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="67" severity="error" message="param _ bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="5" severity="error" message="property namedFunctionType bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="9" column="41" severity="error" message="param enabled bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="9" column="30" severity="error" message="param callback bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="9" column="5" severity="error" message="function acceptsNamedFunctionType bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="10" column="41" severity="error" message="param enabled bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="10" column="5" severity="error" message="property namedReceiverFunctionType bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="14" column="13" severity="error" message="param value bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="13" column="9" severity="error" message="property setterFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="19" column="13" severity="error" message="param newValue bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="17" column="9" severity="error" message="property getterAndSetter bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="24" column="29" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="24" column="5" severity="error" message="property anonymousFunction bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="25" column="58" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="25" column="5" severity="error" message="property anonymousFunctionUntyped bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="27" column="25" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="27" column="13" severity="error" message="function receiverFun bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="29" column="21" severity="error" message="param a bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="30" column="17" severity="error" message="param b bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="30" column="25" severity="error" message="param c bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="32" column="13" severity="error" message="property inInit bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="36" column="20" severity="error" message="param a bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="36" column="32" severity="error" message="param b bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="37" column="23" severity="error" message="param isDark bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="38" column="21" severity="error" message="param isOk bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="38" column="40" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="40" column="25" severity="error" message="param isWrapped bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="41" column="29" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="43" column="18" severity="error" message="param enabled bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="43" column="9" severity="error" message="function onChange bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="44" column="9" severity="error" message="property callbackFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="48" column="15" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="48" column="9" severity="error" message="function inner bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="47" column="5" severity="error" message="function localFunction bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="54" column="9" severity="error" message="property jvmField bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="56" column="22" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="56" column="9" severity="error" message="function jvmStaticFun bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="60" column="21" severity="error" message="param localCtor bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="59" column="5" severity="error" message="function lateinit bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="64" column="18" severity="error" message="property late bool=false string=true int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="65" column="9" severity="error" message="property delegatedFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="20" severity="error" message="not Boolean: flags" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="36" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="5" severity="error" message="not Boolean: varargs" source="detekt.ProbeNotBoolean" />
+	<error line="5" column="26" severity="error" message="not Boolean: names" source="detekt.ProbeNotBoolean" />
+	<error line="5" column="5" severity="error" message="not Boolean: varargStrings" source="detekt.ProbeNotBoolean" />
+	<error line="6" column="27" severity="error" message="not Boolean: maybe" source="detekt.ProbeNotBoolean" />
+	<error line="6" column="5" severity="error" message="not Boolean: varargNullable" source="detekt.ProbeNotBoolean" />
+	<error line="8" column="40" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="8" column="67" severity="error" message="not Boolean: _" source="detekt.ProbeNotBoolean" />
+	<error line="8" column="5" severity="error" message="not Boolean: namedFunctionType" source="detekt.ProbeNotBoolean" />
+	<error line="9" column="30" severity="error" message="not Boolean: callback" source="detekt.ProbeNotBoolean" />
+	<error line="9" column="5" severity="error" message="not Boolean: acceptsNamedFunctionType" source="detekt.ProbeNotBoolean" />
+	<error line="10" column="5" severity="error" message="not Boolean: namedReceiverFunctionType" source="detekt.ProbeNotBoolean" />
+	<error line="24" column="5" severity="error" message="not Boolean: anonymousFunction" source="detekt.ProbeNotBoolean" />
+	<error line="25" column="5" severity="error" message="not Boolean: anonymousFunctionUntyped" source="detekt.ProbeNotBoolean" />
+	<error line="27" column="13" severity="error" message="not Boolean: receiverFun" source="detekt.ProbeNotBoolean" />
+	<error line="30" column="17" severity="error" message="not Boolean: b" source="detekt.ProbeNotBoolean" />
+	<error line="36" column="32" severity="error" message="not Boolean: b" source="detekt.ProbeNotBoolean" />
+	<error line="38" column="40" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="43" column="9" severity="error" message="not Boolean: onChange" source="detekt.ProbeNotBoolean" />
+	<error line="48" column="9" severity="error" message="not Boolean: inner" source="detekt.ProbeNotBoolean" />
+	<error line="47" column="5" severity="error" message="not Boolean: localFunction" source="detekt.ProbeNotBoolean" />
+	<error line="56" column="9" severity="error" message="not Boolean: jvmStaticFun" source="detekt.ProbeNotBoolean" />
+	<error line="59" column="5" severity="error" message="not Boolean: lateinit" source="detekt.ProbeNotBoolean" />
+	<error line="64" column="18" severity="error" message="not Boolean: late" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="20" severity="error" message="flags mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="4" column="36" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="5" column="26" severity="error" message="names mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="27" severity="error" message="maybe mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="25" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="40" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="64" severity="error" message="_ mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="67" severity="error" message="_ mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="5" severity="error" message="namedFunctionType mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="9" column="41" severity="error" message="enabled mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="9" column="30" severity="error" message="callback mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="10" column="41" severity="error" message="enabled mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="10" column="5" severity="error" message="namedReceiverFunctionType mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="14" column="13" severity="error" message="value mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="13" column="9" severity="error" message="setterFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="19" column="13" severity="error" message="newValue mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="17" column="9" severity="error" message="getterAndSetter mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="24" column="29" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="24" column="5" severity="error" message="anonymousFunction mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="25" column="58" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="25" column="5" severity="error" message="anonymousFunctionUntyped mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="27" column="25" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="29" column="21" severity="error" message="a mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="30" column="17" severity="error" message="b mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="30" column="25" severity="error" message="c mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="32" column="13" severity="error" message="inInit mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="36" column="20" severity="error" message="a mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="36" column="32" severity="error" message="b mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="37" column="23" severity="error" message="isDark mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="38" column="21" severity="error" message="isOk mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="38" column="40" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="40" column="25" severity="error" message="isWrapped mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="41" column="29" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="43" column="18" severity="error" message="enabled mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="44" column="9" severity="error" message="callbackFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="48" column="15" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="54" column="9" severity="error" message="jvmField mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="56" column="22" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="60" column="21" severity="error" message="localCtor mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="64" column="18" severity="error" message="late mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="65" column="9" severity="error" message="delegatedFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="13" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is setterFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="17" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is getterAndSetter" source="detekt.ProbeBooleanNaming" />
+	<error line="29" column="21" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is a" source="detekt.ProbeBooleanNaming" />
+	<error line="32" column="13" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is inInit" source="detekt.ProbeBooleanNaming" />
+	<error line="41" column="29" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is flag" source="detekt.ProbeBooleanNaming" />
+	<error line="44" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is callbackFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="54" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is jvmField" source="detekt.ProbeBooleanNaming" />
+	<error line="60" column="21" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is localCtor" source="detekt.ProbeBooleanNaming" />
+	<error line="65" column="9" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is delegatedFlag" source="detekt.ProbeBooleanNaming" />
+</file>
+<file name="typed-src/Platform.kt">
+	<error line="4" column="5" severity="error" message="property platformGet bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="5" column="5" severity="error" message="property platformValueOf bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="6" column="5" severity="error" message="property platformBoolean bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="7" column="5" severity="error" message="property platformString bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="8" column="5" severity="error" message="property platformArg bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="5" column="5" severity="error" message="not Boolean: platformValueOf" source="detekt.ProbeNotBoolean" />
+	<error line="6" column="5" severity="error" message="not Boolean: platformBoolean" source="detekt.ProbeNotBoolean" />
+	<error line="7" column="5" severity="error" message="not Boolean: platformString" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="5" severity="error" message="platformGet mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="5" column="5" severity="error" message="platformValueOf mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="6" column="5" severity="error" message="platformBoolean mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="7" column="5" severity="error" message="platformString mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="8" column="5" severity="error" message="platformArg mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="4" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is platformGet" source="detekt.ProbeBooleanNaming" />
+	<error line="8" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is platformArg" source="detekt.ProbeBooleanNaming" />
+</file>
+<file name="typed-src/Script.kts">
+	<error line="1" column="5" severity="error" message="property scriptFlag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="2" column="5" severity="error" message="property scriptInferred bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="3" column="15" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="3" column="5" severity="error" message="function scriptFun bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="3" column="5" severity="error" message="not Boolean: scriptFun" source="detekt.ProbeNotBoolean" />
+	<error line="1" column="5" severity="error" message="scriptFlag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="2" column="5" severity="error" message="scriptInferred mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="3" column="15" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="1" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is scriptFlag" source="detekt.ProbeBooleanNaming" />
+	<error line="2" column="5" severity="error" message="Boolean property name should match a ^(is|has|are) pattern. Actual name is scriptInferred" source="detekt.ProbeBooleanNaming" />
+</file>
+<file name="typed-src/Untyped.kt">
+	<error line="5" column="28" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="7" column="21" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="9" column="32" severity="error" message="param entry bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="10" column="10" severity="error" message="param item bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="12" column="10" severity="error" message="param index bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="16" column="9" severity="error" message="property pair bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="4" column="5" severity="error" message="function untypedLambdas bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="20" column="20" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="20" column="35" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="20" column="12" severity="error" message="param block bool=false string=false int=false unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="20" column="5" severity="error" message="function higher bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="25" column="14" severity="error" message="param flag bool=true string=false int=false unit=false nullable=false kotlinBoolean=true javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="25" column="20" severity="error" message="param count bool=false string=false int=true unit=false nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="24" column="5" severity="error" message="function callHigher bool=false string=false int=false unit=true nullable=false kotlinBoolean=false javaBoolean=false" source="detekt.ProbeReturnType" />
+	<error line="7" column="21" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="9" column="32" severity="error" message="not Boolean: entry" source="detekt.ProbeNotBoolean" />
+	<error line="12" column="10" severity="error" message="not Boolean: index" source="detekt.ProbeNotBoolean" />
+	<error line="16" column="9" severity="error" message="not Boolean: pair" source="detekt.ProbeNotBoolean" />
+	<error line="4" column="5" severity="error" message="not Boolean: untypedLambdas" source="detekt.ProbeNotBoolean" />
+	<error line="20" column="35" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="20" column="12" severity="error" message="not Boolean: block" source="detekt.ProbeNotBoolean" />
+	<error line="20" column="5" severity="error" message="not Boolean: higher" source="detekt.ProbeNotBoolean" />
+	<error line="25" column="20" severity="error" message="not Boolean: count" source="detekt.ProbeNotBoolean" />
+	<error line="24" column="5" severity="error" message="not Boolean: callHigher" source="detekt.ProbeNotBoolean" />
+	<error line="5" column="28" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="7" column="21" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="9" column="32" severity="error" message="entry mapEntry=true topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="10" column="10" severity="error" message="item mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="12" column="10" severity="error" message="index mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="16" column="9" severity="error" message="pair mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="20" column="20" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="20" column="35" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="20" column="12" severity="error" message="block mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="25" column="14" severity="error" message="flag mapEntry=false topLevel=true fromString=true fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+	<error line="25" column="20" severity="error" message="count mapEntry=false topLevel=false fromString=false fromStringJava=false equal=true" source="detekt.ProbeClassIdForms" />
+</file>
+</checkstyle>

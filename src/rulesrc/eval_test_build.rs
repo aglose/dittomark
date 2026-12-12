@@ -306,7 +306,7 @@ fn ident(h: &mut dyn Host, a: Args<'_>) -> R {
 }
 
 fn row(owner: Owner, name: &'static str, kind: MemberKind, arity: Arity, f: BuiltinFn) -> Row {
-    Row { source: Source::Stdlib, owner, name, kind, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f, data: 0, doc: "test row" }
+    Row { source: Source::Stdlib, owner, name, kind, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f, data: 0, doc: "test row", implicit: None }
 }
 
 type BuiltinFn = fn(&mut dyn Host, Args<'_>) -> Result<Value, Unwind>;

@@ -51,6 +51,7 @@ pub mod run;
 pub mod shared;
 pub mod spec;
 pub mod stdlib;
+pub mod types;
 pub mod value;
 
 use crate::config::Config;
@@ -176,6 +177,11 @@ impl RuleSources {
             let set = &mut self.inventory.modules[row.module].rule_sets[row.set];
             let registration = set.registration;
             let rule = &mut set.rules[row.rule];
+            // An admitted rule that implements 2.x `RequiresAnalysisApi` runs (with types, in the
+            // second pass): the marker blocks it no more.
+            if l.admitted() {
+                rule.blockers.retain(|b| b.construct != "RequiresAnalysisApi");
+            }
             // The refusal is the rule's first blocker whatever its status.
             if let Some(r) = l.refusal() {
                 if r.kind != RefusalKind::NotImplemented {

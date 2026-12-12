@@ -287,6 +287,30 @@ impl Baseline {
         self.entries.iter().any(|((f, r), v)| v.iter().any(|p| !p.held(read)) && pick(f, r))
     }
 
+    /// Whether the baseline holds an entry (its own) that `pick(file, rule)` picks and no finding
+    /// of `run` matches: one a baseline written from the run would drop.
+    pub fn unmatched_any(&self, run: &Run, pick: &dyn Fn(&str, &str) -> bool) -> bool {
+        let mut left: HashMap<(&str, &str), Vec<u32>> = HashMap::new();
+        for ((file, rule), v) in &self.entries {
+            if !v.is_empty() && pick(file, rule) {
+                left.insert((file.as_str(), rule.as_str()), v.iter().map(|p| p.fp).collect());
+            }
+        }
+        if left.is_empty() {
+            return false;
+        }
+        let prints = fingerprints(run);
+        for (i, f) in run.findings.iter().enumerate() {
+            let key = (run.files[f.file as usize].rel.as_str(), run.metas[f.rule as usize].id);
+            if let Some(v) = left.get_mut(&key) {
+                if let Some(at) = v.iter().position(|&p| p == prints[i]) {
+                    v.swap_remove(at);
+                }
+            }
+        }
+        left.values().any(|v| !v.is_empty())
+    }
+
     /// Split a run's findings into those the baseline already holds and those it doesn't. Returns
     /// (indices of new findings, number of baseline entries that matched nothing).
     pub fn diff(&self, run: &Run) -> (Vec<usize>, usize) {

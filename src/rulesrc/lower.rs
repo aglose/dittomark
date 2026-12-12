@@ -62,6 +62,7 @@
 
 use super::admit::{self, Rows, TableRows};
 use super::allow::{BuiltinClass, HostClass, RowId, Table};
+use super::detekt::analysis;
 use super::index::ModuleIndex;
 use super::ir::*;
 use super::psi::{classes as psic, visit, PsiClass};
@@ -160,6 +161,15 @@ enum TyRes {
     Unknown(String),
 }
 
+/// Kotlin's scope levels for an extension called on an explicit receiver, best first: a member
+/// extension of an enclosing class or object, an explicit import, the file's package (its other
+/// files included), a star import. An extension row that must be imported competes with a
+/// project extension of the same name only where the file imports it, at that level.
+const SCOPE_CLASS: u8 = 0;
+const SCOPE_EXPLICIT: u8 = 1;
+const SCOPE_PACKAGE: u8 = 2;
+const SCOPE_STAR: u8 = 3;
+
 const API_V1: &str = "io.gitlab.arturbosch.detekt.api";
 const API_V2: &str = "dev.detekt.api";
 
@@ -214,6 +224,11 @@ fn helper_class(fq: &str) -> Option<HostClass> {
         "org.jetbrains.kotlin.psi.KtPsiUtil" => HostClass::KtPsiUtil,
         "com.intellij.psi.util.PsiTreeUtil" => HostClass::PsiTreeUtil,
         "org.jetbrains.kotlin.util.OperatorNameConventions" => HostClass::OperatorNameConventions,
+        // The Analysis API subset (`detekt/analysis.rs`): any member of these but its rows is
+        // refused `typed`.
+        "org.jetbrains.kotlin.analysis.api.KaSession" => HostClass::KaSession,
+        "org.jetbrains.kotlin.analysis.api.types.KaType" => HostClass::KaType,
+        "org.jetbrains.kotlin.name.ClassId" => HostClass::ClassId,
         _ => return None,
     })
 }
@@ -298,6 +313,11 @@ fn external_fq(fq: &str) -> Option<TyRes> {
     }
     for api in [API_V1, API_V2] {
         if let Some(name) = fq.strip_prefix(api).and_then(|r| r.strip_prefix('.')) {
+            // 2.x's marker of a rule that runs only with types: such a rule may use the Analysis
+            // API subset (`RuleEntry`'s class implements it: `admit::is_typed`).
+            if api == API_V2 && name == "RequiresAnalysisApi" {
+                return Some(TyRes::Class(ClassRef::Host(HostClass::RequiresAnalysisApi)));
+            }
             if let Some(m) = marker_simple(name) {
                 return Some(m);
             }
@@ -309,6 +329,10 @@ fn external_fq(fq: &str) -> Option<TyRes> {
     }
     if let Some(b) = builtin_by_fq(&fq) {
         return Some(TyRes::Class(ClassRef::Builtin(b)));
+    }
+    // The Analysis API's `analyze` is a function, not a type (`detekt/analysis.rs`).
+    if fq == "org.jetbrains.kotlin.analysis.api.analyze" {
+        return None;
     }
     if typed_package(&fq) {
         return Some(TyRes::Typed(fq.clone()));
@@ -403,13 +427,14 @@ fn receiver_lambda_fn(name: &str, has_recv: bool) -> Option<STy> {
         "buildList" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::MutableList))),
         "buildSet" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::MutableSet))),
         "buildMap" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::MutableMap))),
+        "analyze" if !has_recv => Some(STy::Class(ClassRef::Host(HostClass::KaSession))),
         _ => None,
     }
 }
 
 /// Library functions that call their lambda argument with no argument (a lambda without a
 /// parameter list passed to one has no implicit `it`).
-const NO_IT: &[&str] = &["run", "apply", "with", "buildString", "buildList", "buildSet", "buildMap", "lazy", "require", "requireNotNull", "check", "checkNotNull", "getOrPut", "ifEmpty", "ifBlank", "synchronized", "assert", "runCatching", "sequence", "iterator", "repeatUntil", "measureTimeMillis", "lazyOf", "Lazy"];
+const NO_IT: &[&str] = &["run", "apply", "with", "buildString", "buildList", "buildSet", "buildMap", "lazy", "require", "requireNotNull", "check", "checkNotNull", "getOrPut", "ifEmpty", "ifBlank", "synchronized", "assert", "runCatching", "sequence", "iterator", "repeatUntil", "measureTimeMillis", "lazyOf", "Lazy", "analyze"];
 
 /// Methods that change a collection (a call on shared state with one of these is `shared-state`).
 const MUTATORS: &[&str] = &["add", "addAll", "remove", "removeAll", "removeIf", "retainAll", "clear", "put", "putAll", "set", "getOrPut", "removeAt", "removeFirst", "removeLast", "addFirst", "addLast", "plusAssign", "minusAssign", "sort", "sortBy", "sortWith", "reverse", "shuffle", "replaceAll", "compute", "computeIfAbsent", "merge", "append", "appendLine", "insert", "setLength"];
@@ -2428,6 +2453,9 @@ impl Lw<'_> {
                 return Ok(self.emit(cx, n, Expr::Field { this: ThisRef { depth: d as u16, slot: RecvSlot::Dispatch }, field }));
             }
         }
+        if self.in_session(cx) && analysis::is_session_name(name) {
+            return self.refuse(cx, n, RefusalKind::Typed, format!("KaSession.{name}"));
+        }
         if let Some(k) = self.typed_name(cx.file, name) {
             return self.refuse(cx, n, k, name);
         }
@@ -2563,8 +2591,55 @@ impl Lw<'_> {
     fn typed_name(&self, file: u32, name: &str) -> Option<RefusalKind> {
         match name {
             "bindingContext" | "compilerResources" | "BindingContext" => Some(RefusalKind::Typed),
+            "analyze" if self.analysis_api_analyze(file) => None,
             "analyze" if !self.project_declares(name) || self.imports_foreign(file, name, "org.jetbrains.kotlin.analysis") => Some(RefusalKind::Typed),
             _ => None,
+        }
+    }
+
+    /// Whether `analyze` in a file is the Analysis API's, which `detekt/analysis.rs` supports in
+    /// 2.x: imported explicitly or with its package's star, and the module declaring no
+    /// `analyze` of its own.
+    fn analysis_api_analyze(&self, file: u32) -> bool {
+        let pkg = analysis::ANALYSIS_PKG;
+        self.gen == ApiGen::V2 && !self.project_declares("analyze") && self.idx.file(file).imports.iter().any(|i| if i.star { i.path == pkg } else { i.path == format!("{pkg}.analyze") && i.local_name() == "analyze" })
+    }
+
+    /// Whether an analysis session is an implicit receiver here (in `analyze { }`, or a
+    /// function or lambda with a `KaSession` receiver).
+    fn in_session(&self, cx: &Cx) -> bool {
+        self.receivers(cx).iter().any(|(_, r)| r.ty == STy::Class(ClassRef::Host(HostClass::KaSession)))
+    }
+
+    /// A member read (`call: false`) or call of `name` on a receiver of static class `sty`,
+    /// where the Analysis API may bind it: a row of the session (`Callee::Builtin`, with the
+    /// receiver as its receiver), a refusal (`typed`: any other member of the session, a member of
+    /// a `KaType` or `KaSession`, or a session name on a receiver whose class is not known), or
+    /// `None` to resolve it as any other member.
+    fn session_member(&mut self, cx: &Cx, n: u32, sty: STy, name: &str, call: bool, argc: usize) -> R<Option<RowId>> {
+        let ka = matches!(sty, STy::Class(ClassRef::Host(HostClass::KaType | HostClass::KaSession)));
+        let session = self.in_session(cx);
+        if !ka && !(session && analysis::is_session_name(name)) {
+            return Ok(None);
+        }
+        let shown = || if call { format!("KaSession.{name}(…)") } else { format!("KaSession.{name}") };
+        if !session {
+            return self.refuse(cx, n, RefusalKind::Typed, format!("{} outside an analysis session", shown()));
+        }
+        let STy::Class(c) = sty else { return self.refuse(cx, n, RefusalKind::Typed, shown()) };
+        // A member of the receiver's own class wins over the session's extension.
+        if !ka {
+            let member = match c {
+                ClassRef::Project(k) => (if call { !self.class_funs(k, name, false).is_empty() } else { self.class_prop(k, name).is_some() }) || self.host_has(k, name, call, if call { Some(argc) } else { None }),
+                _ => self.rows.has_member(Some(c), name, call, if call { Some(argc) } else { None }, self.gen),
+            };
+            if member {
+                return Ok(None);
+            }
+        }
+        match self.rows.session_member(c, name, call, argc, self.gen) {
+            Some(row) => Ok(Some(row)),
+            None => self.refuse(cx, n, RefusalKind::Typed, shown()),
         }
     }
 
@@ -2610,7 +2685,13 @@ impl Lw<'_> {
     /// `Any` (`javaClass`, `toString`).
     fn host_has(&self, c: ClassId, name: &str, call: bool, argc: Option<usize>) -> bool {
         let any = ClassRef::Builtin(BuiltinClass::Any);
-        self.cm[c as usize].host_bases.iter().map(|&h| ClassRef::Host(h)).chain(std::iter::once(any)).any(|h| self.rows.has_member(Some(h), name, call, argc, self.gen))
+        // An extension row that must be imported (`dev.detekt.psi.isOverride`, on
+        // `KtModifierListOwner`) is not a member: it applies only where the class is its receiver's.
+        let applies = |h: ClassRef| {
+            let ids = self.rows.member_rows(Some(h), name, call, argc, self.gen);
+            ids.is_empty() || ids.into_iter().any(|id| self.rows.ext_import(id).map_or(true, |(_, rc)| self.is_sub(ClassRef::Project(c), rc)))
+        };
+        self.cm[c as usize].host_bases.iter().map(|&h| ClassRef::Host(h)).chain(std::iter::once(any)).any(|h| self.rows.has_member(Some(h), name, call, argc, self.gen) && applies(h))
     }
 
     /// The refusal of a library constructor no row has.
@@ -2841,6 +2922,9 @@ impl Lw<'_> {
                 return Ok(Target::Invoke(e));
             }
         }
+        if self.in_session(cx) && analysis::is_session_name(name) {
+            return self.refuse(cx, n, RefusalKind::Typed, format!("KaSession.{name}(…)"));
+        }
         if let Some(k) = self.typed_name(cx.file, name) {
             return self.refuse(cx, n, k, name);
         }
@@ -2850,7 +2934,22 @@ impl Lw<'_> {
         for (t, r) in &recvs {
             let hit = match r.ty {
                 STy::Class(ClassRef::Project(c)) => self.project_member_call(c, *t, name, argc, named),
-                STy::Class(cr) => self.lib_member(cr, name, true, Some(argc)).then(|| Target::Method { recv: Recv::This(*t), name: name.to_string() }),
+                STy::Class(cr) => {
+                    let mut hit = self.lib_member(cr, name, true, Some(argc));
+                    // Only extension rows that must be imported (`dev.detekt.psi.isOverride`),
+                    // beside a project extension of the name: one the file does not import is
+                    // not seen; one it does competes by scope level, which is not modelled here.
+                    if hit && self.rows.has_member(Some(cr), name, true, Some(argc), self.gen) {
+                        let (member, gated) = self.lib_rows(cx.file, Some(cr), name, true, Some(argc));
+                        if !member && !self.exts_in_scope(cx, name, argc, false).is_empty() {
+                            if !gated.is_empty() {
+                                return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+                            }
+                            hit = false;
+                        }
+                    }
+                    hit.then(|| Target::Method { recv: Recv::This(*t), name: name.to_string() })
+                }
                 STy::Unknown => {
                     if maybe.is_none() && self.any_member(name, true, Some(argc)) {
                         maybe = Some(*t);
@@ -3098,6 +3197,9 @@ impl Lw<'_> {
                 return Ok(Target::PropInvoke { recv, name: name.to_string() });
             }
         }
+        if let Some(row) = self.session_member(cx, n, sty, name, true, argc)? {
+            return Ok(Target::Builtin { row, recv });
+        }
         // A member extension of an implicit receiver of unknown class (`with(obj) { x.f() }`)
         // beats a top-level extension or a library member Kotlin would otherwise take: where a
         // project class declares one of the name, it could be that receiver's.
@@ -3107,10 +3209,10 @@ impl Lw<'_> {
         let exts = self.exts_in_scope(cx, name, argc, false);
         if !exts.is_empty() {
             // A member of the same name could win where the receiver has one.
-            let member_rows = self.rows.has_member(match sty {
+            let (member_rows, gated) = self.lib_rows(cx.file, match sty {
                 STy::Class(c) => Some(c),
                 STy::Unknown => None,
-            }, name, true, Some(argc), self.gen);
+            }, name, true, Some(argc));
             let member_project = match sty {
                 STy::Class(ClassRef::Project(c)) => !self.class_funs(c, name, false).is_empty(),
                 STy::Class(_) => false,
@@ -3118,6 +3220,13 @@ impl Lw<'_> {
             };
             if member_rows || member_project {
                 return self.refuse(cx, n, RefusalKind::StaticDispatch, format!(".{name}(…)"));
+            }
+            // An imported extension row of the name (`dev.detekt.psi.isOverride`).
+            if !gated.is_empty() {
+                let level = self.ext_scope_level(cx, name, argc, false);
+                if self.row_or_project_ext(cx, n, format!(".{name}(…)"), &gated, level, sty, &exts)? {
+                    return Ok(Target::Method { recv, name: name.to_string() });
+                }
             }
             let exts = self.order_exts(cx, n, name, exts, match sty { STy::Class(c) => Some(c), STy::Unknown => None })?;
             return Ok(Target::Ext { funs: exts, recv });
@@ -3142,6 +3251,107 @@ impl Lw<'_> {
         }
         exts.dedup();
         exts
+    }
+
+    /// The best (lowest) Kotlin scope level among the project extensions `exts_in_scope` finds:
+    /// see `SCOPE_CLASS` .. `SCOPE_STAR`.
+    fn ext_scope_level(&self, cx: &Cx, name: &str, argc: usize, prop: bool) -> u8 {
+        let keep = |f: FunId| (self.p.funs[f as usize].kind == FunKind::Getter) == prop && (prop || self.takes(f, argc, &[]));
+        let class_scope = self.receivers(cx).iter().any(|(_, r)| matches!(r.ty, STy::Class(ClassRef::Project(c)) if self.class_funs(c, name, true).into_iter().any(keep)))
+            || self.static_scopes(cx).into_iter().any(|o| self.class_funs(o, name, true).into_iter().any(keep));
+        if class_scope {
+            return SCOPE_CLASS;
+        }
+        let mut best = SCOPE_STAR;
+        if let Some((o, member)) = self.member_import(cx.file, name) {
+            if self.class_funs(o, &member, true).into_iter().any(keep) {
+                best = SCOPE_EXPLICIT;
+            }
+        }
+        let real = self.real_name(cx.file, name);
+        let here = self.idx.file(cx.file);
+        for t in self.tops.iter().filter(|t| t.name == real && t.prop == prop && t.ext && (prop || self.takes(t.fun, argc, &[])) && self.top_visible(cx.file, t.file, &real, t.private)) {
+            let pkg = &self.idx.file(t.file).package;
+            let fq = if pkg.is_empty() { real.clone() } else { format!("{pkg}.{real}") };
+            let level = if here.imports.iter().any(|i| !i.star && i.path == fq && i.local_name() == name) {
+                SCOPE_EXPLICIT
+            } else if t.private || &here.package == pkg {
+                SCOPE_PACKAGE
+            } else {
+                SCOPE_STAR
+            };
+            best = best.min(level);
+        }
+        best
+    }
+
+    /// The scope level at which `file` sees `pkg.name` (an extension row that must be
+    /// imported): an explicit import, the file's own package, a star import; `None` when the
+    /// file does not import it (Kotlin then does not see the row at all).
+    fn import_level(&self, file: u32, pkg: &str, name: &str) -> Option<u8> {
+        let here = self.idx.file(file);
+        let fq = format!("{pkg}.{name}");
+        let mut best = None::<u8>;
+        let mut see = |l: u8| best = Some(best.map_or(l, |b| b.min(l)));
+        if here.package == pkg {
+            see(SCOPE_PACKAGE);
+        }
+        for i in &here.imports {
+            if !i.star && i.path == fq && i.local_name() == name {
+                see(SCOPE_EXPLICIT);
+            } else if i.star && i.path == pkg {
+                see(SCOPE_STAR);
+            }
+        }
+        best
+    }
+
+    /// The library rows of `name` a receiver of static class `owner` (`None`: unknown) could
+    /// reach here: whether one is a member (or an extension needing no import), and the
+    /// extensions that must be imported (`dev.detekt.psi.isOverride`) which `file` does import,
+    /// with their scope level and receiver class. One the file does not import is left out.
+    fn lib_rows(&self, file: u32, owner: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>) -> (bool, Vec<(u8, ClassRef)>) {
+        if !self.rows.has_member(owner, name, call, argc, self.gen) {
+            return (false, Vec::new());
+        }
+        let ids = self.rows.member_rows(owner, name, call, argc, self.gen);
+        let mut member = ids.is_empty();
+        let mut gated = Vec::new();
+        for id in ids {
+            match self.rows.ext_import(id) {
+                None => member = true,
+                Some((pkg, c)) => {
+                    if let Some(l) = self.import_level(file, pkg, name) {
+                        gated.push((l, c));
+                    }
+                }
+            }
+        }
+        (member, gated)
+    }
+
+    /// A project extension (`exts`, best scope level `ext_level`) against imported extension
+    /// rows of the same name (`gated`, non-empty) on a receiver of static class `sty`: Kotlin
+    /// takes the applicable candidates of the best scope level (explicit imports, then the
+    /// file's package, then star imports). `Ok(true)`: the row binds (called by name);
+    /// `Ok(false)`: the project extensions do. Anything not proven is `static-dispatch`.
+    #[allow(clippy::too_many_arguments)]
+    fn row_or_project_ext(&self, cx: &Cx, n: u32, shown: String, gated: &[(u8, ClassRef)], ext_level: u8, sty: STy, exts: &[FunId]) -> R<bool> {
+        let STy::Class(s) = sty else { return self.refuse(cx, n, RefusalKind::StaticDispatch, shown) };
+        // Rows that cannot take this receiver are not candidates.
+        let gated: Vec<(u8, ClassRef)> = gated.iter().copied().filter(|&(_, c)| self.may_overlap(s, c)).collect();
+        let project_applies = || matches!(s, ClassRef::Psi(_) | ClassRef::Project(_)) && exts.iter().all(|&f| self.p.funs[f as usize].receiver.is_some_and(|r| self.is_sub(s, r.class)));
+        let Some(row_level) = gated.iter().map(|g| g.0).min() else {
+            return if project_applies() { Ok(false) } else { self.refuse(cx, n, RefusalKind::StaticDispatch, shown) };
+        };
+        let best: Vec<ClassRef> = gated.iter().filter(|g| g.0 == row_level).map(|g| g.1).collect();
+        if row_level < ext_level && best.len() == 1 && self.is_sub(s, best[0]) {
+            return Ok(true);
+        }
+        if ext_level < row_level && project_applies() {
+            return Ok(false);
+        }
+        self.refuse(cx, n, RefusalKind::StaticDispatch, shown)
     }
 
     // --- Qualified expressions ------------------------------------------------------------------
@@ -3198,18 +3408,32 @@ impl Lw<'_> {
                 if let Some(k) = self.typed_name(cx.file, &name) {
                     return self.refuse(cx, sel, k, format!(".{name}"));
                 }
+                if let Some(row) = self.session_member(cx, sel, sty, &name, false, 0)? {
+                    let e = self.emit(cx, sel, Expr::Call { callee: Callee::Builtin(row), recv, safe, args: Box::new([]), type_args: Box::new([]) });
+                    let t = if name == "returnType" { ClassRef::Host(HostClass::KaType) } else { ClassRef::Builtin(BuiltinClass::Boolean) };
+                    self.set_ty(e, ETy::of(t));
+                    return Ok(e);
+                }
                 if self.member_ext_of_unknown_receiver(cx, &name) {
                     return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
                 }
                 // A project extension property, unless a member of the same name could win.
                 let exts = self.exts_in_scope(cx, &name, 0, true);
                 if !exts.is_empty() {
-                    let member = match sty {
-                        STy::Class(c) => self.rows.has_member(Some(c), &name, false, None, self.gen),
-                        STy::Unknown => self.rows.has_member(None, &name, false, None, self.gen),
-                    } || self.cm.iter().any(|m| m.props.iter().any(|(p, _, _)| *p == name));
+                    let (member_rows, gated) = self.lib_rows(cx.file, match sty {
+                        STy::Class(c) => Some(c),
+                        STy::Unknown => None,
+                    }, &name, false, None);
+                    let member = member_rows || self.cm.iter().any(|m| m.props.iter().any(|(p, _, _)| *p == name));
                     if member {
                         return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
+                    }
+                    if !gated.is_empty() {
+                        let level = self.ext_scope_level(cx, &name, 0, true);
+                        if self.row_or_project_ext(cx, sel, format!(".{name}"), &gated, level, sty, &exts)? {
+                            let s = self.sym(&name);
+                            return Ok(self.emit(cx, sel, Expr::Get { recv, name: s, safe }));
+                        }
                     }
                     let exts = self.order_exts(cx, sel, &name, exts, match sty { STy::Class(c) => Some(c), STy::Unknown => None })?;
                     return Ok(self.emit(cx, sel, Expr::Call { callee: Callee::Ext(exts.into_boxed_slice()), recv, safe, args: Box::new([]), type_args: Box::new([]) }));

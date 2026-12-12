@@ -643,6 +643,11 @@ pub struct RuleEntry {
     pub visits: Box<[(VisitMethod, FunId)]>,
     /// Overridden file hooks.
     pub hooks: Box<[(FileHook, FunId)]>,
+    /// (Typed rules) The first place in what the rule reaches that throws by design (`throw`,
+    /// `!!`, an index, `error` / `check` / `require` / `checkNotNull` / `requireNotNull` / `TODO`),
+    /// described: code greenlight skips where it withholds (`run.rs`) may throw there in detekt,
+    /// which then fails the run.
+    pub throws: Option<String>,
 }
 
 impl RuleEntry {

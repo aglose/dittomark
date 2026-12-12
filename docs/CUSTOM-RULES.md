@@ -466,8 +466,22 @@ says why:
   `off: …`, or `not run: <the first construct that keeps it from running> at file:line:col`
   (with the call path from the rule when it is in a helper). `--json` gives the same as objects,
   with each rule's options and their defaults.
-- A rule is not run when it needs type resolution (`RequiresAnalysisApi`,
-  `@RequiresTypeResolution`, `bindingContext`), navigates comments or whitespace, autocorrects
+- A 2.x rule that implements `RequiresAnalysisApi` runs when the Analysis API it uses is the
+  subset greenlight models: `analyze(element) { … }`, `returnType` of a declaration,
+  `KaType.isBooleanType` / `isStringType` / `isIntType` / `isUnitType` / `isMarkedNullable` /
+  `isClassType(ClassId)`, and `ClassId(FqName, Name)`, `ClassId.topLevel`, `ClassId.fromString`,
+  `FqName(…)`, `Name.identifier(…)` (`docs/RULESRC.md` section 18). Such a rule is gated like
+  detekt's own typed rules (`[detekt] type-resolution`). Where it asks for a type greenlight cannot
+  tell for certain (inferred, a platform type, a name that does not resolve with the classpath
+  given), it reports nothing for that declaration, or for the whole file when the rule keeps
+  state from one visit to the next (a `var`, a mutable collection), and `check` prints a note: it
+  never guesses, so it can miss findings detekt reports, never add one. A rule that also reaches
+  code that throws by design (`throw`, `!!`, `check`, `require`, `error`, an index) stops there
+  instead (no finding, one warning): the code greenlight would skip may throw in detekt, which then
+  fails the run.
+- A rule is not run when it needs type resolution beyond that subset (any other Analysis API
+  member, `bindingContext`, `@RequiresTypeResolution` in 1.x; `rules --sources` names the
+  construct, such as `KaSession.expressionType`), navigates comments or whitespace, autocorrects
   or changes the PSI, keeps state shared across files, does I/O, reflection or concurrency,
   uses a Kotlin construct outside the verified subset (`try`/`catch`, an anonymous function, an
   inner class, a spread argument, ...), or calls a library member greenlight has not proven

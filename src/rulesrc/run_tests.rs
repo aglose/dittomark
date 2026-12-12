@@ -64,7 +64,7 @@ fn registered(case: &str, rules: &str, config: &str) -> (Config, Registry, RuleS
     cfg.detekt_enabled = true;
     cfg.load_detekt_configs(&[root.join(config)]).unwrap();
     let mut loaded = super::super::load::load(&root, &cfg.rule_sources);
-    let entry = crate::rulesrc::ir::RuleEntry { class: 0, factory: crate::rulesrc::ir::Factory::Ctor(0), visits: Box::new([]), hooks: Box::new([]) };
+    let entry = crate::rulesrc::ir::RuleEntry { class: 0, factory: crate::rulesrc::ir::Factory::Ctor(0), visits: Box::new([]), hooks: Box::new([]), throws: None };
     for m in &mut loaded.modules {
         for s in &mut m.sets {
             for r in &mut s.rules {

@@ -1,5 +1,5 @@
 detekt-rules CustomDetektRules provider CustomRuleSetProvider: admitted
 detekt-rules CustomDetektRules > BannedPattern: admitted
-detekt-rules CustomDetektRules > LazyLog: refused `RequiresAnalysisApi` (typed) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/LazyLogRule.kt:22:5
+detekt-rules CustomDetektRules > LazyLog: refused `KaSession.expressionType` (typed) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/LazyLogRule.kt:43:47
 detekt-rules CustomDetektRules > RunInEdtWithoutModalityInDialog: admitted
 detekt-rules CustomDetektRules > BannedImports: admitted

@@ -1136,6 +1136,12 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     for w in engine.cfg.rulesrc_session.warnings() {
         eprintln!("greenlight: warning: {w}");
     }
+    // Typed source rules that reported nothing where a type could not be told for certain.
+    if !a.quiet {
+        for n in engine.cfg.rulesrc_session.notes() {
+            eprintln!("greenlight: note: {n}");
+        }
+    }
     // `require-rule-sources = true`: a rule that stopped on a file is a rule that did not run.
     if engine.cfg.require_rule_sources && engine.cfg.rulesrc_session.any_stopped() {
         return Err("require-rule-sources: a source rule stopped during the run (see the warnings above)".to_string());
@@ -1213,6 +1219,19 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
                     "{}: holds findings of rules that are not judged in the modules {} is out of date for; run `greenlight model`, then write the baseline",
                     path.display(),
                     crate::model::MODEL_FILE
+                ));
+            }
+        }
+        // Likewise what typed source rules withheld (types greenlight cannot tell for certain): an
+        // entry of such a rule in such a file that this run does not reproduce may be a finding it
+        // withheld, which the rewritten baseline would drop. `--prune` keeps those entries and
+        // `--import` only adds to the baseline.
+        if !a.prune && a.import.is_empty() && engine.cfg.rulesrc_session.any_withheld() && path.exists() {
+            let targeted = |file: &str| targets.as_ref().is_none_or(|t| !a.update || t.contains(file));
+            if Baseline::load(&path)?.unmatched_any(&run, &|f, r| targeted(f) && engine.cfg.rulesrc_session.withheld_on(f, r)) {
+                return Err(format!(
+                    "{}: holds findings of typed source rules that this run does not reproduce, in files where greenlight withheld them (a type it cannot tell for certain; see the notes): writing it would drop them; run `greenlight baseline --prune`, which keeps them",
+                    path.display()
                 ));
             }
         }

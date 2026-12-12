@@ -1,0 +1,12 @@
+ProbeTyped:
+  active: true
+  ProbeReturnType:
+    active: true
+  ProbeNotBoolean:
+    active: true
+  ProbeNullable:
+    active: true
+  ProbeClassIdForms:
+    active: true
+  ProbeBooleanNaming:
+    active: true
