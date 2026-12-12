@@ -466,6 +466,10 @@ pub enum StopKind {
     Budget(Budget),
     /// A row or construct met a value it has no exact answer for.
     Unsupported,
+    /// A type question (`KaType.isBooleanType`, …) greenlight cannot answer for certain (an
+    /// inferred, platform or unresolved type): the rule reports nothing for the node or file it
+    /// was asked on (`run.rs`, withholding), or stops where that cannot be isolated.
+    TypeUnknown,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -503,6 +507,10 @@ impl Stop {
         Stop::new(StopKind::Unsupported, detail)
     }
 
+    pub fn type_unknown(detail: impl Into<String>) -> Stop {
+        Stop::new(StopKind::TypeUnknown, detail)
+    }
+
     /// `NullPointerException (x!! on null) at R.kt:12:9`.
     pub fn message(&self) -> String {
         let what = match self.kind {
@@ -511,6 +519,7 @@ impl Stop {
             StopKind::Budget(Budget::Depth) => "call depth exceeded".to_string(),
             StopKind::Budget(Budget::Size) => "size limit exceeded".to_string(),
             StopKind::Unsupported => "unsupported at run time".to_string(),
+            StopKind::TypeUnknown => "a type greenlight cannot tell for certain".to_string(),
         };
         let mut s = if self.detail.is_empty() { what } else { format!("{what} ({})", self.detail) };
         if let Some(at) = &self.at {

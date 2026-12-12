@@ -54,6 +54,24 @@ snippets, plus the 1.x KDoc lexer check) is in `DIFFERENTIAL-1X.md`, its harness
   `tests/fixtures/rulesrc/_probe/<version>/config/` (configuration probe: `severity`, `aliases`,
   `ignoreAnnotated`, `excludes`, `@Suppress` by set, `--all-rules`). `PROBES=main` or
   `PROBES=config` runs one of the two.
+- **Type resolution probe** (rules that `RequiresAnalysisApi`, 2.x, `--analysis-mode full`; JDK 21 in
+  `JAVA_HOME`):
+  ```sh
+  PROBES=typed     tools/rulesrc/run-probes.sh 2.0.0-alpha.5 2.0.0-alpha.7
+  PROBES=transform tools/rulesrc/run-probes.sh 2.0.0-alpha.5 2.0.0-alpha.7   # by config(default) { transform }
+  ```
+  Outputs land under `tests/fixtures/rulesrc/_probe/<version>/typed/` (the explorer
+  `probe/typed2-explore`, detekt only; the parity rules `probe/typed2` over `probe/typed-src`; the
+  stateful rules `probe/typed2-state` over `probe/typed-state-src`; the parity rules over
+  `probe/typed-platform-src`, inferred types through Java members) and
+  `.../transform/`. The classpath is the list `tools/ci/classpath.sh` prints. Findings: section 11
+  of `PROBE-FINDINGS.md`.
+- **Analysis API session names** (`src/rulesrc/detekt/ka_names.rs`: every member and member
+  extension name of `KaSession` and its components in the detekt-cli jars, which lowering refuses
+  by name inside `analyze { }`):
+  ```sh
+  GREENLIGHT_RULESRC_JARS=<dir with detekt-cli-*-all.jar> tools/rulesrc/gen-ka-names.sh
+  ```
 - **Differential gate at scale** (the admitted rules of every corpus module against the real
   detekt over Element X, the fixtures, local trees and each module's own tests):
   `tools/rulesrc/differential/`, run and results in `tools/rulesrc/DIFFERENTIAL.md`.
@@ -61,3 +79,7 @@ snippets, plus the 1.x KDoc lexer check) is in `DIFFERENTIAL-1X.md`, its harness
   ```sh
   tools/rulesrc/oracle.sh --version 2.0.0-alpha.7 tests/fixtures/rulesrc/<name>
   ```
+  For rules that `RequiresAnalysisApi` add `--analysis-mode full` (2.x only; detekt's default is
+  `light`, where such a rule does not run). `--classpath-file FILE` (one jar per line; default: the
+  list of `tools/ci/classpath.sh`), `--no-classpath`, `--jdk-home DIR` (default `$JAVA_HOME`) and
+  `--allow-compiler-errors` go with it; no `--jvm-target`, as `tools/types/oracle.sh`.

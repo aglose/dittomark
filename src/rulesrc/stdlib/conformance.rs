@@ -1486,7 +1486,7 @@ fn run_group(group: &str, used: &mut HashSet<RowId>) -> Vec<String> {
             }
             Err(Unwind::Stop(s)) => match s.kind {
                 StopKind::Exception(n) => format!("!{n}"),
-                StopKind::Unsupported => "UNSUPPORTED".into(),
+                StopKind::Unsupported | StopKind::TypeUnknown => "UNSUPPORTED".into(),
                 StopKind::Budget(_) => "BUDGET".into(),
             },
             Err(_) => "CONTROL-FLOW".into(),

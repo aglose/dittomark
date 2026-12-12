@@ -1,0 +1,9 @@
+ProbeTransformSet:
+  active: true
+  ProbeOptionsTransform:
+    active: true
+    allowed: '^(has|Xt)'
+    names: 'other,x'
+    unique: 'a,b'
+    count: '9'
+    upper: 'down'

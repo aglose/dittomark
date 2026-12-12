@@ -17,6 +17,14 @@
 #   --all-rules                  pass --all-rules to detekt
 #   --no-config                  run detekt with no --config at all (only its default configuration)
 #   --plugin-jar FILE            skip compiling --rules and use this prebuilt plugin jar
+#   --analysis-mode full|light   2.x only. `full` runs the rules that need type resolution
+#                                (RequiresAnalysisApi) with a classpath; default light, as detekt does
+#   --classpath-file FILE        full mode: one jar path per line (the format of tools/types/oracle.sh;
+#                                `.jmod` lines are dropped). Default: the list `tools/ci/classpath.sh`
+#                                prints (kotlin-stdlib, kotlinx-coroutines, java.base.jmod).
+#   --no-classpath               full mode with no --classpath at all (the "no classpath entries" case)
+#   --jdk-home DIR               full mode: detekt's --jdk-home (default $JAVA_HOME)
+#   --allow-compiler-errors      do not fail when detekt's log reports compiler errors in full mode
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -36,6 +44,11 @@ all_rules=0
 no_config=0
 prebuilt_plugin=""
 fixture_dir=""
+analysis_mode=""
+classpath_file=""
+no_classpath=0
+jdk_home=""
+allow_compiler_errors=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,8 +63,13 @@ while [ $# -gt 0 ]; do
     --all-rules) all_rules=1; shift ;;
     --no-config) no_config=1; shift ;;
     --plugin-jar) prebuilt_plugin=$2; shift 2 ;;
+    --analysis-mode) analysis_mode=$2; shift 2 ;;
+    --classpath-file) classpath_file=$2; shift 2 ;;
+    --no-classpath) no_classpath=1; shift ;;
+    --jdk-home) jdk_home=$2; shift 2 ;;
+    --allow-compiler-errors) allow_compiler_errors=1; shift ;;
     --help|-h)
-      sed -n '2,20p' "$0" >&2
+      sed -n '2,30p' "$0" >&2
       exit 0
       ;;
     -*)
@@ -97,6 +115,17 @@ if [ "$want_baseline" -eq 1 ]; then
 fi
 
 detekt_jar=$(sh "$here/fetch.sh" "$version")
+
+case "$analysis_mode" in
+  ""|light) analysis_mode="" ;;
+  full)
+    if rulesrc_is_detekt1 "$version"; then
+      echo "oracle.sh: --analysis-mode full is for 2.x only" >&2
+      exit 2
+    fi
+    ;;
+  *) echo "oracle.sh: --analysis-mode takes full or light" >&2; exit 2 ;;
+esac
 
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/greenlight-rulesrc-oracle.XXXXXX")
 trap 'rm -rf "$work_dir"' EXIT
@@ -161,10 +190,31 @@ run_detekt() {
     cat "$log_file" >&2
     exit "$rc"
   fi
+  if [ -n "$analysis_mode" ] && [ "$allow_compiler_errors" -eq 0 ] && grep -q 'compiler errors' "$log_file"; then
+    echo "oracle.sh: detekt $version reported compiler errors in full mode (--allow-compiler-errors to accept):" >&2
+    cat "$log_file" >&2
+    exit 1
+  fi
+  if [ -n "${ORACLE_KEEP_LOG:-}" ]; then
+    cp "$log_file" "$ORACLE_KEEP_LOG"
+  fi
 }
 
 # Options common to both runs: the plugin, the configuration as asked, the input.
 set -- --plugins "$plugin_jar" --disable-default-rulesets
+if [ -n "$analysis_mode" ]; then
+  # Full analysis, as tools/types/oracle.sh runs it: --analysis-mode full --classpath --jdk-home
+  # (no --jvm-target: the typed fixtures were recorded with the default).
+  [ -n "$jdk_home" ] || jdk_home=${JAVA_HOME:?oracle.sh: full mode needs --jdk-home or JAVA_HOME}
+  set -- "$@" --analysis-mode full --jdk-home "$jdk_home"
+  if [ "$no_classpath" -eq 0 ]; then
+    if [ -z "$classpath_file" ]; then
+      classpath_file=$(sh "$root/tools/ci/classpath.sh" | tail -n 1)
+    fi
+    classpath=$(grep -v '^[[:space:]]*$' "$classpath_file" | grep -v '\.jmod$' | tr '\n' ':' | sed 's/:$//')
+    set -- "$@" --classpath "$classpath"
+  fi
+fi
 [ "$build_upon_default" -eq 0 ] || set -- "$@" --build-upon-default-config
 [ "$all_rules" -eq 0 ] || set -- "$@" --all-rules
 [ "$no_config" -eq 1 ] || set -- "$@" --config "$config_file"

@@ -70,7 +70,7 @@ fn illegal_state(_: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
 }
 
 fn test_row(name: &'static str, arity: Arity, f: super::allow::BuiltinFn) -> Row {
-    Row { source: Source::Stdlib, owner: Owner::TopLevel("kotlin.io"), name, kind: MemberKind::Function, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f, data: 0, doc: "test row" }
+    Row { source: Source::Stdlib, owner: Owner::TopLevel("kotlin.io"), name, kind: MemberKind::Function, arity, params: &[], extension: false, import: None, gens: Gens::Both, status: RowStatus::Verified, evidence: Evidence::Conformance, inline: false, f, data: 0, doc: "test row", implicit: None }
 }
 
 /// The global table, `println` printing to the test's buffer, and `reportStop`.

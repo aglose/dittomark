@@ -279,6 +279,23 @@ pub trait Rows {
     fn status(&self, id: RowId) -> RowStatus;
     /// `Owner.name`, for a refusal.
     fn describe(&self, id: RowId) -> String;
+    /// An extension row a file must import (`dev.detekt.psi.isOverride`): its package and
+    /// receiver class. `None` for members and rows needing no import. Kotlin sees such a row
+    /// only in a file that imports it, at that import's scope level, so a project extension of
+    /// the name competes with it there and nowhere else.
+    fn ext_import(&self, _id: RowId) -> Option<(&'static str, ClassRef)> {
+        None
+    }
+    /// A member extension of an analysis session (`Row::implicit`) named `name` that a receiver
+    /// of class `recv` has (lowering, in `analyze { }`).
+    fn session_member(&self, _recv: ClassRef, _name: &str, _call: bool, _argc: usize, _gen: ApiGen) -> Option<RowId> {
+        None
+    }
+    /// Whether a row is of the Analysis API subset (`analyze` and the session's rows): admitted
+    /// only in a rule that implements `RequiresAnalysisApi`.
+    fn needs_analysis(&self, _id: RowId) -> bool {
+        false
+    }
     /// Whether this is the language-only view (`AssumeRows`): lowering then takes a lower-case
     /// name no project declaration has, on a receiver of a known library class, for a member.
     fn assumed(&self) -> bool {
@@ -306,7 +323,7 @@ impl Rows for TableRows<'_> {
             // reaches it, and the evaluator dispatches by name on the run-time class. So does an
             // overlapping class's (an interface's): lowering's static class can be wider than
             // Kotlin's.
-            r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| may_overlap(gen, c, o))
+            r.implicit.is_none() && r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| may_overlap(gen, c, o))
         })
     }
 
@@ -347,13 +364,37 @@ impl Rows for TableRows<'_> {
                 let Owner::Class(o) = r.owner else { return false };
                 // Rows a run-time class of the receiver could reach: its supertypes' and the
                 // overlapping classes' (a subtype's override, an interface's row).
-                r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && recv.map_or(true, |c| may_overlap(gen, c, o))
+                r.implicit.is_none() && r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && recv.map_or(true, |c| may_overlap(gen, c, o))
             })
             .collect()
     }
 
     fn status(&self, id: RowId) -> RowStatus {
         self.0.row(id).status.clone()
+    }
+
+    fn session_member(&self, recv: ClassRef, name: &str, call: bool, argc: usize, gen: ApiGen) -> Option<RowId> {
+        let is_sub = |a: ClassRef, b: ClassRef| {
+            a == b
+                || match (a, b) {
+                    (ClassRef::Psi(x), ClassRef::Psi(y)) => super::psi::classes::is_subclass(gen, x, y),
+                    _ => false,
+                }
+        };
+        self.0.implicit_member(HostClass::KaSession, recv, name, call, argc, gen, &is_sub)
+    }
+
+    fn ext_import(&self, id: RowId) -> Option<(&'static str, ClassRef)> {
+        let r = self.0.row(id);
+        match (r.extension, r.import, r.owner) {
+            (true, Some(pkg), Owner::Class(c)) => Some((pkg, c)),
+            _ => None,
+        }
+    }
+
+    fn needs_analysis(&self, id: RowId) -> bool {
+        let r = self.0.row(id);
+        r.implicit.is_some() || r.owner == Owner::TopLevel(super::detekt::analysis::ANALYSIS_PKG)
     }
 
     fn describe(&self, id: RowId) -> String {
@@ -492,7 +533,7 @@ const COMMON_MEMBERS: &[&str] = &[
 pub fn known_refusal(name: &str) -> Option<RefusalKind> {
     use RefusalKind as R;
     Some(match name {
-        "bindingContext" | "compilerResources" | "analyze" | "BindingContext" | "KaSession" | "analyze2" | "getType" | "getResolvedCall" | "resolveToCall" | "resolveToDescriptor" | "resolveToDescriptorIfAny" | "typeConstraints" | "kotlinType" | "expressionType" | "descriptor" | "languageVersionSettings" | "dataFlowValueFactory" | "resolveMainReference" | "mainReference" => R::Typed,
+        "bindingContext" | "compilerResources" | "BindingContext" | "analyze2" | "getType" | "getResolvedCall" | "resolveToCall" | "resolveToDescriptor" | "resolveToDescriptorIfAny" | "typeConstraints" | "kotlinType" | "expressionType" | "descriptor" | "languageVersionSettings" | "dataFlowValueFactory" | "resolveMainReference" | "mainReference" => R::Typed,
         "nextSibling" | "prevSibling" | "nextLeaf" | "prevLeaf" | "siblings" | "docComment" | "PsiComment" | "PsiWhiteSpace" | "KDoc" | "KDocTag" | "KDocSection" | "allChildren" | "getNextSiblingIgnoringWhitespaceAndComments" | "getPrevSiblingIgnoringWhitespaceAndComments" | "getNextSiblingIgnoringWhitespace" | "getPrevSiblingIgnoringWhitespace" | "treeNext" | "treePrev" | "nextCodeSibling" | "prevCodeSibling" | "nextCodeLeaf" | "prevCodeLeaf" | "comments" | "visitComment" | "visitWhiteSpace" | "visitKDoc" | "isWhiteSpace" => R::CommentNavigation,
         "KtPsiFactory" | "modifiedText" | "addAfter" | "addBefore" | "replace" | "delete" | "add" | "addModifier" | "removeModifier" | "setName" | "rawReplace" | "replaceWithText" | "withAutoCorrect" | "createExpression" => return psi_mutation(name),
         "groupValues" | "groups" | "destructured" | "group" | "toPattern" | "matcher" | "Pattern" | "Matcher" => R::RegexCaptures,
@@ -737,6 +778,7 @@ pub fn admit_rule_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: ApiGen
     }
     let mut w = Walk::new(p, rows, gen);
     w.root = Some(class);
+    w.typed = is_typed(p, class);
     let mut visits: Vec<(visit::VisitMethod, FunId)> = Vec::new();
     let mut hooks: Vec<(FileHook, FunId)> = Vec::new();
     // Hooks first: an override outside the delegation table is refused whatever it does.
@@ -771,8 +813,29 @@ pub fn admit_rule_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: ApiGen
             return (Admission::Refused(r), None);
         }
     }
-    let entry = RuleEntry { class, factory, visits: visits.into_boxed_slice(), hooks: hooks.into_boxed_slice() };
+    let entry = RuleEntry { class, factory, visits: visits.into_boxed_slice(), hooks: hooks.into_boxed_slice(), throws: w.throws };
     (Admission::Admitted, Some(entry))
+}
+
+/// Whether a rule class implements 2.x `RequiresAnalysisApi`, itself or through a project
+/// supertype: it runs only with types (the second pass), and may use the Analysis API subset.
+pub fn is_typed(p: &Program, class: ClassId) -> bool {
+    let mut todo = vec![class];
+    let mut seen = HashSet::new();
+    while let Some(c) = todo.pop() {
+        if !seen.insert(c) {
+            continue;
+        }
+        let Some(k) = p.classes.get(c as usize) else { continue };
+        for s in k.superclass.iter().chain(k.interfaces.iter()) {
+            match s {
+                SuperRef::Host(HostClass::RequiresAnalysisApi) => return true,
+                SuperRef::Project(b) => todo.push(*b),
+                SuperRef::Host(_) => {}
+            }
+        }
+    }
+    false
 }
 
 /// `admit_provider` against a view of the table.
@@ -820,9 +883,16 @@ struct Walk<'a> {
     /// Host classes some project class extends or implements: a value of one of these static
     /// classes may be a project instance, so its static class does not narrow.
     host_supers: Vec<HostClass>,
+    /// The rule implements `RequiresAnalysisApi`: the Analysis API subset is admitted.
+    typed: bool,
+    /// The first construct reached that throws by design (`RuleEntry::throws`).
+    throws: Option<String>,
 }
 
 type R = Result<(), Refusal>;
+
+/// The top-level stdlib functions that throw by design (`Walk::note_throw`).
+const THROWING: &[&str] = &["error", "check", "require", "checkNotNull", "requireNotNull", "TODO"];
 
 /// Implicit calls a constructed object may receive from the evaluator or a library function.
 const IMPLICIT: &[&str] = &["toString", "equals", "hashCode", "compareTo"];
@@ -846,7 +916,7 @@ impl<'a> Walk<'a> {
                 }
             }
         }
-        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false, root: None, host_supers }
+        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false, root: None, host_supers, typed: false, throws: None }
     }
 
     /// The static class lowering proved for a receiver expression, where it narrows what the
@@ -1031,6 +1101,10 @@ impl<'a> Walk<'a> {
     }
 
     fn row(&self, id: RowId, e: ExprId) -> R {
+        if !self.typed && self.rows.needs_analysis(id) {
+            let d = self.rows.describe(id);
+            return Err(self.stamp(Refusal::new(RefusalKind::Typed, format!("{d} in a rule that does not implement RequiresAnalysisApi"), self.here(e))));
+        }
         match self.rows.status(id) {
             RowStatus::Verified => Ok(()),
             RowStatus::Unverified => {
@@ -1253,8 +1327,31 @@ impl<'a> Walk<'a> {
         Ok(())
     }
 
+    /// Notes the first construct that throws by design (`RuleEntry::throws`).
+    fn note_throw(&mut self, e: ExprId) {
+        if self.throws.is_some() {
+            return;
+        }
+        let p = self.p;
+        let what = match p.expr(e) {
+            Expr::Throw(_) => "`throw`".to_string(),
+            Expr::NotNull(_) => "`!!`".to_string(),
+            Expr::Index { .. } => "an index".to_string(),
+            Expr::Call { callee: Callee::Builtin(id), .. } | Expr::CallableRef(RefTarget::Builtin(id)) => {
+                let d = self.rows.describe(*id);
+                if !THROWING.contains(&d.as_str()) {
+                    return;
+                }
+                format!("`{d}`")
+            }
+            _ => return,
+        };
+        self.throws = Some(format!("{what} at {}", self.here(e)));
+    }
+
     fn expr(&mut self, e: ExprId, frames: &mut Vec<Fr>) -> R {
         let p = self.p;
+        self.note_throw(e);
         match p.expr(e) {
             Expr::Lambda(f) => {
                 let fm = &p.funs[*f as usize];
@@ -1523,7 +1620,7 @@ mod tests {
 
     fn row(owner: ClassRef, name: &'static str, kind: MemberKind, n: u8, status: RowStatus) -> Row {
         let evidence = if status == RowStatus::Verified { Evidence::Conformance } else { Evidence::None };
-        Row { source: Source::Detekt, owner: Owner::Class(owner), name, kind, arity: Arity::exactly(n), params: &[], extension: false, import: None, gens: Gens::Both, status, evidence, inline: false, f: nothing, data: 0, doc: "" }
+        Row { source: Source::Detekt, owner: Owner::Class(owner), name, kind, arity: Arity::exactly(n), params: &[], extension: false, import: None, gens: Gens::Both, status, evidence, inline: false, f: nothing, data: 0, doc: "", implicit: None }
     }
 
     const RULE: &str = "package a\n\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.KtNamedFunction\n\nclass R(config: Config) : Rule(config, \"d\") {\n    override fun visitNamedFunction(function: KtNamedFunction) {\n        if (isLong(function)) report(Finding(Entity.from(function), \"m\"))\n    }\n\n    private fun isLong(f: KtNamedFunction): Boolean = f.text.length > 3\n}\n";
@@ -1705,12 +1802,115 @@ mod tests {
         assert_eq!(r.kind, RefusalKind::Typed);
     }
 
+    /// A rule of `body` in `visitNamedFunction`, implementing `RequiresAnalysisApi` when `typed`.
+    fn analysis_rule(body: &str, typed: bool) -> String {
+        let (imports, supers) = if typed { ("import dev.detekt.api.RequiresAnalysisApi\n", ", RequiresAnalysisApi") } else { ("", "") };
+        format!("package a\n\nimport dev.detekt.api.*\n{imports}import org.jetbrains.kotlin.analysis.api.analyze\nimport org.jetbrains.kotlin.name.ClassId\nimport org.jetbrains.kotlin.name.FqName\nimport org.jetbrains.kotlin.name.Name\nimport org.jetbrains.kotlin.psi.*\n\nclass R(config: Config) : Rule(config, \"d\"){supers} {{\n    override fun visitNamedFunction(function: KtNamedFunction) {{\n{body}\n    }}\n}}\n")
+    }
+
+    #[test]
+    fn the_analysis_api_subset_is_admitted_in_a_typed_rule_and_nothing_else_of_it() {
+        let t = Table::global();
+        let ok = [
+            "        val b = analyze(function) { function.returnType.isBooleanType }\n        if (b) report(Finding(Entity.atName(function), \"m\"))",
+            "        val id = ClassId(FqName(\"kotlin\"), Name.identifier(\"Boolean\"))\n        val b = analyze(function) { val t = function.returnType\n            t.isClassType(id) || t.isMarkedNullable || t.isStringType || t.isIntType || t.isUnitType }\n        if (b) report(Finding(Entity.atName(function), \"m\"))",
+            "        val b = analyze(function) { function.returnType.isClassType(ClassId.topLevel(FqName(\"kotlin.Boolean\"))) || function.returnType.isClassType(ClassId.fromString(\"kotlin/Int\")) }\n        if (b) report(Finding(Entity.atName(function), \"m\"))",
+        ];
+        for body in ok {
+            assert_eq!(admit_src(&analysis_rule(body, true), t, "a.R"), Admission::Admitted, "{body}");
+        }
+        // Any other session member is refused, named.
+        let Admission::Refused(r) = admit_src(&analysis_rule("        val b = analyze(function) { function.returnType.isPrimitive }", true), t, "a.R") else { panic!("admitted") };
+        assert_eq!((r.kind, r.construct.as_str()), (RefusalKind::Typed, "KaSession.isPrimitive"));
+        let Admission::Refused(r) = admit_src(&analysis_rule("        val b = analyze(function) { function.symbol }", true), t, "a.R") else { panic!("admitted") };
+        assert_eq!((r.kind, r.construct.as_str()), (RefusalKind::Typed, "KaSession.symbol"));
+        // A type outside a session.
+        let Admission::Refused(r) = admit_src(&analysis_rule("        var k: org.jetbrains.kotlin.analysis.api.types.KaType? = null\n        analyze(function) { k = function.returnType }\n        val b = k!!.isBooleanType", true), t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::Typed);
+        // `analyze` in a rule detekt gives no analysis session.
+        let Admission::Refused(r) = admit_src(&analysis_rule("        val b = analyze(function) { function.returnType.isBooleanType }", false), t, "a.R") else { panic!("admitted") };
+        assert_eq!(r.kind, RefusalKind::Typed);
+        assert!(r.construct.ends_with("in a rule that does not implement RequiresAnalysisApi"), "{}", r.construct);
+    }
+
     #[test]
     fn a_member_extension_of_an_implicit_receiver_of_unknown_class_is_static_dispatch() {
         let t = Table::global();
         let decls = "object Ext {\n    fun KtNamedFunction.twice(): Int = 2\n}\n";
         let Admission::Refused(r) = admit_src(&rule_with("        with(Ext) { function.twice() }", decls), t, "a.R") else { panic!("admitted") };
         assert_eq!(r.kind, RefusalKind::StaticDispatch);
+    }
+
+    /// What `isOverride` binds to in `a.R` (file `m/R.kt`) beside `others`: `"project"` (a
+    /// project extension), `"row"` (detekt's `dev.detekt.psi.isOverride`, called by name), or the
+    /// refusal.
+    fn is_override_binding(rule: &str, others: &[(&str, &str)]) -> Result<&'static str, RefusalKind> {
+        let t = Table::global();
+        let rows = TableRows(t);
+        let mut problems = Vec::new();
+        let mut files = vec![("m/R.kt".to_string(), rule.as_bytes().to_vec())];
+        files.extend(others.iter().map(|(p, s)| (p.to_string(), s.as_bytes().to_vec())));
+        let idx = ModuleIndex::from_sources(files, &mut problems);
+        let l = lower_with(Some(ApiGen::V2), &idx, &rows);
+        let class = l.program.class_by_fq("a.R").expect("class");
+        if let (Admission::Refused(r), _) = admit_rule_with(&l.program, &rows, class, ApiGen::V2, Factory::Ctor(class)) {
+            return Err(r.kind);
+        }
+        let p = &l.program;
+        let mut found = Vec::new();
+        for node in &p.exprs {
+            match &node.expr {
+                Expr::Call { callee: Callee::Ext(funs), .. } if funs.iter().any(|&f| p.sym(p.funs[f as usize].name) == "isOverride") => found.push("project"),
+                Expr::Call { callee: Callee::Method(s), .. } if p.sym(*s) == "isOverride" => found.push("row"),
+                _ => {}
+            }
+        }
+        assert_eq!(found.len(), 1, "{found:?}");
+        Ok(found[0])
+    }
+
+    /// detekt 2.x's `dev.detekt.psi.isOverride()` is a top-level extension Kotlin sees only where
+    /// a file imports it: a project's own `isOverride()` binds everywhere else (apk-analyzer's
+    /// `MutableFlowExposure`), and where both are seen, the better scope level wins (explicit
+    /// import > the file's package > star import); the same level is refused.
+    #[test]
+    fn an_imported_extension_row_competes_with_a_project_extension_only_where_imported() {
+        let helper = |pkg: &str| format!("package {pkg}\n\nimport org.jetbrains.kotlin.lexer.KtTokens\nimport org.jetbrains.kotlin.psi.KtModifierListOwner\n\ninternal fun KtModifierListOwner.isOverride(): Boolean = hasModifier(KtTokens.OVERRIDE_KEYWORD)\n");
+        let rule_of = |imports: &str, body: &str| format!("package a\n\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.*\n{imports}\nclass R(config: Config) : Rule(config, \"d\") {{\n    override fun visitNamedFunction(function: KtNamedFunction) {{\n        if ({body}) report(Finding(Entity.from(function), \"m\"))\n    }}\n}}\n");
+        let same_pkg = helper("a");
+        let other_pkg = helper("b");
+        let same = [("m/Psi.kt", same_pkg.as_str())];
+        let other = [("m/b/Psi.kt", other_pkg.as_str())];
+        let call = "function.isOverride()";
+        // The project's own, in the rule's package, without the import: the project's binds.
+        assert_eq!(is_override_binding(&rule_of("", call), &same), Ok("project"));
+        // The same with an implicit receiver (an extension's).
+        let implicit = |imports: &str| rule_of(imports, "function.overrides()").replace("\nclass R(", "\nprivate fun KtNamedFunction.overrides(): Boolean = isOverride()\n\nclass R(");
+        assert_eq!(is_override_binding(&implicit(""), &same), Ok("project"));
+        // An explicit import beats the file's package: detekt's binds.
+        assert_eq!(is_override_binding(&rule_of("import dev.detekt.psi.isOverride\n", call), &same), Ok("row"));
+        // The file's package beats a star import.
+        assert_eq!(is_override_binding(&rule_of("import dev.detekt.psi.*\n", call), &same), Ok("project"));
+        // Only detekt's: it binds.
+        assert_eq!(is_override_binding(&rule_of("import dev.detekt.psi.isOverride\n", call), &[]), Ok("row"));
+        // Another package's, star-imported, against detekt's imported explicitly: detekt's.
+        assert_eq!(is_override_binding(&rule_of("import b.*\nimport dev.detekt.psi.isOverride\n", call), &other), Ok("row"));
+        // ... and explicitly against a star import: the project's.
+        assert_eq!(is_override_binding(&rule_of("import b.isOverride\nimport dev.detekt.psi.*\n", call), &other), Ok("project"));
+        // Both explicit, or both star: the same level, refused.
+        assert_eq!(is_override_binding(&rule_of("import b.isOverride\nimport dev.detekt.psi.isOverride\n", call), &other), Err(RefusalKind::StaticDispatch));
+        assert_eq!(is_override_binding(&rule_of("import b.*\nimport dev.detekt.psi.*\n", call), &other), Err(RefusalKind::StaticDispatch));
+        // A member extension of the rule (airbnb viaduct's) beats any import.
+        let member = rule_of("import dev.detekt.psi.isOverride\n", call).replace("    override fun visitNamedFunction", "    private fun KtDeclaration.isOverride() = hasModifier(org.jetbrains.kotlin.lexer.KtTokens.OVERRIDE_KEYWORD)\n\n    override fun visitNamedFunction");
+        assert_eq!(is_override_binding(&member, &[]), Ok("project"));
+        // An implicit receiver beside an imported row: not modelled, refused.
+        assert_eq!(is_override_binding(&implicit("import dev.detekt.psi.isOverride\n"), &same), Err(RefusalKind::StaticDispatch));
+        // In a member extension, beside the rule's own receiver (apk-analyzer's `ViewModelContract`):
+        // the row is not a member of the rule.
+        let vm = "package a\n\nimport dev.detekt.api.*\nimport org.jetbrains.kotlin.psi.*\n\nclass R(config: Config) : Rule(config, \"d\") {\n    override fun visitNamedFunction(function: KtNamedFunction) {\n        if (function.isExemptMember()) report(Finding(Entity.from(function), \"m\"))\n    }\n\n    private fun KtDeclaration.isExemptMember(): Boolean = this is KtAnonymousInitializer || isOverride()\n}\n";
+        assert_eq!(is_override_binding(vm, &same), Ok("project"));
+        // Without the project's, the imported row binds there too.
+        assert_eq!(is_override_binding(&implicit("import dev.detekt.psi.isOverride\n"), &[]), Ok("row"));
     }
 
     #[test]

@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ProbeOptionsTransform:Options.kt:transformprobe.Options.kt</ID>
+    <ID>ProbeOptionsTransform:Options.kt:val Xtra = 5</ID>
+    <ID>ProbeOptionsTransform:Options.kt:val a = 3</ID>
+    <ID>ProbeOptionsTransform:Options.kt:val hasThing = 1</ID>
+    <ID>ProbeOptionsTransform:Options.kt:val isFlag = true</ID>
+    <ID>ProbeOptionsTransform:Options.kt:val other = 2</ID>
+    <ID>ProbeOptionsTransform:Options.kt:val x = 4</ID>
+  </CurrentIssues>
+</SmellBaseline>

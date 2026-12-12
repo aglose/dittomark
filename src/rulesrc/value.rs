@@ -385,7 +385,10 @@ pub trait HostValue: Any {
 pub trait StateSink {
     fn value(&mut self, v: &Value);
     fn data(&mut self, d: u64);
+    /// It can change, and what changed can be read back.
     fn mutable(&mut self);
+    /// It can change, but nothing a rule's code reads depends on the change (`Snapshot::carries`).
+    fn mutable_unread(&mut self);
 }
 
 /// How evaluation leaves an expression other than with a value.

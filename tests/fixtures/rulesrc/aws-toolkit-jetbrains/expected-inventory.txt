@@ -1,5 +1,5 @@
 CustomDetektRules  BannedPattern                    2.x  off: not turned on in the detekt configuration  -
-CustomDetektRules  LazyLog                          2.x  off: not turned on in the detekt configuration  RequiresAnalysisApi (needs type resolution) detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/LazyLogRule.kt:22
+CustomDetektRules  LazyLog                          2.x  off: not turned on in the detekt configuration  KaSession.expressionType (needs type resolution) detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/LazyLogRule.kt:43
 CustomDetektRules  RunInEdtWithoutModalityInDialog  2.x  off: not turned on in the detekt configuration  -
 CustomDetektRules  BannedImports                    2.x  off: not turned on in the detekt configuration  -
 note: provider CustomRuleSetProvider (detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/CustomRuleSetProvider.kt:12) is listed only in the services file of the other detekt API generation, from which detekt 2.x does not load it

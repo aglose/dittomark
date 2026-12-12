@@ -187,7 +187,9 @@ pub struct ConfigPropertyVal {
     pub cache: RefCell<Option<Value>>,
 }
 host!(ConfigPropertyVal, HostClass::ConfigProperty, |me, s| {
-    s.mutable();
+    // The cache, filled on the first read with what every read gives (the default and the
+    // transform are walked: a transform that holds state says so itself).
+    s.mutable_unread();
     s.value(&me.default);
     if let Some(t) = &me.transform {
         s.value(t);

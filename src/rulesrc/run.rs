@@ -23,7 +23,8 @@ use super::detekt::{self, ConfigNode, ReportAt, Reported};
 use super::eval::Interp;
 use super::load::Loaded;
 use super::psi::{self, FileCx, PsiView};
-use super::spec::{ApiGen, Registration, Stop};
+use super::spec::{ApiGen, Registration, Stop, StopKind};
+use super::types::Types;
 use super::{Activation, RuleSources, Status};
 use crate::config::Config;
 use crate::engine::Finding;
@@ -56,6 +57,10 @@ struct Log {
     /// A rule that is on and that detekt runs but greenlight does not (refused, kept out, or a
     /// native port): it may change shared state no source rule here sees change.
     unobserved: Option<String>,
+    /// (rule set, rule id) -> the files where a typed rule reported nothing for some node or the
+    /// whole file, each with the number of nodes (`0`: the whole file), because it asked a type
+    /// greenlight cannot tell for certain (`StopKind::TypeUnknown`).
+    withheld: BTreeMap<(String, String), BTreeMap<String, u32>>,
     warnings: Vec<String>,
 }
 
@@ -85,6 +90,7 @@ impl Session {
         let mut log = self.log();
         log.stopped.clear();
         log.mutable_reads.clear();
+        log.withheld.clear();
         log.warnings.clear();
     }
 
@@ -110,8 +116,9 @@ impl Session {
     }
 
     /// After a run: a rule that read changeable shared state stops too when another rule could
-    /// have changed it unseen (one that stopped, so greenlight did not see the rest of what it
-    /// does, or one that detekt runs and greenlight does not).
+    /// have changed it unseen (one that stopped, or a typed rule that withheld a node or a file,
+    /// so greenlight did not see the rest of what it does, or one that detekt runs and greenlight
+    /// does not), or when it withheld some itself.
     fn settle(&self) {
         let mut log = self.log();
         let reads = std::mem::take(&mut log.mutable_reads);
@@ -120,7 +127,19 @@ impl Session {
             if log.stopped.contains_key(key) {
                 continue;
             }
-            let other = log.stopped.keys().find(|k| *k != key).map(|(s, i)| format!("{s} > {i}, which stopped")).or_else(|| log.unobserved.clone().map(|r| format!("{r}, which greenlight does not run")));
+            // A typed rule that withheld a node or a file did not run all of its code there: it,
+            // or another, may have changed the state unseen (`record_withheld`).
+            if log.withheld.contains_key(key) {
+                add.push((key.clone(), (Stop::unsupported(format!("reads {what}, which it may change in detekt where greenlight withheld it for a type it cannot tell")), file.clone())));
+                continue;
+            }
+            let other = log
+                .stopped
+                .keys()
+                .find(|k| *k != key)
+                .map(|(s, i)| format!("{s} > {i}, which stopped"))
+                .or_else(|| log.withheld.keys().next().map(|(s, i)| format!("{s} > {i}, which greenlight withheld for a type it cannot tell")))
+                .or_else(|| log.unobserved.clone().map(|r| format!("{r}, which greenlight does not run")));
             if let Some(other) = other {
                 add.push((key.clone(), (Stop::unsupported(format!("reads {what}, which another rule ({other}) may change in detekt from one file to the next")), file.clone())));
             }
@@ -140,6 +159,42 @@ impl Session {
                 log.stopped.insert(key, (stop, file.to_string()));
             }
         }
+    }
+
+    /// A typed rule reported nothing for `nodes` nodes of `file` (`0`: for the whole file),
+    /// whose type greenlight cannot tell for certain.
+    pub fn record_withheld(&self, set: &str, rule: &str, file: &str, nodes: u32) {
+        let mut log = self.log();
+        let files = log.withheld.entry((set.to_string(), rule.to_string())).or_default();
+        let e = files.entry(file.to_string()).or_insert(nodes);
+        if nodes == 0 || *e == 0 {
+            *e = 0;
+        } else {
+            *e = (*e).max(nodes);
+        }
+    }
+
+    /// Whether a rule withheld some of what it would report on a file (`record_withheld`).
+    pub fn withheld_on(&self, file: &str, rule: &str) -> bool {
+        self.log().withheld.iter().any(|((_, id), files)| id == rule && files.contains_key(file))
+    }
+
+    pub fn any_withheld(&self) -> bool {
+        !self.log().withheld.is_empty()
+    }
+
+    /// One note per typed rule that withheld findings: where, and why.
+    pub fn notes(&self) -> Vec<String> {
+        self.log()
+            .withheld
+            .iter()
+            .map(|((set, id), files)| {
+                let whole = files.values().filter(|&&n| n == 0).count();
+                let nodes: u32 = files.values().sum();
+                let first = files.keys().next().map(String::as_str).unwrap_or("");
+                format!("rule sources: {set} > {id} reports nothing for {nodes} declarations and {whole} whole files of {} files (the first {first}) whose types greenlight cannot tell for certain (inferred, platform or unresolved); detekt may report there", files.len())
+            })
+            .collect()
     }
 
     pub fn is_stopped(&self, set: &str, rule: &str) -> bool {
@@ -286,7 +341,8 @@ pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, lo
             aliases: Box::leak(aliases.into_boxed_slice()),
         });
         by_rule.insert((meta.set, meta.id), config.clone());
-        registry.kt.push(Box::new(SourceRule { meta, loaded: loaded.clone(), module: row.module, set: row.set, rule: row.rule, session: cfg.rulesrc_session.clone(), gen: rule.api, config }));
+        let typed = l.entry.as_ref().is_some_and(|e| super::admit::is_typed(&loaded.modules[row.module].lowered.program, e.class));
+        registry.kt.push(Box::new(SourceRule { meta, loaded: loaded.clone(), module: row.module, set: row.set, rule: row.rule, session: cfg.rulesrc_session.clone(), gen: rule.api, config, typed }));
     }
     by_rule
 }
@@ -328,6 +384,17 @@ pub struct SourceRule {
     pub gen: ApiGen,
     /// The configuration its `Config` reads: the project's over the module's own.
     pub config: Arc<Yaml>,
+    /// It implements 2.x `RequiresAnalysisApi` (`admit::is_typed`): it runs in the second pass,
+    /// with types, and only where detekt's typed rules run.
+    pub typed: bool,
+}
+
+/// A typed rule withheld a node or a file, skipping code detekt runs, and something the rule
+/// reaches throws by design (`RuleEntry::throws`): the skipped code may throw in detekt, which then
+/// fails the run and reports nothing. A stop, then (every finding of the rule dropped), not a
+/// withholding.
+fn throws_past(at: &str) -> Stop {
+    Stop::unsupported(format!("a type greenlight cannot tell for certain, in a rule that may throw in the code it would skip ({at}): detekt may fail the run there"))
 }
 
 impl SourceRule {
@@ -342,14 +409,54 @@ impl SourceRule {
 
     /// What the rule reports on one file, or why it stopped. A fresh evaluator and a fresh rule
     /// instance, as detekt makes one per file.
-    fn run_file(&self, f: &KtFile, view: &PsiView, rule: u16) -> Result<Vec<Raw>, Stop> {
+    fn run_file(&self, f: &KtFile, view: &PsiView, rule: u16, types: Option<&mut dyn Types>) -> Result<Vec<Raw>, Stop> {
         let Some(l) = self.loaded.rule(self.module, self.set, self.rule) else { return Ok(Vec::new()) };
         let Some(entry) = l.entry.as_ref().filter(|_| l.admitted()) else { return Ok(Vec::new()) };
         let program = &self.loaded.modules[self.module].lowered.program;
         let cx = FileCx { f, view };
         let mut interp = Interp::new(program, self.gen, Some(cx));
+        if let Some(t) = types {
+            interp = interp.with_types(t);
+        }
         let instance = interp.instantiate(entry, detekt::config_value(self.config_node())).map_err(Interp::into_stop)?;
-        let reported = detekt::run_rule(&mut interp, &instance).map_err(Interp::into_stop)?;
+        if self.typed {
+            interp.withhold_nodes(instance.clone());
+        }
+        let reported = match detekt::run_rule(&mut interp, &instance) {
+            Ok(r) => r,
+            Err(u) => {
+                let stop = Interp::into_stop(u);
+                // A type it cannot tell outside a node it can isolate: nothing on this file,
+                // unless the rule changed what detekt keeps across files.
+                if stop.kind == StopKind::TypeUnknown {
+                    if let Some(at) = &entry.throws {
+                        return Err(throws_past(at));
+                    }
+                    if let Some(what) = interp.shared_check().changed {
+                        return Err(Stop::unsupported(format!("changes {what}, which detekt keeps from one file to the next")));
+                    }
+                    self.session.record_withheld(self.meta.set, self.meta.id, f.path, 0);
+                    return Ok(Vec::new());
+                }
+                return Err(stop);
+            }
+        };
+        if interp.withheld() > 0 {
+            if let Some(at) = &entry.throws {
+                return Err(throws_past(at));
+            }
+            // A withheld node did not run the rest of its visit: when a global, object or enum
+            // the rule reached can carry what one visit leaves to a later one, what the rest of
+            // the file reported may differ from detekt's. Nothing on this file, then.
+            if interp.roots_carry() {
+                if let Some(what) = interp.shared_check().changed {
+                    return Err(Stop::unsupported(format!("changes {what}, which detekt keeps from one file to the next")));
+                }
+                self.session.record_withheld(self.meta.set, self.meta.id, f.path, 0);
+                return Ok(Vec::new());
+            }
+            self.session.record_withheld(self.meta.set, self.meta.id, f.path, interp.withheld());
+        }
         // detekt keeps globals, objects and enums from file to file (one JVM); here they start
         // fresh on every file, which is the same only if the rule left them as they were.
         let shared = interp.shared_check();
@@ -378,15 +485,47 @@ impl KtRule for SourceRule {
     }
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
+        // A typed rule runs in the second pass (`sem_file`).
+        if self.typed {
+            return;
+        }
         let view = psi::view_for(f, self.gen);
         // A file with syntax errors is not run: greenlight's recovery differs from the compiler's.
         if view.has_errors() {
             return;
         }
-        match self.run_file(f, &view, out.rule) {
+        match self.run_file(f, &view, out.rule, None) {
             Ok(raws) => out.raw.extend(raws),
             // The rule goes on with the other files, so the warning (the smallest path) does not
             // depend on the order the workers get to them.
+            Err(stop) => self.session.record_stop(self.meta.set, self.meta.id, f.path, stop),
+        }
+    }
+
+    fn wants_sem_file(&self) -> bool {
+        self.typed
+    }
+
+    /// detekt runs a `RequiresAnalysisApi` rule on scripts too (`PROBE-FINDINGS.md`, 11.1).
+    fn wants_scripts(&self) -> bool {
+        self.typed
+    }
+
+    fn requires_detekt_types(&self) -> bool {
+        self.typed
+    }
+
+    fn sem_file(&self, cx: &mut crate::sem::Sem, out: &mut Sink) {
+        if !self.typed {
+            return;
+        }
+        let f = cx.f;
+        let view = psi::view_for(f, self.gen);
+        if view.has_errors() {
+            return;
+        }
+        match self.run_file(f, &view, out.rule, Some(cx)) {
+            Ok(raws) => out.raw.extend(raws),
             Err(stop) => self.session.record_stop(self.meta.set, self.meta.id, f.path, stop),
         }
     }

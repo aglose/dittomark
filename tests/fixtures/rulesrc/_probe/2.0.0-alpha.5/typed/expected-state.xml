@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="typed-state-src/Count.kt">
+	<error line="5" column="5" severity="error" message="first boolean: written" source="detekt.ProbeFirstBoolean" />
+</file>
+<file name="typed-state-src/First.kt">
+	<error line="4" column="5" severity="error" message="first boolean: first" source="detekt.ProbeFirstBoolean" />
+	<error line="1" column="1" severity="error" message="all booleans" source="detekt.ProbeAllBoolean" />
+</file>
+<file name="typed-state-src/Inferred.kt">
+	<error line="4" column="5" severity="error" message="first boolean: flag" source="detekt.ProbeFirstBoolean" />
+</file>
+<file name="typed-state-src/Known.kt">
+	<error line="4" column="5" severity="error" message="first boolean: known" source="detekt.ProbeFirstBoolean" />
+	<error line="1" column="1" severity="error" message="all booleans" source="detekt.ProbeAllBoolean" />
+</file>
+<file name="typed-state-src/Plain.kt">
+	<error line="1" column="1" severity="error" message="no Boolean property" source="detekt.ProbeNoBoolean" />
+</file>
+</checkstyle>

@@ -56,6 +56,16 @@ fn has_modifier(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     Ok(Value::Bool(has))
 }
 
+/// detekt's `dev.detekt.psi` `isOverride()` (data 0) and `isConstant()` (1): `hasModifier` of
+/// `KtTokens.OVERRIDE_KEYWORD` / `CONST_KEYWORD` (their bytecode, alpha.5 and alpha.7).
+fn detekt_modifier(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let (n, cx) = recv(h, &a, if a.data == 0 { "isOverride" } else { "isConstant" })?;
+    let t = super::tokens::kt(if a.data == 0 { "OVERRIDE_KEYWORD" } else { "CONST_KEYWORD" });
+    let v = cx.view;
+    let has = Q::new(&cx).modifier_list(n).is_some_and(|l| v.all_children(l).into_iter().any(|c| v.element_type(c) == t));
+    Ok(Value::Bool(has))
+}
+
 /// `getStrictParentOfType<T>()` (data 0), `getNonStrictParentOfType<T>()` (1),
 /// `getParentOfType<T>(strict)` (2).
 fn parent_of_type(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
@@ -352,6 +362,7 @@ fn row(owner: Owner, name: &'static str, kind: MemberKind, arity: Arity, params:
         f,
         data,
         doc,
+        implicit: None,
     }
 }
 
@@ -381,6 +392,13 @@ pub fn register(t: &mut Table) {
     {
         let mut r = row(psi("KtParameter"), "ownerDeclaration", MemberKind::Property, Arity::exactly(0), &[], false, true, false, owner_declaration, 0, "2.x: the owner function of a parameter in a parameter list");
         r.gens = Gens::Only(crate::rulesrc::spec::ApiGen::V2);
+        t.add(r);
+    }
+    for (i, (name, doc)) in [("isOverride", "dev.detekt.psi: hasModifier(OVERRIDE_KEYWORD) (detekt's bytecode)"), ("isConstant", "dev.detekt.psi: hasModifier(CONST_KEYWORD) (detekt's bytecode)")].into_iter().enumerate() {
+        let mut r = row(psi("KtModifierListOwner"), name, Method, Arity::exactly(0), &[], true, true, false, detekt_modifier, i as u32, doc);
+        r.import = Some("dev.detekt.psi");
+        r.gens = Gens::Only(crate::rulesrc::spec::ApiGen::V2);
+        r.evidence = Evidence::Probe;
         t.add(r);
     }
     t.add(row(psi("PsiElement"), "getChildrenOfType", Method, Arity::exactly(0), &[], true, false, false, children_of_type, 0, "children, leaves included, that are T"));

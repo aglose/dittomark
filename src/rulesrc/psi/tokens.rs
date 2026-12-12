@@ -283,6 +283,7 @@ fn row(owner: HostClass, name: &'static str, kind: MemberKind, arity: u8, params
         f,
         data,
         doc,
+        implicit: None,
     }
 }
 

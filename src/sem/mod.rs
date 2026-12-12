@@ -328,7 +328,16 @@ pub struct Sem<'a> {
     pub(crate) name_idx: FxMap<u32, Rc<flow::NameIdx>>,
     /// Whether the file parsed without errors, once asked (`flow::Sem::flow_ok`).
     pub(crate) parsed_clean: Option<bool>,
+    /// `type_of_ref_builtins` is resolving: Kotlin's built-in classes exist with no classpath.
+    builtins: bool,
 }
+
+/// The classes `type_of_ref_builtins` takes as existing with no classpath: Kotlin's built-in
+/// classes of the default-imported package `kotlin`, and the same JDK classes written in full.
+const ASSUMED_BUILTINS: &[&str] = &[
+    "kotlin.Any", "kotlin.Nothing", "kotlin.Unit", "kotlin.Boolean", "kotlin.Byte", "kotlin.Short", "kotlin.Int", "kotlin.Long", "kotlin.Float", "kotlin.Double", "kotlin.Char", "kotlin.String", "kotlin.CharSequence", "kotlin.Number", "kotlin.Throwable",
+    "java.lang.Boolean", "java.lang.Byte", "java.lang.Short", "java.lang.Integer", "java.lang.Long", "java.lang.Float", "java.lang.Double", "java.lang.Character", "java.lang.String", "java.lang.Object", "java.lang.Number",
+];
 
 impl Sem<'_> {
     /// Done with the file: its tables go back to the worker's `Cache`, emptied but with their
@@ -411,7 +420,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
         let Spare { types, type_refs, vals, quals, getters, call_kinds, flow_types, lams, recvs, envs, lres, cands, fitting, flows, flow_idx, name_idx } = std::mem::take(&mut c.spare);
-        Sem { f, w, fs, c, types, type_refs, vals, quals, getters, call_kinds, flow_types, lams, busy: Vec::new(), bodies: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs, node_decl: None, inner_exts: None, trace: trace_line(f.path), envs, lres, casts: None, locals: None, cands, fitting, flows, flow_idx, flow_depth: 0, vague: 0, last_owner: None, name_idx, parsed_clean: None }
+        Sem { f, w, fs, c, types, type_refs, vals, quals, getters, call_kinds, flow_types, lams, busy: Vec::new(), bodies: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs, node_decl: None, inner_exts: None, trace: trace_line(f.path), envs, lres, casts: None, locals: None, cands, fitting, flows, flow_idx, flow_depth: 0, vague: 0, last_owner: None, name_idx, parsed_clean: None, builtins: false }
     }
 
     pub fn why(&mut self, w: Why) -> Why {
@@ -626,6 +635,30 @@ impl<'a> Sem<'a> {
         t
     }
 
+    /// `type_of_ref`, with Kotlin's built-in classes (`ASSUMED_BUILTINS`) taken as existing where
+    /// no classpath is given: `Boolean` is `kotlin.Boolean` unless something of the file or the
+    /// project (a nested class, an explicit import, the package) gives the name another meaning
+    /// first, as the compiler resolves it. A star import does not: the compiler's built-in
+    /// classifiers (`BUILTIN_CLASSIFIERS`) rank above star imports (measured with kotlinc 2.4),
+    /// and a name that is not one of them is `Unknown` under a star import of a package greenlight
+    /// cannot see. The answer is not cached, and nothing the worker keeps from file to file is
+    /// worked out under it (`lin`), so no other question sees it (the typed source rules ask it:
+    /// `rulesrc::types`).
+    pub fn type_of_ref_builtins(&mut self, type_ref: u32) -> Ty {
+        if self.w.has_cp {
+            return self.type_of_ref(type_ref);
+        }
+        if self.local_classifier_may_mean(type_ref) {
+            return Ty::Unknown;
+        }
+        let ctx = self.node_ctx(type_ref);
+        let text = self.f.text_str(type_ref);
+        let was = std::mem::replace(&mut self.builtins, true);
+        let t = self.resolve_text(text, &ctx);
+        self.builtins = was;
+        t
+    }
+
     /// The expanded class FQ of a `TypeReference` node, ignoring type arguments and projections
     /// (so `ArrayList<*>` still yields `java.util.ArrayList`).
     pub fn class_fq_of_ref(&mut self, type_ref: u32) -> Option<String> {
@@ -822,7 +855,7 @@ impl<'a> Sem<'a> {
         if self.w.is_ambiguous(&fq) {
             return TypeRes::Unknown;
         }
-        if self.lib_class(&fq).is_some() {
+        if self.lib_class(&fq).is_some() || (self.builtins && ASSUMED_BUILTINS.contains(&fq.as_str())) {
             return TypeRes::Class(fq);
         }
         if self.w.has_cp {
@@ -971,11 +1004,17 @@ impl<'a> Sem<'a> {
                 continue;
             }
             let fq = format!("{d}.{first}");
-            if !hidden(&fq) && self.classifier_exists(&fq) {
+            if !hidden(&fq) && (self.classifier_exists(&fq) || (self.builtins && ASSUMED_BUILTINS.contains(&fq.as_str()))) {
                 return self.finish_classifier(fq, rest);
             }
         }
         // A qualified name: the longest package, then classes.
+        if !rest.is_empty() && self.builtins {
+            let full = std::iter::once(first).chain(rest.iter().copied()).collect::<Vec<_>>().join(".");
+            if ASSUMED_BUILTINS.contains(&full.as_str()) {
+                return TypeRes::Class(full);
+            }
+        }
         if !rest.is_empty() {
             let mut pkg = first.to_string();
             let mut i = 0;
@@ -1001,6 +1040,15 @@ impl<'a> Sem<'a> {
         if let Some(l) = self.c.lins.get(fq) {
             return l.clone();
         }
+        // The worker's cache outlives the file and the question: never `type_of_ref_builtins`'
+        // assumptions in it (a `: Throwable()` supertype stays unresolved with no classpath).
+        let was = std::mem::replace(&mut self.builtins, false);
+        let l = self.lin_inner(fq);
+        self.builtins = was;
+        l
+    }
+
+    fn lin_inner(&mut self, fq: &str) -> Rc<Lin> {
         // While this one is being worked out, a cycle through it sees it as incomplete.
         self.c.lins.insert(fq.into(), Rc::new(Lin { items: vec![cls(fq)], complete: false, any_missing: false }));
         let me = self.self_type(fq);

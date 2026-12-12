@@ -1,0 +1,8 @@
+ProbeTypedState:
+  active: true
+  ProbeFirstBoolean:
+    active: true
+  ProbeAllBoolean:
+    active: true
+  ProbeNoBoolean:
+    active: true

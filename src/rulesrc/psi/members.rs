@@ -1551,6 +1551,7 @@ pub fn register(t: &mut Table) {
                 f: if ext { util_member } else { member },
                 data: i as u32,
                 doc: "",
+                implicit: None,
             });
         }
     }

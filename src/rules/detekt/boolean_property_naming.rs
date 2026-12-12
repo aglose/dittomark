@@ -108,7 +108,7 @@ impl KtRule for Rule {
 ///   The call must resolve, every candidate, to the library function of that name;
 /// - an initializer that is such a Compose state itself, whose class is `MutableState` or `State`
 ///   (see [`state_class`]), when the resolver could not tell.
-pub(super) fn property_type(cx: &mut Sem, decl: u32) -> Ty {
+pub(crate) fn property_type(cx: &mut Sem, decl: u32) -> Ty {
     let t = cx.local_type(Local::Var(decl));
     if !matches!(t, Ty::Unknown) {
         return t;
