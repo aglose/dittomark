@@ -198,7 +198,7 @@ PROBES=transform tools/rulesrc/run-probes.sh 2.0.0-alpha.5 2.0.0-alpha.7
 | `explore.xml` | detekt only (`probe/typed2-explore`): every field through `runCatching`; full mode, classpath |
 | `explore-no-classpath.xml` | the same with no `--classpath` (JDK only; 40 compiler errors accepted) |
 | `explore-broken.xml` | the same over `probe/typed-broken-src` (unresolved names; compiler errors accepted) |
-| `expected.xml`, `baseline.xml` | the parity rules (`probe/typed2`: `ProbeReturnType`, `ProbeNotBoolean`, `ProbeNullable`, `ProbeClassIdForms`, `ProbeBooleanNaming`) over `probe/typed-src`, full mode |
+| `expected.xml`, `baseline.xml` | the parity rules (`probe/typed2`: `ProbeReturnType`, `ProbeNotBoolean`, `ProbeNullable`, `ProbeClassIdForms`, `ProbeBooleanNaming`, `ProbeDeclarationHelper`, `ProbeDeclarationHelperExpr`) over `probe/typed-src`, full mode |
 | `expected-light.xml` | the same in light mode (detekt's default): **empty**, rules that `RequiresAnalysisApi` do not run |
 | `expected-no-classpath.xml` | the parity rules with no `--classpath` |
 | `expected-broken.xml` | the parity rules over `probe/typed-broken-src` |
@@ -330,9 +330,32 @@ every row.
   `.and(true)`, `as Boolean`. A Java `boolean` result (`AtomicBoolean().get()`,
   `Boolean.getBoolean`, `Objects.equals`) is `Boolean`, and so are the members Kotlin maps
   (`ArrayList.get`, `HashMap.getOrDefault`, `Optional.get`, whose signature the compiler enhances).
-- alpha.5 and alpha.7 report the same 147 findings.
+- alpha.5 and alpha.7 report the same 147 findings (199 with the helper rules of section 11.8).
 - greenlight's resolver binds `V := kotlin.Boolean` and loses the platform flag (`sem::ty::subst`):
   `types.rs` answers an inferred `Boolean` only where its value expression can be no platform type
   (`not_flexible`), and withholds the rest (the Java `boolean` results and mapped members too).
   The test runs greenlight with the classpath detekt had, over `typed-src` and this source: no
   finding more than detekt.
+
+### 11.8 `returnType` on a `KtDeclaration` (issue 167)
+
+`KaExpressionTypeProvider` (`javap -c`, alpha.5 and alpha.7) has two `getReturnType` overloads:
+the abstract `getReturnType(KtDeclarationWithReturnType)` and a deprecated default
+`getReturnType(KtDeclaration)` whose body is `checkcast KtDeclarationWithReturnType` and a call to
+the first. A `KaSession` helper whose parameter is a `KtDeclaration` (`p.returnType`) compiles to
+the second.
+
+- Parity rules `ProbeDeclarationHelper` (block-body helper, reports `integer via helper`) and
+  `ProbeDeclarationHelperExpr` (expression-body helper, reports `integer` / `not integer` for every
+  declaration), called for parameters, properties and named functions over `typed-src`: the
+  answers are those of `ProbeReturnType`'s `int=` for the same declaration in every run
+  (`expected.xml`, `-no-classpath`, `-broken`, `-platform`); alpha.5 = alpha.7.
+- Explorer `ProbeExploreDeclaration` (through `runCatching`): on a named class, interface or
+  object the helper throws **`ClassCastException`** (`declarationInt=ERR:ClassCastException`,
+  18 in `explore.xml`); uncaught, that fails detekt's run. An enum entry (`Black`, `White`) does
+  not throw: `KtEnumEntry` is a `KtDeclarationWithReturnType` (`kt-hierarchy.txt`), and answers
+  `false`.
+- greenlight: the `KtDeclaration` row casts as the bytecode does and stops with
+  `ClassCastException` where the element is not a `KtDeclarationWithReturnType` (nothing
+  reported for the rule); otherwise it answers as the `KtDeclarationWithReturnType` row, so an
+  enum entry, an accessor or any declaration the resolver does not type is withheld.

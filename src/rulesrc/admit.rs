@@ -1833,6 +1833,33 @@ mod tests {
         assert!(r.construct.ends_with("in a rule that does not implement RequiresAnalysisApi"), "{}", r.construct);
     }
 
+    /// Issue 167: `returnType` on a `KtDeclaration` (the deprecated overload, which casts to
+    /// `KtDeclarationWithReturnType`) in a `KaSession` helper, block and expression body.
+    #[test]
+    fn return_type_on_a_declaration_in_a_session_helper_is_admitted() {
+        let t = Table::global();
+        let with_helper = |helper: &str| analysis_rule("        if (analyze(function) { numeric(function) }) report(Finding(Entity.atName(function), \"m\"))", true).replace("import org.jetbrains.kotlin.analysis.api.analyze\n", "import org.jetbrains.kotlin.analysis.api.KaSession\nimport org.jetbrains.kotlin.analysis.api.analyze\n") + helper;
+        for helper in ["\nprivate fun KaSession.numeric(p: KtDeclaration): Boolean {\n    val t = p.returnType\n    return t.isIntType\n}\n", "\nprivate fun KaSession.numeric(p: KtDeclaration): Boolean = p.returnType.isIntType\n"] {
+            assert_eq!(admit_src(&with_helper(helper), t, "a.R"), Admission::Admitted, "{helper}");
+        }
+        // A receiver that is not a `KtDeclaration`: no overload takes it.
+        let Admission::Refused(r) = admit_src(&with_helper("\nprivate fun KaSession.numeric(p: KtExpression): Boolean = p.returnType.isIntType\n"), t, "a.R") else { panic!("admitted") };
+        assert_eq!((r.kind, r.construct.as_str()), (RefusalKind::Typed, "KaSession.returnType"));
+        // Outside a session (Kotlin would not compile it): refused, the member unknown there.
+        let Admission::Refused(r) = admit_src(&analysis_rule("        if (numeric(function)) report(Finding(Entity.atName(function), \"m\"))", true).replace("class R(", "fun numeric(p: KtDeclaration): Boolean = p.returnType.isIntType\n\nclass R("), t, "a.R") else { panic!("admitted") };
+        assert!(matches!(r.kind, RefusalKind::UnknownMember(_) | RefusalKind::Typed), "{r:?}");
+        // A receiver statically a `KtDeclarationWithReturnType` binds to that overload's row, a
+        // wider `KtDeclaration` to the casting one.
+        let rows = TableRows(t);
+        let owner = |c: &str| rows.session_member(ClassRef::Psi(psic::by_name(c).unwrap()), "returnType", false, 0, ApiGen::V2).map(|id| t.row(id).owner);
+        let class = |c: &str| Some(Owner::Class(ClassRef::Psi(psic::by_name(c).unwrap())));
+        assert_eq!(owner("KtProperty"), class("KtDeclarationWithReturnType"));
+        assert_eq!(owner("KtDeclarationWithReturnType"), class("KtDeclarationWithReturnType"));
+        assert_eq!(owner("KtDeclaration"), class("KtDeclaration"));
+        assert_eq!(owner("KtClass"), class("KtDeclaration"));
+        assert_eq!(owner("KtExpression"), None);
+    }
+
     #[test]
     fn a_member_extension_of_an_implicit_receiver_of_unknown_class_is_static_dispatch() {
         let t = Table::global();

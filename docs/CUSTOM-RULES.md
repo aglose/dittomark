@@ -469,7 +469,8 @@ says why:
   (with the call path from the rule when it is in a helper). `--json` gives the same as objects,
   with each rule's options and their defaults.
 - A 2.x rule that implements `RequiresAnalysisApi` runs when the Analysis API it uses is the
-  subset greenlight models: `analyze(element) { … }`, `returnType` of a declaration,
+  subset greenlight models: `analyze(element) { … }`, `returnType` of a declaration (a
+  `KtDeclaration` too, as in a `KaSession` helper taking one),
   `KaType.isBooleanType` / `isStringType` / `isIntType` / `isUnitType` / `isMarkedNullable` /
   `isClassType(ClassId)`, and `ClassId(FqName, Name)`, `ClassId.topLevel`, `ClassId.fromString`,
   `FqName(…)`, `Name.identifier(…)` (`docs/RULESRC.md` section 18). Such a rule is gated like

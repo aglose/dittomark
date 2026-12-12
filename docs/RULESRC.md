@@ -757,6 +757,7 @@ the tables is this subset (`detekt/analysis.rs`, `types.rs`):
 |---|---|
 | `analyze(element) { … }` (imported from `org.jetbrains.kotlin.analysis.api`) | top-level, `inline`; the block's receiver is a `KaSession` |
 | `KtDeclarationWithReturnType.returnType` | session member extension, gives a `KaType` |
+| `KtDeclaration.returnType` (the deprecated overload) | session member extension: casts to `KtDeclarationWithReturnType` and answers as the row above; any other declaration (a class, an object) throws `ClassCastException` in detekt, a stop here. A receiver statically a `KtDeclarationWithReturnType` binds to the row above |
 | `KaType.isBooleanType`, `isStringType`, `isIntType`, `isUnitType`, `isMarkedNullable` | session member extensions |
 | `KaType.isClassType(ClassId)` | session member extension |
 | `ClassId(FqName, Name)`, `ClassId.topLevel(FqName)`, `ClassId.fromString(String)` | constructor and statics; equal and hashed by value |
@@ -841,7 +842,7 @@ implements `RequiresAnalysisApi` but calls nothing of the subset is gated the sa
 
 **Tests.** `tests/rulesrc.rs`:
 `typed_rules_report_what_detekt_reports_where_greenlight_knows_the_type` (alpha.5 and alpha.7:
-no finding detekt does not report, misses only where withheld, at least 468 of the 591 golden
+no finding detekt does not report, misses only where withheld, at least 656 of the 831 golden
 findings, every probe rule reports, notes printed, detekt's baseline imported and diffed with no
 new finding; light mode empty; over the broken sources only a subset, never a guess on an
 unresolved name; over `probe/typed-state-src` the rules of `probe/typed2-state`, which carry a

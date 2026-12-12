@@ -11,11 +11,13 @@ import dev.detekt.api.RuleSetProvider
 import dev.detekt.api.config
 import dev.detekt.psi.isConstant
 import dev.detekt.psi.isOverride
+import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
+import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtDeclarationWithReturnType
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParameter
@@ -32,6 +34,8 @@ class TypedProvider : RuleSetProvider {
             ::ProbeNullable,
             ::ProbeClassIdForms,
             ::ProbeBooleanNaming,
+            ::ProbeDeclarationHelper,
+            ::ProbeDeclarationHelperExpr,
         ),
     )
 }
@@ -202,4 +206,71 @@ class ProbeBooleanNaming(config: Config) : Rule(config, "Boolean property naming
             (declaration as KtDeclarationWithReturnType).returnType
                 .isClassType(ClassId(FqName("java.lang"), Name.identifier("Boolean")))
         }
+}
+
+/**
+ * Issue 167: `returnType` read through a `KaSession` helper whose parameter is a `KtDeclaration`
+ * (the deprecated overload, which casts to `KtDeclarationWithReturnType`), with a block body.
+ * Every declaration visited here is a `KtDeclarationWithReturnType`, so the cast never throws;
+ * the explorer (`ProbeExploreDeclaration`) records the throw on one that is not.
+ */
+private fun KaSession.isIntDeclaration(declaration: KtDeclaration): Boolean {
+    val type = declaration.returnType
+    return type.isIntType
+}
+
+/** The same with an expression body. */
+private fun KaSession.isIntDeclarationExpr(declaration: KtDeclaration): Boolean = declaration.returnType.isIntType
+
+/** Reports each Int parameter, property and named function through the block-body helper. */
+class ProbeDeclarationHelper(config: Config) : Rule(config, "Probe returnType through a KtDeclaration helper"),
+    RequiresAnalysisApi {
+
+    override fun visitParameter(parameter: KtParameter) {
+        super.visitParameter(parameter)
+        check("param", parameter)
+    }
+
+    override fun visitProperty(property: KtProperty) {
+        super.visitProperty(property)
+        check("property", property)
+    }
+
+    override fun visitNamedFunction(function: KtNamedFunction) {
+        super.visitNamedFunction(function)
+        check("function", function)
+    }
+
+    private fun check(kind: String, declaration: KtCallableDeclaration) {
+        val name = declaration.name ?: return
+        if (analyze(declaration) { isIntDeclaration(declaration) }) {
+            report(Finding(Entity.atName(declaration), "$kind integer via helper: $name"))
+        }
+    }
+}
+
+/** The expression-body helper, and its negation: every declaration whose type is not Int. */
+class ProbeDeclarationHelperExpr(config: Config) : Rule(config, "Probe returnType through a KtDeclaration helper, expression body"),
+    RequiresAnalysisApi {
+
+    override fun visitParameter(parameter: KtParameter) {
+        super.visitParameter(parameter)
+        check("param", parameter)
+    }
+
+    override fun visitProperty(property: KtProperty) {
+        super.visitProperty(property)
+        check("property", property)
+    }
+
+    override fun visitNamedFunction(function: KtNamedFunction) {
+        super.visitNamedFunction(function)
+        check("function", function)
+    }
+
+    private fun check(kind: String, declaration: KtCallableDeclaration) {
+        val name = declaration.name ?: return
+        val int = analyze(declaration) { isIntDeclarationExpr(declaration) }
+        report(Finding(Entity.atName(declaration), if (int) "$kind integer (expression helper): $name" else "$kind not integer (expression helper): $name"))
+    }
 }
